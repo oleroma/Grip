@@ -41,7 +41,7 @@ CONFIG = {
     "body": ["standard", "hollow"],
     "dpad": ["dpad_buttons", "dpad_stick"],
     "cap": ["cap_knob"],
-    "only": {"parts/sticks/": ["stick_a.stl"]},
+    "only": {"stick_*": ["stick_a.stl"]},
 }
 
 
@@ -96,7 +96,7 @@ class ReleaseTest(unittest.TestCase):
 
     def test_only_names_missing_file(self):
         with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
-            json.dump(dict(CONFIG, only={"parts/sticks/": ["nope.stl"]}), f)
+            json.dump(dict(CONFIG, only={"stick_*": ["nope.stl"]}), f)
         with self.assertRaises(br.BuildError):
             br.load_scenes(self.repo)
 

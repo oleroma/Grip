@@ -10,7 +10,7 @@ A controller is released when its folder in `orca_slicer/` has a `release.json`.
   "dpad": ["dpad_buttons", "dpad_stick"],
   "cap": ["cap_plate", "cap_knob"],
   "only": {
-    "parts/sticks/": ["stick_circle_convex_icosahedron_18_deg.stl"]
+    "stick_*": ["stick_circle_convex_icosahedron_18_deg.stl"]
   }
 }
 ```
@@ -25,7 +25,7 @@ The files are picked by their names. Every file in a subfolder of the controller
 
 1. **Choice words.** A file goes into a zip when every choice word in its path, folders included, is one of that zip's words. A file with no choice word goes into every zip. Words count as whole name pieces, split by `/ _ - .`, so `case_top_hollow_dpad_stick_cap_knob.stl` has `hollow`, `dpad_stick` and `cap_knob`, and `parts/dpad_stick/rocker.stl` has `dpad_stick`.
 2. **Default tolerance only.** In tolerance folders (`default/`, `tight/`, `loose/`, or a word and a tolerance like `cap_default/`, `press_loose/`) only the `default` ones are taken.
-3. **`only`.** From a folder listed under `only`, just the named files are taken (and all its subfolders count). Use it where a folder holds many versions of a part and the zips should carry the chosen ones, like the sticks.
+3. **`only`.** Of the files whose name matches a pattern under `only` (`stick_*`), just the listed ones are taken, wherever they are. Use it where many versions of a part are exported and the zips should carry the chosen ones, like the sticks. It is needed because a file with no choice word goes into every zip, so the other versions have to be left out by name.
 
 So the one rule when exporting is: **put a choice word in the name of a file or folder that belongs to that choice only, and leave choice words out of everything all variants need.**
 
@@ -94,7 +94,7 @@ Each zip has one top folder with the release name, and its files are stored in a
 ## What `--check` reports
 
 - every release and how many files it has;
-- **errors:** a `release.json` that is not valid, a file named under `only` that is not there, two files that would land on the same path in a zip, a space in a name, a missing `LICENSE`;
+- **errors:** a `release.json` that is not valid, a file listed under `only` that is not there or does not match its pattern, two files that would land on the same path in a zip, a space in a name, a missing `LICENSE`;
 - **warnings:** a choice word no file or folder has, a zip that has no file for one of its words, and a `default` file that is in no zip (because it has two words of one group);
 - how many of the packed files are still Git LFS pointers (run `git lfs pull` before building).
 

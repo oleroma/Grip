@@ -27,6 +27,7 @@ Only the Python standard library is needed (Python 3.8+). See README.md.
 """
 
 import argparse
+import fnmatch
 import hashlib
 import itertools
 import json
@@ -42,7 +43,7 @@ DEFAULT_REPO = os.path.dirname(os.path.dirname(HERE))
 
 ROOT = "orca_slicer"            # the scene folders are in here
 CONFIG = "release.json"         # in a scene folder: its choices
-ONLY = "only"                   # release.json key: {folder: [the only file names taken from it]}
+ONLY = "only"                   # release.json key: {name pattern: [the only file names taken of those]}
 PRINT_LISTS = ROOT + "/README.md"  # holds a "## Print list: ..." section per scene
 
 LEVELS = ("tight", "default", "loose")
@@ -125,10 +126,12 @@ class Scene:
         self.words = [w for _, words in groups for w in words]
 
     def allowed(self, rel):
-        """False for a file in an "only" folder that is not one of its names."""
-        for folder, names in self.only.items():
-            if rel.lower().startswith(folder.lower()):
-                return rel.rsplit("/", 1)[-1].lower() in names
+        """False for a file whose name matches an "only" pattern but is not one
+        of the names listed for it."""
+        name = rel.rsplit("/", 1)[-1].lower()
+        for pattern, names in self.only.items():
+            if fnmatch.fnmatchcase(name, pattern):
+                return name in names
         return True
 
 
@@ -147,9 +150,9 @@ def load_config(path):
             if not isinstance(words, dict) or not all(
                     isinstance(k, str) and isinstance(v, list) and all(isinstance(n, str) for n in v)
                     for k, v in words.items()):
-                raise BuildError("%s: %r must map folders to the file names to take from them, for example "
-                                 "{\"parts/sticks/\": [\"stick_a.stl\"]}" % (path, ONLY))
-            only = {k.strip("/") + "/": set(n.lower() for n in v) for k, v in words.items()}
+                raise BuildError("%s: %r must map name patterns to the file names to take of them, for example "
+                                 "{\"stick_*\": [\"stick_a.stl\"]}" % (path, ONLY))
+            only = {k.lower(): set(n.lower() for n in v) for k, v in words.items()}
             continue
         if not isinstance(words, list) or not words or not all(isinstance(w, str) and WORD.match(w) for w in words):
             raise BuildError("%s: %r must be a list of words (letters, digits and _)" % (path, group))
@@ -175,12 +178,12 @@ def load_scenes(repo):
             files = [rel for rel in scan(os.path.join(root, name)) if "/" in rel]
             groups, only = load_config(config)
             scene = Scene(name, groups, files, only)
-            for folder, names in only.items():
-                have = set(rel.rsplit("/", 1)[-1].lower() for rel in files if rel.lower().startswith(folder.lower()))
-                lost = sorted(names - have)
+            have = set(rel.rsplit("/", 1)[-1].lower() for rel in files)
+            for pattern, names in only.items():
+                lost = sorted(n for n in names if n not in have or not fnmatch.fnmatchcase(n, pattern))
                 if lost:
-                    raise BuildError("%s: %r names files that are not in %s: %s"
-                                     % (config, ONLY, folder, ", ".join(lost)))
+                    raise BuildError("%s: %r lists files that are not there or do not match %s: %s"
+                                     % (config, ONLY, pattern, ", ".join(lost)))
             scenes.append(scene)
     if not scenes:
         raise BuildError("no %s/<scene>/%s: nothing to release" % (ROOT, CONFIG))
