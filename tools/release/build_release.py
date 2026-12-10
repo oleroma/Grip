@@ -15,7 +15,7 @@ a file in a subfolder of the scene folder goes into a zip when every choice
 word in its path is one of that zip's words. A file with no choice word goes
 into every zip. Only `default` tolerance files are taken (tolerance folders
 default/, tight/, loose/, cap_default/, press_loose/ ...). Files keep their
-folders in the zip. Files right in the scene folder are never packed.
+folders in the zip; .3mf projects go to its top folder. Files right in the scene folder are never packed.
 
 Usage:
     python build_release.py --check
@@ -293,8 +293,9 @@ def find_release(rels, release_id):
 
 def layout(release):
     """{file below the scene folder: its path in the zip}: the same path, so
-    the zip keeps the folders of orca_slicer/<scene>/."""
-    return {rel: rel for rel in release.files}
+    the zip keeps the folders of orca_slicer/<scene>/, except the OrcaSlicer
+    projects (.3mf), which go to the top folder of the zip."""
+    return {rel: rel.rsplit("/", 1)[-1] if rel.lower().endswith(".3mf") else rel for rel in release.files}
 
 
 def clashes(paths):

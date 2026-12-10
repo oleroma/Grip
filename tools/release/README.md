@@ -76,7 +76,8 @@ build/release/
   GripV-hollow-dpad_stick-cap_knob/
     PRINT_LIST.md
     LICENSE
-    3mf_builds/GripV_case_hollow_dpad_stick_cap_knob.3mf ...
+    GripV_case_hollow_dpad_stick_cap_knob.3mf
+    GripV_parts_dpad_stick_cap_knob.3mf
     case_hollow/case_bottom_hollow.stl ...
     parts/buttons/default/button_D.stl
     parts/buttons/default/cap_default/circle_D_CD.stl ...
@@ -86,7 +87,7 @@ build/release/
   SHA256SUMS.txt
 ```
 
-Files keep the folders they are in below the controller folder, tolerance folders included, so a zip has the same structure as `orca_slicer/GripV/`.
+Files keep the folders they are in below the controller folder, tolerance folders included, so a zip has the same structure as `orca_slicer/GripV/`. The OrcaSlicer projects (`.3mf`) are the exception: they go to the top folder of the zip.
 
 `PRINT_LIST.md` names the choices of the zip, lists its files by folder, and copies the first `## Print list` section of `orca_slicer/README.md` whose heading names the controller, with links that work outside the repository. It also has the guides, the license and the credits.
 

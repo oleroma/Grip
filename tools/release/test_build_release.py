@@ -82,8 +82,8 @@ class ReleaseTest(unittest.TestCase):
             "parts/dpad_stick/rocker.stl",
             "parts/cap_knob/cap_knob.stl",
             "parts/sticks/a/stick_a.stl",
-            "3mf_builds/GripV_case_hollow_dpad_stick_cap_knob.3mf",
-            "3mf_builds/GripV_parts_dpad_stick_cap_knob.3mf",
+            "GripV_case_hollow_dpad_stick_cap_knob.3mf",
+            "GripV_parts_dpad_stick_cap_knob.3mf",
         ]))
 
     def test_longer_word_wins(self):
@@ -129,7 +129,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn(top + "PRINT_LIST.md", names)
         self.assertIn(top + "case_standard/case_top_standard_dpad_buttons_cap_knob.stl", names)
         self.assertNotIn(top + "parts/dpad_stick/rocker.stl", names)
-        self.assertIn(top + "3mf_builds/GripV_parts_dpad_buttons_cap_knob.3mf", names)
+        self.assertIn(top + "GripV_parts_dpad_buttons_cap_knob.3mf", names)
 
     def test_build_refuses_pointers(self):
         path = os.path.join(self.repo, br.ROOT, "GripV", "parts", "dpad_stick", "rocker.stl")
