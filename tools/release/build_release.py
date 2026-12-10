@@ -5,11 +5,12 @@ A scene folder (orca_slicer/GripV/) is released when it holds a release.json
 that lists the choices its variants differ in, as groups of words:
 
     {"body": ["standard", "hollow"],
-     "dpad": ["dpad_buttons", "dpad_stick"],
+     "dpad": ["", "dpad_stick"],
      "cap":  ["cap_plate", "cap_knob"]}
 
 Every combination is one zip (2 x 2 x 2 = 8), named after the scene and its
-words: GripV-hollow-dpad_stick-cap_knob. The files are picked by name alone:
+words: GripV-hollow-dpad_stick-cap_knob. "" is the plain choice (see
+plain_files). The files are picked by name alone:
 a file in a subfolder of the scene folder goes into a zip when every choice
 word in its path is one of that zip's words. A file with no choice word goes
 into every zip. Only `default` tolerance files are taken (tolerance folders
@@ -123,7 +124,8 @@ class Scene:
         self.groups = groups
         self.only = only or {}
         self.files = [rel for rel in files if self.allowed(rel)]
-        self.words = [w for _, words in groups for w in words]
+        self.words = [w for _, words in groups for w in words if w]
+        self.plain = plain_files(self.files, groups, self.words)
 
     def allowed(self, rel):
         """False for a file whose name matches an "only" pattern but is not one
@@ -154,9 +156,13 @@ def load_config(path):
                                  "{\"stick_*\": [\"stick_a.stl\"]}" % (path, ONLY))
             only = {k.lower(): set(n.lower() for n in v) for k, v in words.items()}
             continue
-        if not isinstance(words, list) or not words or not all(isinstance(w, str) and WORD.match(w) for w in words):
-            raise BuildError("%s: %r must be a list of words (letters, digits and _)" % (path, group))
-        for w in words:
+        if not isinstance(words, list) or not words or not all(
+                isinstance(w, str) and (WORD.match(w) or w == "") for w in words):
+            raise BuildError("%s: %r must be a list of words (letters, digits and _), or \"\" for the plain "
+                             "choice" % (path, group))
+        if words.count("") > 1:
+            raise BuildError("%s: %r lists \"\" twice" % (path, group))
+        for w in filter(None, words):
             if w.lower() in seen:
                 raise BuildError("%s: the word %r is listed twice" % (path, w))
             seen.add(w.lower())
@@ -209,6 +215,47 @@ def words_in(path, words):
     return found
 
 
+def without_word(path, word):
+    """path with one occurrence of word taken out, with one separator next to
+    it: case_top_dpad_stick_cap_knob.stl -> case_top_cap_knob.stl. None when
+    word is not in path."""
+    low = path.lower()
+    m = re.search(r"(?<![a-z0-9])%s(?![a-z0-9])" % re.escape(word.lower()), low)
+    if not m:
+        return None
+    start, end = m.start(), m.end()
+    if end < len(path) and path[end] in "_-":
+        end += 1
+    elif start > 0 and path[start - 1] in "_-":
+        start -= 1
+    return path[:start] + path[end:]
+
+
+def plain_files(files, groups, words):
+    """{file: set of groups} for the files that are the plain choice ("") of a
+    group: a file with no word of the group whose name, with one of the
+    group's words added, is another file. case_top_hollow_cap_knob.stl is the
+    plain one of case_top_hollow_dpad_stick_cap_knob.stl; parts/rocker.stl
+    with no such sibling stays shared."""
+    by_lower = set(rel.lower() for rel in files)
+    out = {}
+    for group, choices in groups:
+        if "" not in choices:
+            continue
+        stripped = set()
+        for rel in files:
+            for word in filter(None, choices):
+                if word in words_in(rel, words):
+                    rest = without_word(rel, word)
+                    if rest:
+                        stripped.add(rest.lower())
+        for rel in files:
+            if rel.lower() in stripped and rel.lower() in by_lower and \
+                    not any(w in words_in(rel, words) for w in choices if w):
+                out.setdefault(rel, set()).add(group)
+    return out
+
+
 def is_default(rel):
     """Whether all tolerance folders of a path say default."""
     return all(m.group(2) == DEFAULT_LEVEL for m in (TOL_DIR.match(p) for p in rel.split("/")[:-1]) if m)
@@ -220,11 +267,13 @@ class Release:
     def __init__(self, scene, choice):
         self.scene = scene
         self.choice = choice  # [(group, word)]
-        self.id = "-".join([scene.folder] + [w for _, w in choice])
-        self.title = " ".join([scene.folder] + [w for _, w in choice])
+        self.id = "-".join([scene.folder] + [w for _, w in choice if w])
+        self.title = " ".join([scene.folder] + [w for _, w in choice if w])
         picked = set(w.lower() for _, w in choice)
+        plain = set(g for g, w in choice if w == "")
         self.files = [rel for rel in scene.files if is_default(rel)
-                      and all(w.lower() in picked for w in words_in(rel, scene.words))]
+                      and all(w.lower() in picked for w in words_in(rel, scene.words))
+                      and scene.plain.get(rel, set()) <= plain]
 
 
 def releases(scenes):
@@ -312,7 +361,7 @@ def file_lines(paths):
 
 def print_list(release, paths, section=None, source=None):
     out = ["# %s: print list" % release.title, ""]
-    out.append("This zip holds %s." % ", ".join("%s `%s`" % (g, w) for g, w in release.choice))
+    out.append("This zip holds %s." % ", ".join("%s `%s`" % (g, w) if w else "no %s" % g for g, w in release.choice))
     out.append("Every fit part is the `%s` tolerance one." % DEFAULT_LEVEL)
     if source:
         out.append("Built from %s." % source)
@@ -361,7 +410,7 @@ def check(repo):
             for dest, srcs in clashes(paths):
                 error("%s: %s land on the same path %s" % (release.id, " and ".join(srcs), dest))
             for group, word in release.choice:
-                if not any(word in words_in(rel, scene.words) for rel in release.files):
+                if word and not any(word in words_in(rel, scene.words) for rel in release.files):
                     warn("%s: no file names %s `%s`" % (release.id, group, word))
         for word in scene.words:
             if not any(word in words_in(rel, scene.words) for rel in scene.files):

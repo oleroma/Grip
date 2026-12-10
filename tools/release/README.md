@@ -7,7 +7,7 @@ A controller is released when its folder in `orca_slicer/` has a `release.json`.
 ```json
 {
   "body": ["standard", "hollow"],
-  "dpad": ["dpad_buttons", "dpad_stick"],
+  "dpad": ["", "dpad_stick"],
   "cap": ["cap_plate", "cap_knob"],
   "only": {
     "stick_*": ["stick_circle_convex_icosahedron_18_deg.stl"]
@@ -15,7 +15,7 @@ A controller is released when its folder in `orca_slicer/` has a `release.json`.
 }
 ```
 
-Every combination of one word per group is one zip: 2 × 2 × 2 = 8 for GripV, named `GripV-hollow-dpad_stick-cap_knob` and so on. The group names (`body`, `dpad`, `cap`) are only labels; add, rename or remove groups and words as the variants change.
+Every combination of one word per group is one zip: 2 × 2 × 2 = 8 for GripV, named `GripV-hollow-cap_knob`, `GripV-hollow-dpad_stick-cap_knob` and so on. `""` is the plain choice: the variant without a D-pad stick, which adds nothing to the name. The group names (`body`, `dpad`, `cap`) are only labels; add, rename or remove groups and words as the variants change.
 
 Nothing else is read: no presets, no OrcaSlicer projects, only the names of the files on disk.
 
@@ -25,7 +25,8 @@ The files are picked by their names. Every file in a subfolder of the controller
 
 1. **Choice words.** A file goes into a zip when every choice word in its path, folders included, is one of that zip's words. A file with no choice word goes into every zip. Words count as whole name pieces, split by `/ _ - .`, so `case_top_hollow_dpad_stick_cap_knob.stl` has `hollow`, `dpad_stick` and `cap_knob`, and `parts/dpad_stick/rocker.stl` has `dpad_stick`.
 2. **Default tolerance only.** In tolerance folders (`default/`, `tight/`, `loose/`, or a word and a tolerance like `cap_default/`, `press_loose/`) only the `default` ones are taken.
-3. **`only`.** Of the files whose name matches a pattern under `only` (`stick_*`), just the listed ones are taken, wherever they are. Use it where many versions of a part are exported and the zips should carry the chosen ones, like the sticks. It is needed because a file with no choice word goes into every zip, so the other versions have to be left out by name.
+3. **Plain choice (`""`).** A file with no word of a group that has `""` is still shared, unless the same name with one of the group's words added is another file. Then it is that file's plain version and goes only into the plain zips: `case_top_hollow_cap_knob.stl` is the plain version of `case_top_hollow_dpad_stick_cap_knob.stl`, and `GripV_parts_cap_knob.3mf` of `GripV_parts_dpad_stick_cap_knob.3mf`.
+4. **`only`.** Of the files whose name matches a pattern under `only` (`stick_*`), just the listed ones are taken, wherever they are. Use it where many versions of a part are exported and the zips should carry the chosen ones, like the sticks. It is needed because a file with no choice word goes into every zip, so the other versions have to be left out by name.
 
 So the one rule when exporting is: **put a choice word in the name of a file or folder that belongs to that choice only, and leave choice words out of everything all variants need.**
 
@@ -35,7 +36,7 @@ Examples for `GripV-hollow-dpad_stick-cap_knob`:
 | --- | --- | --- |
 | `case_hollow/case_middle_plate.stl` | hollow | yes |
 | `case_hollow/case_top_hollow_dpad_stick_cap_knob.stl` | hollow, dpad_stick, cap_knob | yes |
-| `case_hollow/case_top_hollow_dpad_buttons_cap_knob.stl` | hollow, dpad_buttons, cap_knob | no |
+| `case_hollow/case_top_hollow_cap_knob.stl` | hollow, cap_knob, plain version of a dpad_stick file | no |
 | `case_standard/case_bottom_standard.stl` | standard | no |
 | `parts/buttons/default/button_D.stl` | none | yes |
 | `parts/buttons/loose/button_L.stl` | none | no, not `default` |
@@ -95,7 +96,7 @@ Each zip has one top folder with the release name, and its files are stored in a
 
 - every release and how many files it has;
 - **errors:** a `release.json` that is not valid, a file listed under `only` that is not there or does not match its pattern, two files that would land on the same path in a zip, a space in a name, a missing `LICENSE`;
-- **warnings:** a choice word no file or folder has, a zip that has no file for one of its words, and a `default` file that is in no zip (because it has two words of one group);
+- **warnings:** a choice word (other than `""`) no file or folder has, a zip that has no file for one of its words, and a `default` file that is in no zip (because it has two words of one group);
 - how many of the packed files are still Git LFS pointers (run `git lfs pull` before building).
 
 ## Tests

@@ -90,6 +90,24 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(br.words_in("parts/dpad_stick/x.stl", ["dpad", "dpad_stick"]), ["dpad_stick"])
         self.assertEqual(br.words_in("a/capacitive_knob.stl", ["cap_knob"]), [])
 
+    def test_plain_choice(self):
+        scene = os.path.join(self.repo, br.ROOT, "GripV")
+        for rel in ("case_hollow/case_top_hollow_cap_knob.stl", "3mf_builds/GripV_parts_cap_knob.3mf"):
+            with open(os.path.join(scene, *rel.split("/")), "w") as f:
+                f.write("x")
+        with open(os.path.join(scene, br.CONFIG), "w") as f:
+            json.dump(dict(CONFIG, dpad=["", "dpad_stick"]), f)
+        rels = self.rels()
+        self.assertIn("GripV-hollow-cap_knob", rels)
+        plain = rels["GripV-hollow-cap_knob"].files
+        stick = rels["GripV-hollow-dpad_stick-cap_knob"].files
+        self.assertIn("case_hollow/case_top_hollow_cap_knob.stl", plain)
+        self.assertNotIn("case_hollow/case_top_hollow_cap_knob.stl", stick)
+        self.assertNotIn("3mf_builds/GripV_parts_cap_knob.3mf", stick)
+        self.assertNotIn("parts/dpad_stick/rocker.stl", plain)
+        self.assertIn("parts/buttons/default/button_D.stl", stick)
+        self.assertIn("parts/buttons/default/button_D.stl", plain)
+
     def test_check(self):
         code, text = br.check(self.repo)
         self.assertEqual(code, br.EXIT_OK, text)
