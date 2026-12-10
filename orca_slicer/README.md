@@ -1,6 +1,6 @@
 # Printed parts
 
-<!-- tools/release/build_release.py copies each "## Print list" section below into the PRINT_LIST.md of the zips whose shape (GripV hollow) or scene (GripV) its heading names, without the table rows of the other shapes and with the paths of the zip. Keep the paths in backticks. -->
+<!-- tools/release/build_release.py copies the "## Print list" section below whose heading names the controller (GripV) into the PRINT_LIST.md of each of its zips. -->
 
 This folder holds every printable part of Grip, exported from `blender/Grip.blend` as `.stl` files, plus a few OrcaSlicer projects (`.3mf`). This page tells you which files to print for each shape, how many of each, and which tolerance folder to start with.
 
@@ -173,4 +173,4 @@ To see the file problems at a glance, run `python tools/release/build_release.py
 
 ## Release zips
 
-For a release, each shape is packed into its own zip with the files the `combi_export` presets export for it, its OrcaSlicer projects, a `PRINT_LIST.md` with its print list from this page, and the license. A file no preset exports is in no zip. A zip holds the `default` tolerance only, so its paths leave out the tolerance folders: `parts/buttons/default/cap_default/` here is `parts/buttons/cap/` in the zip, and `parts/bumpers/press_default/` is `parts/bumpers/`. For another tolerance, take the part from this folder. See [tools/release](../tools/release/README.md) for how they are built.
+For a release, each variant is packed into its own zip. A controller folder with a `release.json` (`GripV/release.json`) lists the choice words its variants differ in (body, D-pad, capacitive part), and every combination is one zip. The files are picked by name: a file goes into a zip when every choice word in its path is one of that zip's, a file with no choice word goes into every zip, and only `default` tolerance files are taken. Files keep their folders from here. See [tools/release](../tools/release/README.md).
