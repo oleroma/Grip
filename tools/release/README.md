@@ -59,7 +59,7 @@ python tools/release/build_release.py --print-list GripV-hollow-dpad_stick-cap_k
 | `--list` | List the releases and how many files each has. |
 | `--release ID` | Build only this release. Can be repeated. |
 | `--tag TEXT` | Add a tag to the folder and zip names, for example `GripV-hollow-dpad_stick-cap_knob-v0.1.zip`. |
-| `--out DIR` | Write somewhere else than `dist/`. |
+| `--out DIR` | Write somewhere else than `build/release/`. |
 | `--no-zip` | Build the folders only. |
 | `--print-list ID` | Print one release's `PRINT_LIST.md` and stop. |
 | `--repo DIR` | Use another repository folder. |
@@ -70,7 +70,7 @@ The exit code is 0 when all is well and 1 on an error.
 A build looks like this:
 
 ```
-dist/
+build/release/
   .gitignore                          ignores the whole folder
   GripV-hollow-dpad_stick-cap_knob/
     PRINT_LIST.md

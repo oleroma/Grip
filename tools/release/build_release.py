@@ -509,7 +509,7 @@ def main(argv=None):
     p.add_argument("--list", action="store_true", help="list the releases and their file counts, and exit")
     p.add_argument("--print-list", metavar="ID", help="print the PRINT_LIST.md of one release and exit")
     p.add_argument("--release", action="append", metavar="ID", help="only this release (repeatable)")
-    p.add_argument("--out", metavar="DIR", help="output folder (default: dist/ in the repository)")
+    p.add_argument("--out", metavar="DIR", help="output folder (default: build/release/ in the repository)")
     p.add_argument("--tag", metavar="TEXT", help="added to folder and zip names, for example v0.1")
     p.add_argument("--no-zip", action="store_true", help="build the folders only")
     p.add_argument("--repo", metavar="DIR", default=DEFAULT_REPO, help="repository root (default: %(default)s)")
@@ -532,7 +532,7 @@ def main(argv=None):
             sys.stdout.write(print_list(release, layout(release), print_section(repo, release.scene)))
             return EXIT_OK
         chosen = [find_release(rels, r) for r in args.release] if args.release else rels
-        out_dir = os.path.abspath(args.out) if args.out else os.path.join(repo, "dist")
+        out_dir = os.path.abspath(args.out) if args.out else os.path.join(repo, "build", "release")
         return build(repo, chosen, out_dir, args.tag, not args.no_zip, args.allow_pointers)
     except BuildError as e:
         print("ERROR  %s" % e, file=sys.stderr)

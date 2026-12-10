@@ -101,7 +101,7 @@ class ReleaseTest(unittest.TestCase):
             br.load_scenes(self.repo)
 
     def test_build(self):
-        out = os.path.join(self.repo, "dist")
+        out = os.path.join(self.repo, "build", "release")
         with redirect_stdout(io.StringIO()):
             code = br.main(["--repo", self.repo, "--release", "GripV-standard-dpad_buttons-cap_knob"])
         self.assertEqual(code, br.EXIT_OK)
