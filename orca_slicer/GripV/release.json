@@ -1,0 +1,8 @@
+{
+  "body": ["standard", "hollow"],
+  "dpad": ["", "dpad_stick"],
+  "cap": ["cap_plate", "cap_knob"],
+  "only": {
+    "stick_*": ["stick_circle_convex_icosahedron_18_deg.stl"]
+  }
+}
