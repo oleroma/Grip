@@ -153,5 +153,45 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(code, br.EXIT_ERROR)
 
 
+    def test_next_version(self):
+        tags = {"gripv-v0.1.0", "gripv-v0.1.2", "gripx-v1.0.0", "v9.9.9"}
+        self.assertEqual(br.next_version("GripV", "patch", tags), (0, 1, 3))
+        self.assertEqual(br.next_version("GripV", "minor", tags), (0, 2, 0))
+        self.assertEqual(br.next_version("GripV", "major", tags), (1, 0, 0))
+        self.assertEqual(br.next_version("GripD", "minor", tags), (0, 1, 0))
+        self.assertEqual(br.next_version("GripV", "0.5.1", tags), (0, 5, 1))
+        self.assertTrue(br.is_version("minor") and br.is_version("v1.2.3") and not br.is_version("GripV"))
+
+    def test_publish(self):
+        out = os.path.join(self.repo, "build", "release")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(br.main(["--repo", self.repo, "--out", out, "GripV", "0.2.0"]), br.EXIT_OK)
+        self.assertIn("GripV-hollow-dpad_stick-cap_knob-v0.2.0.zip", os.listdir(out))
+        calls = []
+
+        def run(cmd, **kw):
+            calls.append(cmd)
+            class R:
+                stdout = {"ls-remote": "abc\trefs/tags/gripv-v0.1.0\n", "rev-parse": "abc123\n",
+                          "branch": "  origin/main\n"}.get(cmd[3] if cmd[0] == "git" else "", "")
+            return R()
+        scenes = br.load_scenes(self.repo)
+        rels = br.releases(scenes)
+        with redirect_stdout(io.StringIO()):
+            br.publish(self.repo, scenes, rels, {"GripV": (0, 2, 0)}, out, run=run)
+        gh = calls[-1]
+        self.assertEqual(gh[:4], ["gh", "release", "create", "gripv-v0.2.0"])
+        self.assertIn("--prerelease", gh)  # the default
+        self.assertEqual(sum(1 for a in gh if a.endswith(".zip")), 4)
+        self.assertTrue(gh[-1].endswith("gripv-v0.2.0-SHA256SUMS.txt"))
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(br.main(["--repo", self.repo, "--out", out, "GripV", "0.2.1"]), br.EXIT_OK)
+            br.publish(self.repo, scenes, rels, {"GripV": (0, 2, 1)}, out, pre=False, run=run)
+        self.assertNotIn("--prerelease", calls[-1])  # --regular
+        with self.assertRaises(br.BuildError):  # already published
+            br.publish(self.repo, scenes, rels, {"GripV": (0, 1, 0)}, out, run=run)
+        with self.assertRaises(br.BuildError):  # not built
+            br.publish(self.repo, scenes, rels, {"GripV": (0, 3, 0)}, out, run=run)
+
 if __name__ == "__main__":
     unittest.main()

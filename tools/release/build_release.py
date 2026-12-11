@@ -23,9 +23,17 @@ and goes to the top folder of the zip.
 
 Usage:
     python build_release.py --check
+    python build_release.py [SCENE ...] [VERSION]       (default: all scenes, patch)
+    python build_release.py --publish [--regular] SCENE ... [VERSION]
     python build_release.py [--release ID ...] [--tag TEXT] [--out DIR] [--no-zip]
     python build_release.py --list
     python build_release.py --print-list ID
+
+VERSION is a number (0.2.0) or a step from the scene's last published version:
+patch, minor or major (the last version comes from the git tags <scene>-v1.2.3 on
+GitHub; the first is 0.1.0). Building with a version puts v0.2.0 in the zip
+names. --publish uploads those already built zips as a GitHub release
+<scene>-v0.2.0 (one per scene) with the gh tool, as a pre-release unless --regular.
 
 --check works on Git LFS pointer files too. Building needs the real files.
 Only the Python standard library is needed (Python 3.8+). See README.md.
@@ -583,9 +591,125 @@ def build(repo, chosen, out_dir, tag=None, make_zip=True, allow_pointers=False, 
 # Command line
 
 
+# --------------------------------------------------------------------------
+# Versions and publishing
+
+STEPS = ("patch", "minor", "major")
+VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
+FIRST_VERSION = (0, 1, 0)
+
+
+def is_version(text):
+    return text.lower() in STEPS or bool(VERSION.match(text))
+
+
+def tag_name(scene, version):
+    return "%s-v%d.%d.%d" % ((scene.lower(),) + tuple(version))
+
+
+def remote_tags(repo, run=subprocess.run):
+    """The tag names on GitHub (origin). Raises BuildError."""
+    try:
+        out = run(["git", "-C", repo, "ls-remote", "--tags", "origin"],
+                  capture_output=True, text=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError) as e:
+        raise BuildError("cannot read the tags on GitHub (git ls-remote): %s" % e)
+    return set(line.split("refs/tags/", 1)[1].replace("^{}", "")
+               for line in out.splitlines() if "refs/tags/" in line)
+
+
+def next_version(scene, spec, tags):
+    """(major, minor, patch) for a scene: spec is a number or a step from the
+    highest <scene>-vX.Y.Z tag; the first version is 0.1.0."""
+    m = VERSION.match(spec)
+    if m:
+        return tuple(int(x) for x in m.groups())
+    prefix = scene.lower() + "-"
+    done = [tuple(int(x) for x in VERSION.match(t[len(prefix):]).groups())
+            for t in tags if t.lower().startswith(prefix) and VERSION.match(t[len(prefix):])]
+    if not done:
+        return FIRST_VERSION
+    major, minor, patch = max(done)
+    step = spec.lower()
+    if step == "major":
+        return (major + 1, 0, 0)
+    if step == "minor":
+        return (major, minor + 1, 0)
+    return (major, minor, patch + 1)
+
+
+def release_notes(scene, version, mine, zips):
+    """The text of a GitHub release."""
+    lines = ["Printable parts of %s, version %d.%d.%d." % ((scene.folder,) + tuple(version)), "",
+             "Pick the zip of the variant you want. Each holds the STL files with the `default` tolerances, "
+             "the OrcaSlicer projects and a PRINT_LIST.md with what to print and how.", "",
+             "| Zip | %s |" % " | ".join(g for g, _ in scene.groups),
+             "|---|%s" % "---|" * len(scene.groups)]
+    for release, name in zip(mine, zips):
+        lines.append("| `%s` | %s |" % (name, " | ".join(w or "plain" for _, w in release.choice)))
+    lines += ["", "SHA256 checksums are in the attached .txt file.", "",
+              "Print guide: %s/blob/%s/%s" % (REPO_URL, BRANCH, PRINT_LISTS),
+              "License: %s (personal use; commercial use needs a separate licence). Credits: %s." % (LICENSE_NAME, CREDITS),
+              "", NOTICE]
+    return "\n".join(lines) + "\n"
+
+
+def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run, log=print):
+    """Upload the built zips of each scene as a GitHub release. Returns the exit code."""
+    tags = remote_tags(repo, run)
+    plans = []
+    for scene in scenes:
+        version = versions[scene.folder]
+        tag = tag_name(scene.folder, version)
+        if tag in tags:
+            raise BuildError("%s is already published; pick another version" % tag)
+        mine = [r for r in rels if r.scene is scene]
+        names = ["%s-v%d.%d.%d.zip" % ((r.id,) + tuple(version)) for r in mine]
+        missing = [n for n in names if not os.path.isfile(os.path.join(out_dir, n))]
+        if missing:
+            raise BuildError("%s: not built yet (%s); build first: build_release.py %s %d.%d.%d"
+                             % (tag, ", ".join(missing[:2]) + (", ..." if len(missing) > 2 else ""),
+                                scene.folder, *version))
+        plans.append((scene, version, tag, mine, names))
+    try:
+        head = run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+        on_github = run(["git", "-C", repo, "branch", "-r", "--contains", head],
+                        capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as e:
+        raise BuildError("cannot read the current commit: %s" % e)
+    if not on_github:
+        raise BuildError("the current commit is not on GitHub yet; upload it first")
+    for scene, version, tag, mine, names in plans:
+        sums = os.path.join(out_dir, "%s-SHA256SUMS.txt" % tag)
+        with open(sums, "w", encoding="utf-8", newline="\n") as f:
+            for n in names:
+                f.write("%s  %s\n" % (sha256_file(os.path.join(out_dir, n)), n))
+        notes = os.path.join(out_dir, "%s-notes.md" % tag)
+        with open(notes, "w", encoding="utf-8", newline="\n") as f:
+            f.write(release_notes(scene, version, mine, names))
+        cmd = ["gh", "release", "create", tag, "--repo", REPO_URL, "--target", head,
+               "--title", "%s v%d.%d.%d" % ((scene.folder,) + tuple(version)), "--notes-file", notes]
+        if pre:
+            cmd.append("--prerelease")
+        cmd += [os.path.join(out_dir, n) for n in names] + [sums]
+        try:
+            run(cmd, check=True)
+        except OSError:
+            raise BuildError("the gh tool is not installed; get it from https://cli.github.com and run gh auth login")
+        except subprocess.CalledProcessError as e:
+            raise BuildError("%s: gh release create failed (%s)" % (tag, e))
+        log("Published %s%s: %s/releases/tag/%s" % (tag, " (pre-release)" if pre else "", REPO_URL, tag))
+    return EXIT_OK
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Build the release zips of the printed parts, or check them.",
                                 epilog="See README.md next to this script.")
+    p.add_argument("what", nargs="*", metavar="SCENE [VERSION]",
+                   help="scenes to build or publish (default: all), then a version: 0.2.0, patch, minor or major")
+    p.add_argument("--publish", action="store_true", help="upload the built zips of the scenes as GitHub releases")
+    p.add_argument("--regular", action="store_true",
+                   help="with --publish: a regular release instead of a pre-release (the default)")
     p.add_argument("--check", action="store_true", help="check the releases only; works on Git LFS pointer files")
     p.add_argument("--list", action="store_true", help="list the releases and their file counts, and exit")
     p.add_argument("--print-list", metavar="ID", help="print the PRINT_LIST.md of one release and exit")
@@ -603,7 +727,21 @@ def main(argv=None):
             code, text = check(repo)
             print(text)
             return code
-        rels = releases(load_scenes(repo))
+        scenes = load_scenes(repo)
+        what = list(args.what)
+        spec = what.pop() if what and is_version(what[-1]) else None
+        if what:
+            by_name = {s.folder.lower(): s for s in scenes}
+            unknown = [w for w in what if w.lower() not in by_name]
+            if unknown:
+                raise BuildError("no scene %s; there are: %s" % (", ".join(unknown), ", ".join(by_name)))
+            scenes = [by_name[w.lower()] for w in what]
+        rels = releases(scenes)
+        out_dir = os.path.abspath(args.out) if args.out else os.path.join(repo, "build", "release")
+        if args.publish:
+            tags = remote_tags(repo)
+            versions = {s.folder: next_version(s.folder, spec or "patch", tags) for s in scenes}
+            return publish(repo, scenes, rels, versions, out_dir, pre=not args.regular)
         if args.list:
             for release in rels:
                 print("%-44s %s" % (release.id, plural(len(release.files), "file")))
@@ -613,7 +751,24 @@ def main(argv=None):
             sys.stdout.write(print_list(release, layout(release), print_section(repo, release.scene)))
             return EXIT_OK
         chosen = [find_release(rels, r) for r in args.release] if args.release else rels
-        out_dir = os.path.abspath(args.out) if args.out else os.path.join(repo, "build", "release")
+        if spec and args.tag:
+            raise BuildError("give either a version or --tag")
+        if not spec and not args.tag:
+            spec = "patch"  # the next version of each scene, as --publish takes it
+        if spec:
+            try:
+                tags = remote_tags(repo) if spec.lower() in STEPS else set()
+            except BuildError as e:
+                print("warning  %s; building without a version" % e, file=sys.stderr)
+                return build(repo, chosen, out_dir, None, not args.no_zip, args.allow_pointers)
+            code = EXIT_OK
+            for scene in scenes:
+                version = next_version(scene.folder, spec, tags)
+                print("%s: version %d.%d.%d" % ((scene.folder,) + version))
+                mine = [r for r in chosen if r.scene is scene]
+                code = max(code, build(repo, mine, out_dir, "v%d.%d.%d" % version, not args.no_zip,
+                                       args.allow_pointers))
+            return code
         return build(repo, chosen, out_dir, args.tag, not args.no_zip, args.allow_pointers)
     except BuildError as e:
         print("ERROR  %s" % e, file=sys.stderr)
