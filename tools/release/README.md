@@ -62,7 +62,7 @@ python tools/release/build_release.py --print-list GripV-hollow-dpad_stick-cap_k
 | `--list` | List the releases and how many files each has. |
 | `--release ID` | Build only this release. Can be repeated. |
 | `--tag TEXT` | Add a tag to the folder and zip names, for example `GripV-hollow-dpad_stick-cap_knob-v0.1.zip`. |
-| `--out DIR` | Write somewhere else than `build/release/`. |
+| `--out DIR` | Write somewhere else than `build/release/` (each controller still gets its own folder in it). |
 | `--no-zip` | Build the folders only. |
 | `--print-list ID` | Print one release's `PRINT_LIST.md` and stop. |
 | `--repo DIR` | Use another repository folder. |
@@ -86,7 +86,7 @@ python tools/release/build_release.py --publish --regular GripV GripX patch  bot
 
 - The version is a number (`0.2.0`) or a step from the controller's last published version: `patch` (0.1.0 to 0.1.1), `minor` (0.1.1 to 0.2.0) or `major` (0.2.0 to 1.0.0). The last version is read from the tags on GitHub, so there is nothing to keep up to date. A controller's first version is 0.1.0. Without a version it is `patch`, and without names it is every controller, for building and publishing alike. If the tags on GitHub can't be read, a build goes on without a version (`--tag TEXT` also builds without one).
 - Building with a version puts it in the zip names: `GripV-hollow-cap_knob-v0.2.0.zip`.
-- `--publish` builds nothing: it uploads the zips already in `build/release/` for that version, with a `gripv-v0.2.0-SHA256SUMS.txt` and a description listing each zip's choices. It stops if any zip is missing, if the tag is already published, or if the current commit is not on GitHub yet.
+- `--publish` builds nothing: it uploads the zips already in `build/release/GripV/` (and so on) for that version, with a `gripv-v0.2.0-SHA256SUMS.txt` and a description listing each zip's choices. It stops if any zip is missing, if the tag is already published, or if the current commit is not on GitHub yet.
 - Releases are published as pre-releases: they get a label and never show as "Latest". `--regular` publishes a regular release instead. The tick can be changed later on GitHub.
 - Publishing needs the [gh](https://cli.github.com) tool, signed in once with `gh auth login`.
 
@@ -94,19 +94,21 @@ A build looks like this:
 
 ```
 build/release/
-  .gitignore                          ignores the whole folder
-  GripV-hollow-dpad_stick-cap_knob/
-    PRINT_LIST.md
-    LICENSE
-    GripV_case_hollow_dpad_stick_cap_knob.3mf
-    GripV_parts_dpad_stick_cap_knob.3mf
-    case_hollow/case_bottom_hollow.stl ...
-    parts/buttons/default/button_D.stl
-    parts/buttons/default/cap_default/circle_D_CD.stl ...
-    parts/bumpers/press_default/L1_PD.stl ...
-  GripV-hollow-dpad_stick-cap_knob.zip
-  ...
-  SHA256SUMS.txt
+  GripV/                                one folder per controller, released on its own
+    GripV-hollow-dpad_stick-cap_knob-v0.1.0/
+      PRINT_LIST.md
+      LICENSE
+      GripV_case_hollow_dpad_stick_cap_knob.3mf
+      GripV_parts_dpad_stick_cap_knob.3mf
+      case_hollow/case_bottom_hollow.stl ...
+      parts/buttons/default/button_D.stl
+      parts/buttons/default/cap_default/circle_D_CD.stl ...
+      parts/bumpers/press_default/L1_PD.stl ...
+    GripV-hollow-dpad_stick-cap_knob-v0.1.0.zip
+    ...
+    SHA256SUMS.txt
+  GripX/
+    ...
 ```
 
 Files keep the folders they are in below the controller folder, tolerance folders included, so a zip has the same structure as `orca_slicer/GripV/`. The OrcaSlicer projects (`.3mf`) are the exception: they go to the top folder of the zip.

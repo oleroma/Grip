@@ -132,7 +132,7 @@ class ReleaseTest(unittest.TestCase):
             br.load_scenes(self.repo)
 
     def test_build(self):
-        out = os.path.join(self.repo, "build", "release")
+        out = os.path.join(self.repo, "build", "release", "GripV")
         with redirect_stdout(io.StringIO()):
             code = br.main(["--repo", self.repo, "--release", "GripV-standard-dpad_buttons-cap_knob"])
         self.assertEqual(code, br.EXIT_OK)
@@ -166,7 +166,7 @@ class ReleaseTest(unittest.TestCase):
         out = os.path.join(self.repo, "build", "release")
         with redirect_stdout(io.StringIO()):
             self.assertEqual(br.main(["--repo", self.repo, "--out", out, "GripV", "0.2.0"]), br.EXIT_OK)
-        self.assertIn("GripV-hollow-dpad_stick-cap_knob-v0.2.0.zip", os.listdir(out))
+        self.assertIn("GripV-hollow-dpad_stick-cap_knob-v0.2.0.zip", os.listdir(os.path.join(out, "GripV")))
         calls = []
 
         def run(cmd, **kw):
