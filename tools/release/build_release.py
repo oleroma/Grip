@@ -15,7 +15,11 @@ a file in a subfolder of the scene folder goes into a zip when every choice
 word in its path is one of that zip's words. A file with no choice word goes
 into every zip. Only `default` tolerance files are taken (tolerance folders
 default/, tight/, loose/, cap_default/, press_loose/ ...). Files keep their
-folders in the zip; .3mf projects go to its top folder. Files right in the scene folder are never packed.
+folders in the zip. Files right in the scene folder are never packed.
+The OrcaSlicer projects are not taken from the scene folder but from
+build/3mf_builds/ (gitignored): every .3mf there whose name starts with the
+scene name and _ (GripV_parts_cap_knob.3mf) is picked by the same name rules
+and goes to the top folder of the zip.
 
 Usage:
     python build_release.py --check
@@ -43,6 +47,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_REPO = os.path.dirname(os.path.dirname(HERE))
 
 ROOT = "orca_slicer"            # the scene folders are in here
+PROJECTS = "build/3mf_builds"   # the OrcaSlicer projects (.3mf), named <scene>_..., in any subfolder
 CONFIG = "release.json"         # in a scene folder: its choices
 ONLY = "only"                   # release.json key: {name pattern: [the only file names taken of those]}
 PRINT_LISTS = ROOT + "/README.md"  # holds a "## Print list: ..." section per scene
@@ -119,13 +124,18 @@ class Scene:
     (GripV), groups the choices [(group, [words])], files every file in its
     subfolders."""
 
-    def __init__(self, folder, groups, files, only=None):
+    def __init__(self, folder, groups, files, only=None, sources=None):
         self.folder = folder
+        self.sources = sources or {}  # rel -> full path, for files not in the scene folder
         self.groups = groups
         self.only = only or {}
         self.files = [rel for rel in files if self.allowed(rel)]
         self.words = [w for _, words in groups for w in words if w]
         self.plain = plain_files(self.files, groups, self.words)
+
+    def path(self, repo, rel):
+        """The full path of a file of this scene."""
+        return self.sources.get(rel) or native(os.path.join(repo, ROOT, self.folder), rel)
 
     def allowed(self, rel):
         """False for a file whose name matches an "only" pattern but is not one
@@ -181,9 +191,11 @@ def load_scenes(repo):
     for name in sorted(os.listdir(root)):
         config = os.path.join(root, name, CONFIG)
         if os.path.isfile(config):
-            files = [rel for rel in scan(os.path.join(root, name)) if "/" in rel]
+            files = [rel for rel in scan(os.path.join(root, name)) if "/" in rel and not is_project(rel)]
+            sources = projects(repo, name)
+            files += sorted(sources)
             groups, only = load_config(config)
-            scene = Scene(name, groups, files, only)
+            scene = Scene(name, groups, files, only, sources)
             have = set(rel.rsplit("/", 1)[-1].lower() for rel in files)
             for pattern, names in only.items():
                 lost = sorted(n for n in names if n not in have or not fnmatch.fnmatchcase(n, pattern))
@@ -194,6 +206,26 @@ def load_scenes(repo):
     if not scenes:
         raise BuildError("no %s/<scene>/%s: nothing to release" % (ROOT, CONFIG))
     return scenes
+
+
+def is_project(rel):
+    return rel.lower().endswith(".3mf")
+
+
+def projects(repo, scene):
+    """{rel: full path} of the scene's OrcaSlicer projects in PROJECTS: every .3mf
+    whose name starts with '<scene>_'. rel is '3mf_builds/<name>'."""
+    folder = os.path.join(repo, *PROJECTS.split("/"))
+    out = {}
+    if os.path.isdir(folder):
+        for rel in scan(folder):
+            name = rel.rsplit("/", 1)[-1]
+            if is_project(name) and name.lower().startswith(scene.lower() + "_"):
+                key = "3mf_builds/" + name
+                if key in out:
+                    raise BuildError("%s/%s and %s are both named %s" % (PROJECTS, rel, out[key], name))
+                out[key] = native(folder, rel)
+    return out
 
 
 def words_in(path, words):
@@ -295,7 +327,7 @@ def layout(release):
     """{file below the scene folder: its path in the zip}: the same path, so
     the zip keeps the folders of orca_slicer/<scene>/, except the OrcaSlicer
     projects (.3mf), which go to the top folder of the zip."""
-    return {rel: rel.rsplit("/", 1)[-1] if rel.lower().endswith(".3mf") else rel for rel in release.files}
+    return {rel: rel.rsplit("/", 1)[-1] if is_project(rel) else rel for rel in release.files}
 
 
 def clashes(paths):
@@ -424,7 +456,7 @@ def check(repo):
         for rel in scene.files:
             if " " in rel:
                 error("%s/%s: space in name" % (scene.folder, rel))
-        pointers = sum(1 for rel in packed if is_pointer(native(os.path.join(repo, ROOT, scene.folder), rel)))
+        pointers = sum(1 for rel in packed if is_pointer(scene.path(repo, rel)))
         if pointers:
             lines.append("  %d of %d packed files are Git LFS pointers; run git lfs pull before building."
                          % (pointers, len(packed)))
@@ -496,20 +528,19 @@ def build(repo, chosen, out_dir, tag=None, make_zip=True, allow_pointers=False, 
     """Build a folder (and zip) per release. Returns the exit code."""
     plans, problems = [], []
     for release in chosen:
-        src_root = os.path.join(repo, ROOT, release.scene.folder)
         paths = layout(release)
         if not paths:
             problems.append("%s: no files" % release.id)
         for dest, srcs in clashes(paths):
             problems.append("%s: %s land on the same path %s" % (release.id, " and ".join(srcs), dest))
         if not allow_pointers:
-            pointers = [rel for rel in paths if is_pointer(native(src_root, rel))]
+            pointers = [rel for rel in paths if is_pointer(release.scene.path(repo, rel))]
             if pointers:
                 problems.append("%s: %s Git LFS pointers, not models (run git lfs pull): %s%s" % (
                     release.id, plural(len(pointers), "file is" if len(pointers) == 1 else "file") +
                     ("" if len(pointers) == 1 else " are"), ", ".join(pointers[:3]),
                     ", ..." if len(pointers) > 3 else ""))
-        plans.append((release, src_root, paths))
+        plans.append((release, paths))
     license_path = os.path.join(repo, LICENSE)
     if not os.path.isfile(license_path):
         problems.append("missing %s" % LICENSE)
@@ -525,14 +556,14 @@ def build(repo, chosen, out_dir, tag=None, make_zip=True, allow_pointers=False, 
             with open(os.path.join(out_dir, ".gitignore"), "w", encoding="utf-8") as f:
                 f.write("# Release builds, made by tools/release/build_release.py\n*\n")
     source = source_label(repo)
-    for release, src_root, paths in plans:
+    for release, paths in plans:
         name = "-".join(p for p in (release.id, tag) if p)
         dest = os.path.join(out_dir, name)
         prepare_folder(dest)
         for rel, to in paths.items():
             target = native(dest, to)
             os.makedirs(os.path.dirname(target), exist_ok=True)
-            shutil.copyfile(native(src_root, rel), target)
+            shutil.copyfile(release.scene.path(repo, rel), target)
         with open(os.path.join(dest, MARKER), "w", encoding="utf-8", newline="\n") as f:
             f.write(print_list(release, paths, print_section(repo, release.scene), source))
         shutil.copyfile(license_path, os.path.join(dest, "LICENSE"))
