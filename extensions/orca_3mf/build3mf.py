@@ -4,7 +4,8 @@ gap, around the placed ones.
 
 Everything comes from the tab: the meshes from the STLs, seams from seam lines, and the printer, process and
 filament settings, each plate's and each part's Orca settings as Import saved them. The old 3MF is never read, so
-Orca's painting, modifiers and layer height edits are not carried over. A project that was never imported takes
+Orca's painting and layer height edits are not carried over. Modifiers (and negative parts, support enforcers
+and blockers) are STLs of their own, kept with their part (ModifierSpec) and placed where they stand next to it. A project that was never imported takes
 its settings from a template project: Orca opens a project without settings as bare geometry, without its plates,
 so one is needed.
 
@@ -79,8 +80,9 @@ class PartSpec:
     Build nests around the placed ones. Build fills spots_out with where every copy went."""
 
     def __init__(self, name, stl, up=(0.0, 0.0, 1.0), angle=0.0, copies=1, seam=None, mirror=False, source=None,
-                 spots=None, object_meta=(), part_meta=()):
+                 spots=None, object_meta=(), part_meta=(), modifiers=()):
         self.name = name or os.path.basename(stl)
+        self.modifiers = list(modifiers)  # ModifierSpec
         self.stl = stl
         self.source = source or stl
         self.up = tuple(up)
@@ -92,6 +94,22 @@ class PartSpec:
         self.object_meta = [(k, v) for k, v in object_meta if k != "name"]
         self.part_meta = [(k, v) for k, v in part_meta if k not in PART_KEYS]
         self.spots_out = []
+
+
+MODIFIER_SUBTYPES = ("modifier_part", "negative_part", "support_enforcer", "support_blocker")
+
+
+class ModifierSpec:
+    """An STL put inside a part's object: subtype is Orca's (modifier_part, negative_part, support_enforcer,
+    support_blocker), meta its own Orca settings. It stands where it is relative to the part's STL (both exported in
+    the same space)."""
+
+    def __init__(self, name, stl, subtype="modifier_part", source=None, meta=()):
+        self.name = name or os.path.basename(stl)
+        self.stl = stl
+        self.subtype = subtype if subtype in MODIFIER_SUBTYPES else "modifier_part"
+        self.source = source or stl
+        self.meta = [(k, v) for k, v in meta if k not in PART_KEYS]
 
 
 class PlateSpec:
@@ -383,6 +401,8 @@ class _Object:
         self.notes = []
         self.id = None  # the object's <object id> in the root model
         self.sub_id = None  # the main volume's sub-model <object id>
+        self.modifiers = []  # (ModifierSpec, mesh centred like the main one, offset from the main mesh)
+        self.modifier_ids = []  # their sub-model <object id>s
 
 
 def _load(spec, stl_cache):
@@ -409,6 +429,12 @@ def _prepare(obj, stl_cache):
     if spec.mirror:
         obj.rotation = layout.matmul(obj.rotation, MIRROR)
     obj.lo, obj.hi = layout.footprint(obj.mesh.verts, obj.rotation)
+    obj.modifiers = []
+    for modifier in spec.modifiers:
+        mesh, _ = _load(modifier, stl_cache)
+        c = mesh.center()
+        obj.modifiers.append((modifier, mesh.translated(tuple(-v for v in c)),
+                              tuple(a - b for a, b in zip(c, center))))
 
 
 def plan(spec, base, stl_cache=None):
@@ -476,6 +502,10 @@ def _transform_text(transform):
     return " ".join("%.9g" % (0.0 if abs(v) < 1e-12 else v) for v in values)
 
 
+def _offset_text(offset):
+    return " ".join("%.9g" % (0.0 if abs(v) < 1e-12 else v) for v in offset)
+
+
 def _file_name(name, number):
     safe = re.sub(r"[^\w.\-]+", "_", name).strip("_") or "part"
     return "3D/Objects/%s_%d.model" % (safe, number)
@@ -504,18 +534,26 @@ def write(spec, base, objects, out_path):
     for n, obj in enumerate(objects, 1):
         obj.sub_id = next_id
         next_id += 1
+        obj.modifier_ids = []
+        for _ in obj.modifiers:
+            obj.modifier_ids.append(next_id)
+            next_id += 1
         obj.id = next_id
         next_id += 1
         main_path = _file_name(obj.spec.name, n)
         sub_paths.append(main_path)
-        sub = [_model_head(), ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n <resources>\n',
-               '  <object id="%d" p:UUID="%08x-81cb-4c03-9d28-80fed5dfa1dc" type="model">\n' % (obj.sub_id, obj.sub_id),
-               "   ", reload3mf.mesh_xml(obj.mesh, "   ", obj.extras), "\n  </object>\n </resources>\n"
-               " <build/>\n</model>\n"]
+        volumes = [(obj.sub_id, obj.mesh, obj.extras, (0.0, 0.0, 0.0))] + \
+            [(i, mesh, {}, offset) for i, (_m, mesh, offset) in zip(obj.modifier_ids, obj.modifiers)]
+        sub = [_model_head(), ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n <resources>\n']
+        for vid, mesh, extras, _offset in volumes:
+            sub += ['  <object id="%d" p:UUID="%08x-81cb-4c03-9d28-80fed5dfa1dc" type="model">\n' % (vid, vid),
+                    "   ", reload3mf.mesh_xml(mesh, "   ", extras), "\n  </object>\n"]
+        sub.append(" </resources>\n <build/>\n</model>\n")
         files[main_path] = "".join(sub)
-        comps = ('    <component p:path="/%s" objectid="%d" '
-                 'p:UUID="%08x-b206-40ff-9872-83e8017abed1" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>\n'
-                 % (escape(main_path), obj.sub_id, obj.sub_id))
+        comps = "".join('    <component p:path="/%s" objectid="%d" p:UUID="%08x-b206-40ff-9872-83e8017abed1" '
+                        'transform="1 0 0 0 1 0 0 0 1 %s"/>\n'
+                        % (escape(main_path), vid, vid, _offset_text(offset))
+                        for vid, _mesh, _extras, offset in volumes)
         root.append('  <object id="%d" p:UUID="%08x-61cb-4c03-9d28-80fed5dfa1dc" type="model">\n'
                     '   <components>\n%s   </components>\n  </object>\n' % (obj.id, obj.id, comps))
     root.append(' </resources>\n <build p:UUID="%s">\n' % BUILD_UUID)
@@ -594,6 +632,20 @@ def _model_settings(spec, objects):
         out += [_meta_line("      ", k, v) for k, v in obj.spec.part_meta]
         out.append('      <mesh_stat edges_fixed="0" degenerate_facets="0" facets_removed="0" '
                    'facets_reversed="0" backwards_edges="0"/>\n    </part>\n')
+        for vid, (modifier, _mesh, offset) in zip(obj.modifier_ids, obj.modifiers):
+            out.append('    <part id="%d" subtype="%s">\n' % (vid, modifier.subtype))
+            out.append(_meta_line("      ", "name", modifier.name))
+            out.append(_meta_line("      ", "matrix", "1 0 0 %s 0 1 0 %s 0 0 1 %s 0 0 0 1" % tuple(
+                "%.9g" % v for v in offset)))
+            out.append(_meta_line("      ", "source_file", modifier.source))
+            out.append(_meta_line("      ", "source_object_id", "0"))
+            out.append(_meta_line("      ", "source_volume_id", "0"))
+            mesh_center = tuple(a + b for a, b in zip(offset, obj.offset))
+            for axis, value in zip("xyz", mesh_center):
+                out.append(_meta_line("      ", "source_offset_" + axis, repr(float(value))))
+            out += [_meta_line("      ", k, v) for k, v in modifier.meta]
+            out.append('      <mesh_stat edges_fixed="0" degenerate_facets="0" facets_removed="0" '
+                       'facets_reversed="0" backwards_edges="0"/>\n    </part>\n')
         out.append('  </object>\n')
     identify = 0
     for plate_no, plate in enumerate(spec.plates):
@@ -632,8 +684,9 @@ def _check(path, objects):
                 ET.fromstring(z.read(name))
         for n, obj in enumerate(objects, 1):
             text = z.read(_file_name(obj.spec.name, n)).decode("utf-8")
-            if (text.count("<vertex ") != obj.mesh.vertex_count
-                    or text.count("<triangle ") != obj.mesh.triangle_count):
+            meshes = [obj.mesh] + [m for _s, m, _o in obj.modifiers]
+            if (text.count("<vertex ") != sum(m.vertex_count for m in meshes)
+                    or text.count("<triangle ") != sum(m.triangle_count for m in meshes)):
                 raise ReloadError("written mesh of %s does not match" % obj.spec.name)
 
 
@@ -683,6 +736,8 @@ def build(spec, stl_cache=None, dry_run=False):
             if obj.spec.object_meta and any(k != "extruder" for k, _ in obj.spec.object_meta) \
                     or obj.spec.part_meta:
                 text += "  (own Orca settings)"
+            if obj.modifiers:
+                text += "  (+ %s)" % ", ".join(m.name for m, _mesh, _o in obj.modifiers)
             if obj.notes:
                 text += "  " + "; ".join(obj.notes)
             lines.append(text)
@@ -717,6 +772,17 @@ class ImportedPart:
         self.spots = spots or []  # (x, y, turn) of each copy, see PartSpec; empty when not known
         self.object_meta = list(object_meta)
         self.part_meta = list(part_meta)
+        self.modifiers = []  # ImportedModifier
+
+
+class ImportedModifier:
+    def __init__(self, name, source, subtype, meta, stl=None, note=""):
+        self.name = name
+        self.source = source  # source_file as stored in the project
+        self.subtype = subtype
+        self.meta = list(meta)
+        self.stl = stl  # the STL found for it, or None
+        self.note = note
 
 
 class ImportedPlate:
@@ -815,9 +881,11 @@ def read_project(path, finder, plate_paths=False, top=None, known=None, bed=(256
                     problems.append("%s: has %d parts, only objects of one STL are taken" % (obj.name, len(models)))
                     continue
                 part = models[0]
-                if len(obj.parts) > 1:
-                    out.dropped.append("%s: %d modifier%s not kept" % (obj.name, len(obj.parts) - 1,
-                                                                      "" if len(obj.parts) == 2 else "s"))
+                extra = [p for p in obj.parts if not p.is_model_part]
+                unknown = [p for p in extra if p.subtype not in MODIFIER_SUBTYPES or not p.source]
+                if unknown:
+                    out.dropped.append("%s: %d modifier%s without a source STL not kept" % (
+                        obj.name, len(unknown), "" if len(unknown) == 1 else "s"))
                 inner = reload3mf.parse_transform(part.transform)
                 try:
                     mesh = project.old_mesh(part)
@@ -877,6 +945,19 @@ def read_project(path, finder, plate_paths=False, top=None, known=None, bed=(256
                 imported = ImportedPart(obj.name, part.source, up, angle, len(copies_here), stl, note,
                                         mirror=mirror, spots=spots, object_meta=object_meta.get(oid, ()),
                                         part_meta=[(k, v) for k, v in part.meta.items() if k not in PART_KEYS])
+                for extra_part in extra:
+                    if extra_part in unknown:
+                        continue
+                    m_stl, m_note = _find_source(extra_part, finder, project_dir, name if plate_paths else "",
+                                                 folders, top, (lambda f, n=name: known(n, f)) if known else None)
+                    beside = os.path.join(os.path.dirname(stl), os.path.basename(extra_part.source.replace(
+                        "\\", "/"))) if stl else ""
+                    if m_stl is None and beside and os.path.isfile(beside):
+                        # not sure from the usual places: the one next to its part, where it was exported with it
+                        m_stl, m_note = os.path.normpath(beside), "next to its part"
+                    imported.modifiers.append(ImportedModifier(
+                        extra_part.name, extra_part.source, extra_part.subtype,
+                        [(k, v) for k, v in extra_part.meta.items() if k not in PART_KEYS], m_stl, m_note))
                 seen[oid] = imported
                 parts.append(imported)
             out.plates.append(ImportedPlate(name, plate_meta, parts))

@@ -262,6 +262,37 @@ class ORCA_OT_load_profiles(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class ORCA_OT_load_json(bpy.types.Operator):
+    bl_idname = "orca_reload.load_json"
+    bl_label = "Load from JSON"
+    bl_description = ("Load an Orca3mf setup saved as JSON (<scene>_preset_3mf.json): the roots, the switches and "
+                      "the projects. A project replaces the one of the same name, the others are added; projects "
+                      "not in the JSON stay. Ctrl+Z takes it back")
+    bl_options = {'UNDO', 'INTERNAL'}
+    filepath: bpy.props.StringProperty(subtype='FILE_PATH', options={'SKIP_SAVE'})
+    filter_glob: bpy.props.StringProperty(default="*.json", options={'HIDDEN'})
+
+    def invoke(self, context, event):
+        blend = bpy.data.filepath
+        if blend:
+            self.filepath = props.saved_json_path(context.scene, blend)
+        context.window_manager.fileselect_add(self)
+        return {'RUNNING_MODAL'}
+
+    def execute(self, context):
+        if not self.filepath or not os.path.isfile(self.filepath):
+            self.report({'ERROR'}, "No JSON file picked")
+            return {'CANCELLED'}
+        try:
+            lines = props.load_saved_json(context.scene, os.path.normpath(self.filepath))
+        except (OSError, ValueError) as e:
+            self.report({'ERROR'}, str(e))
+            return {'CANCELLED'}
+        _show_log(context, ["Loaded %s" % os.path.basename(self.filepath)] + ["  " + line for line in lines])
+        self.report({'INFO'}, "Loaded %s" % os.path.basename(self.filepath))
+        return {'FINISHED'}
+
+
 def _profile_names(profiles):
     """Lines naming the printer, process and filament presets the saved settings come from."""
     import json
@@ -347,6 +378,14 @@ class ORCA_OT_object_setting(bpy.types.Operator):
                                   description="Orca's name of the setting, as in its preset files")
     value: bpy.props.StringProperty(name="Value", options={'SKIP_SAVE'},
                                     description="The value as Orca writes it: 3, 25%, 1 for on, 0 for off")
+    modifier: bpy.props.IntProperty(default=-1, options={'SKIP_SAVE', 'HIDDEN'})  # >= 0: that modifier's
+
+    def target(self, context):
+        """(item, property) holding the pairs this sets: the part's object setup, or one of its modifiers."""
+        part = props.active_part(props.active_plate(props.active_project(context.scene.orca_reload)))
+        if 0 <= self.modifier < len(part.modifiers):
+            return part.modifiers[self.modifier], "orca_part"
+        return props.setup(part), "orca_object"
 
     @classmethod
     def poll(cls, context):
@@ -356,8 +395,8 @@ class ORCA_OT_object_setting(bpy.types.Operator):
         if self.action == 'REMOVE':
             return self.execute(context)
         if self.key and not self.value:
-            part = props.active_part(props.active_plate(props.active_project(context.scene.orca_reload)))
-            self.value = dict(props.pairs(props.setup(part).orca_object)).get(self.key, "")
+            item, key = self.target(context)
+            self.value = dict(props.pairs(getattr(item, key))).get(self.key, "")
         return context.window_manager.invoke_props_dialog(self, width=400)
 
     def draw(self, context):
@@ -369,15 +408,51 @@ class ORCA_OT_object_setting(bpy.types.Operator):
             self.layout.label(text="The profile has %s" % default)
 
     def execute(self, context):
-        part = props.active_part(props.active_plate(props.active_project(context.scene.orca_reload)))
         key = self.key.strip()
         if not key or key in build3mf.PART_KEYS:
             return {'CANCELLED'}
-        setup = props.setup(part)
-        pairs = [(k, v) for k, v in props.pairs(setup.orca_object) if k != key]
+        item, prop = self.target(context)
+        pairs = [(k, v) for k, v in props.pairs(getattr(item, prop)) if k != key]
         if self.action == 'SET':
             pairs.append((key, self.value.strip()))
-        setup.orca_object = props.dump_json(pairs)
+        setattr(item, prop, props.dump_json(pairs))
+        return {'FINISHED'}
+
+
+class ORCA_OT_modifier(bpy.types.Operator):
+    bl_idname = "orca_reload.modifier"
+    bl_label = "Modifier"
+    bl_description = ("Add STL files to this part as modifiers (Orca puts them inside the part's object, where they "
+                      "stand in Blender relative to the part), or remove one")
+    bl_options = {'UNDO', 'INTERNAL'}
+    action: bpy.props.EnumProperty(items=(('ADD', "Add", ""), ('REMOVE', "Remove", "")), options={'SKIP_SAVE'})
+    index: bpy.props.IntProperty(default=-1, options={'SKIP_SAVE', 'HIDDEN'})
+    directory: bpy.props.StringProperty(subtype='DIR_PATH', options={'SKIP_SAVE'})
+    files: bpy.props.CollectionProperty(type=bpy.types.OperatorFileListElement, options={'SKIP_SAVE'})
+    filter_glob: bpy.props.StringProperty(default="*.stl", options={'HIDDEN'})
+
+    @classmethod
+    def poll(cls, context):
+        return props.active_part(props.active_plate(props.active_project(context.scene.orca_reload))) is not None
+
+    def invoke(self, context, event):
+        if self.action == 'REMOVE':
+            return self.execute(context)
+        project = props.active_project(context.scene.orca_reload)
+        return _stl_browser(self, context, props.plate_folder(context.scene, project, props.active_plate(project)))
+
+    def execute(self, context):
+        project = props.active_project(context.scene.orca_reload)
+        plate = props.active_plate(project)
+        part = props.active_part(plate)
+        if self.action == 'REMOVE':
+            if 0 <= self.index < len(part.modifiers):
+                part.modifiers.remove(self.index)
+            return {'FINISHED'}
+        for name in sorted(f.name for f in self.files if f.name.lower().endswith(".stl")):
+            modifier = part.modifiers.add()
+            modifier.path = props.part_relative(context.scene, project, plate,
+                                                os.path.normpath(os.path.join(self.directory, name)))
         return {'FINISHED'}
 
 
@@ -934,6 +1009,17 @@ def import_3mf(operator, context, path, old, plate_paths, stl_folder):
             part.mirror = p.mirror
             part.orca_object = props.dump_json(p.object_meta)
             part.orca_part = props.dump_json(p.part_meta)
+            for m in p.modifiers:
+                modifier = part.modifiers.add()
+                modifier.name = m.name
+                modifier.kind = m.subtype
+                modifier.orca_part = props.dump_json(m.meta)
+                if m.stl:
+                    modifier.path = props.part_relative(scene, project, plate, m.stl)
+                else:
+                    modifier.path = _source_path(scene, project, plate, m.source, os.path.dirname(path))
+                    problems.append("%s, modifier %s: %s not found below the STL root, %s" % (
+                        p.name, m.name, m.source, m.note))
             if p.stl and p.note:
                 lines.append("  %s: %s" % (p.name, p.note))
     lines += _settings_to_objects(project)
@@ -1036,10 +1122,22 @@ def project_spec(context, project, painted):
                 else:
                     seam = _seam_function(line, settings, painted, who)
             stl = props.part_path(scene, project, plate, part)
+            modifiers = []
+            for modifier in part.modifiers:
+                if not modifier.use:
+                    continue
+                if not modifier.path:
+                    problems.append("plate %d, %s: modifier %s has no STL file" % (plate_no + 1, part.label(),
+                                                                                  modifier.label()))
+                    continue
+                m_stl = props.part_path(scene, project, plate, modifier)
+                modifiers.append(build3mf.ModifierSpec(modifier.label(), m_stl, modifier.kind,
+                                                       source=_source_file(scene, project, m_stl),
+                                                       meta=props.pairs(modifier.orca_part)))
             parts.append(build3mf.PartSpec(part.label(), stl, setup.up, setup.angle, part.copies, seam,
                                            mirror=setup.mirror, source=_source_file(scene, project, stl),
                                            spots=props.spots(part), object_meta=props.pairs(setup.orca_object),
-                                           part_meta=props.pairs(setup.orca_part)))
+                                           part_meta=props.pairs(setup.orca_part), modifiers=modifiers))
             parts[-1].where = (plate_index, part_index)  # to mark the tab's part after the build
         plates.append(build3mf.PlateSpec(plate.name, plate.gap, parts, meta=props.pairs(plate.orca_meta)))
     template = props.absolute(project.template)
@@ -1292,5 +1390,5 @@ class ORCA_OT_clear_log(bpy.types.Operator):
 classes = (ORCA_OT_list_action, ORCA_OT_copy_action, ORCA_OT_add_parts, ORCA_OT_browse_part, ORCA_OT_relink,
            ORCA_OT_overwrite, ORCA_OT_browse_root, ORCA_OT_browse_template, ORCA_OT_import_project,
            ORCA_OT_update_from_3mf, ORCA_OT_add_from_combi, ORCA_OT_update_from_combi, ORCA_OT_own_setup,
-           ORCA_OT_load_profiles, ORCA_OT_apply_preset, ORCA_OT_object_setting, ORCA_OT_build,
+           ORCA_OT_load_profiles, ORCA_OT_load_json, ORCA_OT_modifier, ORCA_OT_apply_preset, ORCA_OT_object_setting, ORCA_OT_build,
            ORCA_OT_cancel_build, ORCA_OT_clear_log)

@@ -87,6 +87,28 @@ class OrcaSetup(bpy.types.PropertyGroup):
     orca_part: bpy.props.StringProperty(options={'HIDDEN'})  # Orca part settings (JSON pairs)
 
 
+MODIFIER_KINDS = (('modifier_part', "Modifier", "Changes Orca settings where it overlaps the part (its own settings)"),
+                  ('negative_part', "Negative part", "Cuts its shape out of the part"),
+                  ('support_enforcer', "Support enforcer", "Orca puts support where it overlaps the part"),
+                  ('support_blocker', "Support blocker", "Orca puts no support where it overlaps the part"))
+
+
+class OrcaModifier(bpy.types.PropertyGroup):
+    """An STL put inside a part's object in Orca, where it stands in Blender relative to the part (both exported in
+    the same space): a modifier with its own settings, a negative part or a support enforcer or blocker."""
+    use: bpy.props.BoolProperty(name="Build", default=True, description="Put this modifier in the part's object")
+    name: bpy.props.StringProperty(name="Name", description="Name in Orca's object list. Empty: the STL's file name")
+    path: bpy.props.StringProperty(
+        name="STL", description="The modifier's STL, from the plate's folder like the part's. Use / between folders")
+    kind: bpy.props.EnumProperty(name="Type", items=MODIFIER_KINDS, default='modifier_part',
+                                 description="What Orca does with it")
+    orca_part: bpy.props.StringProperty(
+        options={'HIDDEN'}, description="The modifier's own Orca settings (JSON key, value pairs)")
+
+    def label(self):
+        return self.name or os.path.basename(self.path.replace("\\", "/")) or "modifier"
+
+
 class OrcaPart(bpy.types.PropertyGroup):
     use: bpy.props.BoolProperty(name="Build", default=True, description="Put this part on its plate")
     name: bpy.props.StringProperty(
@@ -126,6 +148,8 @@ class OrcaPart(bpy.types.PropertyGroup):
         description="The Blender object this part's STL is exported from (Combi Export says which). Up, Turn, "
                     "Mirror, Seam and the Orca part settings are then the object's, shared by every part "
                     "exported from it, unless Own setup is ticked")
+    modifiers: bpy.props.CollectionProperty(type=OrcaModifier)
+    modifier_index: bpy.props.IntProperty()
     own: bpy.props.BoolProperty(
         name="Own setup", default=False,
         description="This part keeps its own Up, Turn, Mirror, Seam and Orca part settings instead of its "
@@ -400,6 +424,7 @@ def move_plate(scene, project, plate, folder=None, name=None):
     every part that is there: their paths are written again from the new folder. Marks stay."""
     stls = [part_path(scene, project, plate, p) if p.path else "" for p in plate.parts]
     marks = [(p.mark, p.mark_note) for p in plate.parts]
+    modifier_stls = [(m, part_path(scene, project, plate, m)) for p in plate.parts for m in p.modifiers if m.path]
     if name is not None:
         plate.name = name
     if folder is not None:
@@ -412,6 +437,9 @@ def move_plate(scene, project, plate, folder=None, name=None):
         if stl and os.path.isfile(stl):  # a missing part keeps what Orca stored (often only its name)
             part.path = part_relative(scene, project, plate, stl)
             part.mark, part.mark_note = mark, note  # changing the path clears them
+    for modifier, stl in modifier_stls:
+        if os.path.isfile(stl):
+            modifier.path = part_relative(scene, project, plate, stl)
 
 
 def name_plate_from_parts(scene, project, plate, fallback=None, whole=False):
@@ -519,12 +547,13 @@ def plate_paths_changed(scene, project):
     top = project_stl_folder(scene, project)
     for plate in project.plates:
         stls_before = {}
-        for part in plate.parts:  # where each part was, read the old way
+        for part in _items(plate):  # where each part (and modifier) was, read the old way
             if part.path:
                 stls_before[part.as_pointer()] = paths.join(plate_folder(scene, project, plate, by_name=not on),
                                                             part.path) if not part.path.startswith("//") else \
                     absolute(part.path)
-        found = [s for s in stls_before.values() if os.path.isfile(s)]
+        found = [part_path_before for part in plate.parts
+                 for part_path_before in [stls_before.get(part.as_pointer(), "")] if os.path.isfile(part_path_before)]
         marks = [(p.mark, p.mark_note) for p in plate.parts]
         if on:
             leaf = deepest_line_folder([os.path.dirname(s) for s in found])
@@ -542,12 +571,23 @@ def plate_paths_changed(scene, project):
             if stl and os.path.isfile(stl):
                 part.path = part_relative(scene, project, plate, stl)
                 part.mark, part.mark_note = mark, note
+        for part in plate.parts:
+            for modifier in part.modifiers:
+                stl = stls_before.get(modifier.as_pointer())
+                if stl and os.path.isfile(stl):
+                    modifier.path = part_relative(scene, project, plate, stl)
 
 
 def part_path(scene, project, plate, part):
+    """The STL of a part, or of a part's modifier (from the same plate folder)."""
     if part.path.startswith("//"):
         return absolute(part.path)
     return paths.join(plate_folder(scene, project, plate), part.path)
+
+
+def _items(plate):
+    """The plate's parts and their modifiers: everything with an STL path from the plate's folder."""
+    return [x for part in plate.parts for x in [part] + list(part.modifiers)]
 
 
 def part_relative(scene, project, plate, path):
@@ -857,6 +897,191 @@ def write_saved_json(scene, blend_path):
     return written
 
 
+# --------------------------------------------------------------------------
+# Loading that JSON back
+
+
+def _base_values(kind, entry, folder, fallback):
+    """The settings of a saved preset's base: its file in print_profiles, else the same kind of preset of the 3MF
+    the project's settings were saved from (fallback, split_settings of it). None when neither is there."""
+    import json
+    header = {"name", "type", "from", "inherits", ProfileFiles.ID_KEYS[kind]}
+    for where in ([folder] if isinstance(folder, str) else folder) if entry.get("file") else ():
+        try:
+            with open(os.path.join(where, *entry["file"].split("/")), encoding="utf-8") as f:
+                preset = json.load(f)
+            return {k: v for k, v in preset.items() if k not in header}
+        except (OSError, ValueError):
+            pass
+    if fallback is None:
+        return None
+    return {k: v for k, v in fallback.items() if k not in header}
+
+
+def join_profiles(entry, folder, fallback_profiles=None):
+    """A project's settings ({file in the 3MF: text}, as Import saves them) back from its entry in the saved JSON
+    (ProfileFiles.add): each preset is its base (from print_profiles in folder, or the first of folders that has it,
+    else from fallback_profiles, the settings of the 3MF they were saved from) with the project's own changes on top.
+    Returns (profiles, missing): missing names the presets whose base was found nowhere (then profiles is None)."""
+    import json
+    from . import build3mf
+    if not entry:
+        return {}, []
+    if "files" in entry:  # saved as they were
+        return dict(entry["files"]), []
+    fallback = (None, None, [], {})
+    if fallback_profiles:
+        try:
+            fallback = build3mf.split_settings(json.loads(fallback_profiles.get(build3mf.SETTINGS, "{}")))
+        except ValueError:
+            pass
+    printer_fb, process_fb, filaments_fb, _ = fallback
+    filaments = entry.get("filaments") or []
+    presets = [("process", entry.get("process") or {}, process_fb)] + \
+        [("filament", f, filaments_fb[i] if i < len(filaments_fb) else (filaments_fb[0] if filaments_fb else None))
+         for i, f in enumerate(filaments)] + [("machine", entry.get("printer") or {}, printer_fb)]
+    values, missing = [], []
+    for kind, item, fb in presets:
+        base = _base_values(kind, item, folder, fb)
+        if base is None:
+            missing.append(item.get("preset") or kind)
+            continue
+        base.update(item.get("overrides") or {})
+        values.append(base)
+    if missing:
+        return None, missing
+    process, printer, filament_values = values[0], values[-1], values[1:-1]
+    settings = dict(entry.get("project_settings") or {})
+    settings.update(printer)
+    settings.update(process)
+    count = len(filament_values)
+    for f in filament_values:
+        for key, value in f.items():
+            if count == 1:
+                settings[key] = value
+            else:
+                settings.setdefault(key, [])
+                settings[key] = list(settings[key]) + (list(value) if isinstance(value, list) else [value])
+    settings["printer_settings_id"] = (entry.get("printer") or {}).get("preset", "")
+    settings["print_settings_id"] = (entry.get("process") or {}).get("preset", "")
+    settings["filament_settings_id"] = [f.get("preset", "") for f in filaments]
+
+    def inherits(item):
+        return item.get("base", "") if item.get("base") and item.get("base") != item.get("preset") else ""
+    items = [item for _kind, item, _fb in presets]
+    group = [inherits(item) for item in items]
+    if any(group):  # Orca leaves it out when nothing builds on a system preset
+        settings["inherits_group"] = group
+    settings["different_settings_to_system"] = [";".join(sorted(item.get("overrides") or {})) for item in items]
+    profiles = {build3mf.SETTINGS: json.dumps(settings)}
+    profiles.update(entry.get("other_files") or {})
+    return profiles, []
+
+
+def _fill(item, data, missing_objects):
+    """Sets item's properties from json_dict's form of them (names of Blender objects not in the file go to
+    missing_objects)."""
+    for prop in item.bl_rna.properties:
+        key = prop.identifier
+        if key not in data or key == "rna_type" or prop.is_readonly and prop.type != 'COLLECTION':
+            continue
+        if key in {"copies", "combi_preset_pick", "profiles"}:  # copies: the instances; the pick: combi_preset
+            continue
+        value = data[key]
+        if key in PAIR_PROPS:
+            setattr(item, key, dump_json([[k, v] for k, v in value.items()]) if isinstance(value, dict) and value
+                    else "")
+        elif key == "orca_metadata":
+            setattr(item, key, dump_json(value) if isinstance(value, dict) and value else "")
+        elif key == "plate_paths":
+            item[key] = bool(value)  # as saved: no moving the parts
+        elif prop.type == 'COLLECTION':
+            coll = getattr(item, key)
+            coll.clear()
+            for sub in value or []:
+                _fill(coll.add(), sub, missing_objects)
+        elif prop.type == 'POINTER':
+            if prop.fixed_type.identifier == "Object":
+                obj = bpy.data.objects.get(value) if value else None
+                if value and obj is None:
+                    missing_objects.add(value)
+                setattr(item, key, obj)
+            elif isinstance(value, dict):
+                _fill(getattr(item, key), value, missing_objects)
+        else:
+            try:
+                setattr(item, key, tuple(value) if isinstance(value, list) else value)
+            except (AttributeError, TypeError, ValueError):
+                pass
+
+
+def load_saved_json(scene, path):
+    """Loads a saved JSON (write_saved_json) into scene: its roots and switches, and its projects. A project
+    replaces the one of the same name, others are added; projects not in the JSON stay, after the JSON's ones,
+    which take its order. Each project's printer,
+    process and filament settings are put back from print_profiles (next to the JSON, else next to the .blend) and
+    the 3MF they were saved from. Returns lines for the log."""
+    import json
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    if not isinstance(data, dict) or not isinstance(data.get("orca3mf"), dict):
+        raise ValueError("%s is not an Orca3mf JSON" % os.path.basename(path))
+    saved = data["orca3mf"]
+    folders = [os.path.dirname(os.path.abspath(path))]  # print_profiles next to the JSON, else next to the .blend
+    if bpy.data.filepath:
+        folders.append(os.path.dirname(os.path.abspath(bpy.data.filepath)))
+    settings = scene.orca_reload
+    missing_objects = set()
+    _fill(settings, {k: v for k, v in saved.items() if k not in {"projects", "project_index"}}, missing_objects)
+    lines = []
+    fallbacks = {}
+    for project_data in saved.get("projects") or []:
+        name = project_data.get("name", "")
+        project = next((p for p in settings.projects if p.name == name), None)
+        if project is None:
+            project = settings.projects.add()
+            lines.append("Added %s" % name)
+        else:
+            project.plates.clear()
+            lines.append("Replaced %s" % name)
+        _fill(project, project_data, missing_objects)
+        entry = project_data.get("profiles") or {}
+        source = project_data.get("profiles_from") or project_data.get("template") or ""
+        source_path = absolute(source) if source else ""  # saved from the .blend file's folder
+        if source_path not in fallbacks:
+            fallbacks[source_path] = None
+            if source_path and os.path.isfile(source_path):
+                from . import build3mf
+                try:
+                    fallbacks[source_path] = build3mf.read_profiles_file(source_path)[0]
+                except Exception:  # noqa: BLE001  (a broken 3MF is only a missing fallback)
+                    pass
+        profiles, missing = join_profiles(entry, folders, fallbacks[source_path])
+        if profiles is None:
+            project.profiles = ""
+            lines.append("  no settings for %s (%s): Build takes them from Settings from" % (
+                name, ", ".join(missing)))
+            if not project.template and source:
+                project.template = source
+        else:
+            project.profiles = dump_json(profiles) if profiles else ""
+    for obj_name, setup_data in (data.get("objects") or {}).items():
+        obj = bpy.data.objects.get(obj_name)
+        if obj is None:
+            missing_objects.add(obj_name)
+            continue
+        _fill(obj.orca_reload_setup, setup_data, missing_objects)
+    order = [p.get("name", "") for p in saved.get("projects") or []]  # the JSON's projects first, in its order
+    for i, name in enumerate(order):
+        j = next((k for k in range(i, len(settings.projects)) if settings.projects[k].name == name), None)
+        if j is not None and j != i:
+            settings.projects.move(j, i)
+    settings.project_index = min(max(0, saved.get("project_index", 0)), len(settings.projects) - 1)
+    if missing_objects:
+        lines.append("Objects not in this file: " + ", ".join(sorted(missing_objects)))
+    return lines
+
+
 @bpy.app.handlers.persistent
 def saved_handler(filepath="", *args):
     """After the .blend is saved, writes the JSON of every scene that saves one. A copy (File > Save Copy) leaves
@@ -875,7 +1100,7 @@ def saved_handler(filepath="", *args):
             print("Orca3mf: could not save the setup of scene '%s' to JSON: %s" % (scene.name, e))
 
 
-classes = (OrcaCopy, OrcaSetup, OrcaPart, OrcaPlate, OrcaCombiFile, OrcaProject, OrcaLogLine, OrcaSettings)
+classes = (OrcaCopy, OrcaSetup, OrcaModifier, OrcaPart, OrcaPlate, OrcaCombiFile, OrcaProject, OrcaLogLine, OrcaSettings)
 
 
 BUILD_IDLE, BUILD_ALL = -2, -1  # building(): no build, Build all, else the project's index

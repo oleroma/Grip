@@ -30,17 +30,23 @@ ROOT_LABEL_UNITS = 5.0  # wide enough for "Settings from:" and "Combi preset:"
 BUILD_BUTTON_GAP = 1.0
 
 
-def draw_list_controls(layout, level):
-    """The buttons of a list, as a column on its right: put it in the row that holds the template_list."""
+def draw_list_controls(layout, level, after_add=None):
+    """The buttons of a list, as a column on its right: put it in the row that holds the template_list.
+    after_add(col) draws more buttons between Add and Remove."""
     col = layout.column(align=True)
     col.operator_context = 'INVOKE_DEFAULT'
-    for button in (('ADD', 'ADD'), ('REMOVE', 'DEL'), None, ('UP', 'UP'), ('DOWN', 'DOWN'), None,
+    for button in (('ADD', 'ADD'), 'AFTER_ADD', ('REMOVE', 'DEL'), None, ('UP', 'UP'), ('DOWN', 'DOWN'), None,
                    ('COPY', 'COPY'), ('PASTE', 'PASTE')):
         if button is None:
             col.separator()
             continue
+        if button == 'AFTER_ADD':
+            if after_add is not None:
+                after_add(col)
+            continue
         op = col.operator("orca_reload.list_action", text="", icon=ICONS[button[1]])
         op.level, op.action = level, button[0]
+    return col
 
 
 def draw_stats(layout, stats):
@@ -218,6 +224,7 @@ class VIEW3D_PT_orca_reload(_OrcaPanel, bpy.types.Panel):
         field.prop(settings, "stl_root", text="")
         field.operator("orca_reload.browse_root", text="", icon=ICONS['DIR']).root = 'STL_ROOT'
         row.prop(settings, "save_json", text="", icon='FILE_TICK')
+        row.operator("orca_reload.load_json", text="", icon='FILE_REFRESH')
         if settings.save_json:
             row = draw_label_row(layout, "Save presets:")
             row.prop(settings, "save_printer", toggle=True)
@@ -234,13 +241,6 @@ class VIEW3D_PT_orca_reload(_OrcaPanel, bpy.types.Panel):
         field.enabled = props.building() == BUILD_IDLE
         field.prop(settings, "project_root", text="")
         field.operator("orca_reload.browse_root", text="", icon=ICONS['DIR']).root = 'PROJECT_ROOT'
-        buttons = row.row(align=True)
-        importing = buttons.row(align=True)
-        importing.enabled = props.building() == BUILD_IDLE
-        importing.operator("orca_reload.import_project", text="", icon=ICONS['IMPORT'])
-        draw_build_button(buttons, BUILD_ALL)
-        if props.building() == BUILD_ALL:
-            draw_progress(row, context.window_manager)
 
         row = draw_label_row(layout, "Builds folder:")
         field = row.row(align=True)
@@ -336,10 +336,18 @@ class VIEW3D_PT_orca_reload_projects(_OrcaPanel, bpy.types.Panel):
         row = col.box().row()
         row.template_list("ORCA_UL_projects", "", settings, "projects", settings, "project_index",
                           rows=LIST_ROWS, maxrows=LIST_ROWS)
-        draw_list_controls(row, 'PROJECT')
+        def import_button(col):
+            sub = col.row(align=True)
+            sub.enabled = props.building() == BUILD_IDLE
+            sub.operator("orca_reload.import_project", text="", icon=ICONS['IMPORT'])
+        controls = draw_list_controls(row, 'PROJECT', after_add=import_button)
+        controls.separator()
+        draw_build_button(controls, BUILD_ALL)  # Build all: every ticked project
         plates, parts, copies = counts(settings.projects)
         draw_stats(col, [(len(settings.projects), 'PROJECT'), (plates, 'PLATE'), (parts, 'PART'),
                          (copies, 'COPIES')])
+        if props.building() == BUILD_ALL:
+            draw_progress(layout.row(), context.window_manager)
 
         project = props.active_project(settings)
         if project is None:
@@ -477,6 +485,30 @@ class VIEW3D_PT_orca_reload_parts(_OrcaPanel, bpy.types.Panel):
             op.action, op.key = 'SET', key
             op = row.operator("orca_reload.object_setting", text="", icon='X', emboss=False)
             op.action, op.key = 'REMOVE', key
+
+        row = draw_label_row(box, "Modifiers:")
+        row.operator("orca_reload.modifier", text="Add STL", icon=ICONS['ADD']).action = 'ADD'
+        for i, modifier in enumerate(part.modifiers):
+            m_path = props.part_path(scene, project, plate, modifier) if modifier.path else ""
+            row = draw_label_row(box, "")
+            row.alert = not m_path or not os.path.isfile(m_path)
+            row.prop(modifier, "use", text="")
+            row.prop(modifier, "path", text="")
+            row.prop(modifier, "kind", text="")
+            op = row.operator("orca_reload.modifier", text="", icon='X', emboss=False)
+            op.action, op.index = 'REMOVE', i
+            if modifier.kind == 'modifier_part':
+                row = draw_label_row(box, "")
+                op = row.operator("orca_reload.object_setting", text="Add setting", icon=ICONS['ADD'])
+                op.action, op.modifier = 'SET', i
+                for key, value in props.pairs(modifier.orca_part):
+                    if key == "extruder":
+                        continue
+                    row = draw_label_row(box, "")
+                    op = row.operator("orca_reload.object_setting", text="%s = %s" % (key, value), emboss=False)
+                    op.action, op.key, op.modifier = 'SET', key, i
+                    op = row.operator("orca_reload.object_setting", text="", icon='X', emboss=False)
+                    op.action, op.key, op.modifier = 'REMOVE', key, i
 
         wm = context.window_manager
         header = box.row(align=True)
