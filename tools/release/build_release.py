@@ -664,13 +664,14 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
         if tag in tags:
             raise BuildError("%s is already published; pick another version" % tag)
         mine = [r for r in rels if r.scene is scene]
+        scene_dir = os.path.join(out_dir, scene.folder)
         names = ["%s-v%d.%d.%d.zip" % ((r.id,) + tuple(version)) for r in mine]
-        missing = [n for n in names if not os.path.isfile(os.path.join(out_dir, n))]
+        missing = [n for n in names if not os.path.isfile(os.path.join(scene_dir, n))]
         if missing:
             raise BuildError("%s: not built yet (%s); build first: build_release.py %s %d.%d.%d"
                              % (tag, ", ".join(missing[:2]) + (", ..." if len(missing) > 2 else ""),
                                 scene.folder, *version))
-        plans.append((scene, version, tag, mine, names))
+        plans.append((scene, version, tag, mine, names, scene_dir))
     try:
         head = run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
         on_github = run(["git", "-C", repo, "branch", "-r", "--contains", head],
@@ -679,7 +680,7 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
         raise BuildError("cannot read the current commit: %s" % e)
     if not on_github:
         raise BuildError("the current commit is not on GitHub yet; upload it first")
-    for scene, version, tag, mine, names in plans:
+    for scene, version, tag, mine, names, out_dir in plans:
         sums = os.path.join(out_dir, "%s-SHA256SUMS.txt" % tag)
         with open(sums, "w", encoding="utf-8", newline="\n") as f:
             for n in names:
@@ -760,16 +761,20 @@ def main(argv=None):
                 tags = remote_tags(repo) if spec.lower() in STEPS else set()
             except BuildError as e:
                 print("warning  %s; building without a version" % e, file=sys.stderr)
-                return build(repo, chosen, out_dir, None, not args.no_zip, args.allow_pointers)
-            code = EXIT_OK
-            for scene in scenes:
+                spec = None
+        code = EXIT_OK
+        for scene in scenes:  # each scene in its own folder: build/release/GripV/
+            mine = [r for r in chosen if r.scene is scene]
+            if not mine:
+                continue
+            tag = args.tag
+            if spec:
                 version = next_version(scene.folder, spec, tags)
                 print("%s: version %d.%d.%d" % ((scene.folder,) + version))
-                mine = [r for r in chosen if r.scene is scene]
-                code = max(code, build(repo, mine, out_dir, "v%d.%d.%d" % version, not args.no_zip,
-                                       args.allow_pointers))
-            return code
-        return build(repo, chosen, out_dir, args.tag, not args.no_zip, args.allow_pointers)
+                tag = "v%d.%d.%d" % version
+            code = max(code, build(repo, mine, os.path.join(out_dir, scene.folder), tag, not args.no_zip,
+                                   args.allow_pointers))
+        return code
     except BuildError as e:
         print("ERROR  %s" % e, file=sys.stderr)
         return EXIT_ERROR
