@@ -25,7 +25,7 @@ GAP_UNITS = 3.5
 # Rows of a list: tall enough for its six buttons (the list scrolls beyond)
 LIST_ROWS = 6
 # Width of the labels before the root folder fields, in UI units
-ROOT_LABEL_UNITS = 3.5
+ROOT_LABEL_UNITS = 5.0  # wide enough for "Settings from:" and "Combi preset:"
 # Gap between a project row's Build button and its fields, in UI units
 BUILD_BUTTON_GAP = 1.0
 
@@ -217,6 +217,12 @@ class VIEW3D_PT_orca_reload(_OrcaPanel, bpy.types.Panel):
         field = row.row(align=True)
         field.prop(settings, "stl_root", text="")
         field.operator("orca_reload.browse_root", text="", icon=ICONS['DIR']).root = 'STL_ROOT'
+        row.prop(settings, "save_json", text="", icon='FILE_TICK')
+        if settings.save_json:
+            row = draw_label_row(layout, "Save presets:")
+            row.prop(settings, "save_printer", toggle=True)
+            row.prop(settings, "save_process", toggle=True)
+            row.prop(settings, "save_filament", toggle=True)
         if not settings.stl_root:
             hint = draw_label_row(layout, "")
             where = props.blend_relative(props.stl_root(scene))  # from the .blend file's folder, like a root
@@ -235,6 +241,13 @@ class VIEW3D_PT_orca_reload(_OrcaPanel, bpy.types.Panel):
         draw_build_button(buttons, BUILD_ALL)
         if props.building() == BUILD_ALL:
             draw_progress(row, context.window_manager)
+
+        row = draw_label_row(layout, "Builds folder:")
+        field = row.row(align=True)
+        field.prop(settings, "builds_root", text="")
+        field.operator("orca_reload.browse_root", text="", icon=ICONS['DIR']).root = 'BUILDS_ROOT'
+        if not settings.builds_root:
+            draw_label_row(layout, "").label(text="3mf_builds in the 3MF root")
 
         row = draw_label_row(layout, "Seams:")
         sub = row.row(align=True)
@@ -336,7 +349,6 @@ class VIEW3D_PT_orca_reload_projects(_OrcaPanel, bpy.types.Panel):
         row = draw_label_row(box, "STL folder:")
         row.prop(project, "stl_folder", text="", icon=ICONS['DIR'])
         row = draw_label_row(box, "Settings from:")
-        exists = os.path.isfile(props.project_path(scene, project))
         sub = row.row(align=True)
         sub.prop(project, "template", text="")
         sub.operator("orca_reload.browse_template", text="", icon=ICONS['DIR'])
@@ -359,9 +371,10 @@ class VIEW3D_PT_orca_reload_projects(_OrcaPanel, bpy.types.Panel):
         row = draw_label_row(box, "")
         row.prop(project, "plate_paths")
         row = draw_label_row(box, "")
-        row.operator("orca_reload.overwrite", text="Overwrite the 3MF", icon='CHECKBOX_HLT' if project.overwrite
-                     else 'CHECKBOX_DEHLT', emboss=False)
-        if exists and not project.overwrite:
+        overwrites = os.path.isfile(props.project_path(scene, project))  # shown on or off: ticking it overwrites
+        row.operator("orca_reload.overwrite", text="Save in same folder" + (" (overwrite)" if overwrites else ""),
+                     icon='CHECKBOX_HLT' if project.overwrite else 'CHECKBOX_DEHLT', emboss=False)
+        if not project.overwrite:
             draw_label_row(box, "").label(text="Builds go to 3mf_builds, numbered")
 
 

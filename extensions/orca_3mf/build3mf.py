@@ -21,9 +21,10 @@ import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape, quoteattr
 
 try:
-    from . import layout, reload3mf
+    from . import layout, orca_keys, reload3mf
 except ImportError:  # run outside the add-on
     import layout
+    import orca_keys
     import reload3mf
 
 ReloadError = reload3mf.ReloadError
@@ -122,9 +123,8 @@ class ProjectSpec:
         self.profiles_from = profiles_from  # the 3MF they were imported from, for the report
 
 
-def _numbered_builds(path, folder):
-    """(builds folder, project stem, {number: file name}) of a project's numbered builds."""
-    out_dir = os.path.join(os.path.dirname(os.path.abspath(path)), folder)
+def _numbered_builds(path, out_dir):
+    """(builds folder, project stem, {number: file name}) of a project's numbered builds in out_dir."""
     stem = os.path.splitext(os.path.basename(path))[0]
     pattern = re.compile(re.escape(stem) + r"_(\d+)\.3mf$", re.IGNORECASE)
     found = {}
@@ -135,19 +135,19 @@ def _numbered_builds(path, folder):
     return out_dir, stem, found
 
 
-def next_build_path(path, folder="3mf_builds"):
-    """The next build of a project: <its folder>/3mf_builds/<name>.3mf first, then <name>_001.3mf, _002, ...
+def next_build_path(path, out_dir):
+    """The next build of a project in its builds folder out_dir: <name>.3mf first, then <name>_001.3mf, _002, ...
     after the highest number there."""
-    out_dir, stem, found = _numbered_builds(path, folder)
+    out_dir, stem, found = _numbered_builds(path, out_dir)
     plain = os.path.join(out_dir, stem + ".3mf")
     if not found and not os.path.isfile(plain):
         return plain
     return os.path.join(out_dir, "%s_%03d.3mf" % (stem, max(found, default=0) + 1))
 
 
-def latest_build_path(path, folder="3mf_builds"):
-    """The newest build of a project, or None."""
-    out_dir, stem, found = _numbered_builds(path, folder)
+def latest_build_path(path, out_dir):
+    """The newest build of a project in its builds folder out_dir, or None."""
+    out_dir, stem, found = _numbered_builds(path, out_dir)
     if found:
         return os.path.join(out_dir, found[max(found)])
     plain = os.path.join(out_dir, stem + ".3mf")
@@ -254,6 +254,44 @@ def apply_preset(profiles, preset, filament=0):
     out[SETTINGS] = json.dumps(settings, indent=4)
     notes.insert(0, "%s preset %s: %d setting%s changed" % (kind, name, changed, "" if changed == 1 else "s"))
     return out, notes
+
+
+def split_settings(settings):
+    """Splits a project's settings (project_settings.config as a dict) the way Orca keeps them:
+    (printer, process, [filament per slot], project). Each preset is a full Orca preset with its name, type, the
+    preset it builds on (inherits) and its settings id, so Apply preset takes it back; a filament's per-slot lists
+    hold its one value. What belongs to no preset (wipe tower spot, flush volumes, colours, ...) is the project's."""
+    settings = dict(settings)
+    group = settings.get("inherits_group")
+    group = group if isinstance(group, list) else []
+    names = settings.pop("filament_settings_id", [])
+    names = names if isinstance(names, list) else [names]
+    count = len(names)
+
+    def preset(kind, name, inherits, id_key, id_value):
+        return {"name": name, "type": kind, "from": "User", "inherits": inherits or "", id_key: id_value}
+
+    printer_name = settings.pop("printer_settings_id", "")
+    process_name = settings.pop("print_settings_id", "")
+    printer = preset("machine", printer_name, group[-1] if len(group) > 1 else "", "printer_settings_id",
+                     printer_name)
+    process = preset("process", process_name, group[0] if group else "", "print_settings_id", process_name)
+    filaments = [preset("filament", name, group[1 + i] if 1 + i < len(group) - 1 else "", "filament_settings_id",
+                        [name]) for i, name in enumerate(names)]
+    project = {}
+    for key, value in settings.items():
+        if key in orca_keys.PRINTER:
+            printer[key] = value
+        elif key in orca_keys.PROCESS:
+            process[key] = value
+        elif key in orca_keys.FILAMENT and count == 1:
+            filaments[0][key] = value
+        elif key in orca_keys.FILAMENT and isinstance(value, list) and len(value) == count and count:
+            for i, f in enumerate(filaments):
+                f[key] = [value[i]]
+        else:
+            project[key] = value
+    return printer, process, filaments, project
 
 
 def profile_keys(profiles):

@@ -153,8 +153,9 @@ def _stl_browser(operator, context, folder):
 
 
 ROOTS = (('STL_ROOT', "STL root", "The folder the parts' STL paths start from"),
-         ('PROJECT_ROOT', "3MF root", "The folder the projects' 3MF files are saved in"))
-_ROOT_PROPS = {'STL_ROOT': "stl_root", 'PROJECT_ROOT': "project_root"}
+         ('PROJECT_ROOT', "3MF root", "The folder the projects' 3MF files are saved in"),
+         ('BUILDS_ROOT', "Builds folder", "The folder the numbered builds go to"))
+_ROOT_PROPS = {'STL_ROOT': "stl_root", 'PROJECT_ROOT': "project_root", 'BUILDS_ROOT': "builds_root"}
 
 
 class ORCA_OT_browse_root(bpy.types.Operator):
@@ -168,7 +169,10 @@ class ORCA_OT_browse_root(bpy.types.Operator):
 
     def invoke(self, context, event):
         scene = context.scene
-        folder = props.stl_root(scene) if self.root == 'STL_ROOT' else props.project_root(scene)
+        folder = {'STL_ROOT': props.stl_root, 'PROJECT_ROOT': props.project_root,
+                  'BUILDS_ROOT': props.builds_root}[self.root](scene)
+        if self.root == 'BUILDS_ROOT' and not os.path.isdir(folder):
+            folder = props.project_root(scene)
         if not os.path.isdir(folder):
             folder = props.absolute("//")
         self.directory = folder + os.sep if os.path.isdir(folder) else ""
@@ -748,9 +752,11 @@ class ORCA_OT_relink(bpy.types.Operator):
 
 class ORCA_OT_overwrite(bpy.types.Operator):
     bl_idname = "orca_reload.overwrite"
-    bl_label = "Overwrite"
-    bl_description = ("On: Build writes into the project's 3MF itself. Off: the 3MF is never changed once it exists; "
-                      "each Build writes the next numbered file into the 3mf_builds folder next to it")
+    bl_label = "Save in same folder"
+    bl_description = ("On: Build saves the project's 3MF itself, in its own folder, replacing the file when it is "
+                      "there (overwrite). Off: Build never writes the project's 3MF; each Build saves the next "
+                      "numbered file into 3mf_builds in the 3MF root, below it in the project's folder "
+                      "(3mf_builds/cap_plate)")
     bl_options = {'UNDO', 'INTERNAL'}
 
     @classmethod
@@ -759,9 +765,10 @@ class ORCA_OT_overwrite(bpy.types.Operator):
 
     def invoke(self, context, event):
         project = props.active_project(context.scene.orca_reload)
-        if project.overwrite:
+        path = props.project_path(context.scene, project)
+        if project.overwrite or not os.path.isfile(path):
             return self.execute(context)
-        name = os.path.basename(props.project_path(context.scene, project))
+        name = os.path.basename(path)
         return context.window_manager.invoke_confirm(
             self, event, title="Overwrite %s?" % name,
             message="From now on Build changes %s directly. No backup is kept." % name, confirm_text="Overwrite",
@@ -827,7 +834,7 @@ class ORCA_OT_update_from_3mf(bpy.types.Operator):
         scene = context.scene
         project = props.active_project(scene.orca_reload)
         path = props.project_path(scene, project)
-        latest = build3mf.latest_build_path(path)
+        latest = build3mf.latest_build_path(path, props.builds_dir(scene, project))
         start = latest or path
         if os.path.isfile(start):
             self.filepath = start
