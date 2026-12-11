@@ -559,10 +559,6 @@ def build(repo, chosen, out_dir, tag=None, make_zip=True, allow_pointers=False, 
 
     if not os.path.isdir(out_dir):
         os.makedirs(out_dir)
-        # A new output folder inside the repository ignores itself, so builds never show in git.
-        if os.path.normcase(os.path.abspath(out_dir)).startswith(os.path.normcase(os.path.abspath(repo)) + os.sep):
-            with open(os.path.join(out_dir, ".gitignore"), "w", encoding="utf-8") as f:
-                f.write("# Release builds, made by tools/release/build_release.py\n*\n")
     source = source_label(repo)
     for release, paths in plans:
         name = "-".join(p for p in (release.id, tag) if p)
