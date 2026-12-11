@@ -10,7 +10,7 @@
 
 # GRIP
 
-## **DOWNLOAD**
+## **PRE RELEASE**
 
 Ready-to-print zips, one per variant, with the STL files, OrcaSlicer projects and a print list:
 
