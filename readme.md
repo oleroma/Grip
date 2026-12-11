@@ -9,6 +9,12 @@
 </h1>
 
 # GRIP
+
+## **PRE RELEASE**
+
+- **[Download GripV](https://github.com/oleroma/Grip/releases?q=gripv&expanded=true)**
+- **[Download GripX](https://github.com/oleroma/Grip/releases?q=gripx&expanded=true)**
+
 ![GripV](media/previews/V1.jpg)
 
 ![GripV](media/previews/V2.jpg)
