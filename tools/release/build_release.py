@@ -23,7 +23,7 @@ and goes to the top folder of the zip.
 
 Usage:
     python build_release.py --check
-    python build_release.py [SCENE ...] [VERSION]
+    python build_release.py [SCENE ...] [VERSION]       (default: all scenes, patch)
     python build_release.py --publish [--regular] SCENE ... [VERSION]
     python build_release.py [--release ID ...] [--tag TEXT] [--out DIR] [--no-zip]
     python build_release.py --list
@@ -739,8 +739,6 @@ def main(argv=None):
         rels = releases(scenes)
         out_dir = os.path.abspath(args.out) if args.out else os.path.join(repo, "build", "release")
         if args.publish:
-            if not args.what:
-                raise BuildError("name the scenes to publish, for example: --publish GripV minor")
             tags = remote_tags(repo)
             versions = {s.folder: next_version(s.folder, spec or "patch", tags) for s in scenes}
             return publish(repo, scenes, rels, versions, out_dir, pre=not args.regular)
@@ -753,10 +751,16 @@ def main(argv=None):
             sys.stdout.write(print_list(release, layout(release), print_section(repo, release.scene)))
             return EXIT_OK
         chosen = [find_release(rels, r) for r in args.release] if args.release else rels
+        if spec and args.tag:
+            raise BuildError("give either a version or --tag")
+        if not spec and not args.tag:
+            spec = "patch"  # the next version of each scene, as --publish takes it
         if spec:
-            if args.tag:
-                raise BuildError("give either a version or --tag")
-            tags = remote_tags(repo) if spec.lower() in STEPS else set()
+            try:
+                tags = remote_tags(repo) if spec.lower() in STEPS else set()
+            except BuildError as e:
+                print("warning  %s; building without a version" % e, file=sys.stderr)
+                return build(repo, chosen, out_dir, None, not args.no_zip, args.allow_pointers)
             code = EXIT_OK
             for scene in scenes:
                 version = next_version(scene.folder, spec, tags)
