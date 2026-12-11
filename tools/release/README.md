@@ -17,11 +17,13 @@ A controller is released when its folder in `orca_slicer/` has a `release.json`.
 
 Every combination of one word per group is one zip: 2 × 2 × 2 = 8 for GripV, named `GripV-hollow-cap_knob`, `GripV-hollow-dpad_stick-cap_knob` and so on. `""` is the plain choice: the variant without a D-pad stick, which adds nothing to the name. The group names (`body`, `dpad`, `cap`) are only labels; add, rename or remove groups and words as the variants change.
 
-Nothing else is read: no presets, no OrcaSlicer projects, only the names of the files on disk.
+Nothing else is read: no presets and nothing inside the OrcaSlicer projects, only the names of the files on disk.
 
 ## Which files go into a zip
 
-The files are picked by their names. Every file in a subfolder of the controller folder (`orca_slicer/GripV/case_hollow/`, `parts/`, `3mf_builds/` ...) is looked at; files right in the controller folder are not packed.
+The files are picked by their names. Every file in a subfolder of the controller folder (`orca_slicer/GripV/case_hollow/`, `parts/` ...) is looked at; files right in the controller folder are not packed.
+
+The OrcaSlicer projects (`.3mf`) come from `build/3mf_builds/` instead, which is gitignored: every `.3mf` there, in any subfolder, whose name starts with the controller name and `_` (`GripV_parts_cap_knob.3mf`). They are picked by the same rules below. `.3mf` files in the controller folder are never packed.
 
 1. **Choice words.** A file goes into a zip when every choice word in its path, folders included, is one of that zip's words. A file with no choice word goes into every zip. Words count as whole name pieces, split by `/ _ - .`, so `case_top_hollow_dpad_stick_cap_knob.stl` has `hollow`, `dpad_stick` and `cap_knob`, and `parts/dpad_stick/rocker.stl` has `dpad_stick`.
 2. **Default tolerance only.** In tolerance folders (`default/`, `tight/`, `loose/`, or a word and a tolerance like `cap_default/`, `press_loose/`) only the `default` ones are taken.
@@ -40,7 +42,7 @@ Examples for `GripV-hollow-dpad_stick-cap_knob`:
 | `case_standard/case_bottom_standard.stl` | standard | no |
 | `parts/buttons/default/button_D.stl` | none | yes |
 | `parts/buttons/loose/button_L.stl` | none | no, not `default` |
-| `3mf_builds/GripV_parts_dpad_stick_cap_knob.3mf` | dpad_stick, cap_knob | yes |
+| `build/3mf_builds/GripV_parts_dpad_stick_cap_knob.3mf` | dpad_stick, cap_knob | yes |
 
 ## Use
 
@@ -88,6 +90,8 @@ build/release/
 ```
 
 Files keep the folders they are in below the controller folder, tolerance folders included, so a zip has the same structure as `orca_slicer/GripV/`. The OrcaSlicer projects (`.3mf`) are the exception: they go to the top folder of the zip.
+
+As `build/3mf_builds/` is not in git, the projects for a release have to be built on the PC that builds the zips.
 
 `PRINT_LIST.md` names the choices of the zip, lists its files by folder, and copies the first `## Print list` section of `orca_slicer/README.md` whose heading names the controller, with links that work outside the repository. It also has the guides, the license and the credits.
 

@@ -31,10 +31,16 @@ FILES = [
     "parts/cap_knob/cap_knob.stl",
     "parts/sticks/a/stick_a.stl",
     "parts/sticks/b/stick_b.stl",
-    "3mf_builds/GripV_case_hollow_dpad_stick_cap_knob.3mf",
-    "3mf_builds/GripV_parts_dpad_stick_cap_knob.3mf",
-    "3mf_builds/GripV_parts_dpad_buttons_cap_knob.3mf",
+    "3mf_builds/GripV_case_standard_dpad_stick_cap_knob.3mf",  # in the scene folder: not taken
     "GripV_old.3mf",
+]
+
+# In build/3mf_builds/ (any subfolder), picked by the scene name in front.
+PROJECT_FILES = [
+    "GripV_case_hollow_dpad_stick_cap_knob.3mf",
+    "GripV/GripV_parts_dpad_stick_cap_knob.3mf",
+    "GripV_parts_dpad_buttons_cap_knob.3mf",
+    "GripX_parts_cap_knob.3mf",
 ]
 
 CONFIG = {
@@ -54,6 +60,11 @@ class ReleaseTest(unittest.TestCase):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as f:
                 f.write(("model " + rel).encode())
+        for rel in PROJECT_FILES:
+            path = os.path.join(self.repo, *br.PROJECTS.split("/"), *rel.split("/"))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(("project " + rel).encode())
         with open(os.path.join(scene, br.CONFIG), "w") as f:
             json.dump(CONFIG, f)
         with open(os.path.join(self.repo, br.LICENSE), "w") as f:
@@ -92,9 +103,10 @@ class ReleaseTest(unittest.TestCase):
 
     def test_plain_choice(self):
         scene = os.path.join(self.repo, br.ROOT, "GripV")
-        for rel in ("case_hollow/case_top_hollow_cap_knob.stl", "3mf_builds/GripV_parts_cap_knob.3mf"):
-            with open(os.path.join(scene, *rel.split("/")), "w") as f:
-                f.write("x")
+        with open(os.path.join(scene, "case_hollow", "case_top_hollow_cap_knob.stl"), "w") as f:
+            f.write("x")
+        with open(os.path.join(self.repo, *br.PROJECTS.split("/"), "GripV_parts_cap_knob.3mf"), "w") as f:
+            f.write("x")
         with open(os.path.join(scene, br.CONFIG), "w") as f:
             json.dump(dict(CONFIG, dpad=["", "dpad_stick"]), f)
         rels = self.rels()
@@ -104,6 +116,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn("case_hollow/case_top_hollow_cap_knob.stl", plain)
         self.assertNotIn("case_hollow/case_top_hollow_cap_knob.stl", stick)
         self.assertNotIn("3mf_builds/GripV_parts_cap_knob.3mf", stick)
+        self.assertIn("3mf_builds/GripV_parts_cap_knob.3mf", plain)
         self.assertNotIn("parts/dpad_stick/rocker.stl", plain)
         self.assertIn("parts/buttons/default/button_D.stl", stick)
         self.assertIn("parts/buttons/default/button_D.stl", plain)
