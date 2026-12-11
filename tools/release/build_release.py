@@ -635,19 +635,8 @@ def next_version(scene, spec, tags):
 
 
 def release_notes(scene, version, mine, zips):
-    """The text of a GitHub release."""
-    lines = ["Printable parts of %s, version %d.%d.%d." % ((scene.folder,) + tuple(version)), "",
-             "Pick the zip of the variant you want. Each holds the STL files with the `default` tolerances, "
-             "the OrcaSlicer projects and a PRINT_LIST.md with what to print and how.", "",
-             "| Zip | %s |" % " | ".join(g for g, _ in scene.groups),
-             "|---|%s" % "---|" * len(scene.groups)]
-    for release, name in zip(mine, zips):
-        lines.append("| `%s` | %s |" % (name, " | ".join(w or "plain" for _, w in release.choice)))
-    lines += ["", "SHA256 checksums are in the attached .txt file.", "",
-              "Print guide: %s/blob/%s/%s" % (REPO_URL, BRANCH, PRINT_LISTS),
-              "License: %s (personal use; commercial use needs a separate licence). Credits: %s." % (LICENSE_NAME, CREDITS),
-              "", NOTICE]
-    return "\n".join(lines) + "\n"
+    """The text of a GitHub release: just the name and version."""
+    return "%s v%d.%d.%d\n" % ((scene.folder,) + tuple(version))
 
 
 def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run, log=print):
