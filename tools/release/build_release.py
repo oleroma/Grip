@@ -24,7 +24,7 @@ and goes to the top folder of the zip.
 Usage:
     python build_release.py --check
     python build_release.py [SCENE ...] [VERSION]
-    python build_release.py --publish [--pre] SCENE ... [VERSION]
+    python build_release.py --publish [--regular] SCENE ... [VERSION]
     python build_release.py [--release ID ...] [--tag TEXT] [--out DIR] [--no-zip]
     python build_release.py --list
     python build_release.py --print-list ID
@@ -33,7 +33,7 @@ VERSION is a number (0.2.0) or a step from the scene's last published version:
 patch, minor or major (the last version comes from the git tags <scene>-v1.2.3 on
 GitHub; the first is 0.1.0). Building with a version puts v0.2.0 in the zip
 names. --publish uploads those already built zips as a GitHub release
-<scene>-v0.2.0 (one per scene) with the gh tool; --pre marks it a pre-release.
+<scene>-v0.2.0 (one per scene) with the gh tool, as a pre-release unless --regular.
 
 --check works on Git LFS pointer files too. Building needs the real files.
 Only the Python standard library is needed (Python 3.8+). See README.md.
@@ -654,7 +654,7 @@ def release_notes(scene, version, mine, zips):
     return "\n".join(lines) + "\n"
 
 
-def publish(repo, scenes, rels, versions, out_dir, pre=False, run=subprocess.run, log=print):
+def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run, log=print):
     """Upload the built zips of each scene as a GitHub release. Returns the exit code."""
     tags = remote_tags(repo, run)
     plans = []
@@ -708,7 +708,8 @@ def main(argv=None):
     p.add_argument("what", nargs="*", metavar="SCENE [VERSION]",
                    help="scenes to build or publish (default: all), then a version: 0.2.0, patch, minor or major")
     p.add_argument("--publish", action="store_true", help="upload the built zips of the scenes as GitHub releases")
-    p.add_argument("--pre", action="store_true", help="with --publish: mark the releases as pre-releases")
+    p.add_argument("--regular", action="store_true",
+                   help="with --publish: a regular release instead of a pre-release (the default)")
     p.add_argument("--check", action="store_true", help="check the releases only; works on Git LFS pointer files")
     p.add_argument("--list", action="store_true", help="list the releases and their file counts, and exit")
     p.add_argument("--print-list", metavar="ID", help="print the PRINT_LIST.md of one release and exit")
@@ -742,7 +743,7 @@ def main(argv=None):
                 raise BuildError("name the scenes to publish, for example: --publish GripV minor")
             tags = remote_tags(repo)
             versions = {s.folder: next_version(s.folder, spec or "patch", tags) for s in scenes}
-            return publish(repo, scenes, rels, versions, out_dir, args.pre)
+            return publish(repo, scenes, rels, versions, out_dir, pre=not args.regular)
         if args.list:
             for release in rels:
                 print("%-44s %s" % (release.id, plural(len(release.files), "file")))

@@ -78,14 +78,14 @@ Each controller is versioned and published on its own, as a GitHub release with 
 python tools/release/build_release.py GripV                      build GripV's zips, no version in the names
 python tools/release/build_release.py GripV minor                build them as the next minor version
 python tools/release/build_release.py GripV GripX 0.2.0          build both, as 0.2.0
-python tools/release/build_release.py --publish GripV minor      upload the built zips as release gripv-v0.2.0
-python tools/release/build_release.py --publish --pre GripV GripX patch   both, as pre-releases
+python tools/release/build_release.py --publish GripV minor      upload the built zips as pre-release gripv-v0.2.0
+python tools/release/build_release.py --publish --regular GripV GripX patch  both, as regular releases
 ```
 
 - The version is a number (`0.2.0`) or a step from the controller's last published version: `patch` (0.1.0 to 0.1.1), `minor` (0.1.1 to 0.2.0) or `major` (0.2.0 to 1.0.0). The last version is read from the tags on GitHub, so there is nothing to keep up to date. A controller's first version is 0.1.0. `--publish` without a version means `patch`.
 - Building with a version puts it in the zip names: `GripV-hollow-cap_knob-v0.2.0.zip`.
 - `--publish` builds nothing: it uploads the zips already in `build/release/` for that version, with a `gripv-v0.2.0-SHA256SUMS.txt` and a description listing each zip's choices. It stops if any zip is missing, if the tag is already published, or if the current commit is not on GitHub yet.
-- `--pre` marks the release as a pre-release: it gets a label and never shows as "Latest". The tick can be changed later on GitHub.
+- Releases are published as pre-releases: they get a label and never show as "Latest". `--regular` publishes a regular release instead. The tick can be changed later on GitHub.
 - Publishing needs the [gh](https://cli.github.com) tool, signed in once with `gh auth login`.
 
 A build looks like this:

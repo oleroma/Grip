@@ -178,12 +178,16 @@ class ReleaseTest(unittest.TestCase):
         scenes = br.load_scenes(self.repo)
         rels = br.releases(scenes)
         with redirect_stdout(io.StringIO()):
-            br.publish(self.repo, scenes, rels, {"GripV": (0, 2, 0)}, out, pre=True, run=run)
+            br.publish(self.repo, scenes, rels, {"GripV": (0, 2, 0)}, out, run=run)
         gh = calls[-1]
         self.assertEqual(gh[:4], ["gh", "release", "create", "gripv-v0.2.0"])
-        self.assertIn("--prerelease", gh)
+        self.assertIn("--prerelease", gh)  # the default
         self.assertEqual(sum(1 for a in gh if a.endswith(".zip")), 4)
         self.assertTrue(gh[-1].endswith("gripv-v0.2.0-SHA256SUMS.txt"))
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(br.main(["--repo", self.repo, "--out", out, "GripV", "0.2.1"]), br.EXIT_OK)
+            br.publish(self.repo, scenes, rels, {"GripV": (0, 2, 1)}, out, pre=False, run=run)
+        self.assertNotIn("--prerelease", calls[-1])  # --regular
         with self.assertRaises(br.BuildError):  # already published
             br.publish(self.repo, scenes, rels, {"GripV": (0, 1, 0)}, out, run=run)
         with self.assertRaises(br.BuildError):  # not built
