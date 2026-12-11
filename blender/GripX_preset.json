@@ -76,7 +76,7 @@
                                                             "use_tag": true,
                                                             "tag": "dpad_stick",
                                                             "use_dir": false,
-                                                            "dir_tag": "dpad_stick",
+                                                            "dir_tag": "",
                                                             "use_sweep": false,
                                                             "sweep_range": "",
                                                             "sweep_start": "0",
@@ -166,9 +166,9 @@
                                                             "value_string": "128",
                                                             "value_menu": "",
                                                             "use_tag": true,
-                                                            "tag": "circle_stick_holes",
+                                                            "tag": "circle_holes",
                                                             "use_dir": true,
-                                                            "dir_tag": "circle_stick_holes",
+                                                            "dir_tag": "circle_holes",
                                                             "use_sweep": false,
                                                             "sweep_range": "",
                                                             "sweep_start": "0",
@@ -179,9 +179,9 @@
                                                             "value_string": "8",
                                                             "value_menu": "",
                                                             "use_tag": true,
-                                                            "tag": "octagonal_stick_holes",
+                                                            "tag": "hexagonal_holes",
                                                             "use_dir": true,
-                                                            "dir_tag": "octagonal_stick_holes",
+                                                            "dir_tag": "hexagonal_holes",
                                                             "use_sweep": false,
                                                             "sweep_range": "",
                                                             "sweep_start": "0",
@@ -198,6 +198,60 @@
                         },
                         {
                             "name": "case_bottom",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": []
+                        }
+                    ],
+                    "nodegroups": []
+                },
+                {
+                    "collection_name": "reinforcers",
+                    "export": true,
+                    "use_tag": false,
+                    "tag": "",
+                    "sub_path": "case\\hexagonal_holes",
+                    "objects": [
+                        {
+                            "name": "reinforcers",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": []
+                        }
+                    ],
+                    "nodegroups": []
+                },
+                {
+                    "collection_name": "reinforcers",
+                    "export": true,
+                    "use_tag": false,
+                    "tag": "",
+                    "sub_path": "case\\circle_holes",
+                    "objects": [
+                        {
+                            "name": "reinforcers",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": []
+                        }
+                    ],
+                    "nodegroups": []
+                },
+                {
+                    "collection_name": "reinforcers",
+                    "export": true,
+                    "use_tag": false,
+                    "tag": "",
+                    "sub_path": "case",
+                    "objects": [
+                        {
+                            "name": "reinforcers",
                             "name_override": "",
                             "export": true,
                             "tag": "",
@@ -1446,19 +1500,29 @@
                 "name": "Case standard",
                 "files": [
                     "dualsense_style/case/case_bottom_dualsense.stl",
-                    "dualsense_style/case/case_top_dualsense_cap_knob.stl",
-                    "dualsense_style/case/case_top_dualsense_cap_plate.stl",
-                    "dualsense_style/case/circle_stick_holes/case_top_dualsense_dpad_stick_cap_knob_circle_holes.stl",
-                    "dualsense_style/case/circle_stick_holes/case_top_dualsense_dpad_stick_cap_plate_circle_holes.stl",
-                    "dualsense_style/case/octagonal_stick_holes/case_top_dualsense_dpad_stick_cap_knob_octagonal_holes.stl",
-                    "dualsense_style/case/octagonal_stick_holes/case_top_dualsense_dpad_stick_cap_plate_octagonal_holes.stl",
+                    "dualsense_style/case/circle_holes/case_top_dualsense_cap_knob_circle_holes.stl",
+                    "dualsense_style/case/circle_holes/case_top_dualsense_cap_plate_circle_holes.stl",
+                    "dualsense_style/case/circle_holes/case_top_dualsense_dpad_stick_cap_knob_circle_holes.stl",
+                    "dualsense_style/case/circle_holes/case_top_dualsense_dpad_stick_cap_plate_circle_holes.stl",
+                    "dualsense_style/case/circle_holes/reinforcers_dualsense.stl",
+                    "dualsense_style/case/hexagonal_holes/case_top_dualsense_cap_knob_hexagonal_holes.stl",
+                    "dualsense_style/case/hexagonal_holes/case_top_dualsense_cap_plate_hexagonal_holes.stl",
+                    "dualsense_style/case/hexagonal_holes/case_top_dualsense_dpad_stick_cap_knob_hexagonal_holes.stl",
+                    "dualsense_style/case/hexagonal_holes/case_top_dualsense_dpad_stick_cap_plate_hexagonal_holes.stl",
+                    "dualsense_style/case/hexagonal_holes/reinforcers_dualsense.stl",
+                    "dualsense_style/case/reinforcers_dualsense.stl",
                     "xbox_style/case/case_bottom_xbox.stl",
-                    "xbox_style/case/case_top_xbox_cap_knob.stl",
-                    "xbox_style/case/case_top_xbox_cap_plate.stl",
-                    "xbox_style/case/circle_stick_holes/case_top_xbox_dpad_stick_cap_knob_circle_holes.stl",
-                    "xbox_style/case/circle_stick_holes/case_top_xbox_dpad_stick_cap_plate_circle_holes.stl",
-                    "xbox_style/case/octagonal_stick_holes/case_top_xbox_dpad_stick_cap_knob_octagonal_holes.stl",
-                    "xbox_style/case/octagonal_stick_holes/case_top_xbox_dpad_stick_cap_plate_octagonal_holes.stl"
+                    "xbox_style/case/circle_holes/case_top_xbox_cap_knob_circle_holes.stl",
+                    "xbox_style/case/circle_holes/case_top_xbox_cap_plate_circle_holes.stl",
+                    "xbox_style/case/circle_holes/case_top_xbox_dpad_stick_cap_knob_circle_holes.stl",
+                    "xbox_style/case/circle_holes/case_top_xbox_dpad_stick_cap_plate_circle_holes.stl",
+                    "xbox_style/case/circle_holes/reinforcers_xbox.stl",
+                    "xbox_style/case/hexagonal_holes/case_top_xbox_cap_knob_hexagonal_holes.stl",
+                    "xbox_style/case/hexagonal_holes/case_top_xbox_cap_plate_hexagonal_holes.stl",
+                    "xbox_style/case/hexagonal_holes/case_top_xbox_dpad_stick_cap_knob_hexagonal_holes.stl",
+                    "xbox_style/case/hexagonal_holes/case_top_xbox_dpad_stick_cap_plate_hexagonal_holes.stl",
+                    "xbox_style/case/hexagonal_holes/reinforcers_xbox.stl",
+                    "xbox_style/case/reinforcers_xbox.stl"
                 ]
             },
             {
