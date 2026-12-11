@@ -26,6 +26,15 @@
 
 *(Work in progress... release coming soon)*
 
+## **DOWNLOAD**
+
+Ready-to-print zips, one per variant, with the STL files, OrcaSlicer projects and a print list:
+
+- **[Download GripV](https://github.com/oleroma/Grip/releases?q=gripv&expanded=true)**
+- **[Download GripX](https://github.com/oleroma/Grip/releases?q=gripx&expanded=true)**
+
+The newest release is at the top. Pre-releases are still being test printed.
+
 ## **GETTING STARTED**
 
 | I want to... | Go to |
