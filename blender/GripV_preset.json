@@ -514,7 +514,7 @@
                     "sub_path": "capacitive",
                     "objects": [
                         {
-                            "name": "capacitive",
+                            "name": "cap",
                             "name_override": "",
                             "export": true,
                             "tag": "",
@@ -1486,8 +1486,8 @@
                     "parts/bumpers/press_tight/L1_PT.stl",
                     "parts/bumpers/press_tight/R1_PT.stl",
                     "parts/cable_holder/cable_holder.stl",
-                    "parts/capacitive/capacitive_knob.stl",
-                    "parts/capacitive/capacitive_plate.stl",
+                    "parts/capacitive/cap_knob.stl",
+                    "parts/capacitive/cap_plate.stl",
                     "parts/dpad_stick/ball_support.stl",
                     "parts/dpad_stick/dpad_stick_cap.stl",
                     "parts/dpad_stick/rocker.stl",
