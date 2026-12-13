@@ -50,25 +50,25 @@ Z, X = (0.0, 0.0, 1.0), (1.0, 0.0, 0.0)
 # Exploded layers, bottom to top: battery cover, bottom case with triggers,
 # PCB with middle plate, sticks, scrollwheel and bumpers, top case with buttons and D-pad stick, caps.
 LEAVES = [  # collection, colour, layer direction, exploded offset in mm
-    ("case top", 0, Z, (0, 0, 45)),
-    ("case bottom", 0, Z, (0, 0, -45)),
+    ("case top", 0, Z, (0, 0, 75)),
+    ("case bottom", 0, Z, (0, 0, -55)),
     ("case middle plate", 0, Z, (0, 0, 0)),
-    ("battery cover", 0, Z, (0, 0, -80)),
-    ("home cap", 1, Z, (0, 0, 80)),
-    ("abxy caps", 1, Z, (0, 0, 80)),
-    ("select caps", 1, Z, (0, 0, 80)),
-    ("dpad caps", 1, Z, (0, 0, 80)),
-    ("home", 1, Z, (0, 0, 45)),
-    ("abxy", 1, Z, (0, 0, 45)),
-    ("select", 1, Z, (0, 0, 45)),
-    ("dpad", 1, Z, (0, 0, 45)),
-    ("dpad stick", 1, Z, (0, 0, 45)),
-    ("render trigger L2", 1, None, (0, 0, -45)),   # triggers print on their side: own collections
-    ("render trigger R2", 1, None, (0, 0, -45)),   # so each gets its own layer direction
-    ("render trigger L4", 1, None, (0, 0, -45)),
-    ("render trigger R4", 1, None, (0, 0, -45)),
+    ("battery cover", 0, Z, (0, 0, -100)),
+    ("home cap", 1, Z, (0, 0, 120)),
+    ("abxy caps", 1, Z, (0, 0, 120)),
+    ("select caps", 1, Z, (0, 0, 120)),
+    ("dpad caps", 1, Z, (0, 0, 120)),
+    ("home", 1, Z, (0, 0, 75)),
+    ("abxy", 1, Z, (0, 0, 75)),
+    ("select", 1, Z, (0, 0, 75)),
+    ("dpad", 1, Z, (0, 0, 75)),
+    ("dpad stick", 1, Z, (0, 0, 75)),
+    ("render trigger L2", 1, None, (0, 0, -55)),   # triggers print on their side: own collections
+    ("render trigger R2", 1, None, (0, 0, -55)),   # so each gets its own layer direction
+    ("render trigger L4", 1, None, (0, 0, -55)),
+    ("render trigger R4", 1, None, (0, 0, -55)),
     ("bumpers", 1, Z, (0, 0, 0)),
-    ("capacitive", 2, Z, (0, 0, 80)),
+    ("capacitive", 2, Z, (0, 0, 120)),
     ("sticks", 2, Z, (0, 0, 0)),
     ("scrollwheel", 2, X, (0, 0, 0)),     # printed on its side
     ("PCB", 4, Z, (0, 0, 0)),
@@ -319,11 +319,12 @@ def build_material():
     pos = node("ShaderNodeNewGeometry", -1400, 0, "maps in mm (world position)")
     grime = node("ShaderNodeTexNoise", -1100, 50, "dirt: grime")
     L.new(pos.outputs["Position"], grime.inputs["Vector"])
-    grime.inputs["Scale"].default_value = 0.6; grime.inputs["Detail"].default_value = 6.0
+    grime.inputs["Scale"].default_value = 0.025; grime.inputs["Detail"].default_value = 2.0
+    grime.inputs["Distortion"].default_value = 0.6
     grime_m = op("MULTIPLY", op("SUBTRACT", 1.0, ao.outputs["AO"], -900, 250), 0.6, -750, 250)
-    grime.inputs["Roughness"].default_value = 0.65
+    grime.inputs["Roughness"].default_value = 0.5
     # smudges on open flat faces too (AO alone leaves big flat tops clean)
-    grime_n = op("MULTIPLY", op("SUBTRACT", grime.outputs["Fac"], 0.5, -900, 50), 0.7, -750, 50)
+    grime_n = op("MULTIPLY", op("SUBTRACT", grime.outputs["Fac"], 0.45, -900, 50), 0.5, -750, 50)
     dirt = op("MINIMUM", op("ADD", grime_m, op("MAXIMUM", grime_n, 0.0, -600, 50), -450, 150), 0.55, -300, 150, "dirt amount")
     dirt = op("MULTIPLY", dirt, printed, -150, 150)
     dirty = mix_col(dirt, col, (0.035, 0.03, 0.025, 1.0), -100, 450, "MULTIPLY", "dirt tint")
@@ -332,14 +333,15 @@ def build_material():
     # roughness map: printed plastic 0.38-0.5 with smudges, board parts smoother
     rmap = node("ShaderNodeTexNoise", -1100, -300, "gloss variation")
     L.new(pos.outputs["Position"], rmap.inputs["Vector"])
-    rmap.inputs["Scale"].default_value = 1.5; rmap.inputs["Detail"].default_value = 4.0
-    rough = op("ADD", 0.3, op("MULTIPLY", rmap.outputs["Fac"], 0.2, -900, -300), -750, -300)
+    rmap.inputs["Scale"].default_value = 0.04; rmap.inputs["Detail"].default_value = 3.0
+    rmap.inputs["Roughness"].default_value = 0.5; rmap.inputs["Distortion"].default_value = 0.8
+    rough = op("ADD", 0.2, op("MULTIPLY", rmap.outputs["Fac"], 0.4, -900, -300), -750, -300)
     # handled patches: small glossy rubbed spots and duller dusty spots on top of that
     wear = node("ShaderNodeTexNoise", -1100, -520, "reflection map: rubbed / dusty spots")
     L.new(pos.outputs["Position"], wear.inputs["Vector"])
-    wear.inputs["Scale"].default_value = 0.35; wear.inputs["Detail"].default_value = 8.0
-    wear.inputs["Roughness"].default_value = 0.7
-    rough = op("ADD", rough, op("MULTIPLY", op("SUBTRACT", wear.outputs["Fac"], 0.5, -900, -520), 0.33, -750, -520), -600, -420)
+    wear.inputs["Scale"].default_value = 0.012; wear.inputs["Detail"].default_value = 2.0
+    wear.inputs["Roughness"].default_value = 0.5
+    rough = op("ADD", rough, op("MULTIPLY", op("SUBTRACT", wear.outputs["Fac"], 0.5, -900, -520), 0.3, -750, -520), -600, -420)
     rough = op("ADD", rough, op("MULTIPLY", dirt, 0.25, -600, -250), -450, -300)   # dirt is duller
     board = op("GREATER_THAN", idx, 3.5, -600, -420)
     rough = op("SUBTRACT", rough, op("MULTIPLY", board, 0.12, -450, -420), -300, -300)
