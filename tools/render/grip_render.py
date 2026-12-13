@@ -12,7 +12,8 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
         "Smooth by Angle"   24 degrees, Ignore Sharpness on
       Everything is meant to be adjusted by hand afterwards: move cameras and lights, change the
       colours in the "render printed plastic" material (labelled colour nodes), move the empties
-      in "render exploded". Running setup again rebuilds both scenes and throws those edits away.
+      in "render exploded". Running setup again rebuilds both scenes and throws those edits away
+      (the case Bake nodes and their bakes are kept).
 
   blender -b --python tools/render/grip_render.py -- bake [GripV|GripX] [--missing]
       Bakes the case top and bottom of every variant (the heavy part, at subdivision "very high") with the Bake nodes that setup
@@ -124,6 +125,7 @@ VIEWS = {
     "detail": None,                       # close-up of the top face, left half
     "exploded": Vector((-0.75, -1.0, 0.75)),
 }
+IMAGE_TURN = {"top"}   # images turned 180 degrees after rendering (the camera stays as it is)
 
 VARIANTS = {
     "GripV": [dict(body=b, dpad=d, cap=c) for b, d, c in itertools.product(
@@ -670,6 +672,18 @@ def make_camera(D, sc, view, lo, hi):
             sc.camera = cam
 
 
+def turn_image(path):
+    """Turn a rendered PNG 180 degrees in place."""
+    import numpy as np
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    px = np.empty(w * h * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    img.pixels.foreach_set(px.reshape(h, w, 4)[::-1, ::-1].ravel())
+    img.save()
+    bpy.data.images.remove(img)
+
+
 # ---------------------------------------------------------------- render
 
 def largest_flat_normal(o):
@@ -805,11 +819,14 @@ def add_bool_global(D, name, description):
             n.inputs[name].default_value = False
 
 
-def build_case_bake(D):
-    """(Re)build the Bake nodes in the node group "case". Safe to run again."""
+def build_case_bake(D, rebuild=False):
+    """Add the Bake nodes to the node group "case". Kept as they are if present (rebuild=True: new
+    nodes, which drops their bakes)."""
     add_bool_global(D, CASE_BAKE, "Use the baked case top and bottom (instant). Bake them with "
                     "tools/render/grip_render.py -- bake. Off: live geometry nodes")
     t = D.node_groups[CASE_TREE]
+    if "case bake use" in t.nodes and not rebuild:
+        return                                 # already there: keep the nodes and their bakes
     out = next(n for n in t.nodes if n.bl_idname == "NodeGroupOutput")
     old = [n for n in t.nodes if n.name.startswith("case bake") or n.label == CASE_FRAME
            or (n.parent and n.parent.label == CASE_FRAME)]
@@ -981,6 +998,8 @@ def render(controllers, views, limit=None, resume=False, rebake=False):
                 under.data.energy = 3.0 if view == "bottom" else 0.0
                 s.render.filepath = os.path.join(folder, f"{view}.png")
                 bpy.ops.render.render(write_still=True, scene=s.name)
+                if view in IMAGE_TURN:
+                    turn_image(s.render.filepath)
                 print("RENDERED", controller, name, view, flush=True)
     write_gallery(list(VIEWS))
 
@@ -1055,6 +1074,7 @@ if __name__ == "__main__":
     limit = int(args[args.index("--limit") + 1]) if "--limit" in args else None
     if args[0] == "setup":
         setup()
+
     elif args[0] == "bake":
         bake(controllers, limit, missing_only="--missing" in args)
     else:
