@@ -111,6 +111,8 @@ LED_LIGHT_RADIUS = 0.6    # mm
 LAYER_HEIGHT = 0.16       # mm, 1 Blender unit = 1 mm in Grip.blend
 TOP_LINE_WIDTH = 0.42     # mm, top skin extrusion width: diagonal lines on flat tops
 TOP_LINE_STRENGTH = 1.5   # bump height of those lines (layer lines are 0.7-1.3)
+TOP_PATTERN = "hilbert"   # top infill inside the walls: "hilbert" (slicer Hilbert curve) or "lines" (diagonal)
+HILBERT_ORDER = 9         # curve covers 2^order line widths square (9: 215 mm), centred on the origin
 TOP_WALLS = 2             # perimeter walls around every top skin (and its holes) before the diagonal infill; 0 = off
 TOP_WALL_RAYS = 16        # sideways rays per shading point that measure the distance to the outline
 EDGE_ROUNDING = 0.3       # mm, shading-only rounded edges (Bevel node); 0 = off
@@ -446,7 +448,10 @@ def build_material():
     L.new(diag.outputs["Vector"], dn.inputs[0])
     dd = node("ShaderNodeVectorMath", -950, -1350, operation="DOT_PRODUCT")
     L.new(geo.outputs["Position"], dd.inputs[0]); L.new(dn.outputs["Vector"], dd.inputs[1])
-    skin = lines(dd.outputs["Value"], TOP_LINE_WIDTH, -2400, -1500, "top", 1.2, 1.5 * LINE_WANDER, 0.8)
+    if TOP_PATTERN == "hilbert":
+        skin = hilbert_infill(node, op, L, geo, ldir)
+    else:
+        skin = lines(dd.outputs["Value"], TOP_LINE_WIDTH, -2400, -1500, "top", 1.2, 1.5 * LINE_WANDER, 0.8)
     if TOP_WALLS > 0:
         skin = mix_walls(node, op, L, geo, ldir, top, skin,
                          lambda d, x, y: lines(d, TOP_LINE_WIDTH, x, y, "wall", 1.2, 1.5 * LINE_WANDER, 0.8))
@@ -460,6 +465,98 @@ def build_material():
     L.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     add_edge_rounding(mat)
     return mat
+
+
+def hilbert_infill(node, op, L, geo, ldir):
+    """Top infill as a Hilbert curve, like the slicers' "Hilbert curve" top pattern. The top plane is cut
+    into cells of one line width; each cell's place on the curve (d) is worked out with the classic bit
+    loop, unrolled into math nodes, and so are the cells before and after it. The line runs from the
+    cell centre towards those two neighbours, and the distance to it draws a rounded bead."""
+    X0, Y0, k = -9000, -2600, [0]
+    def o(oper, a, b=None, label=None):
+        k[0] += 1
+        return op(oper, a, b, X0 + (k[0] % 48) * 150, Y0 - (k[0] // 48) * 110, label)
+    def vnode(oper, a, b, label=None):
+        k[0] += 1
+        n = node("ShaderNodeVectorMath", X0 + (k[0] % 48) * 150, Y0 - (k[0] // 48) * 110, label, operation=oper)
+        for i, v in enumerate((a, b)):
+            if v is None:
+                continue
+            if isinstance(v, tuple):
+                n.inputs[i].default_value = v
+            else:
+                L.new(v, n.inputs[i])
+        return n
+    n_cells = 2 ** HILBERT_ORDER
+    w = TOP_LINE_WIDTH
+    # two axes in the top plane, a little noise so the lines are not ruler straight
+    u = vnode("NORMALIZE", vnode("CROSS_PRODUCT", ldir.outputs["Vector"], (0.0, 1.0, 0.0)).outputs["Vector"], None)
+    v = vnode("CROSS_PRODUCT", ldir.outputs["Vector"], u.outputs["Vector"])
+    warp = node("ShaderNodeTexNoise", X0 - 300, Y0, "hilbert wander")
+    warp.inputs["Scale"].default_value = 1.2; warp.inputs["Detail"].default_value = 1.5
+    L.new(geo.outputs["Position"], warp.inputs["Vector"])
+    sep = node("ShaderNodeSeparateColor", X0 - 150, Y0); L.new(warp.outputs["Color"], sep.inputs[0])
+    wander = 1.5 * LINE_WANDER * LINE_IRREGULARITY * 2 / w
+    fx = o("ADD", o("ADD", o("DIVIDE", vnode("DOT_PRODUCT", geo.outputs["Position"], u.outputs["Vector"]).outputs["Value"], w),
+                    o("MULTIPLY", o("SUBTRACT", sep.outputs[0], 0.5), wander)), n_cells / 2, "hilbert x (cells)")
+    fy = o("ADD", o("ADD", o("DIVIDE", vnode("DOT_PRODUCT", geo.outputs["Position"], v.outputs["Vector"]).outputs["Value"], w),
+                    o("MULTIPLY", o("SUBTRACT", sep.outputs[1], 0.5), wander)), n_cells / 2, "hilbert y (cells)")
+    ix = o("FLOORED_MODULO", o("FLOOR", fx), n_cells)
+    iy = o("FLOORED_MODULO", o("FLOOR", fy), n_cells)
+    def bit(a, s):
+        return o("FLOORED_MODULO", o("FLOOR", o("DIVIDE", a, s)), 2)
+    def xor(a, b):
+        return o("SUBTRACT", o("ADD", a, b), o("MULTIPLY", o("MULTIPLY", a, b), 2))
+    def rot(size, x, y, rx, ry):
+        """if ry == 0: (if rx == 1: mirror both) then swap x and y."""
+        f = o("SUBTRACT", 1.0, ry)
+        g = o("MULTIPLY", f, rx)
+        x1 = o("ADD", x, o("MULTIPLY", g, o("SUBTRACT", size - 1, o("MULTIPLY", x, 2))))
+        y1 = o("ADD", y, o("MULTIPLY", g, o("SUBTRACT", size - 1, o("MULTIPLY", y, 2))))
+        return o("ADD", x1, o("MULTIPLY", f, o("SUBTRACT", y1, x1))), o("ADD", y1, o("MULTIPLY", f, o("SUBTRACT", x1, y1)))
+    # cell -> place on the curve
+    x, y, d = ix, iy, None
+    s = n_cells // 2
+    while s >= 1:
+        rx, ry = bit(x, s), bit(y, s)
+        term = o("MULTIPLY", o("SUBTRACT", o("ADD", o("MULTIPLY", rx, 3), ry), o("MULTIPLY", o("MULTIPLY", rx, ry), 2)), s * s)
+        d = term if d is None else o("ADD", d, term)
+        if s > 1:
+            x, y = rot(n_cells, x, y, rx, ry)
+        s //= 2
+    # place on the curve -> cell, for the cells before and after this one
+    def d2xy(t):
+        x = y = 0.0
+        s = 1
+        while s < n_cells:
+            rx = bit(t, 2)
+            ry = xor(o("FLOORED_MODULO", t, 2), rx)
+            if s > 1:
+                x, y = rot(s, x, y, rx, ry)
+            x = o("ADD", x, o("MULTIPLY", rx, s)) if s > 1 else o("MULTIPLY", rx, s)
+            y = o("ADD", y, o("MULTIPLY", ry, s)) if s > 1 else o("MULTIPLY", ry, s)
+            t = o("FLOOR", o("DIVIDE", t, 4))
+            s *= 2
+        return x, y
+    lx = o("SUBTRACT", o("FRACT", fx), 0.5)    # position inside the cell, centre = 0
+    ly = o("SUBTRACT", o("FRACT", fy), 0.5)
+    dist = None
+    for nd in (o("MAXIMUM", o("SUBTRACT", d, 1), 0), o("MINIMUM", o("ADD", d, 1), n_cells * n_cells - 1)):
+        nx, ny = d2xy(nd)
+        ex = o("MULTIPLY", o("SUBTRACT", nx, ix), 0.5)   # half step towards the neighbour cell
+        ey = o("MULTIPLY", o("SUBTRACT", ny, iy), 0.5)
+        t = o("MULTIPLY", o("ADD", o("MULTIPLY", lx, ex), o("MULTIPLY", ly, ey)), 4.0)
+        t = o("MINIMUM", o("MAXIMUM", t, 0.0), 1.0)
+        dx = o("SUBTRACT", lx, o("MULTIPLY", t, ex))
+        dy = o("SUBTRACT", ly, o("MULTIPLY", t, ey))
+        di = o("SQRT", o("ADD", o("MULTIPLY", dx, dx), o("MULTIPLY", dy, dy)))
+        dist = di if dist is None else o("MINIMUM", dist, di)
+    bead = o("SQRT", o("ABSOLUTE", o("COSINE", o("MULTIPLY", o("MINIMUM", dist, 0.5), math.pi))))
+    # each stretch of 16 cells along the curve gets its own strength, like real lines do
+    wn = node("ShaderNodeTexWhiteNoise", X0 + 7200, Y0, "hilbert line strength", noise_dimensions="1D")
+    L.new(o("FLOOR", o("DIVIDE", d, 16)), wn.inputs["W"])
+    strength = o("ADD", 1.0 - 0.25 * LINE_IRREGULARITY, o("MULTIPLY", wn.outputs["Value"], 0.5 * LINE_IRREGULARITY))
+    return o("MULTIPLY", bead, strength, "hilbert top fill")
 
 
 def mix_walls(node, op, L, geo, ldir, top, infill, wall_lines):
