@@ -92,8 +92,8 @@ COLOURS = [  # label, linear RGB
     ("SMD colour", (0.02, 0.02, 0.022)),
     ("LED colour", (1.0, 0.95, 0.88)),
 ]
-LED_STRENGTH = 30.0       # the LED surface itself, seen straight on
-LED_LIGHT_POWER = 400.0   # small point light in each LED: fills the light shaft above it
+LED_STRENGTH = 250.0      # the LED surface glow (400 looked a bit too bright)
+LED_LIGHT_POWER = 0.0     # >0: small point light in each LED that fills its shaft (off: subtle in real life)
 LED_LIGHT_RADIUS = 0.6    # mm
 LAYER_HEIGHT = 0.16    # mm, 1 Blender unit = 1 mm in Grip.blend
 LAYER_WOBBLE = 0.02    # mm of slow layer wander, so the print is not perfect
@@ -531,6 +531,8 @@ def led_lights(D):
                 if poly.material_index < len(mats) and mats[poly.material_index].startswith("led"):
                     centres.append(ev.matrix_world @ poly.center)
             ev.to_mesh_clear()
+    if LED_LIGHT_POWER <= 0:
+        return 0
     clusters = []   # [sum, count]
     for c in centres:
         for cl in clusters:
