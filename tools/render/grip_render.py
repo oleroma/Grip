@@ -84,7 +84,7 @@ LEAVES = [  # collection, colour, layer direction, exploded offset in mm
 ]
 TRIGGERS = ["L2", "R2", "L4", "R4"]
 COLOURS = [  # label, linear RGB
-    ("case colour", (0.10, 0.13, 0.19)),
+    ("case colour", (0.07, 0.13, 0.30)),
     ("button colour", (0.90, 0.22, 0.02)),
     ("accent colour", (0.02, 0.02, 0.024)),
     ("unused", (0.5, 0.5, 0.5)),
@@ -92,7 +92,7 @@ COLOURS = [  # label, linear RGB
     ("SMD colour", (0.02, 0.02, 0.022)),
     ("LED colour", (1.0, 0.95, 0.88)),
 ]
-LED_STRENGTH = 400.0
+LED_STRENGTH = 2500.0
 LAYER_HEIGHT = 0.16    # mm, 1 Blender unit = 1 mm in Grip.blend
 LAYER_WOBBLE = 0.02    # mm of slow layer wander, so the print is not perfect
 PARTING_GAP = 0.08     # mm the case top is lifted, so a faint parting line shows
@@ -626,6 +626,7 @@ def render(controllers, views, limit=None):
             except TypeError:
                 pass
     floor, under = D.objects["render floor"], D.objects["render under"]
+    under.hide_render = False
     for controller in controllers:
         for v in VARIANTS[controller][:limit]:
             name = variant_name(controller, v)
@@ -644,9 +645,12 @@ def render(controllers, views, limit=None):
                 s = ex if view == "exploded" else sc
                 bpy.context.window.scene = s
                 s.camera = D.objects[f"render cam {view}"]
+                # move the floor away and dim the under light instead of hiding them: visibility
+                # changes make Blender rebuild the scene, a move does not
                 floor.location.z = lo.z + (min(o[2] for *_, o in LEAVES) if view == "exploded" else 0)
-                floor.hide_render = view == "bottom"
-                under.hide_render = view != "bottom"
+                if view == "bottom":
+                    floor.location.z = -1e5
+                under.data.energy = 3.0 if view == "bottom" else 0.0
                 s.render.filepath = os.path.join(folder, f"{view}.png")
                 bpy.ops.render.render(write_still=True, scene=s.name)
                 print("RENDERED", controller, name, view, flush=True)
