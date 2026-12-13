@@ -110,6 +110,7 @@ LED_LIGHT_RADIUS = 0.6    # mm
 LAYER_HEIGHT = 0.16       # mm, 1 Blender unit = 1 mm in Grip.blend
 TOP_LINE_WIDTH = 0.42     # mm, top skin extrusion width: diagonal lines on flat tops
 TOP_LINE_STRENGTH = 1.5   # bump height of those lines (layer lines are 0.7-1.3)
+EDGE_ROUNDING = 0.3       # mm, shading-only rounded edges (Bevel node); 0 = off
 LAYER_WOBBLE = 0.02    # mm of slow layer wander, so the print is not perfect
 PARTING_GAP = 0.08     # mm the case top is lifted, so a faint parting line shows
 SUBDIVISION = "high"   # render quality; set only while rendering, never saved
@@ -410,7 +411,26 @@ def build_material():
     L.new(printed, bump.inputs["Strength"])
     L.new(height, bump.inputs["Height"])
     L.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    add_edge_rounding(mat)
     return mat
+
+
+def add_edge_rounding(mat):
+    """Printed parts have no knife-sharp edges: a Bevel node rounds the shading of every edge by
+    EDGE_ROUNDING mm (the mesh is not changed, the silhouette stays as it is). It feeds the layer-line
+    bump, so the lines sit on the rounded surface. Safe to run again."""
+    N, L = mat.node_tree.nodes, mat.node_tree.links
+    bump = next(n for n in N if n.bl_idname == "ShaderNodeBump" and n.label == "layer lines")
+    old = N.get("edge rounding")
+    if old:
+        N.remove(old)
+    if EDGE_ROUNDING <= 0:
+        return
+    bev = N.new("ShaderNodeBevel"); bev.name = bev.label = "edge rounding"
+    bev.location = (bump.location.x - 250, bump.location.y - 250)
+    bev.samples = 8
+    bev.inputs["Radius"].default_value = EDGE_ROUNDING
+    L.new(bev.outputs["Normal"], bump.inputs["Normal"])
 
 
 def leaf_bounds(D, names):
