@@ -80,6 +80,7 @@ LEAVES = [  # collection, colour, layer direction, exploded offset in mm
     ("R2R4 smds", -1, Z, (0, 0, 0)),
     ("scrollwheel smd", -1, Z, (0, 0, 0)),
     ("jst2p", -1, Z, (0, 0, 0)),
+    ("marmota", -1, Z, (0, 0, 0)),         # Marmota module on the board
     ("smds", -1, Z, (0, 0, 0)),
 ]
 TRIGGERS = ["L2", "R2", "L4", "R4"]
