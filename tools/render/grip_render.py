@@ -92,7 +92,7 @@ COLOURS = [  # label, linear RGB
     ("SMD colour", (0.02, 0.02, 0.022)),
     ("LED colour", (1.0, 0.95, 0.88)),
 ]
-LED_STRENGTH = 2500.0
+LED_STRENGTH = 150.0
 LAYER_HEIGHT = 0.16    # mm, 1 Blender unit = 1 mm in Grip.blend
 LAYER_WOBBLE = 0.02    # mm of slow layer wander, so the print is not perfect
 PARTING_GAP = 0.08     # mm the case top is lifted, so a faint parting line shows
