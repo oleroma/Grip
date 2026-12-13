@@ -18,6 +18,14 @@ Two steps, both run with Blender 5.3 (headless works, the GUI works too):
       --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never saves it, switches the variant parameters the same way the release
       presets do, renders every view with the cameras as they are in the file and writes
       build/renders/<controller>/<variant>/<view>.png (transparent) and build/renders/index.html.
+      Each variant's finished geometry is baked once to build/bakes/<controller>/<variant>.blend and
+      reused by later runs (only cameras, lights and materials are then computed). Add --rebake after
+      changing the model, or --live to ignore the bakes.
+
+  In Blender: open this file in the Text Editor and press Run Script. The 3D view sidebar (N) gets a
+  "Grip render" tab: "Show bake" loads the bake that matches the current global parameters into both
+  render scenes (instant viewport), "Bake" makes it for the current parameters, "Live" goes back to
+  the live geometry nodes.
 """
 import os
 import sys
@@ -30,6 +38,8 @@ from mathutils import Vector
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BLEND = os.path.join(REPO, "blender", "Grip.blend")
 OUT = os.path.join(REPO, "build", "renders")
+BAKES = os.path.join(REPO, "build", "bakes")
+BAKE_PREFIX = "bake "
 
 SCENE = "render"
 EXPLODED = "render exploded"
@@ -240,6 +250,7 @@ def add_instance(coll, leaf, colour, direction, offset, tags, smooth):
     e.instance_collection = D.collections[leaf]
     e.empty_display_size = 5
     e.location = offset
+    e["grip_leaf"] = leaf
     m = e.modifiers.new(TAGS, "NODES"); m.node_group = tags
     set_input(m, "Colour", float(colour))
     set_input(m, "Layer direction", direction or Z)
@@ -521,6 +532,8 @@ def led_lights(D):
         D.objects.remove(o)
         if ld.users == 0:
             D.lights.remove(ld)
+    if LED_LIGHT_POWER <= 0:
+        return 0
     dg = bpy.context.evaluated_depsgraph_get()
     centres = []
     for leaf, colour, *_ in LEAVES:
@@ -536,8 +549,6 @@ def led_lights(D):
                 if poly.material_index < len(mats) and mats[poly.material_index].startswith("led"):
                     centres.append(ev.matrix_world @ poly.center)
             ev.to_mesh_clear()
-    if LED_LIGHT_POWER <= 0:
-        return 0
     clusters = []   # [sum, count]
     for c in centres:
         for cl in clusters:
@@ -691,11 +702,131 @@ def apply_variant(controller, v):
     plate = controller == "GripV" and v["body"] == "hollow"
     for coll in (PARTS, EXPLODED_PARTS):
         for e in D.collections[coll].objects:
-            if e.instance_collection and e.instance_collection.name == "case middle plate":
+            if e.instance_collection and leaf_of(e) == "case middle plate":
                 e.hide_render = e.hide_viewport = not plate
 
 
-def render(controllers, views, limit=None, resume=False):
+# ---------------------------------------------------------------- bakes
+
+def leaf_of(e):
+    """The part collection an empty stands for (kept while a bake replaces its collection)."""
+    if "grip_leaf" not in e:
+        e["grip_leaf"] = e.instance_collection.name
+    return e["grip_leaf"]
+
+
+def part_empties(D):
+    for name in (PARTS, EXPLODED_PARTS):
+        for e in D.collections[name].objects:
+            if e.instance_collection:
+                yield e
+
+
+def bake_path(controller, name):
+    return os.path.join(BAKES, controller, name + ".blend")
+
+
+_loaded_materials = []
+
+
+def clear_bake(D):
+    """Back to the live geometry nodes."""
+    for e in part_empties(D):
+        leaf = leaf_of(e)
+        if e.instance_collection.name != leaf:
+            e.instance_collection = D.collections[leaf]
+        for m in e.modifiers:
+            if not (m.show_render and m.show_viewport):
+                m.show_render = m.show_viewport = True
+    for c in [c for c in D.collections if c.name.startswith(BAKE_PREFIX)]:
+        for o in list(c.objects):
+            me = o.data
+            D.objects.remove(o)
+            if me.users == 0:
+                D.meshes.remove(me)
+        D.collections.remove(c)
+    while _loaded_materials:
+        m = D.materials.get(_loaded_materials.pop())
+        if m and m.users == 0:
+            D.materials.remove(m)
+
+
+def make_bake(D, path):
+    """Store the finished geometry of every part of the assembled scene (after "render tags" and
+    "Smooth by Angle") in path. The parameters must already be set for the variant."""
+    clear_bake(D)
+    win = bpy.context.window
+    old = win.scene
+    win.scene = D.scenes[SCENE]
+    dg = bpy.context.evaluated_depsgraph_get()
+    parts = {e.name: e for e in D.collections[PARTS].objects if e.instance_collection}
+    colls, objs, meshes = {}, [], []
+    for inst in dg.object_instances:
+        p = inst.parent
+        if p is None or p.original.name not in parts or inst.object.type != "MESH":
+            continue
+        e = parts[p.original.name]
+        leaf = leaf_of(e)
+        c = colls.get(leaf)
+        if c is None:
+            c = colls[leaf] = D.collections.new(BAKE_PREFIX + leaf)
+        me = D.meshes.new_from_object(inst.object, preserve_all_data_layers=True, depsgraph=dg)
+        me.transform(e.matrix_world.inverted() @ inst.matrix_world)
+        o = D.objects.new(BAKE_PREFIX + leaf, me)
+        c.objects.link(o)
+        objs.append(o); meshes.append(me)
+    win.scene = old
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    D.libraries.write(path, set(colls.values()) | set(objs) | set(meshes), fake_user=True, compress=True)
+    for o in objs:
+        D.objects.remove(o)
+    for me in meshes:
+        D.meshes.remove(me)
+    for c in colls.values():
+        D.collections.remove(c)
+    print("BAKED", path, len(objs), "parts", flush=True)
+
+
+def use_bake(D, path):
+    """Point both render scenes at the baked geometry in path (modifiers off: already applied)."""
+    clear_bake(D)
+    mats = set(D.materials.keys())
+    with D.libraries.load(path, link=False) as (src, dst):
+        dst.collections = [n for n in src.collections if n.startswith(BAKE_PREFIX)]
+    _loaded_materials.extend(n for n in D.materials.keys() if n not in mats)
+    baked = {c.name[len(BAKE_PREFIX):]: c for c in dst.collections if c}
+    for e in part_empties(D):
+        c = baked.get(leaf_of(e))
+        if c is None:
+            continue           # hidden in this variant (middle plate): stays live and hidden
+        e.instance_collection = c
+        for m in e.modifiers:
+            m.show_render = m.show_viewport = False
+
+
+def set_trigger_dirs(D):
+    """Triggers print on their side: their layer lines follow their print face."""
+    for t in TRIGGERS:
+        d = largest_flat_normal(D.objects[t])
+        for e in part_empties(D):
+            if leaf_of(e) == f"render trigger {t}":
+                set_input(e.modifiers[TAGS], "Layer direction", d)
+
+
+def current_variant(D):
+    """(controller, variant name) from the global parameters as they are in the file now."""
+    gp = D.node_groups["global"].nodes["global parameters"]
+    controller = gp.inputs["variant"].default_value
+    v = {"dpad": D.node_groups[f"{controller} dpad stick"].nodes["dpad stick parameters"].inputs["dpad stick"].default_value,
+         "cap": D.node_groups[f"{controller} abxy"].nodes["capacitive plate parameters"].inputs["capacitive"].default_value}
+    if controller == "GripV":
+        v["body"] = gp.inputs["body type"].default_value
+    else:
+        v["style"] = gp.inputs["style"].default_value
+    return controller, variant_name(controller, v)
+
+
+def render(controllers, views, limit=None, resume=False, bakes=True, rebake=False):
     bpy.ops.wm.open_mainfile(filepath=BLEND)   # read only: this mode never saves
     D = bpy.data
     sc, ex = D.scenes[SCENE], D.scenes[EXPLODED]
@@ -721,20 +852,21 @@ def render(controllers, views, limit=None, resume=False):
             apply_variant(controller, v)
             led_lights(D)
             bpy.context.window.scene = sc
-            for t in TRIGGERS:     # triggers print on their side: lines follow their print face
-                d = largest_flat_normal(D.objects[t])
-                for coll in (PARTS, EXPLODED_PARTS):
-                    for e in D.collections[coll].objects:
-                        if e.instance_collection and e.instance_collection.name == f"render trigger {t}":
-                            set_input(e.modifiers[TAGS], "Layer direction", d)
-            lo, hi = leaf_bounds(D, [l[0] for l in LEAVES if not l[0].startswith("render")])
+            path = bake_path(controller, name)
+            if not bakes or rebake or not os.path.exists(path):
+                clear_bake(D)
+                set_trigger_dirs(D)
+                if bakes:
+                    make_bake(D, path)      # the model is built once here, then reused by both scenes
+            if bakes:
+                use_bake(D, path)
             folder = os.path.join(OUT, controller, name)
             os.makedirs(folder, exist_ok=True)
             for view in todo:
                 s = ex if view == "exploded" else sc
                 bpy.context.window.scene = s
                 if f"render cam {view}" not in D.objects:   # view added after setup: frame it now
-                    make_camera(D, s, view, lo, hi)
+                    make_camera(D, s, view, *leaf_bounds(D, [l[0] for l in LEAVES if not l[0].startswith("render")]))
                 s.camera = D.objects[f"render cam {view}"]
                 # dim the under light instead of hiding it: visibility changes rebuild the scene
                 under.data.energy = 3.0 if view == "bottom" else 0.0
@@ -805,7 +937,68 @@ def write_gallery(views):
     print("GALLERY", os.path.join(OUT, "index.html"), flush=True)
 
 
-if __name__ == "__main__":
+class GRIP_OT_render_bake(bpy.types.Operator):
+    """Bake the current variant (global parameters) to build/bakes and show it"""
+    bl_idname = "grip.render_bake"
+    bl_label = "Bake"
+    mode: bpy.props.StringProperty(default="show")
+
+    def execute(self, context):
+        D = bpy.data
+        if self.mode == "live":
+            clear_bake(D)
+            self.report({"INFO"}, "Render scenes use the live geometry nodes")
+            return {"FINISHED"}
+        controller, name = current_variant(D)
+        path = bake_path(controller, name)
+        if self.mode == "bake":
+            clear_bake(D)
+            set_trigger_dirs(D)
+            make_bake(D, path)
+        if not os.path.exists(path):
+            self.report({"WARNING"}, f"No bake for {name} yet: press Bake")
+            return {"CANCELLED"}
+        use_bake(D, path)
+        self.report({"INFO"}, f"Showing bake {name}")
+        return {"FINISHED"}
+
+
+class GRIP_PT_render(bpy.types.Panel):
+    bl_label = "Grip render"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "Grip render"
+
+    def draw(self, context):
+        col = self.layout.column()
+        try:
+            col.label(text=current_variant(bpy.data)[1])
+        except Exception:
+            pass
+        col.operator("grip.render_bake", text="Show bake").mode = "show"
+        col.operator("grip.render_bake", text="Bake").mode = "bake"
+        col.operator("grip.render_bake", text="Live").mode = "live"
+
+
+@bpy.app.handlers.persistent
+def _live_before_save(*_):
+    clear_bake(bpy.data)    # never save baked meshes into Grip.blend
+
+
+def register_ui():
+    if _live_before_save not in bpy.app.handlers.save_pre:
+        bpy.app.handlers.save_pre.append(_live_before_save)
+    for cls in (GRIP_OT_render_bake, GRIP_PT_render):
+        try:
+            bpy.utils.unregister_class(cls)
+        except RuntimeError:
+            pass
+        bpy.utils.register_class(cls)
+
+
+if __name__ == "__main__" and not bpy.app.background and "--" not in sys.argv:
+    register_ui()          # run from Blender's Text Editor: adds the "Grip render" sidebar tab
+elif __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if not args or args[0] not in ("setup", "render"):
         sys.exit("usage: blender -b --python grip_render.py -- setup | render [GripV|GripX] [--views a,b] [--limit n]")
@@ -817,4 +1010,5 @@ if __name__ == "__main__":
             views = args[args.index("--views") + 1].split(",")
         controllers = [a for a in args[1:] if a in VARIANTS] or list(VARIANTS)
         limit = int(args[args.index("--limit") + 1]) if "--limit" in args else None
-        render(controllers, views, limit, resume="--resume" in args)
+        render(controllers, views, limit, resume="--resume" in args,
+               bakes="--live" not in args, rebake="--rebake" in args)
