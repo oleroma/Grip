@@ -30,6 +30,8 @@ The OrcaSlicer projects (`.3mf`) come from `build/3mf_builds/` instead, which is
 3. **Plain choice (`""`).** A file with no word of a group that has `""` is still shared, unless the same name with one of the group's words added is another file. Then it is that file's plain version and goes only into the plain zips: `case_top_hollow_cap_knob.stl` is the plain version of `case_top_hollow_dpad_stick_cap_knob.stl`, and `GripV_parts_cap_knob.3mf` of `GripV_parts_dpad_stick_cap_knob.3mf`.
 4. **`only`.** Of the files whose name matches a pattern under `only` (`stick_*`), just the listed ones are taken, wherever they are. Use it where many versions of a part are exported and the zips should carry the chosen ones, like the sticks. It is needed because a file with no choice word goes into every zip, so the other versions have to be left out by name.
 
+5. **`skip`.** Not a file rule: `"skip": [["hollow"], ["stock_bumpers", "dpad_stick"]]` leaves out every zip that has all words of one entry, so GripV builds no hollow zip and no stock bumpers zip with the D-pad stick.
+
 So the one rule when exporting is: **put a choice word in the name of a file or folder that belongs to that choice only, and leave choice words out of everything all variants need.**
 
 Examples for `GripV-hollow-dpad_stick-cap_knob`:
@@ -82,12 +84,15 @@ python tools/release/build_release.py GripV minor                build them as t
 python tools/release/build_release.py GripV GripX 0.2.0          build both, as 0.2.0
 python tools/release/build_release.py --publish GripV minor      upload the built zips as pre-release gripv-v0.2.0
 python tools/release/build_release.py --publish --regular GripV GripX patch  both, as regular releases
+python tools/release/build_release.py GripV current              build GripV again as its last published version
+python tools/release/build_release.py --publish --replace GripV  put those zips into that published pre-release
 ```
 
-- The version is a number (`0.2.0`) or a step from the controller's last published version: `patch` (0.1.0 to 0.1.1), `minor` (0.1.1 to 0.2.0) or `major` (0.2.0 to 1.0.0). The last version is read from the tags on GitHub, so there is nothing to keep up to date. A controller's first version is 0.1.0. Without a version it is `patch`, and without names it is every controller, for building and publishing alike. If the tags on GitHub can't be read, a build goes on without a version (`--tag TEXT` also builds without one).
+- The version is a number (`0.2.0`) or a step from the controller's last published version: `patch` (0.1.0 to 0.1.1), `minor` (0.1.1 to 0.2.0), `major` (0.2.0 to 1.0.0) or `current` (0.1.0 stays 0.1.0). The last version is read from the tags on GitHub, so there is nothing to keep up to date. A controller's first version is 0.1.0. Without a version it is `patch`, and without names it is every controller, for building and publishing alike. If the tags on GitHub can't be read, a build goes on without a version (`--tag TEXT` also builds without one).
 - Building with a version puts it in the zip names: `GripV-hollow-cap_knob-v0.2.0.zip`.
 - `--publish` builds nothing: it uploads the zips already in `build/release/GripV/` (and so on) for that version, with a `gripv-v0.2.0-SHA256SUMS.txt` and a description listing each zip's choices. It stops if any zip is missing, if the tag is already published, or if the current commit is not on GitHub yet.
 - Releases are published as pre-releases: they get a label and never show as "Latest". `--regular` publishes a regular release instead. The tick can be changed later on GitHub.
+- `--replace` updates a published pre-release instead of making a new one, for example to add a variant without a new version. Its version defaults to `current`, the last published one. Zips of the same name are overwritten, zips that are no longer built (and so not in `build/release/`) are removed, and the tag stays on the commit it was made from. It refuses regular releases, since people may have downloaded them.
 - Publishing needs the [gh](https://cli.github.com) tool, signed in once with `gh auth login`.
 
 A build looks like this:

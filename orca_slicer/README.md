@@ -124,7 +124,7 @@ Paths start in `GripV/` here, or in the top folder of a release zip, and fit par
 | 1 | Home cap | `parts/buttons/default/cap_default/home.stl` | |
 | 1 | Capacitive knob or plate | `parts/capacitive/capacitive_knob.stl` or `capacitive_plate.stl` | the one your case top names |
 | 1 each | Triggers L2, R2 and back paddles L4, R4 | `parts/triggers/default/press_default/` | |
-| 1 each | Bumpers L1, R1 | `parts/bumpers/press_default/` | |
+| 1 each | Bumpers L1, R1 | `parts/bumpers/press_default/` | `L1_PD.stl`, `R1_PD.stl`, or with a `stock_bumpers` case `L1_PD_stock_bumpers.stl`, `R1_PD_stock_bumpers.stl` (the fixed bumpers of the global `stock bumpers` switch). Case halves and bumpers must match. |
 | 2 | Stick | `parts/sticks/<top>/<curvature>/<texture>/stick_<range>_deg.stl` | one per side. Both holes are the same, so you can print one design twice or two different ones. The range is the tilt the stick's neck is shaped for. |
 | 1 each | Rocker D-pad: cap, stick, rocker, rocker ball, ball support, rocker support | `parts/dpad_stick/` | only with a `dpad_stick` top |
 | 1 each | Scroll wheel: wheel, core, holder | `parts/scrollwheel/` | |
@@ -173,4 +173,4 @@ To see the file problems at a glance, run `python tools/release/build_release.py
 
 ## Release zips
 
-For a release, each variant is packed into its own zip. A controller folder with a `release.json` (`GripV/release.json`) lists the choice words its variants differ in (body, D-pad, capacitive part), and every combination is one zip. The files are picked by name: a file goes into a zip when every choice word in its path is one of that zip's, a file with no choice word goes into every zip, and only `default` tolerance files are taken. Files keep their folders from here. The OrcaSlicer projects for the zips are taken from `build/3mf_builds/` (not in git), by the same name rules. See [tools/release](../tools/release/README.md).
+For a release, each variant is packed into its own zip. A controller folder with a `release.json` (`GripV/release.json`) lists the choice words its variants differ in (body, stock bumpers, D-pad, capacitive part), and every combination is one zip, except those its `skip` list leaves out. The first GripV release has the standard case only, and the stock bumpers version only with the regular D-pad and the capacitive knob. The files are picked by name: a file goes into a zip when every choice word in its path is one of that zip's, a file with no choice word goes into every zip, and only `default` tolerance files are taken. Files keep their folders from here. The OrcaSlicer projects for the zips are taken from `build/3mf_builds/` (not in git), by the same name rules. See [tools/release](../tools/release/README.md).
