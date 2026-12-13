@@ -109,6 +109,7 @@ LED_LIGHT_POWER = 0.0     # >0: small point light in each LED that fills its sha
 LED_LIGHT_RADIUS = 0.6    # mm
 LAYER_HEIGHT = 0.16       # mm, 1 Blender unit = 1 mm in Grip.blend
 TOP_LINE_WIDTH = 0.42     # mm, top skin extrusion width: diagonal lines on flat tops
+TOP_LINE_STRENGTH = 1.5   # bump height of those lines (layer lines are 0.7-1.3)
 LAYER_WOBBLE = 0.02    # mm of slow layer wander, so the print is not perfect
 PARTING_GAP = 0.08     # mm the case top is lifted, so a faint parting line shows
 SUBDIVISION = "high"   # render quality; set only while rendering, never saved
@@ -401,7 +402,7 @@ def build_material():
     L.new(geo.outputs["Position"], dd.inputs[0]); L.new(dn.outputs["Vector"], dd.inputs[1])
     skin = op("SQRT", op("ABSOLUTE", op("SINE", op("MULTIPLY", dd.outputs["Value"], math.pi / TOP_LINE_WIDTH, -800, -1350),
                                                     None, -650, -1350), None, -500, -1350), None, -350, -1350)
-    skin = op("MULTIPLY", skin, 0.55, -200, -1350, "top skin strength")
+    skin = op("MULTIPLY", skin, TOP_LINE_STRENGTH, -200, -1350, "top skin strength")
     height = op("ADD", op("MULTIPLY", height, op("SUBTRACT", 1.0, top, -200, -1150), 150, -900),
                 op("MULTIPLY", skin, top, 0, -1250), 300, -900)
     bump = node("ShaderNodeBump", 900, -600, "layer lines")
