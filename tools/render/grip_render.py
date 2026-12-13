@@ -571,6 +571,12 @@ def setup():
             D.scenes.remove(D.scenes[name])
     for name in (PARTS, EXPLODED_PARTS):
         clear_collection(name)
+    # old cameras: without this every setup adds "render cam <view>.001" and the render keeps
+    # using the first, stale "render cam <view>"
+    for o in [o for o in D.objects if o.name.startswith("render cam ")]:
+        D.objects.remove(o)
+    for c in [c for c in D.cameras if c.name.startswith("render cam ") and c.users == 0]:
+        D.cameras.remove(c)
     for t in TRIGGERS:
         c = D.collections.get(f"render trigger {t}") or D.collections.new(f"render trigger {t}")
         if D.objects[t].name not in c.objects:
