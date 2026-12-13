@@ -111,7 +111,9 @@ LED_LIGHT_RADIUS = 0.6    # mm
 LAYER_HEIGHT = 0.16       # mm, 1 Blender unit = 1 mm in Grip.blend
 TOP_LINE_WIDTH = 0.42     # mm, top skin extrusion width: diagonal lines on flat tops
 TOP_LINE_STRENGTH = 1.5   # bump height of those lines (layer lines are 0.7-1.3)
-TOP_PATTERN = "hilbert"   # top infill inside the walls: "hilbert" (slicer Hilbert curve) or "lines" (diagonal)
+TOP_CHOSEN = False
+TOP_PATTERN = "lines"     # top infill inside the walls: "lines" (diagonal) or "hilbert" (slicer Hilbert curve);
+                          # pick per run with --top lines|hilbert (render rebuilds the material, setup saves it)
 HILBERT_ORDER = 9         # curve covers 2^order line widths square (9: 215 mm), centred on the origin
 TOP_WALLS = 2             # perimeter walls around every top skin (and its holes) before the diagonal infill; 0 = off
 TOP_WALL_RAYS = 16        # sideways rays per shading point that measure the distance to the outline
@@ -1198,6 +1200,8 @@ def render(controllers, views, limit=None, resume=False, rebake=False):
     bpy.ops.wm.open_mainfile(filepath=BLEND)
     D = bpy.data
     set_bake_dirs(D)
+    if TOP_CHOSEN:
+        build_material()    # --top given: this run uses that top fill (Grip.blend is not saved)
     gp = D.node_groups["global"].nodes["global parameters"]
     if CASE_BAKE not in gp.inputs:
         sys.exit("No case bake nodes yet: run  -- setup  first")
@@ -1312,9 +1316,12 @@ if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if not args or args[0] not in ("setup", "bake", "render"):
         sys.exit("usage: blender -b --python grip_render.py -- setup | bake [GripV|GripX] [--missing] | "
-                 "render [GripV|GripX] [--views a,b] [--limit n] [--resume] [--rebake]")
+                 "render [GripV|GripX] [--views a,b] [--limit n] [--resume] [--rebake]  (setup/render: [--top lines|hilbert])")
     controllers = [a for a in args[1:] if a in VARIANTS] or list(VARIANTS)
     limit = int(args[args.index("--limit") + 1]) if "--limit" in args else None
+    TOP_CHOSEN = "--top" in args
+    if TOP_CHOSEN:
+        TOP_PATTERN = args[args.index("--top") + 1]
     if args[0] == "setup":
         setup()
 
