@@ -328,11 +328,20 @@ def build_material():
     # roughness map: printed plastic 0.38-0.5 with smudges, board parts smoother
     rmap = node("ShaderNodeTexNoise", -1100, -300, "gloss variation")
     rmap.inputs["Scale"].default_value = 0.6; rmap.inputs["Detail"].default_value = 4.0
-    rough = op("ADD", 0.36, op("MULTIPLY", rmap.outputs["Fac"], 0.18, -900, -300), -750, -300)
+    rough = op("ADD", 0.26, op("MULTIPLY", rmap.outputs["Fac"], 0.26, -900, -300), -750, -300)
+    # handled patches: small glossy rubbed spots and duller dusty spots on top of that
+    wear = node("ShaderNodeTexNoise", -1100, -520, "reflection map: rubbed / dusty spots")
+    wear.inputs["Scale"].default_value = 0.05; wear.inputs["Detail"].default_value = 8.0
+    wear.inputs["Roughness"].default_value = 0.7
+    rough = op("ADD", rough, op("MULTIPLY", op("SUBTRACT", wear.outputs["Fac"], 0.5, -900, -520), 0.5, -750, -520), -600, -420)
     rough = op("ADD", rough, op("MULTIPLY", dirt, 0.25, -600, -250), -450, -300)   # dirt is duller
     board = op("GREATER_THAN", idx, 3.5, -600, -420)
     rough = op("SUBTRACT", rough, op("MULTIPLY", board, 0.12, -450, -420), -300, -300)
+    rough = op("MAXIMUM", rough, 0.12, -150, -300)
     L.new(rough, bsdf.inputs["Roughness"])
+    # reflection strength follows the same map: glossy spots reflect more
+    L.new(op("SUBTRACT", 0.9, op("MULTIPLY", rough, 0.8, -150, -450), 0, -450, "reflection strength"),
+          bsdf.inputs["Specular IOR Level"])
 
     # LEDs glow
     glow = op("GREATER_THAN", idx, 5.5, 900, -150)
@@ -474,6 +483,19 @@ def build_stage(D):
         lo.rotation_euler = [math.radians(a) for a in rot]
         stage.objects.link(lo)
         lights.append(lo)
+    # softboxes: seen only in reflections, so flat faces show a gloss gradient instead of a flat colour
+    for name, loc, rot, w, h in [
+        ("render softbox top", (-150, -350, 700), (25, 0, -20), 600, 250),
+        ("render softbox side", (700, 100, 250), (0, 70, 10), 200, 500),
+    ]:
+        ld = D.lights.new(name, "AREA")
+        ld.shape = "RECTANGLE"; ld.size = w; ld.size_y = h
+        ld.energy = 2.5 * math.pi * w * h       # about radiance 2.5: a bright strip in reflections
+        lo = D.objects.new(name, ld)
+        lo.location = loc; lo.rotation_euler = [math.radians(a) for a in rot]
+        lo.visible_camera = False; lo.visible_diffuse = False
+        lo.visible_transmission = False; lo.visible_volume_scatter = False
+        stage.objects.link(lo)
     D.objects["render under"].hide_render = True
     return stage, world
 
