@@ -154,6 +154,7 @@ def clear_collection(name):
             for lib in (D.meshes, D.lights, D.cameras):
                 if data.name in lib and lib[data.name] == data:
                     lib.remove(data)
+                    break
     D.collections.remove(coll)
 
 
