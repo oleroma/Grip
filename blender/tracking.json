@@ -9647,6 +9647,21 @@
             "[protect mesh] Value -> False [Switch]",
             "[protect mesh] Value -> Value[0] [protect mesh.001]"
         ],
+        "render tags": [
+            "[Group Input] Colour -> False [Switch]",
+            "[Group Input] Colour -> Value[0] [Math.002]",
+            "[Group Input] Geometry -> Geometry [Realize Instances]",
+            "[Group Input] Layer direction -> Value [Store Named Attribute.001]",
+            "[Material Selection.001] Selection -> Value[1] [Math.001]",
+            "[Material Selection] Selection -> Value[1] [Math]",
+            "[Math.001] Value -> True [Switch]",
+            "[Math.002] Value -> Switch [Switch]",
+            "[Math] Value -> Value[0] [Math.001]",
+            "[Realize Instances] Geometry -> Geometry [Store Named Attribute]",
+            "[Store Named Attribute.001] Geometry -> Geometry [Group Output]",
+            "[Store Named Attribute] Geometry -> Geometry [Store Named Attribute.001]",
+            "[Switch] Output -> Value [Store Named Attribute]"
+        ],
         "ribs": [
             "[Collection Info.001] Instances -> Geometry [Realize Instances.002]",
             "[Collection Info.002] Instances -> Geometry [Realize Instances.003]",
