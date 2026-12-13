@@ -54,7 +54,6 @@ LEAVES = [  # collection, colour, layer direction, exploded offset in mm
     ("case bottom", 0, Z, (0, 0, -45)),
     ("case middle plate", 0, Z, (0, 0, 0)),
     ("battery cover", 0, Z, (0, 0, -80)),
-    ("cable holder", 0, Z, (0, 0, -45)),
     ("home cap", 1, Z, (0, 0, 80)),
     ("abxy caps", 1, Z, (0, 0, 80)),
     ("select caps", 1, Z, (0, 0, 80)),
