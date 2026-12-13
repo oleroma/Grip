@@ -18,7 +18,7 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
   blender -b --python tools/render/grip_render.py -- bake [GripV|GripX] [--missing]
       Bakes the case top and bottom of every variant (the heavy part, at subdivision "very high") with the Bake nodes that setup
       adds to the node group "case", and saves Grip.blend (only the bake state changes). The bakes
-      are files in build/bakes/case/, never inside the .blend. --missing bakes only variants that have
+      are files in build/render/bakes/case/, never inside the .blend. --missing bakes only variants that have
       no bake yet. Run it again after changing the case model.
 
       In Blender: tick "case bake" in the global parameters (node group "global"). The case then comes
@@ -29,7 +29,7 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
       saves it, switches the variant parameters the same way the release presets do, renders every
       view with the cameras as they are in the file and writes
-      build/renders/<controller>/<variant>/<view>.png (transparent) and build/renders/index.html.
+      build/render/renders/<controller>/<variant>/<view>.png (transparent) and build/render/renders/index.html.
       Uses the case bakes; a variant without one is baked first. --rebake bakes every case again.
 """
 import os
@@ -42,7 +42,7 @@ from mathutils import Vector
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BLEND = os.path.join(REPO, "blender", "Grip.blend")
-OUT = os.path.join(REPO, "build", "renders")
+OUT = os.path.join(REPO, "build", "render", "renders")   # everything this script makes lives in build/render/
 
 SCENE = "render"
 EXPLODED = "render exploded"
@@ -844,14 +844,14 @@ def apply_variant(controller, v):
 # an Index Switch from the global parameters, behind a "case bake" tick in the global parameters.
 # Tick off: everything is live, as before. Tick on: the case comes from the bake of the variant the
 # global parameters select (instant), or stays live where that bake does not exist yet. The bakes
-# are files on disk (build/bakes/case/<object>/), never in Grip.blend.
+# are files on disk (build/render/bakes/case/<object>/), never in Grip.blend.
 
 CASE_TREE = "case"
 CASE_MODIFIER = "bools"
 CASE_OBJECTS = ("case_top", "case_bottom")
 CASE_BAKE = "case bake"          # the tick, in the global parameters
 CASE_FRAME = "CASE BAKE"
-CASE_BAKE_DIR = "//../build/bakes/case/"   # relative to blender/Grip.blend
+CASE_BAKE_DIR = "//../build/render/bakes/case/"   # relative to blender/Grip.blend
 CASE_SUBDIVISION = "very high"   # the case is baked once, so it gets the finest subdivision
 
 
@@ -968,11 +968,16 @@ def build_case_bake(D, rebuild=False):
     t.links.new(live, use.inputs["False"]); t.links.new(sw.outputs[0], use.inputs["True"])
     t.links.new(use.outputs[0], out.inputs[0])
     out.location = (x0 + 2000, y0)
+    set_bake_dirs(D)
+    print("CASE BAKE NODES built in", CASE_TREE, flush=True)
+
+
+def set_bake_dirs(D):
+    """Point the case modifiers at CASE_BAKE_DIR (also fixes files saved with an older folder)."""
     for name in CASE_OBJECTS:
         mod = D.objects[name].modifiers[CASE_MODIFIER]
         mod.bake_target = "DISK"
         mod.bake_directory = CASE_BAKE_DIR + name + "/"
-    print("CASE BAKE NODES built in", CASE_TREE, flush=True)
 
 
 def case_bakes(D, name):
@@ -1017,6 +1022,7 @@ def bake(controllers, limit=None, missing_only=False):
     """Bake every variant's case and save Grip.blend (only the bake settings change in the file)."""
     bpy.ops.wm.open_mainfile(filepath=BLEND, load_ui=True)
     D = bpy.data
+    set_bake_dirs(D)
     gp = D.node_groups["global"].nodes["global parameters"]
     if CASE_BAKE not in gp.inputs:
         sys.exit("No case bake nodes yet: run  -- setup  first")
@@ -1041,9 +1047,10 @@ def set_trigger_dirs(D):
 
 
 def render(controllers, views, limit=None, resume=False, rebake=False):
-    """Never saves Grip.blend. Case bakes that are missing are made first (files in build/bakes/case/)."""
+    """Never saves Grip.blend. Case bakes that are missing are made first (files in build/render/bakes/case/)."""
     bpy.ops.wm.open_mainfile(filepath=BLEND)
     D = bpy.data
+    set_bake_dirs(D)
     gp = D.node_groups["global"].nodes["global parameters"]
     if CASE_BAKE not in gp.inputs:
         sys.exit("No case bake nodes yet: run  -- setup  first")
@@ -1122,7 +1129,7 @@ VIEW_LABELS = {"exploded": "Exploded", "three_quarter": "3/4", "top": "Top", "bo
 
 
 def write_gallery(views):
-    """build/renders/index.html: every render on disk, with a viewer (left/right views, up/down variants)."""
+    """build/render/renders/index.html: every render on disk, with a viewer (left/right views, up/down variants)."""
     import html
     order = ["three_quarter"] + [v for v in views if v != "three_quarter"]
     nav, body = [], []
