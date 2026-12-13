@@ -319,12 +319,12 @@ def build_material():
     pos = node("ShaderNodeNewGeometry", -1400, 0, "maps in mm (world position)")
     grime = node("ShaderNodeTexNoise", -1100, 50, "dirt: grime")
     L.new(pos.outputs["Position"], grime.inputs["Vector"])
-    grime.inputs["Scale"].default_value = 0.12; grime.inputs["Detail"].default_value = 6.0
+    grime.inputs["Scale"].default_value = 0.6; grime.inputs["Detail"].default_value = 6.0
     grime_m = op("MULTIPLY", op("SUBTRACT", 1.0, ao.outputs["AO"], -900, 250), 0.6, -750, 250)
     grime.inputs["Roughness"].default_value = 0.65
     # smudges on open flat faces too (AO alone leaves big flat tops clean)
-    grime_n = op("MULTIPLY", op("SUBTRACT", grime.outputs["Fac"], 0.38, -900, 50), 1.6, -750, 50)
-    dirt = op("MINIMUM", op("ADD", grime_m, op("MAXIMUM", grime_n, 0.0, -600, 50), -450, 150), 0.6, -300, 150, "dirt amount")
+    grime_n = op("MULTIPLY", op("SUBTRACT", grime.outputs["Fac"], 0.5, -900, 50), 0.45, -750, 50)
+    dirt = op("MINIMUM", op("ADD", grime_m, op("MAXIMUM", grime_n, 0.0, -600, 50), -450, 150), 0.45, -300, 150, "dirt amount")
     dirt = op("MULTIPLY", dirt, printed, -150, 150)
     dirty = mix_col(dirt, col, (0.035, 0.03, 0.025, 1.0), -100, 450, "MULTIPLY", "dirt tint")
     L.new(dirty, bsdf.inputs["Base Color"])
@@ -332,14 +332,14 @@ def build_material():
     # roughness map: printed plastic 0.38-0.5 with smudges, board parts smoother
     rmap = node("ShaderNodeTexNoise", -1100, -300, "gloss variation")
     L.new(pos.outputs["Position"], rmap.inputs["Vector"])
-    rmap.inputs["Scale"].default_value = 0.6; rmap.inputs["Detail"].default_value = 4.0
-    rough = op("ADD", 0.26, op("MULTIPLY", rmap.outputs["Fac"], 0.26, -900, -300), -750, -300)
+    rmap.inputs["Scale"].default_value = 1.5; rmap.inputs["Detail"].default_value = 4.0
+    rough = op("ADD", 0.3, op("MULTIPLY", rmap.outputs["Fac"], 0.14, -900, -300), -750, -300)
     # handled patches: small glossy rubbed spots and duller dusty spots on top of that
     wear = node("ShaderNodeTexNoise", -1100, -520, "reflection map: rubbed / dusty spots")
     L.new(pos.outputs["Position"], wear.inputs["Vector"])
-    wear.inputs["Scale"].default_value = 0.08; wear.inputs["Detail"].default_value = 8.0
+    wear.inputs["Scale"].default_value = 0.35; wear.inputs["Detail"].default_value = 8.0
     wear.inputs["Roughness"].default_value = 0.7
-    rough = op("ADD", rough, op("MULTIPLY", op("SUBTRACT", wear.outputs["Fac"], 0.5, -900, -520), 0.5, -750, -520), -600, -420)
+    rough = op("ADD", rough, op("MULTIPLY", op("SUBTRACT", wear.outputs["Fac"], 0.5, -900, -520), 0.22, -750, -520), -600, -420)
     rough = op("ADD", rough, op("MULTIPLY", dirt, 0.25, -600, -250), -450, -300)   # dirt is duller
     board = op("GREATER_THAN", idx, 3.5, -600, -420)
     rough = op("SUBTRACT", rough, op("MULTIPLY", board, 0.12, -450, -420), -300, -300)
