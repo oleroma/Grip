@@ -15,7 +15,7 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       in "render exploded". Running setup again rebuilds both scenes and throws those edits away.
 
   blender -b --python tools/render/grip_render.py -- bake [GripV|GripX] [--missing]
-      Bakes the case top and bottom of every variant (the heavy part) with the Bake nodes that setup
+      Bakes the case top and bottom of every variant (the heavy part, at subdivision "very high") with the Bake nodes that setup
       adds to the node group "case", and saves Grip.blend (only the bake state changes). The bakes
       are files in build/bakes/case/, never inside the .blend. --missing bakes only variants that have
       no bake yet. Run it again after changing the case model.
@@ -749,6 +749,7 @@ CASE_OBJECTS = ("case_top", "case_bottom")
 CASE_BAKE = "case bake"          # the tick, in the global parameters
 CASE_FRAME = "CASE BAKE"
 CASE_BAKE_DIR = "//../build/bakes/case/"   # relative to blender/Grip.blend
+CASE_SUBDIVISION = "very high"   # the case is baked once, so it gets the finest subdivision
 
 
 def leaf_of(e):
@@ -894,6 +895,7 @@ def bake_case(D, controller, v):
     """Bake the case top and bottom of one variant (the parameters are set here)."""
     apply_variant(controller, v)
     gp = D.node_groups["global"].nodes["global parameters"]
+    gp.inputs["subdivision level"].default_value = CASE_SUBDIVISION
     gp.inputs[CASE_BAKE].default_value = True      # so the switch asks this variant's Bake node
     bpy.context.window.scene = D.scenes[controller]
     name = "case bake " + variant_name(controller, v)
@@ -963,6 +965,7 @@ def render(controllers, views, limit=None, resume=False, rebake=False):
             led_lights(D)
             if rebake or not case_baked(D, controller, v):
                 bake_case(D, controller, v)      # once per variant; later runs reuse it
+                apply_variant(controller, v)     # back to the render subdivision for the other parts
             gp.inputs[CASE_BAKE].default_value = True
             set_trigger_dirs(D)
             bpy.context.window.scene = sc
