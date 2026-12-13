@@ -110,7 +110,7 @@ LED_LIGHT_RADIUS = 0.6    # mm
 LAYER_HEIGHT = 0.16       # mm, 1 Blender unit = 1 mm in Grip.blend
 TOP_LINE_WIDTH = 0.42     # mm, top skin extrusion width: diagonal lines on flat tops
 TOP_LINE_STRENGTH = 1.5   # bump height of those lines (layer lines are 0.7-1.3)
-TOP_WALLS = 3             # perimeter walls around every top skin (and its holes) before the diagonal infill; 0 = off
+TOP_WALLS = 2             # perimeter walls around every top skin (and its holes) before the diagonal infill; 0 = off
 TOP_WALL_RAYS = 16        # sideways rays per shading point that measure the distance to the outline
 EDGE_ROUNDING = 0.3       # mm, shading-only rounded edges (Bevel node); 0 = off
 LAYER_WOBBLE = 0.02    # mm of slow layer wander, so the print is not perfect
