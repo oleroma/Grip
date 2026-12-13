@@ -93,7 +93,7 @@ COLOURS = [  # label, linear RGB
     ("LED colour", (1.0, 0.95, 0.88)),
 ]
 LED_STRENGTH = 30.0       # the LED surface itself, seen straight on
-LED_LIGHT_POWER = 1500.0  # small point light in each LED: fills the light shaft above it
+LED_LIGHT_POWER = 400.0   # small point light in each LED: fills the light shaft above it
 LED_LIGHT_RADIUS = 0.6    # mm
 LAYER_HEIGHT = 0.16    # mm, 1 Blender unit = 1 mm in Grip.blend
 LAYER_WOBBLE = 0.02    # mm of slow layer wander, so the print is not perfect
