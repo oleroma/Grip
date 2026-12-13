@@ -317,7 +317,9 @@ def build_material():
     grime = node("ShaderNodeTexNoise", -1100, 50, "dirt: grime")
     grime.inputs["Scale"].default_value = 0.12; grime.inputs["Detail"].default_value = 6.0
     grime_m = op("MULTIPLY", op("SUBTRACT", 1.0, ao.outputs["AO"], -900, 250), 0.6, -750, 250)
-    grime_n = op("MULTIPLY", op("SUBTRACT", grime.outputs["Fac"], 0.45, -900, 50), 0.5, -750, 50)
+    grime.inputs["Roughness"].default_value = 0.65
+    # smudges on open flat faces too (AO alone leaves big flat tops clean)
+    grime_n = op("MULTIPLY", op("SUBTRACT", grime.outputs["Fac"], 0.38, -900, 50), 1.6, -750, 50)
     dirt = op("MINIMUM", op("ADD", grime_m, op("MAXIMUM", grime_n, 0.0, -600, 50), -450, 150), 0.6, -300, 150, "dirt amount")
     dirt = op("MULTIPLY", dirt, printed, -150, 150)
     dirty = mix_col(dirt, col, (0.035, 0.03, 0.025, 1.0), -100, 450, "MULTIPLY", "dirt tint")
