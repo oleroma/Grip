@@ -92,7 +92,9 @@ COLOURS = [  # label, linear RGB
     ("SMD colour", (0.02, 0.02, 0.022)),
     ("LED colour", (1.0, 0.95, 0.88)),
 ]
-LED_STRENGTH = 150.0
+LED_STRENGTH = 30.0       # the LED surface itself, seen straight on
+LED_LIGHT_POWER = 1500.0  # small point light in each LED: fills the light shaft above it
+LED_LIGHT_RADIUS = 0.6    # mm
 LAYER_HEIGHT = 0.16    # mm, 1 Blender unit = 1 mm in Grip.blend
 LAYER_WOBBLE = 0.02    # mm of slow layer wander, so the print is not perfect
 PARTING_GAP = 0.08     # mm the case top is lifted, so a faint parting line shows
@@ -501,6 +503,53 @@ def build_stage(D):
     return stage, world
 
 
+def led_lights(D):
+    """One small point light in each LED, so its light shaft glows like a real one.
+    Rebuilt per variant (the board can move between controllers)."""
+    name = "render led lights"
+    coll = D.collections.get(name)
+    if coll is None:
+        coll = D.collections.new(name)
+        D.collections[STAGE].children.link(coll)
+    for o in list(coll.objects):
+        ld = o.data
+        D.objects.remove(o)
+        if ld.users == 0:
+            D.lights.remove(ld)
+    dg = bpy.context.evaluated_depsgraph_get()
+    centres = []
+    for leaf, colour, *_ in LEAVES:
+        if colour >= 0:
+            continue
+        for o in D.collections[leaf].all_objects:
+            if o.type != "MESH":
+                continue
+            ev = o.evaluated_get(dg)
+            me = ev.to_mesh()
+            mats = [m.name.lower() if m else "" for m in me.materials]
+            for poly in me.polygons:
+                if poly.material_index < len(mats) and mats[poly.material_index].startswith("led"):
+                    centres.append(ev.matrix_world @ poly.center)
+            ev.to_mesh_clear()
+    clusters = []   # [sum, count]
+    for c in centres:
+        for cl in clusters:
+            if (cl[0] / cl[1] - c).length < 2.0:
+                cl[0] += c; cl[1] += 1
+                break
+        else:
+            clusters.append([c.copy(), 1])
+    for i, (total, n) in enumerate(clusters):
+        ld = D.lights.new(f"render led {i}", "POINT")
+        ld.energy = LED_LIGHT_POWER; ld.shadow_soft_size = LED_LIGHT_RADIUS
+        ld.color = COLOURS[6][1]
+        lo = D.objects.new(f"render led {i}", ld)
+        lo.location = total / n + Vector((0, 0, 0.5))
+        lo.visible_camera = False
+        coll.objects.link(lo)
+    return len(clusters)
+
+
 def setup():
     bpy.ops.wm.open_mainfile(filepath=BLEND, load_ui=True)
     D = bpy.data
@@ -537,6 +586,7 @@ def setup():
         sc.view_layers[0].material_override = mat
         scenes[name] = sc
 
+    print("LED lights:", led_lights(D), flush=True)
     # cameras, framed on the controller as it is in the file now; move them freely afterwards
     lo, hi = leaf_bounds(D, [l[0] for l in LEAVES])
     for view in VIEWS:
@@ -657,6 +707,7 @@ def render(controllers, views, limit=None, resume=False):
             if not todo:
                 continue
             apply_variant(controller, v)
+            led_lights(D)
             bpy.context.window.scene = sc
             for t in TRIGGERS:     # triggers print on their side: lines follow their print face
                 d = largest_flat_normal(D.objects[t])
