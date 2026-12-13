@@ -104,7 +104,8 @@ COLOURS = [  # label, linear RGB
 LED_STRENGTH = 250.0      # the LED surface glow (400 looked a bit too bright)
 LED_LIGHT_POWER = 0.0     # >0: small point light in each LED that fills its shaft (off: subtle in real life)
 LED_LIGHT_RADIUS = 0.6    # mm
-LAYER_HEIGHT = 0.16    # mm, 1 Blender unit = 1 mm in Grip.blend
+LAYER_HEIGHT = 0.16       # mm, 1 Blender unit = 1 mm in Grip.blend
+TOP_LINE_WIDTH = 0.42     # mm, top skin extrusion width: diagonal lines on flat tops
 LAYER_WOBBLE = 0.02    # mm of slow layer wander, so the print is not perfect
 PARTING_GAP = 0.08     # mm the case top is lifted, so a faint parting line shows
 SUBDIVISION = "high"   # render quality; set only while rendering, never saved
@@ -346,7 +347,7 @@ def build_material():
     L.new(pos.outputs["Position"], rmap.inputs["Vector"])
     rmap.inputs["Scale"].default_value = 0.04; rmap.inputs["Detail"].default_value = 3.0
     rmap.inputs["Roughness"].default_value = 0.5; rmap.inputs["Distortion"].default_value = 0.8
-    rough = op("ADD", 0.2, op("MULTIPLY", rmap.outputs["Fac"], 0.4, -900, -300), -750, -300)
+    rough = op("ADD", 0.1, op("MULTIPLY", rmap.outputs["Fac"], 0.4, -900, -300), -750, -300)
     # handled patches: small glossy rubbed spots and duller dusty spots on top of that
     wear = node("ShaderNodeTexNoise", -1100, -520, "reflection map: rubbed / dusty spots")
     L.new(pos.outputs["Position"], wear.inputs["Vector"])
@@ -384,6 +385,21 @@ def build_material():
     L.new(coord, jit.inputs["W"])
     amp = op("ADD", 0.7, op("MULTIPLY", jit.outputs["Fac"], 0.6, -300, -950), -150, -950)
     height = op("MULTIPLY", bead, amp, 0, -800)
+    # top skin: faces that look along the layer direction show the diagonal top-infill lines
+    tn = node("ShaderNodeVectorMath", -1300, -1150, operation="DOT_PRODUCT")
+    L.new(geo.outputs["True Normal"], tn.inputs[0]); L.new(ldir.outputs["Vector"], tn.inputs[1])
+    top = op("GREATER_THAN", op("ABSOLUTE", tn.outputs["Value"], None, -1100, -1150), 0.985, -950, -1150, "top skin faces")
+    diag = node("ShaderNodeVectorMath", -1300, -1350, operation="CROSS_PRODUCT")
+    L.new(ldir.outputs["Vector"], diag.inputs[0]); diag.inputs[1].default_value = (0.7071, 0.7071, 0.0)
+    dn = node("ShaderNodeVectorMath", -1100, -1350, operation="NORMALIZE")
+    L.new(diag.outputs["Vector"], dn.inputs[0])
+    dd = node("ShaderNodeVectorMath", -950, -1350, operation="DOT_PRODUCT")
+    L.new(geo.outputs["Position"], dd.inputs[0]); L.new(dn.outputs["Vector"], dd.inputs[1])
+    skin = op("SQRT", op("ABSOLUTE", op("SINE", op("MULTIPLY", dd.outputs["Value"], math.pi / TOP_LINE_WIDTH, -800, -1350),
+                                                    None, -650, -1350), None, -500, -1350), None, -350, -1350)
+    skin = op("MULTIPLY", skin, 0.55, -200, -1350, "top skin strength")
+    height = op("ADD", op("MULTIPLY", height, op("SUBTRACT", 1.0, top, -200, -1150), 150, -900),
+                op("MULTIPLY", skin, top, 0, -1250), 300, -900)
     bump = node("ShaderNodeBump", 900, -600, "layer lines")
     bump.inputs["Distance"].default_value = 0.035
     L.new(printed, bump.inputs["Strength"])
@@ -461,7 +477,7 @@ def render_settings(sc):
         if want in looks:
             sc.view_settings.look = want
             break
-    sc.view_settings.exposure = 0.25
+    sc.view_settings.exposure = 0.0
 
 
 def build_stage(D):
@@ -486,14 +502,14 @@ def build_stage(D):
     nt.links.new(sep.outputs["Vector"], sky.inputs["Vector"])
     nt.links.new(sky.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
-    bg.inputs["Strength"].default_value = 1.1
+    bg.inputs["Strength"].default_value = 0.45
     nt.links.new(bg.outputs[0], out.inputs["Surface"])
 
     lights = []
     for name, rot, energy, angle, color in [
-        ("render key", (40, 0, -35), 3.5, 10, (1.0, 0.97, 0.92)),
-        ("render fill", (60, 0, 120), 1.2, 35, (0.92, 0.96, 1.0)),
-        ("render rim", (70, 0, 200), 2.2, 6, (1.0, 1.0, 1.0)),
+        ("render key", (40, 0, -35), 6.0, 4, (1.0, 0.97, 0.92)),
+        ("render fill", (60, 0, 120), 0.8, 35, (0.92, 0.96, 1.0)),
+        ("render rim", (70, 0, 200), 3.0, 6, (1.0, 1.0, 1.0)),
         ("render under", (150, 0, 20), 3.0, 25, (1.0, 1.0, 1.0)),   # bottom view only
     ]:
         ld = D.lights.new(name, "SUN")
@@ -503,15 +519,18 @@ def build_stage(D):
         stage.objects.link(lo)
         lights.append(lo)
     # softboxes: seen only in reflections, so flat faces show a gloss gradient instead of a flat colour
-    for name, loc, rot, w, h in [
-        ("render softbox top", (-150, -350, 700), (25, 0, -20), 600, 250),
-        ("render softbox side", (700, 100, 250), (0, 70, 10), 200, 500),
+    # placed where the views' mirror rays off the top face go (behind and above), aimed at the controller
+    for name, loc, w, h in [
+        ("render softbox back", (260, 360, 420), 500, 160),
+        ("render softbox top", (110, 0, 600), 140, 600),
+        ("render softbox side", (700, 100, 250), 200, 500),
     ]:
         ld = D.lights.new(name, "AREA")
         ld.shape = "RECTANGLE"; ld.size = w; ld.size_y = h
-        ld.energy = 2.5 * math.pi * w * h       # about radiance 2.5: a bright strip in reflections
+        ld.energy = 5.0 * math.pi * w * h       # about radiance 2.5: a bright strip in reflections
         lo = D.objects.new(name, ld)
-        lo.location = loc; lo.rotation_euler = [math.radians(a) for a in rot]
+        lo.location = loc
+        lo.rotation_euler = (-Vector(loc)).to_track_quat("-Z", "Y").to_euler()
         lo.visible_camera = False; lo.visible_diffuse = False
         lo.visible_transmission = False; lo.visible_volume_scatter = False
         stage.objects.link(lo)
