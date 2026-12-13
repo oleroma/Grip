@@ -106,6 +106,7 @@ VIEWS = {
     "bottom": Vector((0.0, -0.0001, -1.0)),
     "front": Vector((0.0, -1.0, 0.0)),   # straight along Y+, no tilt
     "back": Vector((0.0, 1.0, 0.0)),     # straight along Y-, no tilt
+    "side": Vector((-1.0, 0.0, 0.0)),    # straight along X+, from the left
     "detail": None,                       # close-up of the top face, left half
     "exploded": Vector((-0.75, -1.0, 0.75)),
 }
@@ -521,8 +522,14 @@ def setup():
     # cameras, framed on the controller as it is in the file now; move them freely afterwards
     lo, hi = leaf_bounds(D, [l[0] for l in LEAVES])
     D.objects["render floor"].location.z = lo.z
-    for view, d in VIEWS.items():
-        sc = scenes[EXPLODED] if view == "exploded" else scenes[SCENE]
+    for view in VIEWS:
+        make_camera(D, scenes[EXPLODED] if view == "exploded" else scenes[SCENE], view, lo, hi)
+    bpy.ops.wm.save_mainfile(filepath=BLEND)
+    print("SETUP DONE: scenes", SCENE, "and", EXPLODED, "saved in", BLEND, flush=True)
+
+
+def make_camera(D, sc, view, lo, hi):
+        d = VIEWS[view]
         cd = D.cameras.new(f"render cam {view}")
         cd.lens = 70; cd.sensor_width = 36; cd.clip_start = 1; cd.clip_end = 20000
         cam = D.objects.new(f"render cam {view}", cd)
@@ -543,8 +550,6 @@ def setup():
             frame(cam, sc, lo, hi, d)
         if view == "three_quarter" or view == "exploded":
             sc.camera = cam
-    bpy.ops.wm.save_mainfile(filepath=BLEND)
-    print("SETUP DONE: scenes", SCENE, "and", EXPLODED, "saved in", BLEND, flush=True)
 
 
 # ---------------------------------------------------------------- render
@@ -648,6 +653,8 @@ def render(controllers, views, limit=None, resume=False):
             for view in todo:
                 s = ex if view == "exploded" else sc
                 bpy.context.window.scene = s
+                if f"render cam {view}" not in D.objects:   # view added after setup: frame it now
+                    make_camera(D, s, view, lo, hi)
                 s.camera = D.objects[f"render cam {view}"]
                 # move the floor away and dim the under light instead of hiding them: visibility
                 # changes make Blender rebuild the scene, a move does not
@@ -686,7 +693,7 @@ bg.onclick=()=>{document.body.classList.toggle('clear');bg.textContent=document.
 let tx,ty;lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
 lb.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;Math.abs(dx)>Math.abs(dy)?view(dx<0?1:-1):vari(dy<0?1:-1);});"""
 
-VIEW_LABELS = {"exploded": "Exploded", "three_quarter": "3/4", "top": "Top", "bottom": "Bottom", "front": "Front", "back": "Back", "detail": "Close-up"}
+VIEW_LABELS = {"exploded": "Exploded", "three_quarter": "3/4", "top": "Top", "bottom": "Bottom", "front": "Front", "back": "Back", "side": "Side", "detail": "Close-up"}
 
 
 def write_gallery(views):
