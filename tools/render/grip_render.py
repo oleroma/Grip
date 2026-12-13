@@ -136,7 +136,7 @@ VIEWS = {
 # Studio lighting: (name, direction from the controller to the light, distance mm, width, height,
 # radiance, colour). Warm key, cool fill and rims; all soft area lights, unseen by the camera.
 LIGHTS = [
-    ("render key", (-1.0, -0.45, 1.05), 700, 450, 450, 9.0, (1.0, 0.93, 0.84)),
+    ("render key", (-1.0, -0.45, 1.05), 700, 450, 450, 6.0, (1.0, 0.93, 0.84)),
     ("render fill", (1.0, -0.8, 0.35), 800, 750, 750, 0.9, (0.86, 0.92, 1.0)),
     ("render rim left", (-0.85, 1.0, 0.45), 650, 70, 520, 30.0, (0.88, 0.93, 1.0)),
     ("render rim right", (0.9, 1.0, 0.45), 650, 70, 520, 24.0, (0.88, 0.93, 1.0)),
@@ -144,7 +144,7 @@ LIGHTS = [
 # Suns: a low grazing light that skims the surfaces so layer lines and top lines cast tiny shadows,
 # and the under light for the bottom view only.
 SUNS = [
-    ("render graze", (0.75, -0.9, 0.16), 1.6, 1.5, (1.0, 0.95, 0.88)),
+    ("render graze", (0.75, -0.9, 0.16), 1.6, 1.0, (1.0, 0.95, 0.88)),
     ("render under", (0.3, 0.15, -1.0), 3.0, 25, (1.0, 1.0, 1.0)),
 ]
 WORLD_STRENGTH = 0.3   # soft ambient from the grey studio sky; lower = more contrast
