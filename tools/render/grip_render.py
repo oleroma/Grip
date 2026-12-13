@@ -71,7 +71,6 @@ LEAVES = [  # collection, colour, layer direction, exploded offset in mm
     ("capacitive", 2, Z, (0, 0, 80)),
     ("sticks", 2, Z, (0, 0, 0)),
     ("scrollwheel", 2, X, (0, 0, 0)),     # printed on its side
-    ("pins", 2, Z, (0, 0, -45)),
     ("nut lock", 2, Z, (0, 0, -45)),
     ("PCB", 4, Z, (0, 0, 0)),
     ("front buttons", -1, Z, (0, 0, 0)),   # -1: colour from the part's material (board parts)
