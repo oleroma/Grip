@@ -14,8 +14,8 @@ Two steps, both run with Blender 5.3 (headless works, the GUI works too):
       colours in the "render printed plastic" material (labelled colour nodes), move the empties
       in "render exploded". Running setup again rebuilds both scenes and throws those edits away.
 
-  blender -b --python tools/render/grip_render.py -- render [GripV|GripX] [--views top,front] [--limit n]
-      Opens Grip.blend, never saves it, switches the variant parameters the same way the release
+  blender -b --python tools/render/grip_render.py -- render [GripV|GripX] [--views top,front] [--limit n] [--resume]
+      --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never saves it, switches the variant parameters the same way the release
       presets do, renders every view with the cameras as they are in the file and writes
       build/renders/<controller>/<variant>/<view>.png (transparent) and build/renders/index.html.
 """
@@ -611,7 +611,7 @@ def apply_variant(controller, v):
                 e.hide_render = e.hide_viewport = not plate
 
 
-def render(controllers, views, limit=None):
+def render(controllers, views, limit=None, resume=False):
     bpy.ops.wm.open_mainfile(filepath=BLEND)   # read only: this mode never saves
     D = bpy.data
     sc, ex = D.scenes[SCENE], D.scenes[EXPLODED]
@@ -630,6 +630,10 @@ def render(controllers, views, limit=None):
     for controller in controllers:
         for v in VARIANTS[controller][:limit]:
             name = variant_name(controller, v)
+            folder = os.path.join(OUT, controller, name)
+            todo = [w for w in views if not (resume and os.path.exists(os.path.join(folder, f"{w}.png")))]
+            if not todo:
+                continue
             apply_variant(controller, v)
             bpy.context.window.scene = sc
             for t in TRIGGERS:     # triggers print on their side: lines follow their print face
@@ -641,7 +645,7 @@ def render(controllers, views, limit=None):
             lo, hi = leaf_bounds(D, [l[0] for l in LEAVES if not l[0].startswith("render")])
             folder = os.path.join(OUT, controller, name)
             os.makedirs(folder, exist_ok=True)
-            for view in views:
+            for view in todo:
                 s = ex if view == "exploded" else sc
                 bpy.context.window.scene = s
                 s.camera = D.objects[f"render cam {view}"]
@@ -730,4 +734,4 @@ if __name__ == "__main__":
             views = args[args.index("--views") + 1].split(",")
         controllers = [a for a in args[1:] if a in VARIANTS] or list(VARIANTS)
         limit = int(args[args.index("--limit") + 1]) if "--limit" in args else None
-        render(controllers, views, limit)
+        render(controllers, views, limit, resume="--resume" in args)
