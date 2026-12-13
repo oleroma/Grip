@@ -4,7 +4,7 @@ Two steps, both run with Blender 5.3 (headless works, the GUI works too):
 
   blender -b --python tools/render/grip_render.py -- setup
       Builds (or rebuilds) two scenes in blender/Grip.blend and saves the file with its UI kept:
-        "render"           the assembled controller, one camera per view, lights, a shadow-catcher floor
+        "render"           the assembled controller, one camera per view, lights
         "render exploded"  the same parts pulled apart, with its own camera
       Both scenes are made of collection instances (empties) of the existing collections, so the
       GripV/GripX scenes and their objects are not changed. Each empty carries two modifiers:
@@ -33,7 +33,7 @@ OUT = os.path.join(REPO, "build", "renders")
 
 SCENE = "render"
 EXPLODED = "render exploded"
-STAGE = "render stage"              # lights and floor, shared by both scenes
+STAGE = "render stage"              # lights, shared by both scenes
 PARTS = "render parts"              # collection instances of the assembled controller
 EXPLODED_PARTS = "render exploded parts"
 TAGS = "render tags"                # node group: colour index and layer direction as attributes
@@ -435,7 +435,7 @@ def render_settings(sc):
 
 
 def build_stage(D):
-    """Lights, world and shadow-catcher floor, shared by both render scenes."""
+    """Lights and world (no floor), shared by both render scenes."""
     clear_collection(STAGE)
     stage = D.collections.new(STAGE)
     world = D.worlds.get("render world") or D.worlds.new("render world")
@@ -473,13 +473,6 @@ def build_stage(D):
         stage.objects.link(lo)
         lights.append(lo)
     D.objects["render under"].hide_render = True
-
-    me = D.meshes.new("render floor")
-    s = 3000.0
-    me.from_pydata([(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [], [(0, 1, 2, 3)])
-    floor = D.objects.new("render floor", me)
-    floor.is_shadow_catcher = True           # only shadows show, the background stays transparent
-    stage.objects.link(floor)
     return stage, world
 
 
@@ -521,7 +514,6 @@ def setup():
 
     # cameras, framed on the controller as it is in the file now; move them freely afterwards
     lo, hi = leaf_bounds(D, [l[0] for l in LEAVES])
-    D.objects["render floor"].location.z = lo.z
     for view in VIEWS:
         make_camera(D, scenes[EXPLODED] if view == "exploded" else scenes[SCENE], view, lo, hi)
     bpy.ops.wm.save_mainfile(filepath=BLEND)
@@ -630,7 +622,7 @@ def render(controllers, views, limit=None, resume=False):
                 s.cycles.denoiser = "OPTIX"
             except TypeError:
                 pass
-    floor, under = D.objects["render floor"], D.objects["render under"]
+    under = D.objects["render under"]
     under.hide_render = False
     for controller in controllers:
         for v in VARIANTS[controller][:limit]:
@@ -656,11 +648,7 @@ def render(controllers, views, limit=None, resume=False):
                 if f"render cam {view}" not in D.objects:   # view added after setup: frame it now
                     make_camera(D, s, view, lo, hi)
                 s.camera = D.objects[f"render cam {view}"]
-                # move the floor away and dim the under light instead of hiding them: visibility
-                # changes make Blender rebuild the scene, a move does not
-                floor.location.z = lo.z + (min(o[2] for *_, o in LEAVES) if view == "exploded" else 0)
-                if view == "bottom":
-                    floor.location.z = -1e5
+                # dim the under light instead of hiding it: visibility changes rebuild the scene
                 under.data.energy = 3.0 if view == "bottom" else 0.0
                 s.render.filepath = os.path.join(folder, f"{view}.png")
                 bpy.ops.render.render(write_still=True, scene=s.name)
