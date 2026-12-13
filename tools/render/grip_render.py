@@ -113,6 +113,9 @@ TOP_LINE_STRENGTH = 1.5   # bump height of those lines (layer lines are 0.7-1.3)
 TOP_WALLS = 2             # perimeter walls around every top skin (and its holes) before the diagonal infill; 0 = off
 TOP_WALL_RAYS = 16        # sideways rays per shading point that measure the distance to the outline
 EDGE_ROUNDING = 0.3       # mm, shading-only rounded edges (Bevel node); 0 = off
+LINE_IRREGULARITY = 1.0   # scales the small print flaws below; 0 = perfectly even lines
+LINE_WANDER = 0.012       # mm a line drifts sideways over a fraction of a mm (nozzle and filament jitter)
+LINE_SWELL = 0.35         # how much a line's thickness changes along its length (over-/under-extrusion)
 LAYER_WOBBLE = 0.02    # mm of slow layer wander, so the print is not perfect
 PARTING_GAP = 0.08     # mm the case top is lifted, so a faint parting line shows
 SUBDIVISION = "high"   # render quality; set only while rendering, never saved
@@ -386,13 +389,24 @@ def build_material():
     wob.inputs["Scale"].default_value = 0.08; wob.inputs["Detail"].default_value = 3.0
     L.new(geo.outputs["Position"], wob.inputs["Vector"])
     coord = op("ADD", dot.outputs["Value"], op("MULTIPLY", op("SUBTRACT", wob.outputs["Fac"], 0.5, -1100, -950), LAYER_WOBBLE, -950, -950), -800, -750)
+    # small print flaws: lines drift sideways and swell/thin along their length
+    fine = node("ShaderNodeTexNoise", -1300, -500, "line wander")
+    fine.inputs["Scale"].default_value = 4.0; fine.inputs["Detail"].default_value = 4.0; fine.inputs["Roughness"].default_value = 0.6
+    L.new(geo.outputs["Position"], fine.inputs["Vector"])
+    wander = op("MULTIPLY", op("SUBTRACT", fine.outputs["Fac"], 0.5, -1100, -500), 2 * LINE_WANDER * LINE_IRREGULARITY, -950, -500, "line wander mm")
+    swell_n = node("ShaderNodeTexNoise", -1300, -300, "line swell")
+    swell_n.inputs["Scale"].default_value = 1.3; swell_n.inputs["Detail"].default_value = 5.0; swell_n.inputs["Roughness"].default_value = 0.65
+    L.new(geo.outputs["Position"], swell_n.inputs["Vector"])
+    swell = op("ADD", 1.0, op("MULTIPLY", op("SUBTRACT", swell_n.outputs["Fac"], 0.5, -1100, -300),
+                              2 * LINE_SWELL * LINE_IRREGULARITY, -950, -300), -800, -300, "line swell factor")
+    coord = op("ADD", coord, wander, -700, -650)
     phase = op("MULTIPLY", coord, math.pi / LAYER_HEIGHT, -650, -750, "pi / layer height")
     bead = op("SQRT", op("ABSOLUTE", op("SINE", phase, None, -500, -750), None, -350, -750), None, -200, -750)
     jit = node("ShaderNodeTexNoise", -500, -950, "layer jitter", noise_dimensions="1D")
     jit.inputs["Scale"].default_value = 1.6
     L.new(coord, jit.inputs["W"])
     amp = op("ADD", 0.7, op("MULTIPLY", jit.outputs["Fac"], 0.6, -300, -950), -150, -950)
-    height = op("MULTIPLY", bead, amp, 0, -800)
+    height = op("MULTIPLY", op("MULTIPLY", bead, amp, -100, -800), swell, 0, -800)
     # top skin: faces that look along the layer direction show the diagonal top-infill lines
     tn = node("ShaderNodeVectorMath", -1300, -1150, operation="DOT_PRODUCT")
     L.new(geo.outputs["True Normal"], tn.inputs[0]); L.new(ldir.outputs["Vector"], tn.inputs[1])
@@ -403,10 +417,17 @@ def build_material():
     L.new(diag.outputs["Vector"], dn.inputs[0])
     dd = node("ShaderNodeVectorMath", -950, -1350, operation="DOT_PRODUCT")
     L.new(geo.outputs["Position"], dd.inputs[0]); L.new(dn.outputs["Vector"], dd.inputs[1])
-    skin = op("SQRT", op("ABSOLUTE", op("SINE", op("MULTIPLY", dd.outputs["Value"], math.pi / TOP_LINE_WIDTH, -800, -1350),
+    dline = op("ADD", dd.outputs["Value"], op("MULTIPLY", wander, 2.0, -950, -1450), -850, -1450)
+    skin = op("SQRT", op("ABSOLUTE", op("SINE", op("MULTIPLY", dline, math.pi / TOP_LINE_WIDTH, -800, -1350),
                                                     None, -650, -1350), None, -500, -1350), None, -350, -1350)
+    line_n = node("ShaderNodeTexNoise", -650, -1550, "top line jitter", noise_dimensions="1D")
+    line_n.inputs["Scale"].default_value = 2.5
+    L.new(dline, line_n.inputs["W"])
+    skin = op("MULTIPLY", skin, op("ADD", 1.0 - 0.25 * LINE_IRREGULARITY, op("MULTIPLY", line_n.outputs["Fac"], 0.5 * LINE_IRREGULARITY,
+                                                                              -500, -1550), -400, -1550), -300, -1450)
     if TOP_WALLS > 0:
-        skin = mix_walls(node, op, L, geo, ldir, top, skin)
+        skin = mix_walls(node, op, L, geo, ldir, top, skin, op("MULTIPLY", wander, 2.0, -950, -1650))
+    skin = op("MULTIPLY", skin, swell, -250, -1350)
     skin = op("MULTIPLY", skin, TOP_LINE_STRENGTH, -200, -1350, "top skin strength")
     height = op("ADD", op("MULTIPLY", height, op("SUBTRACT", 1.0, top, -200, -1150), 150, -900),
                 op("MULTIPLY", skin, top, 0, -1250), 300, -900)
@@ -419,7 +440,7 @@ def build_material():
     return mat
 
 
-def mix_walls(node, op, L, geo, ldir, top, infill):
+def mix_walls(node, op, L, geo, ldir, top, infill, wander=None):
     """Perimeter walls on top skins, without extra geometry or stored data: from just under the top
     surface, TOP_WALL_RAYS short sideways Raycasts (same object only) find the distance to the nearest
     outline or hole. Within TOP_WALLS line widths that distance draws lines that follow the outline,
@@ -453,6 +474,8 @@ def mix_walls(node, op, L, geo, ldir, top, infill):
         di = op("ADD", op("MULTIPLY", ray.outputs["Hit Distance"], ray.outputs["Is Hit"], x + 950, yy),
                 op("MULTIPLY", miss, reach, x + 1100, yy - 100), x + 1250, yy)
         dist = di if dist is None else op("MINIMUM", dist, di, x + 1400, yy)
+    if wander is not None:   # walls drift a little, like the infill
+        dist = op("ADD", dist, wander, x + 1450, y - 300)
     walls = op("SQRT", op("ABSOLUTE", op("SINE", op("MULTIPLY", dist, math.pi / TOP_LINE_WIDTH, x + 1550, y - 300),
                                          None, x + 1700, y - 300), None, x + 1850, y - 300), None, x + 2000, y - 300, "wall lines")
     in_wall = op("LESS_THAN", dist, TOP_WALLS * TOP_LINE_WIDTH, x + 1700, y - 450, "inside walls")
