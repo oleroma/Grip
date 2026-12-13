@@ -131,6 +131,17 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaises(br.BuildError):
             br.load_scenes(self.repo)
 
+    def test_skip(self):
+        with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
+            json.dump(dict(CONFIG, skip=[["hollow"], ["standard", "dpad_stick"]]), f)
+        self.assertEqual(sorted(self.rels()), ["GripV-standard-dpad_buttons-cap_knob"])
+
+    def test_skip_unknown_word(self):
+        with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
+            json.dump(dict(CONFIG, skip=[["nope"]]), f)
+        with self.assertRaises(br.BuildError):
+            br.load_scenes(self.repo)
+
     def test_build(self):
         out = os.path.join(self.repo, "build", "release", "GripV")
         with redirect_stdout(io.StringIO()):

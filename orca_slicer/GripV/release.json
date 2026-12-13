@@ -1,8 +1,10 @@
 {
   "body": ["standard", "hollow"],
+  "bumpers": ["", "stock_bumpers"],
   "dpad": ["", "dpad_stick"],
   "cap": ["cap_plate", "cap_knob"],
   "only": {
     "stick_*": ["stick_circle_convex_icosahedron_18_deg.stl"]
-  }
+  },
+  "skip": [["hollow"], ["stock_bumpers", "dpad_stick"], ["stock_bumpers", "cap_plate"]]
 }

@@ -84,6 +84,38 @@
                                                             "sweep_count": "2"
                                                         }
                                                     ]
+                                                },
+                                                {
+                                                    "name": "stock bumpers",
+                                                    "override_type": "BOOLEAN",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "False",
+                                                            "use_tag": false,
+                                                            "tag": "*",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "True",
+                                                            "use_tag": true,
+                                                            "tag": "stock_bumpers",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
                                                 }
                                             ]
                                         }
@@ -189,7 +221,54 @@
                             "export": true,
                             "tag": "",
                             "sub_path": "",
-                            "nodegroups": []
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "stock bumpers",
+                                                    "override_type": "BOOLEAN",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "False",
+                                                            "use_tag": false,
+                                                            "tag": "*",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "True",
+                                                            "use_tag": true,
+                                                            "tag": "stock_bumpers",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
                         }
                     ],
                     "nodegroups": []
@@ -584,7 +663,54 @@
                             "export": true,
                             "tag": "",
                             "sub_path": "",
-                            "nodegroups": []
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "stock bumpers",
+                                                    "override_type": "BOOLEAN",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "False",
+                                                            "use_tag": false,
+                                                            "tag": "*",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "True",
+                                                            "use_tag": true,
+                                                            "tag": "stock_bumpers",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
                         },
                         {
                             "name": "L1",
@@ -592,7 +718,54 @@
                             "export": true,
                             "tag": "",
                             "sub_path": "",
-                            "nodegroups": []
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "stock bumpers",
+                                                    "override_type": "BOOLEAN",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "False",
+                                                            "use_tag": false,
+                                                            "tag": "*",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "True",
+                                                            "use_tag": true,
+                                                            "tag": "stock_bumpers",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
                         }
                     ],
                     "nodegroups": [
@@ -1458,10 +1631,15 @@
                 "name": "Case standard",
                 "files": [
                     "case_standard/case_bottom_standard.stl",
+                    "case_standard/case_bottom_standard_stock_bumpers.stl",
                     "case_standard/case_top_standard_cap_knob.stl",
                     "case_standard/case_top_standard_cap_plate.stl",
                     "case_standard/case_top_standard_dpad_stick_cap_knob.stl",
-                    "case_standard/case_top_standard_dpad_stick_cap_plate.stl"
+                    "case_standard/case_top_standard_dpad_stick_cap_plate.stl",
+                    "case_standard/case_top_standard_stock_bumpers_cap_knob.stl",
+                    "case_standard/case_top_standard_stock_bumpers_cap_plate.stl",
+                    "case_standard/case_top_standard_stock_bumpers_dpad_stick_cap_knob.stl",
+                    "case_standard/case_top_standard_stock_bumpers_dpad_stick_cap_plate.stl"
                 ]
             },
             {
@@ -1480,11 +1658,17 @@
                 "files": [
                     "parts/battery_cover/battery_cover.stl",
                     "parts/bumpers/press_default/L1_PD.stl",
+                    "parts/bumpers/press_default/L1_PD_stock_bumpers.stl",
                     "parts/bumpers/press_default/R1_PD.stl",
+                    "parts/bumpers/press_default/R1_PD_stock_bumpers.stl",
                     "parts/bumpers/press_loose/L1_PL.stl",
+                    "parts/bumpers/press_loose/L1_PL_stock_bumpers.stl",
                     "parts/bumpers/press_loose/R1_PL.stl",
+                    "parts/bumpers/press_loose/R1_PL_stock_bumpers.stl",
                     "parts/bumpers/press_tight/L1_PT.stl",
+                    "parts/bumpers/press_tight/L1_PT_stock_bumpers.stl",
                     "parts/bumpers/press_tight/R1_PT.stl",
+                    "parts/bumpers/press_tight/R1_PT_stock_bumpers.stl",
                     "parts/cable_holder/cable_holder.stl",
                     "parts/capacitive/cap_knob.stl",
                     "parts/capacitive/cap_plate.stl",
