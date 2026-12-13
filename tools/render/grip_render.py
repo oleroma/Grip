@@ -110,6 +110,8 @@ LED_LIGHT_RADIUS = 0.6    # mm
 LAYER_HEIGHT = 0.16       # mm, 1 Blender unit = 1 mm in Grip.blend
 TOP_LINE_WIDTH = 0.42     # mm, top skin extrusion width: diagonal lines on flat tops
 TOP_LINE_STRENGTH = 1.5   # bump height of those lines (layer lines are 0.7-1.3)
+TOP_WALLS = 3             # perimeter walls around every top skin (and its holes) before the diagonal infill; 0 = off
+TOP_WALL_RAYS = 16        # sideways rays per shading point that measure the distance to the outline
 EDGE_ROUNDING = 0.3       # mm, shading-only rounded edges (Bevel node); 0 = off
 LAYER_WOBBLE = 0.02    # mm of slow layer wander, so the print is not perfect
 PARTING_GAP = 0.08     # mm the case top is lifted, so a faint parting line shows
@@ -403,6 +405,8 @@ def build_material():
     L.new(geo.outputs["Position"], dd.inputs[0]); L.new(dn.outputs["Vector"], dd.inputs[1])
     skin = op("SQRT", op("ABSOLUTE", op("SINE", op("MULTIPLY", dd.outputs["Value"], math.pi / TOP_LINE_WIDTH, -800, -1350),
                                                     None, -650, -1350), None, -500, -1350), None, -350, -1350)
+    if TOP_WALLS > 0:
+        skin = mix_walls(node, op, L, geo, ldir, top, skin)
     skin = op("MULTIPLY", skin, TOP_LINE_STRENGTH, -200, -1350, "top skin strength")
     height = op("ADD", op("MULTIPLY", height, op("SUBTRACT", 1.0, top, -200, -1150), 150, -900),
                 op("MULTIPLY", skin, top, 0, -1250), 300, -900)
@@ -413,6 +417,47 @@ def build_material():
     L.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     add_edge_rounding(mat)
     return mat
+
+
+def mix_walls(node, op, L, geo, ldir, top, infill):
+    """Perimeter walls on top skins, without extra geometry or stored data: from just under the top
+    surface, TOP_WALL_RAYS short sideways Raycasts (same object only) find the distance to the nearest
+    outline or hole. Within TOP_WALLS line widths that distance draws lines that follow the outline,
+    further in the diagonal infill stays. Rays get zero length off the top skins, so they cost nothing there."""
+    reach = (TOP_WALLS + 0.6) * TOP_LINE_WIDTH
+    x, y = -1500, -1700
+    inside = node("ShaderNodeVectorMath", x, y, operation="SCALE")       # step 0.1 mm into the part
+    L.new(geo.outputs["True Normal"], inside.inputs[0]); inside.inputs["Scale"].default_value = -0.1
+    start = node("ShaderNodeVectorMath", x + 150, y, operation="ADD")
+    L.new(geo.outputs["Position"], start.inputs[0]); L.new(inside.outputs["Vector"], start.inputs[1])
+    u = node("ShaderNodeVectorMath", x, y - 150, operation="CROSS_PRODUCT")  # two axes in the layer plane
+    L.new(ldir.outputs["Vector"], u.inputs[0]); u.inputs[1].default_value = (0.267, 0.535, 0.802)
+    un = node("ShaderNodeVectorMath", x + 150, y - 150, operation="NORMALIZE"); L.new(u.outputs["Vector"], un.inputs[0])
+    v = node("ShaderNodeVectorMath", x + 300, y - 150, operation="CROSS_PRODUCT")
+    L.new(ldir.outputs["Vector"], v.inputs[0]); L.new(un.outputs["Vector"], v.inputs[1])
+    length = op("MULTIPLY", top, reach, x + 300, y, "wall ray length")
+    dist = None
+    for i in range(TOP_WALL_RAYS):
+        a = 2 * math.pi * i / TOP_WALL_RAYS
+        yy = y - 350 - i * 200
+        cu = node("ShaderNodeVectorMath", x + 450, yy, operation="SCALE"); L.new(un.outputs["Vector"], cu.inputs[0])
+        cu.inputs["Scale"].default_value = math.cos(a)
+        sv = node("ShaderNodeVectorMath", x + 450, yy - 100, operation="SCALE"); L.new(v.outputs["Vector"], sv.inputs[0])
+        sv.inputs["Scale"].default_value = math.sin(a)
+        d = node("ShaderNodeVectorMath", x + 600, yy, operation="ADD")
+        L.new(cu.outputs["Vector"], d.inputs[0]); L.new(sv.outputs["Vector"], d.inputs[1])
+        ray = node("ShaderNodeRaycast", x + 750, yy, only_local=True)
+        L.new(start.outputs["Vector"], ray.inputs["Position"]); L.new(d.outputs["Vector"], ray.inputs["Direction"])
+        L.new(length, ray.inputs["Length"])
+        miss = op("SUBTRACT", 1.0, ray.outputs["Is Hit"], x + 950, yy - 100)
+        di = op("ADD", op("MULTIPLY", ray.outputs["Hit Distance"], ray.outputs["Is Hit"], x + 950, yy),
+                op("MULTIPLY", miss, reach, x + 1100, yy - 100), x + 1250, yy)
+        dist = di if dist is None else op("MINIMUM", dist, di, x + 1400, yy)
+    walls = op("SQRT", op("ABSOLUTE", op("SINE", op("MULTIPLY", dist, math.pi / TOP_LINE_WIDTH, x + 1550, y - 300),
+                                         None, x + 1700, y - 300), None, x + 1850, y - 300), None, x + 2000, y - 300, "wall lines")
+    in_wall = op("LESS_THAN", dist, TOP_WALLS * TOP_LINE_WIDTH, x + 1700, y - 450, "inside walls")
+    return op("ADD", op("MULTIPLY", walls, in_wall, x + 2150, y - 300),
+              op("MULTIPLY", infill, op("SUBTRACT", 1.0, in_wall, x + 2000, y - 450), x + 2150, y - 450), x + 2300, y - 350, "walls + infill")
 
 
 def add_edge_rounding(mat):
