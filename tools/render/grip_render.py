@@ -417,7 +417,17 @@ def build_material():
     L.new(diag.outputs["Vector"], dn.inputs[0])
     dd = node("ShaderNodeVectorMath", -950, -1350, operation="DOT_PRODUCT")
     L.new(geo.outputs["Position"], dd.inputs[0]); L.new(dn.outputs["Vector"], dd.inputs[1])
-    dline = op("ADD", dd.outputs["Value"], op("MULTIPLY", wander, 2.0, -950, -1450), -850, -1450)
+    # top lines: slower, smoother drift than the side layers (fast noise there looks rough)
+    tfine = node("ShaderNodeTexNoise", -1300, -1750, "top line wander")
+    tfine.inputs["Scale"].default_value = 0.7; tfine.inputs["Detail"].default_value = 1.0
+    L.new(geo.outputs["Position"], tfine.inputs["Vector"])
+    twander = op("MULTIPLY", op("SUBTRACT", tfine.outputs["Fac"], 0.5, -1100, -1750), 4 * LINE_WANDER * LINE_IRREGULARITY, -950, -1750, "top wander mm")
+    tswell_n = node("ShaderNodeTexNoise", -1300, -1950, "top line swell")
+    tswell_n.inputs["Scale"].default_value = 0.5; tswell_n.inputs["Detail"].default_value = 1.0
+    L.new(geo.outputs["Position"], tswell_n.inputs["Vector"])
+    tswell = op("ADD", 1.0, op("MULTIPLY", op("SUBTRACT", tswell_n.outputs["Fac"], 0.5, -1100, -1950),
+                               2 * LINE_SWELL * LINE_IRREGULARITY, -950, -1950), -800, -1950, "top swell factor")
+    dline = op("ADD", dd.outputs["Value"], twander, -850, -1450)
     skin = op("SQRT", op("ABSOLUTE", op("SINE", op("MULTIPLY", dline, math.pi / TOP_LINE_WIDTH, -800, -1350),
                                                     None, -650, -1350), None, -500, -1350), None, -350, -1350)
     line_n = node("ShaderNodeTexNoise", -650, -1550, "top line jitter", noise_dimensions="1D")
@@ -426,8 +436,8 @@ def build_material():
     skin = op("MULTIPLY", skin, op("ADD", 1.0 - 0.25 * LINE_IRREGULARITY, op("MULTIPLY", line_n.outputs["Fac"], 0.5 * LINE_IRREGULARITY,
                                                                               -500, -1550), -400, -1550), -300, -1450)
     if TOP_WALLS > 0:
-        skin = mix_walls(node, op, L, geo, ldir, top, skin, op("MULTIPLY", wander, 2.0, -950, -1650))
-    skin = op("MULTIPLY", skin, swell, -250, -1350)
+        skin = mix_walls(node, op, L, geo, ldir, top, skin, twander)
+    skin = op("MULTIPLY", skin, tswell, -250, -1350)
     skin = op("MULTIPLY", skin, TOP_LINE_STRENGTH, -200, -1350, "top skin strength")
     height = op("ADD", op("MULTIPLY", height, op("SUBTRACT", 1.0, top, -200, -1150), 150, -900),
                 op("MULTIPLY", skin, top, 0, -1250), 300, -900)
