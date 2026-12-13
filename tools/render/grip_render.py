@@ -1,6 +1,6 @@
 """Render every GripV and GripX variant with a 3D-printed plastic look.
 
-Two steps, both run with Blender 5.3 (headless works, the GUI works too):
+Three steps, all run with Blender 5.3 (headless works, the GUI works too):
 
   blender -b --python tools/render/grip_render.py -- setup
       Builds (or rebuilds) two scenes in blender/Grip.blend and saves the file with its UI kept:
@@ -14,18 +14,22 @@ Two steps, both run with Blender 5.3 (headless works, the GUI works too):
       colours in the "render printed plastic" material (labelled colour nodes), move the empties
       in "render exploded". Running setup again rebuilds both scenes and throws those edits away.
 
-  blender -b --python tools/render/grip_render.py -- render [GripV|GripX] [--views top,front] [--limit n] [--resume]
-      --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never saves it, switches the variant parameters the same way the release
-      presets do, renders every view with the cameras as they are in the file and writes
-      build/renders/<controller>/<variant>/<view>.png (transparent) and build/renders/index.html.
-      Each variant's finished geometry is baked once to build/bakes/<controller>/<variant>.blend and
-      reused by later runs (only cameras, lights and materials are then computed). Add --rebake after
-      changing the model, or --live to ignore the bakes.
+  blender -b --python tools/render/grip_render.py -- bake [GripV|GripX] [--missing]
+      Bakes the case top and bottom of every variant (the heavy part) with the Bake nodes that setup
+      adds to the node group "case", and saves Grip.blend (only the bake state changes). The bakes
+      are files in build/bakes/case/, never inside the .blend. --missing bakes only variants that have
+      no bake yet. Run it again after changing the case model.
 
-  In Blender: open this file in the Text Editor and press Run Script. The 3D view sidebar (N) gets a
-  "Grip render" tab: "Show bake" loads the bake that matches the current global parameters into both
-  render scenes (instant viewport), "Bake" makes it for the current parameters, "Live" goes back to
-  the live geometry nodes.
+      In Blender: tick "case bake" in the global parameters (node group "global"). The case then comes
+      from the bake of whatever variant the global parameters select, instantly, in the viewport and
+      in renders; a variant without a bake stays live. Untick it to edit the case live as before.
+
+  blender -b --python tools/render/grip_render.py -- render [GripV|GripX] [--views top,front] [--limit n] [--resume] [--rebake]
+      --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
+      saves it, switches the variant parameters the same way the release presets do, renders every
+      view with the cameras as they are in the file and writes
+      build/renders/<controller>/<variant>/<view>.png (transparent) and build/renders/index.html.
+      Uses the case bakes; a variant without one is baked first. --rebake bakes every case again.
 """
 import os
 import sys
@@ -38,8 +42,6 @@ from mathutils import Vector
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BLEND = os.path.join(REPO, "blender", "Grip.blend")
 OUT = os.path.join(REPO, "build", "renders")
-BAKES = os.path.join(REPO, "build", "bakes")
-BAKE_PREFIX = "bake "
 
 SCENE = "render"
 EXPLODED = "render exploded"
@@ -634,6 +636,7 @@ def setup():
     lo, hi = leaf_bounds(D, [l[0] for l in LEAVES])
     for view in VIEWS:
         make_camera(D, scenes[EXPLODED] if view == "exploded" else scenes[SCENE], view, lo, hi)
+    build_case_bake(D)
     bpy.ops.wm.save_mainfile(filepath=BLEND)
     print("SETUP DONE: scenes", SCENE, "and", EXPLODED, "saved in", BLEND, flush=True)
 
@@ -731,13 +734,26 @@ def apply_variant(controller, v):
                 e.hide_render = e.hide_viewport = not plate
 
 
-# ---------------------------------------------------------------- bakes
+# ---------------------------------------------------------------- case bake
+#
+# Only the case top and bottom are heavy (booleans, hollow shell, lattice), so only they are baked,
+# with Blender's own Bake nodes inside the node group "case": one Bake node per variant, picked by
+# an Index Switch from the global parameters, behind a "case bake" tick in the global parameters.
+# Tick off: everything is live, as before. Tick on: the case comes from the bake of the variant the
+# global parameters select (instant), or stays live where that bake does not exist yet. The bakes
+# are files on disk (build/bakes/case/<object>/), never in Grip.blend.
+
+CASE_TREE = "case"
+CASE_MODIFIER = "bools"
+CASE_OBJECTS = ("case_top", "case_bottom")
+CASE_BAKE = "case bake"          # the tick, in the global parameters
+CASE_FRAME = "CASE BAKE"
+CASE_BAKE_DIR = "//../build/bakes/case/"   # relative to blender/Grip.blend
+
 
 def leaf_of(e):
-    """The part collection an empty stands for (kept while a bake replaces its collection)."""
-    if "grip_leaf" not in e:
-        e["grip_leaf"] = e.instance_collection.name
-    return e["grip_leaf"]
+    """The part collection an empty stands for (older files kept it while a bake replaced it)."""
+    return e.get("grip_leaf") or e.instance_collection.name
 
 
 def part_empties(D):
@@ -747,86 +763,164 @@ def part_empties(D):
                 yield e
 
 
-def bake_path(controller, name):
-    return os.path.join(BAKES, controller, name + ".blend")
+def case_index(controller, v):
+    """The Index Switch input of a variant: GripX, hollow body or DualSense style, D-pad stick, knob."""
+    second = v["style"] == "dualsense" if controller == "GripX" else v["body"] == "hollow"
+    return (controller == "GripX") * 8 + second * 4 + bool(v["dpad"]) * 2 + (v["cap"] == "knob")
 
 
-_loaded_materials = []
+def case_bake_names():
+    names = [None] * 16
+    for controller, vs in VARIANTS.items():
+        for v in vs:
+            names[case_index(controller, v)] = "case bake " + variant_name(controller, v)
+    return names
 
 
-def clear_bake(D):
-    """Back to the live geometry nodes."""
-    for e in part_empties(D):
-        leaf = leaf_of(e)
-        if e.instance_collection.name != leaf:
-            e.instance_collection = D.collections[leaf]
-        for m in e.modifiers:
-            if not (m.show_render and m.show_viewport):
-                m.show_render = m.show_viewport = True
-    for c in [c for c in D.collections if c.name.startswith(BAKE_PREFIX)]:
-        for o in list(c.objects):
-            me = o.data
-            D.objects.remove(o)
-            if me.users == 0:
-                D.meshes.remove(me)
-        D.collections.remove(c)
-    while _loaded_materials:
-        m = D.materials.get(_loaded_materials.pop())
-        if m and m.users == 0:
-            D.materials.remove(m)
+def add_bool_global(D, name, description):
+    """A tick in 'global parameters', passed through its bundle to 'global outputs'."""
+    gp = D.node_groups["global parameters"]
+    if name not in [i.name for i in gp.interface.items_tree if i.item_type == "SOCKET"]:
+        sock = gp.interface.new_socket(name, in_out="INPUT", socket_type="NodeSocketBool")
+        sock.default_value = False
+        sock.description = description
+    cb = next(n for n in gp.nodes if n.bl_idname == "NodeCombineBundle")
+    if name not in cb.inputs:
+        cb.bundle_items.new("BOOLEAN", name)
+    if not cb.inputs[name].links:
+        gi = next(n for n in gp.nodes if n.bl_idname == "NodeGroupInput")
+        gp.links.new(gi.outputs[name], cb.inputs[name])
+    go = D.node_groups["global outputs"]
+    if name not in [i.name for i in go.interface.items_tree if i.item_type == "SOCKET"]:
+        go.interface.new_socket(name, in_out="OUTPUT", socket_type="NodeSocketBool")
+    sb = next(n for n in go.nodes if n.bl_idname == "NodeSeparateBundle")
+    if name not in sb.outputs:
+        sb.bundle_items.new("BOOLEAN", name)
+    out = next(n for n in go.nodes if n.bl_idname == "NodeGroupOutput")
+    if not out.inputs[name].links:
+        go.links.new(sb.outputs[name], out.inputs[name])
+    for n in D.node_groups["global"].nodes:    # the value the file starts with: off (live)
+        if n.name == "global parameters":
+            n.inputs[name].default_value = False
 
 
-def make_bake(D, path):
-    """Store the finished geometry of every part of the assembled scene (after "render tags" and
-    "Smooth by Angle") in path. The parameters must already be set for the variant."""
-    clear_bake(D)
-    win = bpy.context.window
-    old = win.scene
-    win.scene = D.scenes[SCENE]
-    dg = bpy.context.evaluated_depsgraph_get()
-    parts = {e.name: e for e in D.collections[PARTS].objects if e.instance_collection}
-    colls, objs, meshes = {}, [], []
-    for inst in dg.object_instances:
-        p = inst.parent
-        if p is None or p.original.name not in parts or inst.object.type != "MESH":
-            continue
-        e = parts[p.original.name]
-        leaf = leaf_of(e)
-        c = colls.get(leaf)
-        if c is None:
-            c = colls[leaf] = D.collections.new(BAKE_PREFIX + leaf)
-        me = D.meshes.new_from_object(inst.object, preserve_all_data_layers=True, depsgraph=dg)
-        me.transform(e.matrix_world.inverted() @ inst.matrix_world)
-        o = D.objects.new(BAKE_PREFIX + leaf, me)
-        c.objects.link(o)
-        objs.append(o); meshes.append(me)
-    win.scene = old
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    D.libraries.write(path, set(colls.values()) | set(objs) | set(meshes), fake_user=True, compress=True)
-    for o in objs:
-        D.objects.remove(o)
-    for me in meshes:
-        D.meshes.remove(me)
-    for c in colls.values():
-        D.collections.remove(c)
-    print("BAKED", path, len(objs), "parts", flush=True)
+def build_case_bake(D):
+    """(Re)build the Bake nodes in the node group "case". Safe to run again."""
+    add_bool_global(D, CASE_BAKE, "Use the baked case top and bottom (instant). Bake them with "
+                    "tools/render/grip_render.py -- bake. Off: live geometry nodes")
+    t = D.node_groups[CASE_TREE]
+    out = next(n for n in t.nodes if n.bl_idname == "NodeGroupOutput")
+    old = [n for n in t.nodes if n.name.startswith("case bake") or n.label == CASE_FRAME
+           or (n.parent and n.parent.label == CASE_FRAME)]
+    live = out.inputs[0].links[0].from_socket
+    if live.node in old:                       # rebuilding: the live input of the old switch
+        live = live.node.inputs[1].links[0].from_socket if live.node.inputs[1].links else live
+    for n in old:
+        t.nodes.remove(n)
+    x0, y0 = out.location.x, out.location.y
+    frame = t.nodes.new("NodeFrame"); frame.name = "case bake frame"; frame.label = CASE_FRAME
+
+    def node(kind, name, x, y, tree=None):
+        n = t.nodes.new(kind); n.name = n.label = name; n.location = (x0 + x, y0 + y); n.parent = frame
+        if tree:
+            n.node_tree = D.node_groups[tree]
+        return n
+
+    g = node("GeometryNodeGroup", "case bake globals", 0, 700, "global outputs")
+    sel_d = node("GeometryNodeGroup", "case bake selector dpad", 0, 300, "selector")
+    sel_d.inputs["part"].default_value = "dpad stick"
+    dpad = node("GeometryNodeGroup", "case bake dpad", 200, 300, "dpad stick outputs")
+    t.links.new(sel_d.outputs[0], dpad.inputs[0])
+    sel_c = node("GeometryNodeGroup", "case bake selector abxy", 0, 150, "selector")
+    sel_c.inputs["part"].default_value = "abxy"
+    cap = node("GeometryNodeGroup", "case bake cap", 200, 150, "cap plate outputs")
+    t.links.new(sel_c.outputs[0], cap.inputs[0])
+    # GripV: hollow body; GripX: DualSense style (gripD can be on for GripV too, so pick by gripx)
+    second = node("GeometryNodeSwitch", "case bake hollow or dualsense", 400, 600)
+    second.input_type = "BOOLEAN"
+    t.links.new(g.outputs["gripx"], second.inputs["Switch"])
+    t.links.new(g.outputs["hollow"], second.inputs["False"]); t.links.new(g.outputs["gripD"], second.inputs["True"])
+    acc = g.outputs["gripx"]
+    for i, bit in enumerate((second.outputs[0], dpad.outputs["dpad stick"], cap.outputs["knob"])):
+        m = node("ShaderNodeMath", f"case bake index {i}", 600 + 180 * i, 450)
+        m.operation = "MULTIPLY_ADD"
+        t.links.new(acc, m.inputs[0]); m.inputs[1].default_value = 2.0; t.links.new(bit, m.inputs[2])
+        acc = m.outputs[0]
+    sw = node("GeometryNodeIndexSwitch", "case bake switch", 1500, 0)
+    sw.data_type = "GEOMETRY"
+    while len(sw.index_switch_items) < 16:
+        sw.index_switch_items.new()
+    t.links.new(acc, sw.inputs["Index"])
+    for i, name in enumerate(case_bake_names()):
+        b = node("GeometryNodeBake", name, 1100, 600 - 120 * i)
+        b.bake_items.new("GEOMETRY", "Geometry")
+        t.links.new(live, b.inputs[0]); t.links.new(b.outputs[0], sw.inputs[i + 1])
+    use = node("GeometryNodeSwitch", "case bake use", 1750, 0)
+    use.input_type = "GEOMETRY"
+    t.links.new(g.outputs[CASE_BAKE], use.inputs["Switch"])
+    t.links.new(live, use.inputs["False"]); t.links.new(sw.outputs[0], use.inputs["True"])
+    t.links.new(use.outputs[0], out.inputs[0])
+    out.location = (x0 + 2000, y0)
+    for name in CASE_OBJECTS:
+        mod = D.objects[name].modifiers[CASE_MODIFIER]
+        mod.bake_target = "DISK"
+        mod.bake_directory = CASE_BAKE_DIR + name + "/"
+    print("CASE BAKE NODES built in", CASE_TREE, flush=True)
 
 
-def use_bake(D, path):
-    """Point both render scenes at the baked geometry in path (modifiers off: already applied)."""
-    clear_bake(D)
-    mats = set(D.materials.keys())
-    with D.libraries.load(path, link=False) as (src, dst):
-        dst.collections = [n for n in src.collections if n.startswith(BAKE_PREFIX)]
-    _loaded_materials.extend(n for n in D.materials.keys() if n not in mats)
-    baked = {c.name[len(BAKE_PREFIX):]: c for c in dst.collections if c}
-    for e in part_empties(D):
-        c = baked.get(leaf_of(e))
-        if c is None:
-            continue           # hidden in this variant (middle plate): stays live and hidden
-        e.instance_collection = c
-        for m in e.modifiers:
-            m.show_render = m.show_viewport = False
+def case_bakes(D, name):
+    """The modifier bake entries of one variant's Bake node, one per case object."""
+    for oname in CASE_OBJECTS:
+        o = D.objects[oname]
+        mod = o.modifiers[CASE_MODIFIER]
+        for b in mod.bakes:
+            if b.node and b.node.name == name:
+                yield o, mod, b
+
+
+def bake_folder(D, mod, b):
+    base = b.directory if b.use_custom_path else mod.bake_directory
+    return os.path.join(bpy.path.abspath(base), str(b.bake_id))
+
+
+def case_baked(D, controller, v):
+    name = "case bake " + variant_name(controller, v)
+    found = list(case_bakes(D, name))
+    return bool(found) and all(os.path.isdir(bake_folder(D, m, b)) and os.listdir(bake_folder(D, m, b))
+                               for _, m, b in found)
+
+
+def bake_case(D, controller, v):
+    """Bake the case top and bottom of one variant (the parameters are set here)."""
+    apply_variant(controller, v)
+    gp = D.node_groups["global"].nodes["global parameters"]
+    gp.inputs[CASE_BAKE].default_value = True      # so the switch asks this variant's Bake node
+    bpy.context.window.scene = D.scenes[controller]
+    name = "case bake " + variant_name(controller, v)
+    for o, mod, b in case_bakes(D, name):
+        b.bake_mode = "STILL"
+        with bpy.context.temp_override(object=o, active_object=o):
+            bpy.ops.object.geometry_node_bake_single(session_uid=o.session_uid, modifier_name=mod.name,
+                                                     bake_id=b.bake_id)
+    print("BAKED", name, flush=True)
+
+
+def bake(controllers, limit=None, missing_only=False):
+    """Bake every variant's case and save Grip.blend (only the bake settings change in the file)."""
+    bpy.ops.wm.open_mainfile(filepath=BLEND, load_ui=True)
+    D = bpy.data
+    gp = D.node_groups["global"].nodes["global parameters"]
+    if CASE_BAKE not in gp.inputs:
+        sys.exit("No case bake nodes yet: run  -- setup  first")
+    keep = {k: gp.inputs[k].default_value for k in ("variant", "style", "body type", "hollow top",
+                                                     "subdivision level", "voxel resolution", CASE_BAKE)}
+    for controller in controllers:
+        for v in VARIANTS[controller][:limit]:
+            if not (missing_only and case_baked(D, controller, v)):
+                bake_case(D, controller, v)
+    for k, val in keep.items():
+        gp.inputs[k].default_value = val
+    bpy.ops.wm.save_mainfile(filepath=BLEND)
 
 
 def set_trigger_dirs(D):
@@ -838,22 +932,13 @@ def set_trigger_dirs(D):
                 set_input(e.modifiers[TAGS], "Layer direction", d)
 
 
-def current_variant(D):
-    """(controller, variant name) from the global parameters as they are in the file now."""
-    gp = D.node_groups["global"].nodes["global parameters"]
-    controller = gp.inputs["variant"].default_value
-    v = {"dpad": D.node_groups[f"{controller} dpad stick"].nodes["dpad stick parameters"].inputs["dpad stick"].default_value,
-         "cap": D.node_groups[f"{controller} abxy"].nodes["capacitive plate parameters"].inputs["capacitive"].default_value}
-    if controller == "GripV":
-        v["body"] = gp.inputs["body type"].default_value
-    else:
-        v["style"] = gp.inputs["style"].default_value
-    return controller, variant_name(controller, v)
-
-
-def render(controllers, views, limit=None, resume=False, bakes=True, rebake=False):
-    bpy.ops.wm.open_mainfile(filepath=BLEND)   # read only: this mode never saves
+def render(controllers, views, limit=None, resume=False, rebake=False):
+    """Never saves Grip.blend. Case bakes that are missing are made first (files in build/bakes/case/)."""
+    bpy.ops.wm.open_mainfile(filepath=BLEND)
     D = bpy.data
+    gp = D.node_groups["global"].nodes["global parameters"]
+    if CASE_BAKE not in gp.inputs:
+        sys.exit("No case bake nodes yet: run  -- setup  first")
     sc, ex = D.scenes[SCENE], D.scenes[EXPLODED]
     gpu = enable_gpu()
     for s in (sc, ex):
@@ -876,15 +961,11 @@ def render(controllers, views, limit=None, resume=False, bakes=True, rebake=Fals
                 continue
             apply_variant(controller, v)
             led_lights(D)
+            if rebake or not case_baked(D, controller, v):
+                bake_case(D, controller, v)      # once per variant; later runs reuse it
+            gp.inputs[CASE_BAKE].default_value = True
+            set_trigger_dirs(D)
             bpy.context.window.scene = sc
-            path = bake_path(controller, name)
-            if not bakes or rebake or not os.path.exists(path):
-                clear_bake(D)
-                set_trigger_dirs(D)
-                if bakes:
-                    make_bake(D, path)      # the model is built once here, then reused by both scenes
-            if bakes:
-                use_bake(D, path)
             folder = os.path.join(OUT, controller, name)
             os.makedirs(folder, exist_ok=True)
             for view in todo:
@@ -962,78 +1043,19 @@ def write_gallery(views):
     print("GALLERY", os.path.join(OUT, "index.html"), flush=True)
 
 
-class GRIP_OT_render_bake(bpy.types.Operator):
-    """Bake the current variant (global parameters) to build/bakes and show it"""
-    bl_idname = "grip.render_bake"
-    bl_label = "Bake"
-    mode: bpy.props.StringProperty(default="show")
-
-    def execute(self, context):
-        D = bpy.data
-        if self.mode == "live":
-            clear_bake(D)
-            self.report({"INFO"}, "Render scenes use the live geometry nodes")
-            return {"FINISHED"}
-        controller, name = current_variant(D)
-        path = bake_path(controller, name)
-        if self.mode == "bake":
-            clear_bake(D)
-            set_trigger_dirs(D)
-            make_bake(D, path)
-        if not os.path.exists(path):
-            self.report({"WARNING"}, f"No bake for {name} yet: press Bake")
-            return {"CANCELLED"}
-        use_bake(D, path)
-        self.report({"INFO"}, f"Showing bake {name}")
-        return {"FINISHED"}
-
-
-class GRIP_PT_render(bpy.types.Panel):
-    bl_label = "Grip render"
-    bl_space_type = "VIEW_3D"
-    bl_region_type = "UI"
-    bl_category = "Grip render"
-
-    def draw(self, context):
-        col = self.layout.column()
-        try:
-            col.label(text=current_variant(bpy.data)[1])
-        except Exception:
-            pass
-        col.operator("grip.render_bake", text="Show bake").mode = "show"
-        col.operator("grip.render_bake", text="Bake").mode = "bake"
-        col.operator("grip.render_bake", text="Live").mode = "live"
-
-
-@bpy.app.handlers.persistent
-def _live_before_save(*_):
-    clear_bake(bpy.data)    # never save baked meshes into Grip.blend
-
-
-def register_ui():
-    if _live_before_save not in bpy.app.handlers.save_pre:
-        bpy.app.handlers.save_pre.append(_live_before_save)
-    for cls in (GRIP_OT_render_bake, GRIP_PT_render):
-        try:
-            bpy.utils.unregister_class(cls)
-        except RuntimeError:
-            pass
-        bpy.utils.register_class(cls)
-
-
-if __name__ == "__main__" and not bpy.app.background and "--" not in sys.argv:
-    register_ui()          # run from Blender's Text Editor: adds the "Grip render" sidebar tab
-elif __name__ == "__main__":
+if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if not args or args[0] not in ("setup", "render"):
-        sys.exit("usage: blender -b --python grip_render.py -- setup | render [GripV|GripX] [--views a,b] [--limit n]")
+    if not args or args[0] not in ("setup", "bake", "render"):
+        sys.exit("usage: blender -b --python grip_render.py -- setup | bake [GripV|GripX] [--missing] | "
+                 "render [GripV|GripX] [--views a,b] [--limit n] [--resume] [--rebake]")
+    controllers = [a for a in args[1:] if a in VARIANTS] or list(VARIANTS)
+    limit = int(args[args.index("--limit") + 1]) if "--limit" in args else None
     if args[0] == "setup":
         setup()
+    elif args[0] == "bake":
+        bake(controllers, limit, missing_only="--missing" in args)
     else:
         views = list(VIEWS)
         if "--views" in args:
             views = args[args.index("--views") + 1].split(",")
-        controllers = [a for a in args[1:] if a in VARIANTS] or list(VARIANTS)
-        limit = int(args[args.index("--limit") + 1]) if "--limit" in args else None
-        render(controllers, views, limit, resume="--resume" in args,
-               bakes="--live" not in args, rebake="--rebake" in args)
+        render(controllers, views, limit, resume="--resume" in args, rebake="--rebake" in args)
