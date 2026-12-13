@@ -27,15 +27,20 @@ Usage:
     python build_release.py --check
     python build_release.py [SCENE ...] [VERSION]       (default: all scenes, patch)
     python build_release.py --publish [--regular] SCENE ... [VERSION]
+    python build_release.py --publish --replace SCENE ... [VERSION]   (default: current)
     python build_release.py [--release ID ...] [--tag TEXT] [--out DIR] [--no-zip]
     python build_release.py --list
     python build_release.py --print-list ID
 
 VERSION is a number (0.2.0) or a step from the scene's last published version:
 patch, minor or major (the last version comes from the git tags <scene>-v1.2.3 on
-GitHub; the first is 0.1.0). Building with a version puts v0.2.0 in the zip
+GitHub; the first is 0.1.0), or current: the last published version itself. Building with a version puts v0.2.0 in the zip
 names. --publish uploads those already built zips as a GitHub release
 <scene>-v0.2.0 (one per scene) with the gh tool, as a pre-release unless --regular.
+--publish --replace uploads them into the existing pre-release of that version
+instead: zips of the same name are overwritten, zips that are no longer built
+are removed, the tag stays where it is. Build them first with the same version
+(build_release.py GripV current).
 
 --check works on Git LFS pointer files too. Building needs the real files.
 Only the Python standard library is needed (Python 3.8+). See README.md.
@@ -606,7 +611,7 @@ def build(repo, chosen, out_dir, tag=None, make_zip=True, allow_pointers=False, 
 # --------------------------------------------------------------------------
 # Versions and publishing
 
-STEPS = ("patch", "minor", "major")
+STEPS = ("patch", "minor", "major", "current")
 VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 FIRST_VERSION = (0, 1, 0)
 
@@ -639,10 +644,14 @@ def next_version(scene, spec, tags):
     prefix = scene.lower() + "-"
     done = [tuple(int(x) for x in VERSION.match(t[len(prefix):]).groups())
             for t in tags if t.lower().startswith(prefix) and VERSION.match(t[len(prefix):])]
+    step = spec.lower()
     if not done:
+        if step == "current":
+            raise BuildError("%s has no published version yet" % scene)
         return FIRST_VERSION
     major, minor, patch = max(done)
-    step = spec.lower()
+    if step == "current":
+        return (major, minor, patch)
     if step == "major":
         return (major + 1, 0, 0)
     if step == "minor":
@@ -655,15 +664,31 @@ def release_notes(scene, version, mine, zips):
     return "%s v%d.%d.%d\n" % ((scene.folder,) + tuple(version))
 
 
-def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run, log=print):
-    """Upload the built zips of each scene as a GitHub release. Returns the exit code."""
+def release_assets(tag, run):
+    """(is a pre-release, [asset names]) of a published GitHub release. Raises BuildError."""
+    try:
+        out = run(["gh", "release", "view", tag, "--repo", REPO_URL, "--json", "isPrerelease,assets"],
+                  capture_output=True, text=True, check=True).stdout
+        data = json.loads(out)
+    except OSError:
+        raise BuildError("the gh tool is not installed; get it from https://cli.github.com and run gh auth login")
+    except (subprocess.CalledProcessError, ValueError) as e:
+        raise BuildError("%s: cannot read the release (%s)" % (tag, e))
+    return bool(data.get("isPrerelease")), [a["name"] for a in data.get("assets", [])]
+
+
+def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run, log=print, replace=False):
+    """Upload the built zips of each scene as a GitHub release, or with replace
+    into its existing pre-release. Returns the exit code."""
     tags = remote_tags(repo, run)
     plans = []
     for scene in scenes:
         version = versions[scene.folder]
         tag = tag_name(scene.folder, version)
-        if tag in tags:
-            raise BuildError("%s is already published; pick another version" % tag)
+        if tag in tags and not replace:
+            raise BuildError("%s is already published; pick another version, or --replace" % tag)
+        if replace and tag not in tags:
+            raise BuildError("%s is not published yet; --replace only updates a published release" % tag)
         mine = [r for r in rels if r.scene is scene]
         scene_dir = os.path.join(out_dir, scene.folder)
         names = ["%s-v%d.%d.%d.zip" % ((r.id,) + tuple(version)) for r in mine]
@@ -689,18 +714,30 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
         notes = os.path.join(out_dir, "%s-notes.md" % tag)
         with open(notes, "w", encoding="utf-8", newline="\n") as f:
             f.write(release_notes(scene, version, mine, names))
-        cmd = ["gh", "release", "create", tag, "--repo", REPO_URL, "--target", head,
-               "--title", "%s v%d.%d.%d" % ((scene.folder,) + tuple(version)), "--notes-file", notes]
-        if pre:
-            cmd.append("--prerelease")
-        cmd += [os.path.join(out_dir, n) for n in names] + [sums]
-        try:
-            run(cmd, check=True)
-        except OSError:
-            raise BuildError("the gh tool is not installed; get it from https://cli.github.com and run gh auth login")
-        except subprocess.CalledProcessError as e:
-            raise BuildError("%s: gh release create failed (%s)" % (tag, e))
-        log("Published %s%s: %s/releases/tag/%s" % (tag, " (pre-release)" if pre else "", REPO_URL, tag))
+        files = [os.path.join(out_dir, n) for n in names] + [sums]
+        if replace:
+            is_pre, assets = release_assets(tag, run)
+            if not is_pre:
+                raise BuildError("%s is a regular release; --replace only updates pre-releases" % tag)
+            keep = set(names) | {os.path.basename(sums)}
+            steps = [(["gh", "release", "upload", tag, "--repo", REPO_URL, "--clobber"] + files, "upload")]
+            steps += [(["gh", "release", "delete-asset", tag, a, "--repo", REPO_URL, "--yes"], "delete-asset")
+                      for a in assets if a not in keep]
+        else:
+            cmd = ["gh", "release", "create", tag, "--repo", REPO_URL, "--target", head,
+                   "--title", "%s v%d.%d.%d" % ((scene.folder,) + tuple(version)), "--notes-file", notes]
+            if pre:
+                cmd.append("--prerelease")
+            steps = [(cmd + files, "create")]
+        for cmd, what in steps:
+            try:
+                run(cmd, check=True)
+            except OSError:
+                raise BuildError("the gh tool is not installed; get it from https://cli.github.com and run gh auth login")
+            except subprocess.CalledProcessError as e:
+                raise BuildError("%s: gh release %s failed (%s)" % (tag, what, e))
+        log("%s %s%s: %s/releases/tag/%s" % ("Updated" if replace else "Published", tag,
+                                             " (pre-release)" if pre or replace else "", REPO_URL, tag))
     return EXIT_OK
 
 
@@ -712,6 +749,9 @@ def main(argv=None):
     p.add_argument("--publish", action="store_true", help="upload the built zips of the scenes as GitHub releases")
     p.add_argument("--regular", action="store_true",
                    help="with --publish: a regular release instead of a pre-release (the default)")
+    p.add_argument("--replace", action="store_true",
+                   help="with --publish: upload into the existing pre-release of that version (default: current), "
+                        "overwriting zips of the same name")
     p.add_argument("--check", action="store_true", help="check the releases only; works on Git LFS pointer files")
     p.add_argument("--list", action="store_true", help="list the releases and their file counts, and exit")
     p.add_argument("--print-list", metavar="ID", help="print the PRINT_LIST.md of one release and exit")
@@ -742,8 +782,11 @@ def main(argv=None):
         out_dir = os.path.abspath(args.out) if args.out else os.path.join(repo, "build", "release")
         if args.publish:
             tags = remote_tags(repo)
-            versions = {s.folder: next_version(s.folder, spec or "patch", tags) for s in scenes}
-            return publish(repo, scenes, rels, versions, out_dir, pre=not args.regular)
+            if args.replace and args.regular:
+                raise BuildError("--replace only updates pre-releases; leave out --regular")
+            default = "current" if args.replace else "patch"
+            versions = {s.folder: next_version(s.folder, spec or default, tags) for s in scenes}
+            return publish(repo, scenes, rels, versions, out_dir, pre=not args.regular, replace=args.replace)
         if args.list:
             for release in rels:
                 print("%-44s %s" % (release.id, plural(len(release.files), "file")))
