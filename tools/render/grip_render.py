@@ -100,10 +100,11 @@ COLOURS = [  # label, linear RGB
     ("button colour", (0.90, 0.22, 0.02)),
     ("accent colour", (0.02, 0.02, 0.024)),
     ("unused", (0.5, 0.5, 0.5)),
-    ("PCB colour", (0.0, 0.17, 0.05)),
+    ("PCB colour", (0.004, 0.12, 0.028)),   # deep green solder mask
     ("SMD colour", (0.02, 0.02, 0.022)),
     ("LED colour", (1.0, 0.95, 0.88)),
 ]
+BOARD_REFLECTION_CUT = 0.55   # PCB and chips reflect this much less than printed plastic
 LED_STRENGTH = 250.0      # the LED surface glow (400 looked a bit too bright)
 LED_LIGHT_POWER = 0.0     # >0: small point light in each LED that fills its shaft (off: subtle in real life)
 LED_LIGHT_RADIUS = 0.6    # mm
@@ -132,6 +133,22 @@ VIEWS = {
     "detail": None,                       # close-up of the top face, left half
     "exploded": Vector((-0.75, -1.0, 0.75)),
 }
+# Studio lighting: (name, direction from the controller to the light, distance mm, width, height,
+# radiance, colour). Warm key, cool fill and rims; all soft area lights, unseen by the camera.
+LIGHTS = [
+    ("render key", (-1.0, -0.45, 1.05), 700, 450, 450, 9.0, (1.0, 0.93, 0.84)),
+    ("render fill", (1.0, -0.8, 0.35), 800, 750, 750, 0.9, (0.86, 0.92, 1.0)),
+    ("render rim left", (-0.85, 1.0, 0.45), 650, 70, 520, 30.0, (0.88, 0.93, 1.0)),
+    ("render rim right", (0.9, 1.0, 0.45), 650, 70, 520, 24.0, (0.88, 0.93, 1.0)),
+]
+# Suns: a low grazing light that skims the surfaces so layer lines and top lines cast tiny shadows,
+# and the under light for the bottom view only.
+SUNS = [
+    ("render graze", (0.75, -0.9, 0.16), 1.6, 1.5, (1.0, 0.95, 0.88)),
+    ("render under", (0.3, 0.15, -1.0), 3.0, 25, (1.0, 1.0, 1.0)),
+]
+WORLD_STRENGTH = 0.3   # soft ambient from the grey studio sky; lower = more contrast
+
 IMAGE_TURN = {"top"}   # images turned 180 degrees after rendering (the camera stays as it is)
 
 VARIANTS = {
@@ -371,8 +388,10 @@ def build_material():
     rough = op("MAXIMUM", rough, 0.12, -150, -300)
     L.new(rough, bsdf.inputs["Roughness"])
     # reflection strength follows the same map: glossy spots reflect more
-    L.new(op("SUBTRACT", 0.9, op("MULTIPLY", rough, 0.8, -150, -450), 0, -450, "reflection strength"),
-          bsdf.inputs["Specular IOR Level"])
+    # board parts reflect less: in shadow their dark green/black otherwise turns into a grey sky reflection
+    spec = op("SUBTRACT", 0.9, op("MULTIPLY", rough, 0.8, -150, -450), 0, -450, "reflection strength")
+    spec = op("MULTIPLY", spec, op("SUBTRACT", 1.0, op("MULTIPLY", board, BOARD_REFLECTION_CUT, -150, -550), 0, -550), 150, -450)
+    L.new(spec, bsdf.inputs["Specular IOR Level"])
 
     # LEDs glow
     glow = op("GREATER_THAN", idx, 5.5, 900, -150)
@@ -573,6 +592,26 @@ def render_settings(sc):
     sc.view_settings.exposure = 0.0
 
 
+def light_center(D):
+    """Controller centre, from the top and front cameras setup made (world origin before that)."""
+    top, front = D.objects.get("render cam top"), D.objects.get("render cam front")
+    if top and front:
+        return Vector((top.location.x, top.location.y, front.location.z))
+    return Vector((0, 0, 0))
+
+
+def rebuild_stage(D):
+    """Rebuild lights and world in an already set-up file (both render scenes)."""
+    stage, world = build_stage(D)
+    for name in (SCENE, EXPLODED):
+        sc = D.scenes.get(name)
+        if sc:
+            sc.world = world
+            if stage.name not in sc.collection.children:
+                sc.collection.children.link(stage)
+    return stage, world
+
+
 def build_stage(D):
     """Lights and world (no floor), shared by both render scenes."""
     clear_collection(STAGE)
@@ -595,22 +634,33 @@ def build_stage(D):
     nt.links.new(sep.outputs["Vector"], sky.inputs["Vector"])
     nt.links.new(sky.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
-    bg.inputs["Strength"].default_value = 0.45
+    bg.inputs["Strength"].default_value = WORLD_STRENGTH
     nt.links.new(bg.outputs[0], out.inputs["Surface"])
 
-    lights = []
-    for name, rot, energy, angle, color in [
-        ("render key", (40, 0, -35), 6.0, 4, (1.0, 0.97, 0.92)),
-        ("render fill", (60, 0, 120), 0.8, 35, (0.92, 0.96, 1.0)),
-        ("render rim", (70, 0, 200), 3.0, 6, (1.0, 1.0, 1.0)),
-        ("render under", (150, 0, 20), 3.0, 25, (1.0, 1.0, 1.0)),   # bottom view only
-    ]:
+    # studio lights: big soft area lights give the curved grips smooth light-to-dark gradients
+    c = light_center(D)
+    def area(name, direction, dist, w, h, radiance, color, spin=0.0):
+        d = Vector(direction).normalized()
+        ld = D.lights.new(name, "AREA")
+        ld.shape = "RECTANGLE"; ld.size = w; ld.size_y = h
+        ld.energy = 2.0 * radiance * math.pi * w * h      # same scale as the softboxes below
+        ld.color = color
+        lo = D.objects.new(name, ld)
+        lo.location = c + d * dist
+        q = (-d).to_track_quat("-Z", "Y")
+        lo.rotation_euler = q.to_euler()
+        lo.rotation_euler.rotate_axis("Z", math.radians(spin))
+        lo.visible_camera = False
+        stage.objects.link(lo)
+        return lo
+    for name, direction, dist, w, h, radiance, color in LIGHTS:
+        area(name, direction, dist, w, h, radiance, color)
+    for name, direction, energy, angle, color in SUNS:
         ld = D.lights.new(name, "SUN")
         ld.energy = energy; ld.angle = math.radians(angle); ld.color = color
         lo = D.objects.new(name, ld)
-        lo.rotation_euler = [math.radians(a) for a in rot]
+        lo.rotation_euler = (-Vector(direction).normalized()).to_track_quat("-Z", "Y").to_euler()
         stage.objects.link(lo)
-        lights.append(lo)
     # softboxes: seen only in reflections, so flat faces show a gloss gradient instead of a flat colour
     # placed where the views' mirror rays off the top face go (behind and above), aimed at the controller
     for name, loc, w, h in [
