@@ -617,9 +617,14 @@ def make_camera(D, sc, view, lo, hi):
             cam.rotation_euler = (-dd).to_track_quat("-Z", "Y").to_euler()
             cam.location = target + dd * 230
         elif view == "exploded":
-            elo = lo + Vector((0, 0, min(o[2] for _, _, _, o in LEAVES)))
-            ehi = hi + Vector((0, max(o[1] for _, _, _, o in LEAVES), max(o[2] for _, _, _, o in LEAVES)))
-            frame(cam, sc, elo, ehi, d, margin=1.05)
+            # frame the real pulled-apart layout: each part's own bounds moved by its offset
+            elo = Vector((1e9, 1e9, 1e9)); ehi = -elo
+            for leaf, _, _, off in LEAVES:
+                if not any(o.type == "MESH" for o in D.collections[leaf].all_objects):
+                    continue
+                plo, phi = leaf_bounds(D, [leaf])
+                elo = Vector(map(min, elo, plo + Vector(off))); ehi = Vector(map(max, ehi, phi + Vector(off)))
+            frame(cam, sc, elo, ehi, d, margin=1.08)
         else:
             frame(cam, sc, lo, hi, d)
         if view == "three_quarter" or view == "exploded":
