@@ -316,7 +316,9 @@ def build_material():
     # dirt: darker in crevices (AO) plus faint blotchy grime, printed parts only
     ao = node("ShaderNodeAmbientOcclusion", -1100, 250, "dirt: crevices")
     ao.samples = 8; ao.inputs["Distance"].default_value = 2.0
+    pos = node("ShaderNodeNewGeometry", -1400, 0, "maps in mm (world position)")
     grime = node("ShaderNodeTexNoise", -1100, 50, "dirt: grime")
+    L.new(pos.outputs["Position"], grime.inputs["Vector"])
     grime.inputs["Scale"].default_value = 0.12; grime.inputs["Detail"].default_value = 6.0
     grime_m = op("MULTIPLY", op("SUBTRACT", 1.0, ao.outputs["AO"], -900, 250), 0.6, -750, 250)
     grime.inputs["Roughness"].default_value = 0.65
@@ -329,11 +331,13 @@ def build_material():
 
     # roughness map: printed plastic 0.38-0.5 with smudges, board parts smoother
     rmap = node("ShaderNodeTexNoise", -1100, -300, "gloss variation")
+    L.new(pos.outputs["Position"], rmap.inputs["Vector"])
     rmap.inputs["Scale"].default_value = 0.6; rmap.inputs["Detail"].default_value = 4.0
     rough = op("ADD", 0.26, op("MULTIPLY", rmap.outputs["Fac"], 0.26, -900, -300), -750, -300)
     # handled patches: small glossy rubbed spots and duller dusty spots on top of that
     wear = node("ShaderNodeTexNoise", -1100, -520, "reflection map: rubbed / dusty spots")
-    wear.inputs["Scale"].default_value = 0.05; wear.inputs["Detail"].default_value = 8.0
+    L.new(pos.outputs["Position"], wear.inputs["Vector"])
+    wear.inputs["Scale"].default_value = 0.08; wear.inputs["Detail"].default_value = 8.0
     wear.inputs["Roughness"].default_value = 0.7
     rough = op("ADD", rough, op("MULTIPLY", op("SUBTRACT", wear.outputs["Fac"], 0.5, -900, -520), 0.5, -750, -520), -600, -420)
     rough = op("ADD", rough, op("MULTIPLY", dirt, 0.25, -600, -250), -450, -300)   # dirt is duller
