@@ -989,7 +989,7 @@ def apply_variant(controller, v):
 # ---------------------------------------------------------------- case bake
 #
 # Only the case top and bottom are heavy (booleans, hollow shell, lattice), so only they are baked,
-# with Blender's own Bake nodes inside the node group "case": one Bake node per variant, picked by
+# with Blender's own Bake nodes in the node group "case bake" (used once in "case"): one per variant, picked by
 # an Index Switch from the global parameters, behind a "case bake" tick in the global parameters.
 # Tick off: everything is live, as before. Tick on: the case comes from the bake of the variant the
 # global parameters select (instant), or stays live where that bake does not exist yet. The bakes
@@ -999,7 +999,8 @@ CASE_TREE = "case"
 CASE_MODIFIER = "bools"
 CASE_OBJECTS = ("case_top", "case_bottom")
 CASE_BAKE = "case bake"          # the tick, in the global parameters
-CASE_FRAME = "CASE BAKE"
+CASE_FRAME = "CASE BAKE"        # the old layout (frame in "case"), removed by setup
+CASE_GROUP = "case bake"         # node group with all the bake logic, and its node in "case"
 CASE_BAKE_DIR = "//../build/render/bakes/case/"   # relative to blender/Grip.blend
 CASE_SUBDIVISION = "very high"   # the case is baked once, so it gets the finest subdivision
 
@@ -1058,67 +1059,88 @@ def add_bool_global(D, name, description):
 
 
 def build_case_bake(D, rebuild=False):
-    """Add the Bake nodes to the node group "case". Kept as they are if present (rebuild=True: new
-    nodes, which drops their bakes)."""
+    """All the case bake logic lives in one node group, "case bake" (geometry in, geometry out): the 16
+    Bake nodes, the variant index from the globals, and the "case bake" tick that picks baked or live.
+    The node group "case" only gets one group node in front of its Group Output. Kept as it is if present
+    (rebuild=True: new nodes, which drops their bakes)."""
     add_bool_global(D, CASE_BAKE, "Use the baked case top and bottom (instant). Bake them with "
                     "tools/render/grip_render.py -- bake. Off: live geometry nodes")
     t = D.node_groups[CASE_TREE]
-    if "case bake use" in t.nodes and not rebuild:
-        return                                 # already there: keep the nodes and their bakes
     out = next(n for n in t.nodes if n.bl_idname == "NodeGroupOutput")
+    use = t.nodes.get(CASE_GROUP)
+    if use and use.bl_idname == "GeometryNodeGroup" and use.node_tree and not rebuild:
+        return                                 # already there: keep the nodes and their bakes
+    # the live geometry: what feeds the output, past an older bake node or layout if there is one
+    live = out.inputs[0].links[0].from_socket
     old = [n for n in t.nodes if n.name.startswith("case bake") or n.label == CASE_FRAME
            or (n.parent and n.parent.label == CASE_FRAME)]
-    live = out.inputs[0].links[0].from_socket
-    if live.node in old:                       # rebuilding: the live input of the old switch
+    if live.node.name == CASE_GROUP:
+        live = live.node.inputs[0].links[0].from_socket
+    elif live.node in old:                     # the old layout: live input of its "use" switch
         live = live.node.inputs[1].links[0].from_socket if live.node.inputs[1].links else live
+    x0, y0 = out.location.x, out.location.y
     for n in old:
         t.nodes.remove(n)
-    x0, y0 = out.location.x, out.location.y
-    frame = t.nodes.new("NodeFrame"); frame.name = "case bake frame"; frame.label = CASE_FRAME
+    if CASE_GROUP in D.node_groups:
+        D.node_groups.remove(D.node_groups[CASE_GROUP])
+
+    g_tree = D.node_groups.new(CASE_GROUP, "GeometryNodeTree")
+    g_tree.description = ("Baked case per variant (render). Bake: tools/render/grip_render.py -- bake. "
+                          "Tick 'case bake' in the global parameters to use the bakes; off passes the live case")
+    g_tree.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    g_tree.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    T = g_tree
 
     def node(kind, name, x, y, tree=None):
-        n = t.nodes.new(kind); n.name = n.label = name; n.location = (x0 + x, y0 + y); n.parent = frame
+        n = T.nodes.new(kind); n.name = n.label = name; n.location = (x, y)
         if tree:
             n.node_tree = D.node_groups[tree]
         return n
 
-    g = node("GeometryNodeGroup", "case bake globals", 0, 700, "global outputs")
-    sel_d = node("GeometryNodeGroup", "case bake selector dpad", 0, 300, "selector")
+    gi = node("NodeGroupInput", "Group Input", -300, 0)
+    go = node("NodeGroupOutput", "Group Output", 2000, 0)
+    live_in = gi.outputs[0]
+    g = node("GeometryNodeGroup", "globals", 0, 700, "global outputs")
+    sel_d = node("GeometryNodeGroup", "selector dpad", 0, 300, "selector")
     sel_d.inputs["part"].default_value = "dpad stick"
-    dpad = node("GeometryNodeGroup", "case bake dpad", 200, 300, "dpad stick outputs")
-    t.links.new(sel_d.outputs[0], dpad.inputs[0])
-    sel_c = node("GeometryNodeGroup", "case bake selector abxy", 0, 150, "selector")
+    dpad = node("GeometryNodeGroup", "dpad", 200, 300, "dpad stick outputs")
+    T.links.new(sel_d.outputs[0], dpad.inputs[0])
+    sel_c = node("GeometryNodeGroup", "selector abxy", 0, 150, "selector")
     sel_c.inputs["part"].default_value = "abxy"
-    cap = node("GeometryNodeGroup", "case bake cap", 200, 150, "cap plate outputs")
-    t.links.new(sel_c.outputs[0], cap.inputs[0])
+    cap = node("GeometryNodeGroup", "cap", 200, 150, "cap plate outputs")
+    T.links.new(sel_c.outputs[0], cap.inputs[0])
     # GripV: hollow body; GripX: DualSense style (gripD can be on for GripV too, so pick by gripx)
-    second = node("GeometryNodeSwitch", "case bake hollow or dualsense", 400, 600)
+    second = node("GeometryNodeSwitch", "hollow or dualsense", 400, 600)
     second.input_type = "BOOLEAN"
-    t.links.new(g.outputs["gripx"], second.inputs["Switch"])
-    t.links.new(g.outputs["hollow"], second.inputs["False"]); t.links.new(g.outputs["gripD"], second.inputs["True"])
+    T.links.new(g.outputs["gripx"], second.inputs["Switch"])
+    T.links.new(g.outputs["hollow"], second.inputs["False"]); T.links.new(g.outputs["gripD"], second.inputs["True"])
     acc = g.outputs["gripx"]
     for i, bit in enumerate((second.outputs[0], dpad.outputs["dpad stick"], cap.outputs["knob"])):
-        m = node("ShaderNodeMath", f"case bake index {i}", 600 + 180 * i, 450)
+        m = node("ShaderNodeMath", f"variant index {i}", 600 + 180 * i, 450)
         m.operation = "MULTIPLY_ADD"
-        t.links.new(acc, m.inputs[0]); m.inputs[1].default_value = 2.0; t.links.new(bit, m.inputs[2])
+        T.links.new(acc, m.inputs[0]); m.inputs[1].default_value = 2.0; T.links.new(bit, m.inputs[2])
         acc = m.outputs[0]
-    sw = node("GeometryNodeIndexSwitch", "case bake switch", 1500, 0)
+    sw = node("GeometryNodeIndexSwitch", "variant switch", 1500, 0)
     sw.data_type = "GEOMETRY"
     while len(sw.index_switch_items) < 16:
         sw.index_switch_items.new()
-    t.links.new(acc, sw.inputs["Index"])
+    T.links.new(acc, sw.inputs["Index"])
     for i, name in enumerate(case_bake_names()):
         b = node("GeometryNodeBake", name, 1100, 600 - 120 * i)
         b.bake_items.new("GEOMETRY", "Geometry")
-        t.links.new(live, b.inputs[0]); t.links.new(b.outputs[0], sw.inputs[i + 1])
-    use = node("GeometryNodeSwitch", "case bake use", 1750, 0)
+        T.links.new(live_in, b.inputs[0]); T.links.new(b.outputs[0], sw.inputs[i + 1])
+    use = node("GeometryNodeSwitch", "baked or live", 1750, 0)
     use.input_type = "GEOMETRY"
-    t.links.new(g.outputs[CASE_BAKE], use.inputs["Switch"])
-    t.links.new(live, use.inputs["False"]); t.links.new(sw.outputs[0], use.inputs["True"])
-    t.links.new(use.outputs[0], out.inputs[0])
-    out.location = (x0 + 2000, y0)
+    T.links.new(g.outputs[CASE_BAKE], use.inputs["Switch"])
+    T.links.new(live_in, use.inputs["False"]); T.links.new(sw.outputs[0], use.inputs["True"])
+    T.links.new(use.outputs[0], go.inputs[0])
+
+    gn = t.nodes.new("GeometryNodeGroup"); gn.node_tree = g_tree
+    gn.name = gn.label = CASE_GROUP; gn.location = (x0, y0)
+    out.location = (x0 + 250, y0)
+    t.links.new(live, gn.inputs[0]); t.links.new(gn.outputs[0], out.inputs[0])
     set_bake_dirs(D)
-    print("CASE BAKE NODES built in", CASE_TREE, flush=True)
+    print("CASE BAKE GROUP built:", CASE_GROUP, "in", CASE_TREE, flush=True)
 
 
 def set_bake_dirs(D):
