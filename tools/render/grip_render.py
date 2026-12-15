@@ -1,12 +1,14 @@
-"""Render every GripV and GripX variant with a 3D-printed plastic look.
+r"""Render every GripV and GripX variant with a 3D-printed plastic look.
 
-Three steps, all run with Blender 5.3 (headless works, the GUI works too):
+Three steps. Run it with plain Python: it starts Blender 5.3 headless by itself (BLENDER, else
+blender on PATH, else the newest one in C:\Program Files\Blender Foundation). Inside Blender it
+also works: blender -b --python tools/render/grip_render.py -- <options>.
 
-  blender -b --python tools/render/grip_render.py -- -setup
+  python tools/render/grip_render.py -setup
       Builds (or rebuilds) two scenes in blender/Grip.blend and saves the file with its UI kept:
         "render"           the assembled controller, one camera per view, lights
         "render exploded"  the same parts pulled apart, with its own camera
-      Both scenes are made of collection instances (empties) of the existing collections, so the
+      Both scenes are made of collection instances of the existing collections, so the
       GripV/GripX scenes and their objects are not changed. Each empty carries two modifiers:
         "render tags"       colour index and layer-line direction for the render material
         "Smooth by Angle"   24 degrees, Ignore Sharpness on
@@ -15,7 +17,7 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       in "render exploded". Running setup again rebuilds both scenes and throws those edits away
       (the case Bake nodes and their bakes are kept).
 
-  blender -b --python tools/render/grip_render.py -- -bake [GripV|GripX] [variant ...] [-missing]
+  python tools/render/grip_render.py -bake [GripV|GripX] [variant ...] [-missing]
       Bakes the case top and bottom of every variant (the heavy part, at subdivision "very high") with the Bake nodes that setup
       puts in the node group "case bake", and saves Grip.blend (only the bake state changes). The bakes
       are files in build/render/bakes/case/, never inside the .blend. -missing bakes only variants that have
@@ -25,15 +27,14 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       from the bake of whatever variant the global parameters select, instantly, in the viewport and
       in renders; a variant without a bake stays live. Untick it to edit the case live as before.
 
-  blender -b --python tools/render/grip_render.py -- [-render] [GripV|GripX] [variant ...] [view ...] [-live] [-resume]
-      e.g.  -- standard_cap_plate detail top hollow_cap_knob front      -- -detail GripX standard_cap_plate
-            -- -top      -- -bake hollow_cap_knob
-      render is the default: no command (or nothing after --) renders everything. Names pick what to
+  python tools/render/grip_render.py [-render] [GripV|GripX] [variant ...] [view ...] [-live] [-resume]
+      e.g.  standard_cap_plate detail top hollow_cap_knob front      -detail GripX standard_cap_plate
+            -top      -bake hollow_cap_knob
+      render is the default: no command renders everything. Names pick what to
       render: each variant (with or without GripV_/GripX_) or controller takes the views that follow it,
       and all views when none follow. A view as an option, -detail, goes to every variant named after it
       (up to the next -view after a variant), or to every variant when none follows. The plan is printed first.
       -info shows the state (variants, views, gallery, last render time, bakes); -help prints this text.
-      The "--" belongs to Blender: only what comes after it reaches this script.
       -resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
       saves it, switches the variant parameters the same way the release presets do, renders every
       view with the cameras as they are in the file and writes
@@ -50,12 +51,35 @@ import itertools
 import json
 import time
 
-import bpy
+
+def find_blender():
+    """Blender to run this script in: BLENDER if set, else blender on PATH, else the newest install."""
+    import glob, shutil
+    if os.environ.get("BLENDER"):
+        return os.environ["BLENDER"]
+    if shutil.which("blender"):
+        return shutil.which("blender")
+    found = glob.glob(r"C:\Program Files\Blender Foundation\Blender *\blender.exe")
+    found.sort(key=lambda p: [int(n) for n in os.path.basename(os.path.dirname(p)).split()[-1].split(".") if n.isdigit()])
+    return found[-1] if found else None
+
+
+try:
+    import bpy
+except ImportError:     # run with plain Python: start Blender headless with this script and the same options
+    if any(a.lstrip("-") == "help" for a in sys.argv[1:]):
+        sys.exit(print(__doc__))
+    blender = find_blender()
+    if not blender:
+        sys.exit("Blender not found: put it on PATH or set BLENDER to blender.exe")
+    import subprocess
+    sys.exit(subprocess.call([blender, "-b", "--python", os.path.abspath(__file__), "--"] + sys.argv[1:]))
+
 from mathutils import Vector
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BLEND = os.path.join(REPO, "blender", "Grip.blend")
-BAKE_RECORD = os.path.join(REPO, "build", "render", "bakes", "case", "bakes.json")   # what -- bake made, for --info
+BAKE_RECORD = os.path.join(REPO, "build", "render", "bakes", "case", "bakes.json")   # what -bake made, for -info
 RENDER_RECORD = "render.json"     # in each output folder: when a render ran, how long, which images
 OUT = os.path.join(REPO, "build", "render", "renders")   # everything this script makes lives in build/render/
 
@@ -1079,7 +1103,7 @@ def build_case_bake(D, rebuild=False):
     The node group "case" only gets one group node in front of its Group Output. Kept as it is if present
     (rebuild=True: new nodes, which drops their bakes)."""
     add_bool_global(D, CASE_BAKE, "Use the baked case top and bottom (instant). Bake them with "
-                    "tools/render/grip_render.py -- bake. Off: live geometry nodes")
+                    "tools/render/grip_render.py -bake. Off: live geometry nodes")
     t = D.node_groups[CASE_TREE]
     out = next(n for n in t.nodes if n.bl_idname == "NodeGroupOutput")
     use = t.nodes.get(CASE_GROUP)
@@ -1100,7 +1124,7 @@ def build_case_bake(D, rebuild=False):
         D.node_groups.remove(D.node_groups[CASE_GROUP])
 
     g_tree = D.node_groups.new(CASE_GROUP, "GeometryNodeTree")
-    g_tree.description = ("Baked case per variant (render). Bake: tools/render/grip_render.py -- bake. "
+    g_tree.description = ("Baked case per variant (render). Bake: tools/render/grip_render.py -bake. "
                           "Tick 'case bake' in the global parameters to use the bakes; off passes the live case")
     g_tree.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
     g_tree.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
@@ -1211,7 +1235,7 @@ def bake(picks=None, missing_only=False):
     set_bake_dirs(D)
     gp = D.node_groups["global"].nodes["global parameters"]
     if CASE_BAKE not in gp.inputs:
-        sys.exit("No case bake nodes yet: run  -- setup  first")
+        sys.exit("No case bake nodes yet: run  -setup  first")
     keep = {k: gp.inputs[k].default_value for k in ("variant", "style", "body type", "hollow top",
                                                      "subdivision level", "voxel resolution", CASE_BAKE)}
     record = read_json(BAKE_RECORD)
@@ -1349,7 +1373,7 @@ def render(picks=None, resume=False, live=False, out=None):
         build_material()    # -fill given: this run uses that top fill (Grip.blend is not saved)
     gp = D.node_groups["global"].nodes["global parameters"]
     if CASE_BAKE not in gp.inputs:
-        sys.exit("No case bake nodes yet: run  -- setup  first")
+        sys.exit("No case bake nodes yet: run  -setup  first")
     sc, ex = D.scenes[SCENE], D.scenes[EXPLODED]
     gpu = enable_gpu()
     for s in (sc, ex):
