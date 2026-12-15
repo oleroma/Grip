@@ -2,7 +2,7 @@
 
 Three steps, all run with Blender 5.3 (headless works, the GUI works too):
 
-  blender -b --python tools/render/grip_render.py -- setup
+  blender -b --python tools/render/grip_render.py -- -setup
       Builds (or rebuilds) two scenes in blender/Grip.blend and saves the file with its UI kept:
         "render"           the assembled controller, one camera per view, lights
         "render exploded"  the same parts pulled apart, with its own camera
@@ -15,31 +15,31 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       in "render exploded". Running setup again rebuilds both scenes and throws those edits away
       (the case Bake nodes and their bakes are kept).
 
-  blender -b --python tools/render/grip_render.py -- --bake [GripV|GripX] [variant ...] [--missing]
+  blender -b --python tools/render/grip_render.py -- -bake [GripV|GripX] [variant ...] [-missing]
       Bakes the case top and bottom of every variant (the heavy part, at subdivision "very high") with the Bake nodes that setup
       puts in the node group "case bake", and saves Grip.blend (only the bake state changes). The bakes
-      are files in build/render/bakes/case/, never inside the .blend. --missing bakes only variants that have
+      are files in build/render/bakes/case/, never inside the .blend. -missing bakes only variants that have
       no bake yet. Run it again after changing the case model.
 
       In Blender: tick "case bake" in the global parameters (node group "global"). The case then comes
       from the bake of whatever variant the global parameters select, instantly, in the viewport and
       in renders; a variant without a bake stays live. Untick it to edit the case live as before.
 
-  blender -b --python tools/render/grip_render.py -- [--render] [GripV|GripX] [variant ...] [view ...] [--live] [--resume]
-      e.g.  -- standard_cap_plate detail top hollow_cap_knob front      -- [detail] GripX standard_cap_plate
-            -- [top]      -- --bake hollow_cap_knob
+  blender -b --python tools/render/grip_render.py -- [-render] [GripV|GripX] [variant ...] [view ...] [-live] [-resume]
+      e.g.  -- standard_cap_plate detail top hollow_cap_knob front      -- -detail GripX standard_cap_plate
+            -- -top      -- -bake hollow_cap_knob
       render is the default: no command (or nothing after --) renders everything. Names pick what to
       render: each variant (with or without GripV_/GripX_) or controller takes the views that follow it,
-      and all views when none follow. A view in brackets, [detail], goes to every variant named after it
-      (up to the next bracketed view), or to every variant when none follows. The plan is printed first.
-      --info shows the
-      state (variants, views, gallery, last render time, bakes); --help-text prints this text.
-      --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
+      and all views when none follow. A view as an option, -detail, goes to every variant named after it
+      (up to the next -view after a variant), or to every variant when none follows. The plan is printed first.
+      -info shows the state (variants, views, gallery, last render time, bakes); -help prints this text.
+      The "--" belongs to Blender: only what comes after it reaches this script.
+      -resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
       saves it, switches the variant parameters the same way the release presets do, renders every
       view with the cameras as they are in the file and writes
       build/render/renders/<controller>/<variant>/<view>.png (transparent) and build/render/renders/index.html.
-      Never bakes: uses a variant's case bake when there is one (make them with -- bake), otherwise
-      renders its case live. --live renders every case live, bakes or not.
+      Never bakes: uses a variant's case bake when there is one (make them with -bake), otherwise
+      renders its case live. -live renders every case live, bakes or not.
       A run that names anything is a test: it writes
       build/render/tests/<date-time>/<controller>/<variant>/<view>.png and leaves the gallery alone.
 """
@@ -128,7 +128,7 @@ TOP_LINE_WIDTH = 0.42     # mm, top skin extrusion width: diagonal lines on flat
 TOP_LINE_STRENGTH = 1.5   # bump height of those lines (layer lines are 0.7-1.3)
 TOP_CHOSEN = False
 TOP_PATTERN = "lines"     # top infill inside the walls: "lines" (diagonal) or "hilbert" (slicer Hilbert curve);
-                          # pick per run with --top lines|hilbert (render rebuilds the material, setup saves it)
+                          # pick per run with -fill lines|hilbert (render rebuilds the material, setup saves it)
 HILBERT_ORDER = 9         # curve covers 2^order line widths square (9: 215 mm), centred on the origin
 TOP_WALLS = 2             # perimeter walls around every top skin (and its holes) before the diagonal infill; 0 = off
 TOP_WALL_RAYS = 16        # sideways rays per shading point that measure the distance to the outline
@@ -1263,9 +1263,9 @@ def minutes(sec):
 
 
 def info():
-    """--info: what there is, without opening Grip.blend."""
+    """-info: what there is, without opening Grip.blend."""
     names = [variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]]
-    print("Commands: setup | bake | render (default). Run with --help-text for the full help.")
+    print("Commands: -setup | -bake | -render (default). -help prints the full help.")
     print(f"Variants: {len(names)} ({', '.join(f'{c} {len(VARIANTS[c])}' for c in VARIANTS)})")
     print("  " + ", ".join(names))
     print(f"Views: {len(VIEWS)}: " + ", ".join(VIEWS))
@@ -1334,7 +1334,7 @@ def parse_picks(words):
             shared_used = True if shared else shared_used
         else:
             sys.exit(f"unknown name {w!r}. Variants: " + ", ".join(sorted(known)) + ". Views: " + ", ".join(VIEWS)
-                     + " (a view in brackets, [detail], goes to every variant after it)")
+                     + " (-detail gives the detail view to every variant after it)")
     close_shared()
     return picks
 
@@ -1346,7 +1346,7 @@ def render(picks=None, resume=False, live=False, out=None):
     D = bpy.data
     set_bake_dirs(D)
     if TOP_CHOSEN:
-        build_material()    # --top given: this run uses that top fill (Grip.blend is not saved)
+        build_material()    # -fill given: this run uses that top fill (Grip.blend is not saved)
     gp = D.node_groups["global"].nodes["global parameters"]
     if CASE_BAKE not in gp.inputs:
         sys.exit("No case bake nodes yet: run  -- setup  first")
@@ -1470,30 +1470,39 @@ def write_gallery(views):
 
 
 if __name__ == "__main__":
-    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if "--help-text" in args:
+    # Blender passes only what comes after its own "--" to the script. Options take one dash (two work too):
+    # -bake -setup -render -live -resume -missing -fill hilbert -info -help, and -<view> (e.g. -detail) is a
+    # view for every variant named after it. Everything else is a name: a variant, a controller or a view.
+    raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    args, words = [], []
+    for i, a in enumerate(raw):
+        if a.startswith("-"):
+            a = "-" + a.lstrip("-")
+            args.append(a)
+            if a[1:] in VIEWS:
+                words.append("[" + a[1:] + "]")    # -detail: for every variant after it
+            elif a[1:] in ("setup", "bake", "render"):
+                words.append(a[1:])
+            elif a not in ("-live", "-resume", "-missing", "-fill", "-info", "-help"):
+                sys.exit(f"unknown option {a}; options: -setup -bake -render -live -resume -missing -fill hilbert "
+                         "-info -help, or -<view> (" + " ".join("-" + v for v in VIEWS) + ")")
+        elif not (i and raw[i - 1].lstrip("-") == "fill"):
+            words += [w for w in a.split(",") if w]
+    if "-help" in args:
         print(__doc__)
         sys.exit(0)
-    if "--info" in args:                       # the state: variants, views, gallery, last render, bakes
+    if "-info" in args:                        # the state: variants, views, gallery, last render, bakes
         info()
         sys.exit(0)
-    flags = {"--live", "--resume", "--missing", "--top"}
-    unknown = [a for a in args if a.startswith("-") and a not in flags | {"--setup", "--bake", "--render"}]
-    if unknown:
-        sys.exit(f"unknown option {unknown[0]}; options: --setup --bake --render --live --resume --missing "
-                 "--top lines|hilbert --info --help-text")
-    TOP_CHOSEN = "--top" in args
+    TOP_CHOSEN = "-fill" in args
     if TOP_CHOSEN:
-        TOP_PATTERN = args[args.index("--top") + 1]
-    # everything else is a name: a command, a controller, a variant or a view, in any order
-    words = [w for i, a in enumerate(args) if not (a.startswith("-") and a not in ("--setup", "--bake", "--render"))
-             and not (i and args[i - 1] == "--top") for w in a.lstrip("-").split(",") if w]
+        TOP_PATTERN = raw[[r.lstrip("-") for r in raw].index("fill") + 1]
     command = next((w for w in words if w in ("setup", "bake", "render")), "render")
     picks = parse_picks([w for w in words if w not in ("setup", "bake", "render")])
     if command == "setup":
         setup()
     elif command == "bake":
-        bake(picks, missing_only="--missing" in args)
+        bake(picks, missing_only="-missing" in args)
     else:
         plan = [(variant_name(c, v), views_for(c, v, picks)) for c in VARIANTS for v in VARIANTS[c]]
         plan = [(n, w) for n, w in plan if w]
@@ -1501,4 +1510,4 @@ if __name__ == "__main__":
         for n, w in plan:
             print(f"  {n}: {', '.join(w)}", flush=True)
         out = os.path.join(REPO, "build", "render", "tests", time.strftime("%Y%m%d-%H%M")) if picks else None
-        render(picks, resume="--resume" in args, live="--live" in args, out=out)   # picks: a test run
+        render(picks, resume="-resume" in args, live="-live" in args, out=out)   # picks: a test run
