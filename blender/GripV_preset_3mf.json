@@ -5678,7 +5678,7 @@
                 "template": "",
                 "plate_paths": true,
                 "plate_paths_was": true,
-                "overwrite": false,
+                "overwrite": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -11724,34 +11724,6 @@
                                         "name": "",
                                         "placed": true,
                                         "x": 115.67259979248047,
-                                        "y": 146.6894073486328,
-                                        "turn": -0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 102.9916000366211,
-                                        "y": 146.6894073486328,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 90.31060028076172,
-                                        "y": 146.6894073486328,
-                                        "turn": -0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 102.9916000366211,
-                                        "y": 125.12989807128906,
-                                        "turn": -0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 115.67259979248047,
                                         "y": 125.12989807128906,
                                         "turn": 0.0
                                     },
@@ -11813,7 +11785,7 @@
                                     }
                                 ],
                                 "instance_index": 0,
-                                "copies": 13,
+                                "copies": 9,
                                 "orca_object": {
                                     "extruder": "1"
                                 },
@@ -11996,61 +11968,6 @@
                                 "own": false
                             },
                             {
-                                "name": "dpad_D_CD.stl",
-                                "use": true,
-                                "path": "dpad_D_CD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
-                                "up": [
-                                    0.0,
-                                    0.0,
-                                    -1.0
-                                ],
-                                "angle": 1.5707963705062866,
-                                "instances": [
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 178.56309509277344,
-                                        "y": 114.6238021850586,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 165.12489318847656,
-                                        "y": 114.6238021850586,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 151.6865997314453,
-                                        "y": 114.6238021850586,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 138.24830627441406,
-                                        "y": 114.6238021850586,
-                                        "turn": 0.0
-                                    }
-                                ],
-                                "instance_index": 0,
-                                "copies": 4,
-                                "orca_object": {
-                                    "extruder": "1"
-                                },
-                                "orca_part": {},
-                                "mirror": false,
-                                "seam": null,
-                                "source": null,
-                                "modifiers": [],
-                                "modifier_index": 0,
-                                "own": false
-                            },
-                            {
                                 "name": "select_D_CD.stl",
                                 "use": true,
                                 "path": "select_D_CD.stl",
@@ -12106,7 +12023,7 @@
                                 "own": false
                             }
                         ],
-                        "part_index": 0
+                        "part_index": 6
                     },
                     {
                         "name": "sticks/circle/convex/icosahedron",
@@ -13003,7 +12920,7 @@
                         "part_index": 0
                     }
                 ],
-                "plate_index": 6
+                "plate_index": 0
             },
             {
                 "name": "GripV_case_standard_dpad_stick_cap_plate.3mf",
@@ -13866,34 +13783,6 @@
                                         "name": "",
                                         "placed": true,
                                         "x": 115.67259979248047,
-                                        "y": 146.6894073486328,
-                                        "turn": -0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 102.9916000366211,
-                                        "y": 146.6894073486328,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 90.31060028076172,
-                                        "y": 146.6894073486328,
-                                        "turn": -0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 102.9916000366211,
-                                        "y": 125.12989807128906,
-                                        "turn": -0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 115.67259979248047,
                                         "y": 125.12989807128906,
                                         "turn": 0.0
                                     },
@@ -13955,7 +13844,7 @@
                                     }
                                 ],
                                 "instance_index": 0,
-                                "copies": 13,
+                                "copies": 9,
                                 "orca_object": {
                                     "extruder": "1"
                                 },
@@ -14138,61 +14027,6 @@
                                 "own": false
                             },
                             {
-                                "name": "dpad_D_CD.stl",
-                                "use": true,
-                                "path": "dpad_D_CD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
-                                "up": [
-                                    0.0,
-                                    0.0,
-                                    -1.0
-                                ],
-                                "angle": 1.5707963705062866,
-                                "instances": [
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 178.56309509277344,
-                                        "y": 114.6238021850586,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 165.12489318847656,
-                                        "y": 114.6238021850586,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 151.6865997314453,
-                                        "y": 114.6238021850586,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 138.24830627441406,
-                                        "y": 114.6238021850586,
-                                        "turn": 0.0
-                                    }
-                                ],
-                                "instance_index": 0,
-                                "copies": 4,
-                                "orca_object": {
-                                    "extruder": "1"
-                                },
-                                "orca_part": {},
-                                "mirror": false,
-                                "seam": null,
-                                "source": null,
-                                "modifiers": [],
-                                "modifier_index": 0,
-                                "own": false
-                            },
-                            {
                                 "name": "select_D_CD.stl",
                                 "use": true,
                                 "path": "select_D_CD.stl",
@@ -14248,7 +14082,7 @@
                                 "own": false
                             }
                         ],
-                        "part_index": 0
+                        "part_index": 6
                     },
                     {
                         "name": "sticks/circle/convex/icosahedron",
@@ -15145,7 +14979,7 @@
                         "part_index": 0
                     }
                 ],
-                "plate_index": 6
+                "plate_index": 0
             },
             {
                 "name": "GripV_case_standard_dpad_stick_cap_knob.3mf",
