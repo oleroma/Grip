@@ -25,8 +25,9 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       from the bake of whatever variant the global parameters select, instantly, in the viewport and
       in renders; a variant without a bake stays live. Untick it to edit the case live as before.
 
-  blender -b --python tools/render/grip_render.py -- render [GripV|GripX] [--views top,front] [--resume]
+  blender -b --python tools/render/grip_render.py -- [render] [GripV|GripX] [--views top,front] [--resume]
                                                              [--variants standard_cap_plate,...] [--live]
+      render is the default: no command (or nothing after --) renders everything.
       --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
       saves it, switches the variant parameters the same way the release presets do, renders every
       view with the cameras as they are in the file and writes
@@ -1368,8 +1369,12 @@ def write_gallery(views):
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if not args or args[0] not in ("setup", "bake", "render"):
-        sys.exit("usage: blender -b --python grip_render.py -- setup | bake [GripV|GripX] [--variants a,b] [--missing] | "
-                 "render [GripV|GripX] [--views a,b] [--variants a,b] [--live] [--resume]  (setup/render: [--top lines|hilbert])")
+        args = ["render"] + args               # no command: render (everything, or what the options pick)
+    unknown = [a for a in args[1:] if a.startswith("-") and a not in
+               ("--views", "--variants", "--live", "--resume", "--missing", "--top")]
+    if unknown:
+        sys.exit(f"unknown option {unknown[0]}; use: [setup | bake [GripV|GripX] [--variants a,b] [--missing] | "
+                 "render] [GripV|GripX] [--views a,b] [--variants a,b] [--live] [--resume] [--top lines|hilbert]")
     controllers = [a for a in args[1:] if a in VARIANTS] or list(VARIANTS)
     TOP_CHOSEN = "--top" in args
     if TOP_CHOSEN:
