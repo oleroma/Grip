@@ -26,9 +26,10 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       in renders; a variant without a bake stays live. Untick it to edit the case live as before.
 
   blender -b --python tools/render/grip_render.py -- [--render] [GripV|GripX] [variant ...] [view ...] [--live] [--resume]
-      e.g.  -- standard_cap_plate detail      -- GripX top front      -- --bake hollow_cap_knob
+      e.g.  -- standard_cap_plate detail top hollow_cap_knob front      -- GripX top      -- --bake hollow_cap_knob
       render is the default: no command (or nothing after --) renders everything. Names pick what to
-      render or bake: variants (with or without GripV_/GripX_) and views, in any order. --info shows the
+      render: each variant (with or without GripV_/GripX_) or controller takes the views that follow it,
+      and all views when none follow. Views before any variant apply to every variant. --info shows the
       state (variants, views, gallery, last render time, bakes); --help-text prints this text.
       --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
       saves it, switches the variant parameters the same way the release presets do, renders every
@@ -36,7 +37,7 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       build/render/renders/<controller>/<variant>/<view>.png (transparent) and build/render/renders/index.html.
       Never bakes: uses a variant's case bake when there is one (make them with -- bake), otherwise
       renders its case live. --live renders every case live, bakes or not.
-      A run that names variants or views is a test: it writes
+      A run that names anything is a test: it writes
       build/render/tests/<date-time>/<controller>/<variant>/<view>.png and leaves the gallery alone.
 """
 import os
@@ -1200,7 +1201,7 @@ def bake_case(D, controller, v):
     print("BAKED", name, flush=True)
 
 
-def bake(controllers, variants=None, missing_only=False):
+def bake(picks=None, missing_only=False):
     """Bake every variant's case and save Grip.blend (only the bake settings change in the file)."""
     bpy.ops.wm.open_mainfile(filepath=BLEND, load_ui=True)
     D = bpy.data
@@ -1211,9 +1212,9 @@ def bake(controllers, variants=None, missing_only=False):
     keep = {k: gp.inputs[k].default_value for k in ("variant", "style", "body type", "hollow top",
                                                      "subdivision level", "voxel resolution", CASE_BAKE)}
     record = read_json(BAKE_RECORD)
-    for controller in controllers:
+    for controller in VARIANTS:
         for v in VARIANTS[controller]:
-            if not picked(controller, v, variants):
+            if views_for(controller, v, picks) is None:
                 continue
             if not (missing_only and case_baked(D, controller, v)):
                 t = time.time()
@@ -1292,15 +1293,40 @@ def info():
         print(f"Test renders: {len(runs)} runs in {tests}; last {runs[-1]}: {len(t['images'])} pictures in {minutes(t['seconds'])}")
 
 
-def picked(controller, v, variants):
-    """True when variants is None (all) or names this variant, with or without the controller."""
+def views_for(controller, v, picks):
+    """The views to render of one variant, or None when picks leave it out. picks: [(who, [views])] where
+    who is a variant name (with or without the controller), a controller or "*" (everything), and an
+    empty view list means every view. No picks: every variant, every view."""
+    if not picks:
+        return list(VIEWS)
     name = variant_name(controller, v)
-    return not variants or any(name == w or name == f"{controller}_{w}" for w in variants)
+    chosen = None
+    for who, views in picks:
+        if who in ("*", controller, name, name[len(controller) + 1:]):
+            chosen = (chosen or []) + [w for w in (views or VIEWS) if w not in (chosen or [])]
+    return chosen and [w for w in VIEWS if w in chosen]      # in the usual view order
 
 
-def render(controllers, views, resume=False, variants=None, live=False, out=None):
+def parse_picks(words):
+    """Names in order: a variant or controller takes the views that follow it (none: all views).
+    Views before any variant apply to every variant."""
+    known = {variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]}
+    picks = []
+    for w in words:
+        if w in VIEWS:
+            if not picks:
+                picks.append(("*", []))
+            picks[-1][1].append(w)
+        elif w in VARIANTS or w in known or any(f"{c}_{w}" in known for c in VARIANTS):
+            picks.append((w, []))
+        else:
+            sys.exit(f"unknown name {w!r}. Variants: " + ", ".join(sorted(known)) + ". Views: " + ", ".join(VIEWS))
+    return picks
+
+
+def render(picks=None, resume=False, live=False, out=None):
     """Never saves Grip.blend and never bakes: a variant with a case bake uses it, one without renders the
-    case live (so does every variant with live=True). variants: names to render (None: all). out: folder for a test run (None: the gallery)."""
+    case live (so does every variant with live=True). picks: what to render (see views_for). out: folder for a test run (None: the gallery)."""
     bpy.ops.wm.open_mainfile(filepath=BLEND)
     D = bpy.data
     set_bake_dirs(D)
@@ -1324,10 +1350,11 @@ def render(controllers, views, resume=False, variants=None, live=False, out=None
     under.hide_render = False
     base = out or OUT
     start, images = time.time(), []
-    for controller in controllers:
+    for controller in VARIANTS:
         for v in VARIANTS[controller]:
             name = variant_name(controller, v)
-            if not picked(controller, v, variants):
+            views = views_for(controller, v, picks)
+            if not views:
                 continue
             folder = os.path.join(base, controller, name)
             todo = [w for w in views if not (resume and os.path.exists(os.path.join(folder, f"{w}.png")))]
@@ -1359,7 +1386,7 @@ def render(controllers, views, resume=False, variants=None, live=False, out=None
                 print("RENDERED", controller, name, view, flush=True)
     write_json(os.path.join(base, RENDER_RECORD), {
         "finished": time.strftime("%Y-%m-%d %H:%M"), "seconds": round(time.time() - start),
-        "controllers": controllers, "views": views, "variants": variants, "live": live, "images": images})
+        "picks": picks, "live": live, "images": images})
     if out:
         print("TEST RENDERS in", out, "(gallery unchanged)", flush=True)
     else:
@@ -1446,26 +1473,12 @@ if __name__ == "__main__":
     # everything else is a name: a command, a controller, a variant or a view, in any order
     words = [w for i, a in enumerate(args) if not (a.startswith("-") and a not in ("--setup", "--bake", "--render"))
              and not (i and args[i - 1] == "--top") for w in a.lstrip("-").split(",") if w]
-    known = {variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]}
-    command, controllers, variants, views = "render", [], [], []
-    for w in words:
-        if w in ("setup", "bake", "render"):
-            command = w
-        elif w in VARIANTS:
-            controllers.append(w)
-        elif w in VIEWS:
-            views.append(w)
-        elif w in known or any(f"{c}_{w}" in known for c in VARIANTS):
-            variants.append(w)
-        else:
-            sys.exit(f"unknown name {w!r}. Variants: " + ", ".join(sorted(known)) + ". Views: " + ", ".join(VIEWS))
-    controllers = controllers or list(VARIANTS)
+    command = next((w for w in words if w in ("setup", "bake", "render")), "render")
+    picks = parse_picks([w for w in words if w not in ("setup", "bake", "render")])
     if command == "setup":
         setup()
     elif command == "bake":
-        bake(controllers, variants or None, missing_only="--missing" in args)
+        bake(picks, missing_only="--missing" in args)
     else:
-        test = bool(variants or views)       # only some: a test run, kept apart from the gallery
-        out = os.path.join(REPO, "build", "render", "tests", time.strftime("%Y%m%d-%H%M")) if test else None
-        render(controllers, views or list(VIEWS), resume="--resume" in args,
-               variants=variants or None, live="--live" in args, out=out)
+        out = os.path.join(REPO, "build", "render", "tests", time.strftime("%Y%m%d-%H%M")) if picks else None
+        render(picks, resume="--resume" in args, live="--live" in args, out=out)   # picks: a test run
