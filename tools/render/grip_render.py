@@ -27,8 +27,8 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
 
   blender -b --python tools/render/grip_render.py -- [render] [GripV|GripX] [--views top,front] [--resume]
                                                              [--variants standard_cap_plate,...] [--live]
-      render is the default: no command (or nothing after --) renders everything. --info prints this
-      help with every variant and view name.
+      render is the default: no command (or nothing after --) renders everything. --info shows the
+      state (variants, views, gallery, last render time, bakes); --help-text prints this text.
       --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
       saves it, switches the variant parameters the same way the release presets do, renders every
       view with the cameras as they are in the file and writes
@@ -43,6 +43,7 @@ import os
 import sys
 import math
 import itertools
+import json
 import time
 
 import bpy
@@ -50,6 +51,8 @@ from mathutils import Vector
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BLEND = os.path.join(REPO, "blender", "Grip.blend")
+BAKE_RECORD = os.path.join(REPO, "build", "render", "bakes", "case", "bakes.json")   # what -- bake made, for --info
+RENDER_RECORD = "render.json"     # in each output folder: when a render ran, how long, which images
 OUT = os.path.join(REPO, "build", "render", "renders")   # everything this script makes lives in build/render/
 
 SCENE = "render"
@@ -1207,12 +1210,18 @@ def bake(controllers, variants=None, missing_only=False):
         sys.exit("No case bake nodes yet: run  -- setup  first")
     keep = {k: gp.inputs[k].default_value for k in ("variant", "style", "body type", "hollow top",
                                                      "subdivision level", "voxel resolution", CASE_BAKE)}
+    record = read_json(BAKE_RECORD)
     for controller in controllers:
         for v in VARIANTS[controller]:
             if not picked(controller, v, variants):
                 continue
             if not (missing_only and case_baked(D, controller, v)):
+                t = time.time()
                 bake_case(D, controller, v)
+                name = variant_name(controller, v)
+                record[name] = {"baked": time.strftime("%Y-%m-%d %H:%M"), "seconds": round(time.time() - t),
+                                "folders": [bake_folder(D, m, b) for _, m, b in case_bakes(D, "case bake " + name)]}
+                write_json(BAKE_RECORD, record)
     for k, val in keep.items():
         gp.inputs[k].default_value = val
     bpy.ops.wm.save_mainfile(filepath=BLEND)
@@ -1225,6 +1234,62 @@ def set_trigger_dirs(D):
         for e in part_empties(D):
             if leaf_of(e) == f"render trigger {t}":
                 set_input(e.modifiers[TAGS], "Layer direction", d)
+
+
+def read_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=1)
+
+
+def folder_size(path):
+    return sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(path) for f in fs)
+
+
+def minutes(sec):
+    return f"{sec / 60:.1f} min" if sec >= 60 else f"{sec} s"
+
+
+def info():
+    """--info: what there is, without opening Grip.blend."""
+    names = [variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]]
+    print("Commands: setup | bake | render (default). Run with --help-text for the full help.")
+    print(f"Variants: {len(names)} ({', '.join(f'{c} {len(VARIANTS[c])}' for c in VARIANTS)})")
+    print("  " + ", ".join(names))
+    print(f"Views: {len(VIEWS)}: " + ", ".join(VIEWS))
+    print(f"Pictures in a full render: {len(names) * len(VIEWS)}")
+    have = sum(os.path.isfile(os.path.join(OUT, n.split("_")[0], n, f"{w}.png")) for n in names for w in VIEWS)
+    print(f"Gallery: {have} of {len(names) * len(VIEWS)} pictures in {OUT}")
+    last = read_json(os.path.join(OUT, RENDER_RECORD))
+    if last:
+        live = sum(i["case"] == "live" for i in last["images"])
+        print(f"  last gallery render: {last['finished']}, {len(last['images'])} pictures in {minutes(last['seconds'])}"
+              + (f" ({live} with the case live)" if live else ""))
+    record = read_json(BAKE_RECORD)
+    ok = {n: r for n, r in record.items() if r.get("folders") and all(os.path.isdir(f) and os.listdir(f) for f in r["folders"])}
+    print(f"Case bakes: {len(ok)} of {len(names)} variants" + (" (none: renders use the live case)" if not ok else ""))
+    for n in names:
+        if n in ok:
+            print(f"  {n}: {ok[n]['baked']}, {minutes(ok[n]['seconds'])}")
+    missing = [n for n in names if n not in ok]
+    if ok and missing:
+        print("  not baked: " + ", ".join(missing))
+    bake_dir = os.path.dirname(BAKE_RECORD)
+    if os.path.isdir(bake_dir):
+        print(f"  on disk: {folder_size(bake_dir) / 1e6:.0f} MB in {bake_dir}")
+    tests = os.path.join(REPO, "build", "render", "tests")
+    runs = sorted(d for d in (os.listdir(tests) if os.path.isdir(tests) else []) if os.path.isfile(os.path.join(tests, d, RENDER_RECORD)))
+    if runs:
+        t = read_json(os.path.join(tests, runs[-1], RENDER_RECORD))
+        print(f"Test renders: {len(runs)} runs in {tests}; last {runs[-1]}: {len(t['images'])} pictures in {minutes(t['seconds'])}")
 
 
 def picked(controller, v, variants):
@@ -1270,6 +1335,7 @@ def render(controllers, views, resume=False, variants=None, live=False, out=None
     under = D.objects["render under"]
     under.hide_render = False
     base = out or OUT
+    start, images = time.time(), []
     for controller in controllers:
         for v in VARIANTS[controller]:
             name = variant_name(controller, v)
@@ -1296,10 +1362,16 @@ def render(controllers, views, resume=False, variants=None, live=False, out=None
                 # dim the under light instead of hiding it: visibility changes rebuild the scene
                 under.data.energy = 3.0 if view == "bottom" else 0.0
                 s.render.filepath = os.path.join(folder, f"{view}.png")
+                t_img = time.time()
                 bpy.ops.render.render(write_still=True, scene=s.name)
                 if view in IMAGE_TURN:
                     turn_image(s.render.filepath)
+                images.append({"image": f"{controller}/{name}/{view}.png", "case": "baked" if baked else "live",
+                               "seconds": round(time.time() - t_img, 1)})
                 print("RENDERED", controller, name, view, flush=True)
+    write_json(os.path.join(base, RENDER_RECORD), {
+        "finished": time.strftime("%Y-%m-%d %H:%M"), "seconds": round(time.time() - start),
+        "controllers": controllers, "views": views, "variants": variants, "live": live, "images": images})
     if out:
         print("TEST RENDERS in", out, "(gallery unchanged)", flush=True)
     else:
@@ -1369,10 +1441,11 @@ def write_gallery(views):
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    if "--info" in args:                       # help: what the script does, the variant and view names
+    if "--help-text" in args:
         print(__doc__)
-        print("Variants:", ", ".join(variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]))
-        print("Views:", ", ".join(VIEWS))
+        sys.exit(0)
+    if "--info" in args:                       # the state: variants, views, gallery, last render, bakes
+        info()
         sys.exit(0)
     if not args or args[0] not in ("setup", "bake", "render"):
         args = ["render"] + args               # no command: render (everything, or what the options pick)
