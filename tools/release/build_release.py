@@ -10,7 +10,12 @@ that lists the choices its variants differ in, as groups of words:
 
 Every combination is one zip (2 x 2 x 2 = 8), named after the scene and its
 words: GripV-hollow-dpad_stick-cap_knob. "" is the plain choice (see
-plain_files). The files are picked by name alone:
+plain_files). "skip": [["hollow"], ["stock_bumpers", "dpad_stick"]] leaves
+out every combination that holds all words of one entry. "drop":
+{"dpad_stick": ["dpad_*"]} leaves the files whose name matches a pattern out
+of the zips with that word, unless the file carries the word itself
+(dpad_stick_cap.stl stays, dpad_D_CD.stl goes). The files are picked
+by name alone:
 a file in a subfolder of the scene folder goes into a zip when every choice
 word in its path is one of that zip's words. A file with no choice word goes
 into every zip. Only `default` tolerance files are taken (tolerance folders
@@ -25,15 +30,20 @@ Usage:
     python build_release.py --check
     python build_release.py [SCENE ...] [VERSION]       (default: all scenes, patch)
     python build_release.py --publish [--regular] SCENE ... [VERSION]
+    python build_release.py --publish --replace SCENE ... [VERSION]   (default: current)
     python build_release.py [--release ID ...] [--tag TEXT] [--out DIR] [--no-zip]
     python build_release.py --list
     python build_release.py --print-list ID
 
 VERSION is a number (0.2.0) or a step from the scene's last published version:
 patch, minor or major (the last version comes from the git tags <scene>-v1.2.3 on
-GitHub; the first is 0.1.0). Building with a version puts v0.2.0 in the zip
+GitHub; the first is 0.1.0), or current: the last published version itself. Building with a version puts v0.2.0 in the zip
 names. --publish uploads those already built zips as a GitHub release
 <scene>-v0.2.0 (one per scene) with the gh tool, as a pre-release unless --regular.
+--publish --replace uploads them into the existing pre-release of that version
+instead: zips of the same name are overwritten, zips that are no longer built
+are removed, the tag stays where it is. Build them first with the same version
+(build_release.py GripV current).
 
 --check works on Git LFS pointer files too. Building needs the real files.
 Only the Python standard library is needed (Python 3.8+). See README.md.
@@ -58,6 +68,8 @@ ROOT = "orca_slicer"            # the scene folders are in here
 PROJECTS = "build/3mf_builds"   # the OrcaSlicer projects (.3mf), named <scene>_..., in any subfolder
 CONFIG = "release.json"         # in a scene folder: its choices
 ONLY = "only"                   # release.json key: {name pattern: [the only file names taken of those]}
+SKIP = "skip"                   # release.json key: [[words]]: a combination holding all words of one is not built
+DROP = "drop"                   # release.json key: {word: [name patterns]}: files left out of that word's zips
 PRINT_LISTS = ROOT + "/README.md"  # holds a "## Print list: ..." section per scene
 
 LEVELS = ("tight", "default", "loose")
@@ -132,11 +144,13 @@ class Scene:
     (GripV), groups the choices [(group, [words])], files every file in its
     subfolders."""
 
-    def __init__(self, folder, groups, files, only=None, sources=None):
+    def __init__(self, folder, groups, files, only=None, sources=None, skip=None, drop=None):
         self.folder = folder
         self.sources = sources or {}  # rel -> full path, for files not in the scene folder
         self.groups = groups
         self.only = only or {}
+        self.skip = skip or []  # [set of words]: a combination holding all of one is not released
+        self.drop = drop or {}  # {word: [name patterns]}: files left out of that word's zips
         self.files = [rel for rel in files if self.allowed(rel)]
         self.words = [w for _, words in groups for w in words if w]
         self.plain = plain_files(self.files, groups, self.words)
@@ -164,7 +178,7 @@ def load_config(path):
         raise BuildError("%s is not valid JSON: %s" % (path, e))
     if not isinstance(data, dict) or not data:
         raise BuildError("%s must hold the choices, for example {\"body\": [\"standard\", \"hollow\"]}" % path)
-    groups, seen, only = [], set(), {}
+    groups, seen, only, skip, drop = [], set(), {}, [], {}
     for group, words in data.items():
         if group == ONLY:
             if not isinstance(words, dict) or not all(
@@ -173,6 +187,21 @@ def load_config(path):
                 raise BuildError("%s: %r must map name patterns to the file names to take of them, for example "
                                  "{\"stick_*\": [\"stick_a.stl\"]}" % (path, ONLY))
             only = {k.lower(): set(n.lower() for n in v) for k, v in words.items()}
+            continue
+        if group == SKIP:
+            if not isinstance(words, list) or not all(
+                    isinstance(e, list) and e and all(isinstance(w, str) and w for w in e) for e in words):
+                raise BuildError("%s: %r must be a list of word lists, for example [[\"hollow\"], "
+                                 "[\"stock_bumpers\", \"dpad_stick\"]]" % (path, SKIP))
+            skip = [set(w.lower() for w in e) for e in words]
+            continue
+        if group == DROP:
+            if not isinstance(words, dict) or not all(
+                    isinstance(k, str) and k and isinstance(v, list) and v and all(isinstance(n, str) and n for n in v)
+                    for k, v in words.items()):
+                raise BuildError("%s: %r must map a choice word to the name patterns left out of its zips, "
+                                 "for example {\"dpad_stick\": [\"dpad_*\"]}" % (path, DROP))
+            drop = {k.lower(): [n.lower() for n in v] for k, v in words.items()}
             continue
         if not isinstance(words, list) or not words or not all(
                 isinstance(w, str) and (WORD.match(w) or w == "") for w in words):
@@ -187,7 +216,13 @@ def load_config(path):
         groups.append((group, list(words)))
     if not groups:
         raise BuildError("%s lists no choices" % path)
-    return groups, only
+    unknown = sorted(w for e in skip for w in e if w not in seen)
+    if unknown:
+        raise BuildError("%s: %r names words that are not choices: %s" % (path, SKIP, ", ".join(unknown)))
+    unknown = sorted(w for w in drop if w not in seen)
+    if unknown:
+        raise BuildError("%s: %r names words that are not choices: %s" % (path, DROP, ", ".join(unknown)))
+    return groups, only, skip, drop
 
 
 def load_scenes(repo):
@@ -202,8 +237,8 @@ def load_scenes(repo):
             files = [rel for rel in scan(os.path.join(root, name)) if "/" in rel and not is_project(rel)]
             sources = projects(repo, name)
             files += sorted(sources)
-            groups, only = load_config(config)
-            scene = Scene(name, groups, files, only, sources)
+            groups, only, skip, drop = load_config(config)
+            scene = Scene(name, groups, files, only, sources, skip, drop)
             have = set(rel.rsplit("/", 1)[-1].lower() for rel in files)
             for pattern, names in only.items():
                 lost = sorted(n for n in names if n not in have or not fnmatch.fnmatchcase(n, pattern))
@@ -313,14 +348,26 @@ class Release:
         plain = set(g for g, w in choice if w == "")
         self.files = [rel for rel in scene.files if is_default(rel)
                       and all(w.lower() in picked for w in words_in(rel, scene.words))
-                      and scene.plain.get(rel, set()) <= plain]
+                      and scene.plain.get(rel, set()) <= plain and not self.dropped(rel)]
+
+    def dropped(self, rel):
+        """Whether a "drop" pattern of one of this zip's words leaves the file out."""
+        name = rel.rsplit("/", 1)[-1].lower()
+        found = words_in(rel, self.scene.words)
+        for _, word in self.choice:
+            if word and word not in found and any(
+                    fnmatch.fnmatchcase(name, p) for p in self.scene.drop.get(word.lower(), ())):
+                return True
+        return False
 
 
 def releases(scenes):
     out = []
     for scene in scenes:
         for combo in itertools.product(*[[(g, w) for w in words] for g, words in scene.groups]):
-            out.append(Release(scene, list(combo)))
+            picked = set(w.lower() for _, w in combo if w)
+            if not any(e <= picked for e in scene.skip):
+                out.append(Release(scene, list(combo)))
     return out
 
 
@@ -590,7 +637,7 @@ def build(repo, chosen, out_dir, tag=None, make_zip=True, allow_pointers=False, 
 # --------------------------------------------------------------------------
 # Versions and publishing
 
-STEPS = ("patch", "minor", "major")
+STEPS = ("patch", "minor", "major", "current")
 VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 FIRST_VERSION = (0, 1, 0)
 
@@ -623,10 +670,14 @@ def next_version(scene, spec, tags):
     prefix = scene.lower() + "-"
     done = [tuple(int(x) for x in VERSION.match(t[len(prefix):]).groups())
             for t in tags if t.lower().startswith(prefix) and VERSION.match(t[len(prefix):])]
+    step = spec.lower()
     if not done:
+        if step == "current":
+            raise BuildError("%s has no published version yet" % scene)
         return FIRST_VERSION
     major, minor, patch = max(done)
-    step = spec.lower()
+    if step == "current":
+        return (major, minor, patch)
     if step == "major":
         return (major + 1, 0, 0)
     if step == "minor":
@@ -639,15 +690,31 @@ def release_notes(scene, version, mine, zips):
     return "%s v%d.%d.%d\n" % ((scene.folder,) + tuple(version))
 
 
-def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run, log=print):
-    """Upload the built zips of each scene as a GitHub release. Returns the exit code."""
+def release_assets(tag, run):
+    """(is a pre-release, [asset names]) of a published GitHub release. Raises BuildError."""
+    try:
+        out = run(["gh", "release", "view", tag, "--repo", REPO_URL, "--json", "isPrerelease,assets"],
+                  capture_output=True, text=True, check=True).stdout
+        data = json.loads(out)
+    except OSError:
+        raise BuildError("the gh tool is not installed; get it from https://cli.github.com and run gh auth login")
+    except (subprocess.CalledProcessError, ValueError) as e:
+        raise BuildError("%s: cannot read the release (%s)" % (tag, e))
+    return bool(data.get("isPrerelease")), [a["name"] for a in data.get("assets", [])]
+
+
+def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run, log=print, replace=False):
+    """Upload the built zips of each scene as a GitHub release, or with replace
+    into its existing pre-release. Returns the exit code."""
     tags = remote_tags(repo, run)
     plans = []
     for scene in scenes:
         version = versions[scene.folder]
         tag = tag_name(scene.folder, version)
-        if tag in tags:
-            raise BuildError("%s is already published; pick another version" % tag)
+        if tag in tags and not replace:
+            raise BuildError("%s is already published; pick another version, or --replace" % tag)
+        if replace and tag not in tags:
+            raise BuildError("%s is not published yet; --replace only updates a published release" % tag)
         mine = [r for r in rels if r.scene is scene]
         scene_dir = os.path.join(out_dir, scene.folder)
         names = ["%s-v%d.%d.%d.zip" % ((r.id,) + tuple(version)) for r in mine]
@@ -673,18 +740,30 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
         notes = os.path.join(out_dir, "%s-notes.md" % tag)
         with open(notes, "w", encoding="utf-8", newline="\n") as f:
             f.write(release_notes(scene, version, mine, names))
-        cmd = ["gh", "release", "create", tag, "--repo", REPO_URL, "--target", head,
-               "--title", "%s v%d.%d.%d" % ((scene.folder,) + tuple(version)), "--notes-file", notes]
-        if pre:
-            cmd.append("--prerelease")
-        cmd += [os.path.join(out_dir, n) for n in names] + [sums]
-        try:
-            run(cmd, check=True)
-        except OSError:
-            raise BuildError("the gh tool is not installed; get it from https://cli.github.com and run gh auth login")
-        except subprocess.CalledProcessError as e:
-            raise BuildError("%s: gh release create failed (%s)" % (tag, e))
-        log("Published %s%s: %s/releases/tag/%s" % (tag, " (pre-release)" if pre else "", REPO_URL, tag))
+        files = [os.path.join(out_dir, n) for n in names] + [sums]
+        if replace:
+            is_pre, assets = release_assets(tag, run)
+            if not is_pre:
+                raise BuildError("%s is a regular release; --replace only updates pre-releases" % tag)
+            keep = set(names) | {os.path.basename(sums)}
+            steps = [(["gh", "release", "upload", tag, "--repo", REPO_URL, "--clobber"] + files, "upload")]
+            steps += [(["gh", "release", "delete-asset", tag, a, "--repo", REPO_URL, "--yes"], "delete-asset")
+                      for a in assets if a not in keep]
+        else:
+            cmd = ["gh", "release", "create", tag, "--repo", REPO_URL, "--target", head,
+                   "--title", "%s v%d.%d.%d" % ((scene.folder,) + tuple(version)), "--notes-file", notes]
+            if pre:
+                cmd.append("--prerelease")
+            steps = [(cmd + files, "create")]
+        for cmd, what in steps:
+            try:
+                run(cmd, check=True)
+            except OSError:
+                raise BuildError("the gh tool is not installed; get it from https://cli.github.com and run gh auth login")
+            except subprocess.CalledProcessError as e:
+                raise BuildError("%s: gh release %s failed (%s)" % (tag, what, e))
+        log("%s %s%s: %s/releases/tag/%s" % ("Updated" if replace else "Published", tag,
+                                             " (pre-release)" if pre or replace else "", REPO_URL, tag))
     return EXIT_OK
 
 
@@ -696,6 +775,9 @@ def main(argv=None):
     p.add_argument("--publish", action="store_true", help="upload the built zips of the scenes as GitHub releases")
     p.add_argument("--regular", action="store_true",
                    help="with --publish: a regular release instead of a pre-release (the default)")
+    p.add_argument("--replace", action="store_true",
+                   help="with --publish: upload into the existing pre-release of that version (default: current), "
+                        "overwriting zips of the same name")
     p.add_argument("--check", action="store_true", help="check the releases only; works on Git LFS pointer files")
     p.add_argument("--list", action="store_true", help="list the releases and their file counts, and exit")
     p.add_argument("--print-list", metavar="ID", help="print the PRINT_LIST.md of one release and exit")
@@ -726,8 +808,11 @@ def main(argv=None):
         out_dir = os.path.abspath(args.out) if args.out else os.path.join(repo, "build", "release")
         if args.publish:
             tags = remote_tags(repo)
-            versions = {s.folder: next_version(s.folder, spec or "patch", tags) for s in scenes}
-            return publish(repo, scenes, rels, versions, out_dir, pre=not args.regular)
+            if args.replace and args.regular:
+                raise BuildError("--replace only updates pre-releases; leave out --regular")
+            default = "current" if args.replace else "patch"
+            versions = {s.folder: next_version(s.folder, spec or default, tags) for s in scenes}
+            return publish(repo, scenes, rels, versions, out_dir, pre=not args.regular, replace=args.replace)
         if args.list:
             for release in rels:
                 print("%-44s %s" % (release.id, plural(len(release.files), "file")))

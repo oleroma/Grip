@@ -12812,9 +12812,9 @@
                     },
                     "tolerance set (button tolerance)": {
                         "inputs": {
-                            "default": 0.6,
-                            "loose": 0.75,
-                            "tight": 0.5,
+                            "default": 0.7,
+                            "loose": 0.8,
+                            "tight": 0.6,
                             "tolerance": 0
                         }
                     },
@@ -12910,9 +12910,9 @@
                     },
                     "tolerance set (button tolerance)": {
                         "inputs": {
-                            "default": 0.55,
-                            "loose": 0.75,
-                            "tight": 0.45,
+                            "default": 0.85,
+                            "loose": 0.95,
+                            "tight": 0.75,
                             "tolerance": 0
                         }
                     },
@@ -13847,7 +13847,7 @@
                             "subdivision level": "low",
                             "tolerance": "default",
                             "top wire cutouts": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -15709,7 +15709,7 @@
                             "subdivision level": "low",
                             "tolerance": "default",
                             "top wire cutouts": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }

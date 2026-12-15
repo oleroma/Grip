@@ -22306,34 +22306,6 @@
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 54.41777801513672,
-                                        "y": 54.630592346191406,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 68.25863647460938,
-                                        "y": 54.630592346191406,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 54.41777801513672,
-                                        "y": 74.95014953613281,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 68.25863647460938,
-                                        "y": 74.95014953613281,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
                                         "x": 82.09950256347656,
                                         "y": 54.630592346191406,
                                         "turn": 0.0
@@ -22396,7 +22368,7 @@
                                     }
                                 ],
                                 "instance_index": 0,
-                                "copies": 13,
+                                "copies": 9,
                                 "orca_object": {
                                     "extruder": "1",
                                     "seam_position": "back"
@@ -22580,61 +22552,6 @@
                                 "own": false
                             },
                             {
-                                "name": "dpad_D_CD.stl",
-                                "use": true,
-                                "path": "dpad_D_CD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
-                                "up": [
-                                    0.0,
-                                    0.0,
-                                    -1.0
-                                ],
-                                "angle": 1.5707963705062866,
-                                "instances": [
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 73.4579849243164,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 90.79320526123047,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 108.12843322753906,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 54.31842803955078,
-                                        "y": 114.09709930419922,
-                                        "turn": 0.0
-                                    }
-                                ],
-                                "instance_index": 0,
-                                "copies": 4,
-                                "orca_object": {
-                                    "extruder": "1"
-                                },
-                                "orca_part": {},
-                                "mirror": false,
-                                "seam": null,
-                                "source": null,
-                                "modifiers": [],
-                                "modifier_index": 0,
-                                "own": false
-                            },
-                            {
                                 "name": "select_D_CD.stl",
                                 "use": true,
                                 "path": "select_D_CD.stl",
@@ -22690,7 +22607,7 @@
                                 "own": false
                             }
                         ],
-                        "part_index": 0
+                        "part_index": 6
                     },
                     {
                         "name": "parts/sticks/StickL",
@@ -24638,34 +24555,6 @@
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 54.41777801513672,
-                                        "y": 54.630592346191406,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 68.25863647460938,
-                                        "y": 54.630592346191406,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 54.41777801513672,
-                                        "y": 74.95014953613281,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 68.25863647460938,
-                                        "y": 74.95014953613281,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
                                         "x": 82.09950256347656,
                                         "y": 54.630592346191406,
                                         "turn": 0.0
@@ -24728,7 +24617,7 @@
                                     }
                                 ],
                                 "instance_index": 0,
-                                "copies": 13,
+                                "copies": 9,
                                 "orca_object": {
                                     "extruder": "1",
                                     "seam_position": "back"
@@ -24912,61 +24801,6 @@
                                 "own": false
                             },
                             {
-                                "name": "dpad_D_CD.stl",
-                                "use": true,
-                                "path": "dpad_D_CD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
-                                "up": [
-                                    0.0,
-                                    0.0,
-                                    -1.0
-                                ],
-                                "angle": 1.5707963705062866,
-                                "instances": [
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 73.4579849243164,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 90.79320526123047,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 108.12843322753906,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 54.31842803955078,
-                                        "y": 114.09709930419922,
-                                        "turn": 0.0
-                                    }
-                                ],
-                                "instance_index": 0,
-                                "copies": 4,
-                                "orca_object": {
-                                    "extruder": "1"
-                                },
-                                "orca_part": {},
-                                "mirror": false,
-                                "seam": null,
-                                "source": null,
-                                "modifiers": [],
-                                "modifier_index": 0,
-                                "own": false
-                            },
-                            {
                                 "name": "select_D_CD.stl",
                                 "use": true,
                                 "path": "select_D_CD.stl",
@@ -25022,7 +24856,7 @@
                                 "own": false
                             }
                         ],
-                        "part_index": 0
+                        "part_index": 6
                     },
                     {
                         "name": "parts/sticks/StickL",
@@ -26916,34 +26750,6 @@
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 54.41777801513672,
-                                        "y": 54.630592346191406,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 68.25863647460938,
-                                        "y": 54.630592346191406,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 54.41777801513672,
-                                        "y": 74.95014953613281,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 68.25863647460938,
-                                        "y": 74.95014953613281,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
                                         "x": 82.09950256347656,
                                         "y": 54.630592346191406,
                                         "turn": 0.0
@@ -27006,7 +26812,7 @@
                                     }
                                 ],
                                 "instance_index": 0,
-                                "copies": 13,
+                                "copies": 9,
                                 "orca_object": {
                                     "extruder": "1",
                                     "seam_position": "back"
@@ -27190,61 +26996,6 @@
                                 "own": false
                             },
                             {
-                                "name": "dpad_D_CD.stl",
-                                "use": true,
-                                "path": "dpad_D_CD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
-                                "up": [
-                                    0.0,
-                                    0.0,
-                                    -1.0
-                                ],
-                                "angle": 1.5707963705062866,
-                                "instances": [
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 73.4579849243164,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 90.79320526123047,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 108.12843322753906,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 54.31842803955078,
-                                        "y": 114.09709930419922,
-                                        "turn": 0.0
-                                    }
-                                ],
-                                "instance_index": 0,
-                                "copies": 4,
-                                "orca_object": {
-                                    "extruder": "1"
-                                },
-                                "orca_part": {},
-                                "mirror": false,
-                                "seam": null,
-                                "source": null,
-                                "modifiers": [],
-                                "modifier_index": 0,
-                                "own": false
-                            },
-                            {
                                 "name": "select_D_CD.stl",
                                 "use": true,
                                 "path": "select_D_CD.stl",
@@ -27300,7 +27051,7 @@
                                 "own": false
                             }
                         ],
-                        "part_index": 0
+                        "part_index": 6
                     },
                     {
                         "name": "parts/sticks/StickL",
@@ -29248,34 +28999,6 @@
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 54.41777801513672,
-                                        "y": 54.630592346191406,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 68.25863647460938,
-                                        "y": 54.630592346191406,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 54.41777801513672,
-                                        "y": 74.95014953613281,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 68.25863647460938,
-                                        "y": 74.95014953613281,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
                                         "x": 82.09950256347656,
                                         "y": 54.630592346191406,
                                         "turn": 0.0
@@ -29338,7 +29061,7 @@
                                     }
                                 ],
                                 "instance_index": 0,
-                                "copies": 13,
+                                "copies": 9,
                                 "orca_object": {
                                     "extruder": "1",
                                     "seam_position": "back"
@@ -29520,119 +29243,9 @@
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
-                            },
-                            {
-                                "name": "dpad_D_CD.stl",
-                                "use": true,
-                                "path": "dpad_D_CD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
-                                "up": [
-                                    0.0,
-                                    0.0,
-                                    -1.0
-                                ],
-                                "angle": 1.5707963705062866,
-                                "instances": [
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 73.4579849243164,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 90.79320526123047,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 109.68187713623047,
-                                        "y": 108.12843322753906,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 54.31842803955078,
-                                        "y": 114.09709930419922,
-                                        "turn": 0.0
-                                    }
-                                ],
-                                "instance_index": 0,
-                                "copies": 4,
-                                "orca_object": {
-                                    "extruder": "1"
-                                },
-                                "orca_part": {},
-                                "mirror": false,
-                                "seam": null,
-                                "source": null,
-                                "modifiers": [],
-                                "modifier_index": 0,
-                                "own": false
-                            },
-                            {
-                                "name": "select_D_CD.stl",
-                                "use": true,
-                                "path": "select_D_CD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
-                                "up": [
-                                    0.0,
-                                    0.0,
-                                    -1.0
-                                ],
-                                "angle": 3.1415927410125732,
-                                "instances": [
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 123.5529556274414,
-                                        "y": 103.83976745605469,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 123.5529556274414,
-                                        "y": 117.93976593017578,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 100.18890380859375,
-                                        "y": 123.8460464477539,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 84.189208984375,
-                                        "y": 128.47918701171875,
-                                        "turn": 0.0
-                                    }
-                                ],
-                                "instance_index": 0,
-                                "copies": 4,
-                                "orca_object": {
-                                    "extruder": "1"
-                                },
-                                "orca_part": {},
-                                "mirror": false,
-                                "seam": null,
-                                "source": null,
-                                "modifiers": [],
-                                "modifier_index": 0,
-                                "own": false
                             }
                         ],
-                        "part_index": 0
+                        "part_index": 5
                     },
                     {
                         "name": "parts/sticks/StickL",
@@ -31301,7 +30914,7 @@
                 "plate_index": 0
             }
         ],
-        "project_index": 10,
+        "project_index": 24,
         "seam_width": 0.6000000238418579,
         "snap_distance": 1.0
     },

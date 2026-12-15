@@ -131,6 +131,38 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaises(br.BuildError):
             br.load_scenes(self.repo)
 
+    def test_skip(self):
+        with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
+            json.dump(dict(CONFIG, skip=[["hollow"], ["standard", "dpad_stick"]]), f)
+        self.assertEqual(sorted(self.rels()), ["GripV-standard-dpad_buttons-cap_knob"])
+
+    def test_drop(self):
+        scene = os.path.join(self.repo, br.ROOT, "GripV")
+        for rel in ("parts/buttons/default/cap_default/dpad_D_CD.stl", "parts/dpad_stick/dpad_stick_cap.stl"):
+            with open(os.path.join(scene, *rel.split("/")), "w") as f:
+                f.write("x")
+        with open(os.path.join(scene, br.CONFIG), "w") as f:
+            json.dump(dict(CONFIG, drop={"dpad_stick": ["dpad_*"]}), f)
+        rels = self.rels()
+        stick = rels["GripV-hollow-dpad_stick-cap_knob"].files
+        buttons = rels["GripV-hollow-dpad_buttons-cap_knob"].files
+        self.assertNotIn("parts/buttons/default/cap_default/dpad_D_CD.stl", stick)
+        self.assertIn("parts/dpad_stick/dpad_stick_cap.stl", stick)
+        self.assertIn("parts/buttons/default/cap_default/circle_D_CD.stl", stick)
+        self.assertIn("parts/buttons/default/cap_default/dpad_D_CD.stl", buttons)
+
+    def test_drop_unknown_word(self):
+        with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
+            json.dump(dict(CONFIG, drop={"nope": ["x*"]}), f)
+        with self.assertRaises(br.BuildError):
+            br.load_scenes(self.repo)
+
+    def test_skip_unknown_word(self):
+        with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
+            json.dump(dict(CONFIG, skip=[["nope"]]), f)
+        with self.assertRaises(br.BuildError):
+            br.load_scenes(self.repo)
+
     def test_build(self):
         out = os.path.join(self.repo, "build", "release", "GripV")
         with redirect_stdout(io.StringIO()):
@@ -192,6 +224,39 @@ class ReleaseTest(unittest.TestCase):
             br.publish(self.repo, scenes, rels, {"GripV": (0, 1, 0)}, out, run=run)
         with self.assertRaises(br.BuildError):  # not built
             br.publish(self.repo, scenes, rels, {"GripV": (0, 3, 0)}, out, run=run)
+
+    def test_publish_replace(self):
+        out = os.path.join(self.repo, "build", "release")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(br.main(["--repo", self.repo, "--out", out, "GripV", "0.1.0"]), br.EXIT_OK)
+        calls = []
+        view = {"isPrerelease": True, "assets": [{"name": "GripV-standard-dpad_stick-cap_knob-v0.1.0.zip"},
+                                                 {"name": "GripV-old-v0.1.0.zip"}]}
+
+        def run(cmd, **kw):
+            calls.append(cmd)
+            class R:
+                stdout = (json.dumps(view) if cmd[:3] == ["gh", "release", "view"] else
+                          {"ls-remote": "abc\trefs/tags/gripv-v0.1.0\n", "rev-parse": "abc123\n",
+                           "branch": "  origin/main\n"}.get(cmd[3] if cmd[0] == "git" else "", ""))
+            return R()
+        scenes = br.load_scenes(self.repo)
+        rels = br.releases(scenes)
+        self.assertEqual(br.next_version("GripV", "current", {"gripv-v0.1.0"}), (0, 1, 0))
+        with redirect_stdout(io.StringIO()):
+            br.publish(self.repo, scenes, rels, {"GripV": (0, 1, 0)}, out, run=run, replace=True)
+        upload = [c for c in calls if c[:3] == ["gh", "release", "upload"]]
+        self.assertEqual(len(upload), 1)
+        self.assertIn("--clobber", upload[0])
+        self.assertEqual(sum(1 for a in upload[0] if a.endswith(".zip")), 4)
+        deleted = [c[4] for c in calls if c[:3] == ["gh", "release", "delete-asset"]]
+        self.assertEqual(deleted, ["GripV-old-v0.1.0.zip"])  # no longer built
+        self.assertFalse(any(c[:3] == ["gh", "release", "create"] for c in calls))
+        with self.assertRaises(br.BuildError):  # not published
+            br.publish(self.repo, scenes, rels, {"GripV": (0, 2, 0)}, out, run=run, replace=True)
+        view["isPrerelease"] = False
+        with self.assertRaises(br.BuildError):  # regular release
+            br.publish(self.repo, scenes, rels, {"GripV": (0, 1, 0)}, out, run=run, replace=True)
 
 if __name__ == "__main__":
     unittest.main()
