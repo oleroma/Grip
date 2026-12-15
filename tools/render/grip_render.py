@@ -26,10 +26,13 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       in renders; a variant without a bake stays live. Untick it to edit the case live as before.
 
   blender -b --python tools/render/grip_render.py -- [--render] [GripV|GripX] [variant ...] [view ...] [--live] [--resume]
-      e.g.  -- standard_cap_plate detail top hollow_cap_knob front      -- GripX top      -- --bake hollow_cap_knob
+      e.g.  -- standard_cap_plate detail top hollow_cap_knob front      -- [detail] GripX standard_cap_plate
+            -- [top]      -- --bake hollow_cap_knob
       render is the default: no command (or nothing after --) renders everything. Names pick what to
       render: each variant (with or without GripV_/GripX_) or controller takes the views that follow it,
-      and all views when none follow. Views before any variant apply to every variant. --info shows the
+      and all views when none follow. A view in brackets, [detail], goes to every variant named after it
+      (up to the next bracketed view), or to every variant when none follows. The plan is printed first.
+      --info shows the
       state (variants, views, gallery, last render time, bakes); --help-text prints this text.
       --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
       saves it, switches the variant parameters the same way the release presets do, renders every
@@ -1308,19 +1311,31 @@ def views_for(controller, v, picks):
 
 
 def parse_picks(words):
-    """Names in order: a variant or controller takes the views that follow it (none: all views).
-    Views before any variant apply to every variant."""
+    """Names in order. A variant or controller takes the plain views that follow it (none: all views).
+    A view in brackets, [detail], goes to every variant named after it, up to the next bracketed view;
+    with no variant after it, to every variant. Views before any variant apply to every variant."""
     known = {variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]}
-    picks = []
+    picks, shared, shared_used = [], [], True
+    def close_shared():
+        if shared and not shared_used:           # [view] with no variant after it: every variant
+            picks.append(("*", list(shared)))
     for w in words:
-        if w in VIEWS:
+        if w.startswith("[") and w.endswith("]") and w[1:-1] in VIEWS:
+            if shared_used:                       # a new bracket group after variants: start over
+                close_shared()
+                shared, shared_used = [], False
+            shared.append(w[1:-1])
+        elif w in VIEWS:
             if not picks:
                 picks.append(("*", []))
             picks[-1][1].append(w)
         elif w in VARIANTS or w in known or any(f"{c}_{w}" in known for c in VARIANTS):
-            picks.append((w, []))
+            picks.append((w, list(shared)))
+            shared_used = True if shared else shared_used
         else:
-            sys.exit(f"unknown name {w!r}. Variants: " + ", ".join(sorted(known)) + ". Views: " + ", ".join(VIEWS))
+            sys.exit(f"unknown name {w!r}. Variants: " + ", ".join(sorted(known)) + ". Views: " + ", ".join(VIEWS)
+                     + " (a view in brackets, [detail], goes to every variant after it)")
+    close_shared()
     return picks
 
 
@@ -1480,5 +1495,10 @@ if __name__ == "__main__":
     elif command == "bake":
         bake(picks, missing_only="--missing" in args)
     else:
+        plan = [(variant_name(c, v), views_for(c, v, picks)) for c in VARIANTS for v in VARIANTS[c]]
+        plan = [(n, w) for n, w in plan if w]
+        print(f"PLAN: {sum(len(w) for _, w in plan)} pictures", flush=True)
+        for n, w in plan:
+            print(f"  {n}: {', '.join(w)}", flush=True)
         out = os.path.join(REPO, "build", "render", "tests", time.strftime("%Y%m%d-%H%M")) if picks else None
         render(picks, resume="--resume" in args, live="--live" in args, out=out)   # picks: a test run
