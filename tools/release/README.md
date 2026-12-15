@@ -30,7 +30,9 @@ The OrcaSlicer projects (`.3mf`) come from `build/3mf_builds/` instead, which is
 3. **Plain choice (`""`).** A file with no word of a group that has `""` is still shared, unless the same name with one of the group's words added is another file. Then it is that file's plain version and goes only into the plain zips: `case_top_hollow_cap_knob.stl` is the plain version of `case_top_hollow_dpad_stick_cap_knob.stl`, and `GripV_parts_cap_knob.3mf` of `GripV_parts_dpad_stick_cap_knob.3mf`.
 4. **`only`.** Of the files whose name matches a pattern under `only` (`stick_*`), just the listed ones are taken, wherever they are. Use it where many versions of a part are exported and the zips should carry the chosen ones, like the sticks. It is needed because a file with no choice word goes into every zip, so the other versions have to be left out by name.
 
-5. **`skip`.** Not a file rule: `"skip": [["hollow"], ["stock_bumpers", "dpad_stick"]]` leaves out every zip that has all words of one entry, so GripV builds no hollow zip and no stock bumpers zip with the D-pad stick.
+5. **`drop`.** `"drop": {"dpad_stick": ["dpad_*"]}` leaves the files whose name matches a pattern out of every zip with that word, unless the file carries the word itself. So the D-pad stick zips get no D-pad button caps (`dpad_D_CD.stl`), but keep `dpad_stick_cap.stl`. Use it for shared parts that one choice replaces.
+
+6. **`skip`.** Not a file rule: `"skip": [["hollow"], ["stock_bumpers", "dpad_stick"]]` leaves out every zip that has all words of one entry, so GripV builds no hollow zip and no stock bumpers zip with the D-pad stick.
 
 So the one rule when exporting is: **put a choice word in the name of a file or folder that belongs to that choice only, and leave choice words out of everything all variants need.**
 

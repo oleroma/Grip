@@ -136,6 +136,27 @@ class ReleaseTest(unittest.TestCase):
             json.dump(dict(CONFIG, skip=[["hollow"], ["standard", "dpad_stick"]]), f)
         self.assertEqual(sorted(self.rels()), ["GripV-standard-dpad_buttons-cap_knob"])
 
+    def test_drop(self):
+        scene = os.path.join(self.repo, br.ROOT, "GripV")
+        for rel in ("parts/buttons/default/cap_default/dpad_D_CD.stl", "parts/dpad_stick/dpad_stick_cap.stl"):
+            with open(os.path.join(scene, *rel.split("/")), "w") as f:
+                f.write("x")
+        with open(os.path.join(scene, br.CONFIG), "w") as f:
+            json.dump(dict(CONFIG, drop={"dpad_stick": ["dpad_*"]}), f)
+        rels = self.rels()
+        stick = rels["GripV-hollow-dpad_stick-cap_knob"].files
+        buttons = rels["GripV-hollow-dpad_buttons-cap_knob"].files
+        self.assertNotIn("parts/buttons/default/cap_default/dpad_D_CD.stl", stick)
+        self.assertIn("parts/dpad_stick/dpad_stick_cap.stl", stick)
+        self.assertIn("parts/buttons/default/cap_default/circle_D_CD.stl", stick)
+        self.assertIn("parts/buttons/default/cap_default/dpad_D_CD.stl", buttons)
+
+    def test_drop_unknown_word(self):
+        with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
+            json.dump(dict(CONFIG, drop={"nope": ["x*"]}), f)
+        with self.assertRaises(br.BuildError):
+            br.load_scenes(self.repo)
+
     def test_skip_unknown_word(self):
         with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
             json.dump(dict(CONFIG, skip=[["nope"]]), f)
