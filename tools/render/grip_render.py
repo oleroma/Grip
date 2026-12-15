@@ -15,7 +15,7 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       in "render exploded". Running setup again rebuilds both scenes and throws those edits away
       (the case Bake nodes and their bakes are kept).
 
-  blender -b --python tools/render/grip_render.py -- bake [GripV|GripX] [--missing]
+  blender -b --python tools/render/grip_render.py -- bake [GripV|GripX] [--variants a,b] [--missing]
       Bakes the case top and bottom of every variant (the heavy part, at subdivision "very high") with the Bake nodes that setup
       puts in the node group "case bake", and saves Grip.blend (only the bake state changes). The bakes
       are files in build/render/bakes/case/, never inside the .blend. --missing bakes only variants that have
@@ -25,7 +25,7 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       from the bake of whatever variant the global parameters select, instantly, in the viewport and
       in renders; a variant without a bake stays live. Untick it to edit the case live as before.
 
-  blender -b --python tools/render/grip_render.py -- render [GripV|GripX] [--views top,front] [--limit n] [--resume]
+  blender -b --python tools/render/grip_render.py -- render [GripV|GripX] [--views top,front] [--resume]
                                                              [--variants standard_cap_plate,...] [--live]
       --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
       saves it, switches the variant parameters the same way the release presets do, renders every
@@ -34,7 +34,7 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
       Never bakes: uses a variant's case bake when there is one (make them with -- bake), otherwise
       renders its case live. --variants picks variants by name, with or without the controller
       (GripV_standard_cap_plate or standard_cap_plate). --live renders every case live, bakes or not.
-      A run that picks only some views or variants (--views, --variants, --limit) is a test: it writes
+      A run that picks only some views or variants (--views, --variants) is a test: it writes
       build/render/tests/<date-time>/<controller>/<variant>/<view>.png and leaves the gallery alone.
 """
 import os
@@ -1195,7 +1195,7 @@ def bake_case(D, controller, v):
     print("BAKED", name, flush=True)
 
 
-def bake(controllers, limit=None, missing_only=False):
+def bake(controllers, variants=None, missing_only=False):
     """Bake every variant's case and save Grip.blend (only the bake settings change in the file)."""
     bpy.ops.wm.open_mainfile(filepath=BLEND, load_ui=True)
     D = bpy.data
@@ -1206,7 +1206,9 @@ def bake(controllers, limit=None, missing_only=False):
     keep = {k: gp.inputs[k].default_value for k in ("variant", "style", "body type", "hollow top",
                                                      "subdivision level", "voxel resolution", CASE_BAKE)}
     for controller in controllers:
-        for v in VARIANTS[controller][:limit]:
+        for v in VARIANTS[controller]:
+            if not picked(controller, v, variants):
+                continue
             if not (missing_only and case_baked(D, controller, v)):
                 bake_case(D, controller, v)
     for k, val in keep.items():
@@ -1223,7 +1225,25 @@ def set_trigger_dirs(D):
                 set_input(e.modifiers[TAGS], "Layer direction", d)
 
 
-def render(controllers, views, limit=None, resume=False, variants=None, live=False, out=None):
+def picked(controller, v, variants):
+    """True when variants is None (all) or names this variant, with or without the controller."""
+    name = variant_name(controller, v)
+    return not variants or any(name == w or name == f"{controller}_{w}" for w in variants)
+
+
+def variant_args(args):
+    """The --variants names (None: all), checked against the 16 known variants."""
+    if "--variants" not in args:
+        return None
+    variants = args[args.index("--variants") + 1].split(",")
+    known = {variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]}
+    for w in variants:
+        if w not in known and not any(f"{c}_{w}" in known for c in VARIANTS):
+            sys.exit(f"unknown variant {w!r}; known: " + ", ".join(sorted(known)))
+    return variants
+
+
+def render(controllers, views, resume=False, variants=None, live=False, out=None):
     """Never saves Grip.blend and never bakes: a variant with a case bake uses it, one without renders the
     case live (so does every variant with live=True). variants: names to render (None: all). out: folder for a test run (None: the gallery)."""
     bpy.ops.wm.open_mainfile(filepath=BLEND)
@@ -1249,9 +1269,9 @@ def render(controllers, views, limit=None, resume=False, variants=None, live=Fal
     under.hide_render = False
     base = out or OUT
     for controller in controllers:
-        for v in VARIANTS[controller][:limit]:
+        for v in VARIANTS[controller]:
             name = variant_name(controller, v)
-            if variants and not any(name == w or name == f"{controller}_{w}" for w in variants):
+            if not picked(controller, v, variants):
                 continue
             folder = os.path.join(base, controller, name)
             todo = [w for w in views if not (resume and os.path.exists(os.path.join(folder, f"{w}.png")))]
@@ -1348,10 +1368,9 @@ def write_gallery(views):
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if not args or args[0] not in ("setup", "bake", "render"):
-        sys.exit("usage: blender -b --python grip_render.py -- setup | bake [GripV|GripX] [--missing] | "
-                 "render [GripV|GripX] [--views a,b] [--variants a,b]  [--limit n] [--live] [--resume]  (setup/render: [--top lines|hilbert])")
+        sys.exit("usage: blender -b --python grip_render.py -- setup | bake [GripV|GripX] [--variants a,b] [--missing] | "
+                 "render [GripV|GripX] [--views a,b] [--variants a,b] [--live] [--resume]  (setup/render: [--top lines|hilbert])")
     controllers = [a for a in args[1:] if a in VARIANTS] or list(VARIANTS)
-    limit = int(args[args.index("--limit") + 1]) if "--limit" in args else None
     TOP_CHOSEN = "--top" in args
     if TOP_CHOSEN:
         TOP_PATTERN = args[args.index("--top") + 1]
@@ -1359,20 +1378,16 @@ if __name__ == "__main__":
         setup()
 
     elif args[0] == "bake":
-        bake(controllers, limit, missing_only="--missing" in args)
+        bake(controllers, variant_args(args), missing_only="--missing" in args)
     else:
         views = list(VIEWS)
         if "--views" in args:
             views = args[args.index("--views") + 1].split(",")
-        variants = args[args.index("--variants") + 1].split(",") if "--variants" in args else None
-        known = {variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]}
-        for w in variants or []:
-            if w not in known and not any(f"{c}_{w}" in known for c in VARIANTS):
-                sys.exit(f"unknown variant {w!r}; known: " + ", ".join(sorted(known)))
+        variants = variant_args(args)
         for w in views:
             if w not in VIEWS:
                 sys.exit(f"unknown view {w!r}; known: " + ", ".join(VIEWS))
-        test = bool(variants) or "--views" in args or limit is not None
+        test = bool(variants) or "--views" in args
         out = os.path.join(REPO, "build", "render", "tests", time.strftime("%Y%m%d-%H%M")) if test else None
-        render(controllers, views, limit, resume="--resume" in args,
+        render(controllers, views, resume="--resume" in args,
                variants=variants, live="--live" in args, out=out)
