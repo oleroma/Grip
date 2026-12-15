@@ -27,7 +27,7 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
 
   blender -b --python tools/render/grip_render.py -- [render] [GripV|GripX] [--views top,front] [--resume]
                                                              [--variants standard_cap_plate,...] [--live]
-      render is the default: no command (or nothing after --) renders everything. --info shows the
+      render is the default: no command (commands also work as --setup, --bake, --render) (or nothing after --) renders everything. --info shows the
       state (variants, views, gallery, last render time, bakes); --help-text prints this text.
       --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
       saves it, switches the variant parameters the same way the release presets do, renders every
@@ -1447,6 +1447,10 @@ if __name__ == "__main__":
     if "--info" in args:                       # the state: variants, views, gallery, last render, bakes
         info()
         sys.exit(0)
+    args = [a[2:] if a in ("--setup", "--bake", "--render") else a for a in args]   # --bake = bake
+    for c in ("setup", "bake", "render"):      # the command may stand anywhere: GripV --bake
+        if c in args[1:]:
+            args = [c] + [a for a in args if a != c]
     if not args or args[0] not in ("setup", "bake", "render"):
         args = ["render"] + args               # no command: render (everything, or what the options pick)
     unknown = [a for a in args[1:] if a.startswith("-") and a not in
