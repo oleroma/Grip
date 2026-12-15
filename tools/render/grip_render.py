@@ -27,7 +27,8 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
 
   blender -b --python tools/render/grip_render.py -- [render] [GripV|GripX] [--views top,front] [--resume]
                                                              [--variants standard_cap_plate,...] [--live]
-      render is the default: no command (or nothing after --) renders everything.
+      render is the default: no command (or nothing after --) renders everything. --info prints this
+      help with every variant and view name.
       --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
       saves it, switches the variant parameters the same way the release presets do, renders every
       view with the cameras as they are in the file and writes
@@ -1368,12 +1369,17 @@ def write_gallery(views):
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if "--info" in args:                       # help: what the script does, the variant and view names
+        print(__doc__)
+        print("Variants:", ", ".join(variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]))
+        print("Views:", ", ".join(VIEWS))
+        sys.exit(0)
     if not args or args[0] not in ("setup", "bake", "render"):
         args = ["render"] + args               # no command: render (everything, or what the options pick)
     unknown = [a for a in args[1:] if a.startswith("-") and a not in
                ("--views", "--variants", "--live", "--resume", "--missing", "--top")]
     if unknown:
-        sys.exit(f"unknown option {unknown[0]}; use: [setup | bake [GripV|GripX] [--variants a,b] [--missing] | "
+        sys.exit(f"unknown option {unknown[0]} (--info lists all); use: [setup | bake [GripV|GripX] [--variants a,b] [--missing] | "
                  "render] [GripV|GripX] [--views a,b] [--variants a,b] [--live] [--resume] [--top lines|hilbert]")
     controllers = [a for a in args[1:] if a in VARIANTS] or list(VARIANTS)
     TOP_CHOSEN = "--top" in args
