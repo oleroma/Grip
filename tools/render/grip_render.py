@@ -27,7 +27,8 @@ Three steps, all run with Blender 5.3 (headless works, the GUI works too):
 
   blender -b --python tools/render/grip_render.py -- [render] [GripV|GripX] [--views top,front] [--resume]
                                                              [--variants standard_cap_plate,...] [--live]
-      render is the default: no command (commands also work as --setup, --bake, --render) (or nothing after --) renders everything. --info shows the
+      render is the default: no command (or nothing after --) renders everything. Commands also work as
+      --setup, --bake, --render. --info shows the
       state (variants, views, gallery, last render time, bakes); --help-text prints this text.
       --resume skips images that already exist (to continue a stopped run). Opens Grip.blend, never
       saves it, switches the variant parameters the same way the release presets do, renders every
