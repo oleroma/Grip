@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Build the release zips of Grip's printed parts, or check that they can be built.
 
-A scene folder (orca_slicer/GripV/) is released when it holds a release.json
-that lists the choices its variants differ in, as groups of words:
+A scene folder (orca_slicer/GripV/) is released when it holds a release.json.
+The choices its variants differ in come from its variants file
+(variants/GripV.json, see variants/README.md), as groups of words (their
+overrides are for other tools and not read here):
 
-    {"body": ["standard", "hollow"],
-     "dpad": ["", "dpad_stick"],
-     "cap":  ["cap_plate", "cap_knob"]}
+    "variants": {"body": {"standard": {...}, "hollow": {...}},
+                 "dpad": {"": {...}, "dpad_stick": {...}},
+                 "cap":  {"cap_plate": {...}, "cap_knob": {...}}}
 
 Every combination is one zip (2 x 2 x 2 = 8), named after the scene and its
 words: GripV-hollow-dpad_stick-cap_knob. "" is the plain choice (see
-plain_files). "skip": [["hollow"], ["stock_bumpers", "dpad_stick"]] leaves
+plain_files). release.json holds the rules: "skip": [["hollow"], ["stock_bumpers", "dpad_stick"]] leaves
 out every combination that holds all words of one entry. "drop":
 {"dpad_stick": ["dpad_*"]} leaves the files whose name matches a pattern out
 of the zips with that word, unless the file carries the word itself
@@ -66,7 +68,9 @@ DEFAULT_REPO = os.path.dirname(os.path.dirname(HERE))
 
 ROOT = "orca_slicer"            # the scene folders are in here
 PROJECTS = "build/3mf_builds"   # the OrcaSlicer projects (.3mf), named <scene>_..., in any subfolder
-CONFIG = "release.json"         # in a scene folder: its choices
+CONFIG = "release.json"         # in a scene folder: its release rules (only, skip, drop)
+VARIANTS = "variants"           # variants/<scene>.json: the variants (see variants/README.md); its groups are the choices
+GROUPS = "variants"             # its key: {group: {word: {overrides}}}
 ONLY = "only"                   # release.json key: {name pattern: [the only file names taken of those]}
 SKIP = "skip"                   # release.json key: [[words]]: a combination holding all words of one is not built
 DROP = "drop"                   # release.json key: {word: [name patterns]}: files left out of that word's zips
@@ -169,13 +173,36 @@ class Scene:
         return True
 
 
-def load_config(path):
-    """[(group, [words])] from a release.json. Raises BuildError."""
+def config_path(repo, scene):
+    return os.path.join(repo, VARIANTS, scene + ".json")
+
+
+def read_json(path):
     try:
         with open(path, encoding="utf-8") as f:
-            data = json.load(f)
+            return json.load(f)
     except (OSError, ValueError) as e:
         raise BuildError("%s is not valid JSON: %s" % (path, e))
+
+
+def load_config(path, variants):
+    """(groups [(group, [words])], only, skip, drop): the groups from the variants file, the rest
+    from the release.json at path. Raises BuildError."""
+    full = read_json(variants)
+    if not isinstance(full, dict) or not isinstance(full.get(GROUPS), dict):
+        raise BuildError("%s must hold %r: {group: {word: {overrides}}}" % (variants, GROUPS))
+    rules = read_json(path)
+    if not isinstance(rules, dict):
+        raise BuildError("%s must be an object" % path)
+    unknown = sorted(k for k in rules if k not in (ONLY, SKIP, DROP))
+    if unknown:
+        raise BuildError("%s: unknown keys %s (the variants are in %s)" % (path, ", ".join(unknown), variants))
+    data = {}
+    for group, words in full[GROUPS].items():
+        if group in (ONLY, SKIP, DROP):
+            raise BuildError("%s: %r cannot be a group name" % (variants, group))
+        data[group] = list(words) if isinstance(words, dict) else words
+    data.update(rules)
     if not isinstance(data, dict) or not data:
         raise BuildError("%s must hold the choices, for example {\"body\": [\"standard\", \"hollow\"]}" % path)
     groups, seen, only, skip, drop = [], set(), {}, [], {}
@@ -237,7 +264,10 @@ def load_scenes(repo):
             files = [rel for rel in scan(os.path.join(root, name)) if "/" in rel and not is_project(rel)]
             sources = projects(repo, name)
             files += sorted(sources)
-            groups, only, skip, drop = load_config(config)
+            variants = config_path(repo, name)
+            if not os.path.isfile(variants):
+                raise BuildError("%s has no variants file %s" % (config, variants))
+            groups, only, skip, drop = load_config(config, variants)
             scene = Scene(name, groups, files, only, sources, skip, drop)
             have = set(rel.rsplit("/", 1)[-1].lower() for rel in files)
             for pattern, names in only.items():
