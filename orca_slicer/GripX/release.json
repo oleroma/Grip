@@ -1,7 +1,4 @@
 {
-  "style": ["xbox_style", "dualsense_style"],
-  "dpad": ["", "dpad_stick"],
-  "cap": ["cap_plate", "cap_knob"],
   "drop": {
     "dpad_stick": ["dpad_*"]
   }

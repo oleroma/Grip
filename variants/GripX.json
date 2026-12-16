@@ -1,0 +1,35 @@
+{
+  "base": {
+    "global / global parameters / variant": "GripX",
+    "global / global parameters / body type": "standard",
+    "global / global parameters / hollow top": true,
+    "GripV hollow parameters / top grid": false,
+    "show / case middle plate": false
+  },
+  "variants": {
+    "style": {
+      "xbox_style": {
+        "global / global parameters / style": "xbox"
+      },
+      "dualsense_style": {
+        "global / global parameters / style": "dualsense"
+      }
+    },
+    "dpad": {
+      "": {
+        "GripX dpad stick / dpad stick parameters / dpad stick": false
+      },
+      "dpad_stick": {
+        "GripX dpad stick / dpad stick parameters / dpad stick": true
+      }
+    },
+    "cap": {
+      "cap_plate": {
+        "GripX abxy / capacitive plate parameters / capacitive": "plate"
+      },
+      "cap_knob": {
+        "GripX abxy / capacitive plate parameters / capacitive": "knob"
+      }
+    }
+  }
+}

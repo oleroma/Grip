@@ -1,0 +1,45 @@
+{
+  "base": {
+    "global / global parameters / variant": "GripV",
+    "show / case middle plate": false
+  },
+  "variants": {
+    "body": {
+      "standard": {
+        "global / global parameters / body type": "standard",
+        "global / global parameters / hollow top": true,
+        "GripV hollow parameters / top grid": false
+      },
+      "hollow": {
+        "global / global parameters / body type": "hollow",
+        "global / global parameters / hollow top": false,
+        "GripV hollow parameters / top grid": true,
+        "show / case middle plate": true
+      }
+    },
+    "bumpers": {
+      "": {
+        "global / global parameters / stock bumpers": false
+      },
+      "stock_bumpers": {
+        "global / global parameters / stock bumpers": true
+      }
+    },
+    "dpad": {
+      "": {
+        "GripV dpad stick / dpad stick parameters / dpad stick": false
+      },
+      "dpad_stick": {
+        "GripV dpad stick / dpad stick parameters / dpad stick": true
+      }
+    },
+    "cap": {
+      "cap_plate": {
+        "GripV abxy / capacitive plate parameters / capacitive": "plate"
+      },
+      "cap_knob": {
+        "GripV abxy / capacitive plate parameters / capacitive": "knob"
+      }
+    }
+  }
+}

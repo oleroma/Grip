@@ -51,6 +51,17 @@ CONFIG = {
 }
 
 
+def write_config(repo, config):
+    """Write GripV's variants file and release.json from {group: [words], only/skip/drop: ...}."""
+    rules = {k: v for k, v in config.items() if k in (br.ONLY, br.SKIP, br.DROP)}
+    groups = {k: {w: {} for w in v} for k, v in config.items() if k not in rules}
+    os.makedirs(os.path.join(repo, br.VARIANTS), exist_ok=True)
+    with open(br.config_path(repo, "GripV"), "w") as f:
+        json.dump({br.GROUPS: groups}, f)
+    with open(os.path.join(repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
+        json.dump(rules, f)
+
+
 class ReleaseTest(unittest.TestCase):
     def setUp(self):
         self.repo = tempfile.mkdtemp()
@@ -65,8 +76,7 @@ class ReleaseTest(unittest.TestCase):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as f:
                 f.write(("project " + rel).encode())
-        with open(os.path.join(scene, br.CONFIG), "w") as f:
-            json.dump(CONFIG, f)
+        write_config(self.repo, CONFIG)
         with open(os.path.join(self.repo, br.LICENSE), "w") as f:
             f.write("license")
 
@@ -107,8 +117,7 @@ class ReleaseTest(unittest.TestCase):
             f.write("x")
         with open(os.path.join(self.repo, *br.PROJECTS.split("/"), "GripV_parts_cap_knob.3mf"), "w") as f:
             f.write("x")
-        with open(os.path.join(scene, br.CONFIG), "w") as f:
-            json.dump(dict(CONFIG, dpad=["", "dpad_stick"]), f)
+        write_config(self.repo, dict(CONFIG, dpad=["", "dpad_stick"]))
         rels = self.rels()
         self.assertIn("GripV-hollow-cap_knob", rels)
         plain = rels["GripV-hollow-cap_knob"].files
@@ -126,14 +135,12 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(code, br.EXIT_OK, text)
 
     def test_only_names_missing_file(self):
-        with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
-            json.dump(dict(CONFIG, only={"stick_*": ["nope.stl"]}), f)
+        write_config(self.repo, dict(CONFIG, only={"stick_*": ["nope.stl"]}))
         with self.assertRaises(br.BuildError):
             br.load_scenes(self.repo)
 
     def test_skip(self):
-        with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
-            json.dump(dict(CONFIG, skip=[["hollow"], ["standard", "dpad_stick"]]), f)
+        write_config(self.repo, dict(CONFIG, skip=[["hollow"], ["standard", "dpad_stick"]]))
         self.assertEqual(sorted(self.rels()), ["GripV-standard-dpad_buttons-cap_knob"])
 
     def test_drop(self):
@@ -141,8 +148,7 @@ class ReleaseTest(unittest.TestCase):
         for rel in ("parts/buttons/default/cap_default/dpad_D_CD.stl", "parts/dpad_stick/dpad_stick_cap.stl"):
             with open(os.path.join(scene, *rel.split("/")), "w") as f:
                 f.write("x")
-        with open(os.path.join(scene, br.CONFIG), "w") as f:
-            json.dump(dict(CONFIG, drop={"dpad_stick": ["dpad_*"]}), f)
+        write_config(self.repo, dict(CONFIG, drop={"dpad_stick": ["dpad_*"]}))
         rels = self.rels()
         stick = rels["GripV-hollow-dpad_stick-cap_knob"].files
         buttons = rels["GripV-hollow-dpad_buttons-cap_knob"].files
@@ -152,14 +158,12 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn("parts/buttons/default/cap_default/dpad_D_CD.stl", buttons)
 
     def test_drop_unknown_word(self):
-        with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
-            json.dump(dict(CONFIG, drop={"nope": ["x*"]}), f)
+        write_config(self.repo, dict(CONFIG, drop={"nope": ["x*"]}))
         with self.assertRaises(br.BuildError):
             br.load_scenes(self.repo)
 
     def test_skip_unknown_word(self):
-        with open(os.path.join(self.repo, br.ROOT, "GripV", br.CONFIG), "w") as f:
-            json.dump(dict(CONFIG, skip=[["nope"]]), f)
+        write_config(self.repo, dict(CONFIG, skip=[["nope"]]))
         with self.assertRaises(br.BuildError):
             br.load_scenes(self.repo)
 
