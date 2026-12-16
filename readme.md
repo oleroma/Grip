@@ -22,6 +22,8 @@
   <a href="docs/print-guide.md">Printing guide</a>
   &nbsp;·&nbsp;
   <a href="docs/assembly-guide.md">Assembly guide</a>
+  &nbsp;·&nbsp;
+  <a href="gallery.md">Gallery</a>
 </p>
 
 <p align="center">
@@ -52,70 +54,22 @@ Each combination is its own download, named after what it contains, for example 
 
 ---
 
-## **GRIPX: XBOX STYLE WITH CAPACITIVE PLATE**
+## **INSIDE**
 
-<table>
-  <tr>
-    <td width="45%"><img src="media/readme/exploded_gripx.jpg" alt="GripX exploded view"></td>
-    <td>
-      <p>The classic shape, here in Xbox style, with four D-pad buttons and the capacitive plate around the face buttons.</p>
-      <p>From top to bottom:</p>
-      <ol>
-        <li><b>Caps</b>: snap-on caps for the face buttons, the D-pad, Select and Home, and the capacitive plate.</li>
-        <li><b>Case top</b>, with the horizontally printed button shafts and the full-size right stick opening.</li>
-        <li><b>Alpakka board</b> with both thumbsticks, the L1/R1 bumpers and the scroll wheel.</li>
-        <li><b>Case bottom</b>, with the L2/R2 triggers and L4/R4 back buttons, and the battery cover.</li>
-      </ol>
-      <p>Also available in DualSense style, and with a D-pad stick or the capacitive knob.</p>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="media/readme/exploded.jpg" alt="Exploded views of GripX and GripV" width="100%">
+</p>
 
-## **GRIPV: STANDARD WITH CAPACITIVE KNOB**
+<p align="center"><b>GripX</b> (Xbox style, capacitive plate) &nbsp;&nbsp;|&nbsp;&nbsp; <b>GripV</b> (standard, capacitive knob)</p>
 
-<table>
-  <tr>
-    <td width="45%"><img src="media/readme/exploded_gripv.jpg" alt="GripV exploded view"></td>
-    <td>
-      <p>The custom ergonomic "pistol-like" shape, here with four D-pad buttons and the capacitive knob.</p>
-      <p>It is built from the same layers as GripX:</p>
-      <ol>
-        <li><b>Caps</b> for the buttons, and the capacitive knob.</li>
-        <li><b>Case top</b> with the button shafts.</li>
-        <li><b>Alpakka board</b> with sticks, bumpers and scroll wheel.</li>
-        <li><b>Case bottom</b> with the triggers, back buttons and battery cover.</li>
-      </ol>
-      <p>Also available with a D-pad stick or the capacitive plate.</p>
-    </td>
-  </tr>
-</table>
+Both shapes are built from the same layers, from top to bottom:
 
-## **PICK YOUR VERSION**
+1. **Caps**: snap-on caps for the face buttons, the D-pad, Select and Home, and the capacitive plate or knob.
+2. **Case top**, with the horizontally printed button shafts and the opening for the full-size right stick.
+3. **Alpakka board**, with both thumbsticks, the L1/R1 bumpers and the scroll wheel.
+4. **Case bottom**, with the L2/R2 triggers, the L4/R4 back buttons and the battery cover.
 
-<table>
-  <tr>
-    <th></th>
-    <th>D-pad buttons</th>
-    <th>D-pad stick</th>
-  </tr>
-  <tr>
-    <td><b>GripX</b><br>Xbox style</td>
-    <td><img src="media/renders/GripX/GripX-xbox_style-cap_plate/top.jpg" alt="GripX Xbox style, D-pad buttons" width="300"></td>
-    <td><img src="media/renders/GripX/GripX-xbox_style-dpad_stick-cap_plate/top.jpg" alt="GripX Xbox style, D-pad stick" width="300"></td>
-  </tr>
-  <tr>
-    <td><b>GripX</b><br>DualSense style</td>
-    <td><img src="media/renders/GripX/GripX-dualsense_style-cap_plate/top.jpg" alt="GripX DualSense style, D-pad buttons" width="300"></td>
-    <td><img src="media/renders/GripX/GripX-dualsense_style-dpad_stick-cap_plate/top.jpg" alt="GripX DualSense style, D-pad stick" width="300"></td>
-  </tr>
-  <tr>
-    <td><b>GripV</b></td>
-    <td><img src="media/renders/GripV/GripV-standard-cap_knob/top.jpg" alt="GripV, D-pad buttons" width="300"></td>
-    <td><img src="media/renders/GripV/GripV-standard-dpad_stick-cap_knob/top.jpg" alt="GripV, D-pad stick" width="300"></td>
-  </tr>
-</table>
-
-Every version from every side (front, back, side, top, bottom, detail and exploded) is in [`media/renders/`](media/renders/).
+**[See every version in the gallery](gallery.md)**: exploded and top views of each shape, style, D-pad and capacitive part.
 
 ---
 
