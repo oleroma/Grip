@@ -19,11 +19,13 @@ Usage:
     python tools/release/rebuild.py GripV case button      "case" or "button"
     python tools/release/rebuild.py GripV case --publish   and replace the pre-release zips
     python tools/release/rebuild.py GripV --no-export      only 3MFs and zips (STLs already exported)
+    python tools/release/rebuild.py GripV case --list      only list the parts the words pick, and stop
 
 Options:
     --version V    version for the zips (default: current, the last published one)
     --no-zip       no release zips
     --no-bake      no rebake of the render case bakes
+    --list         list the parts the words pick (per preset) and stop; nothing is exported
     --publish      after the zips, upload them into the existing pre-release (--publish --replace)
     --blend PATH   the .blend to read (default: blender/Grip.blend)
 
@@ -73,6 +75,7 @@ def parse_args(argv):
     p.add_argument("--no-zip", dest="zip", action="store_false", help="no release zips")
     p.add_argument("--no-bake", dest="bake", action="store_false", help="no rebake of the render case bakes")
     p.add_argument("--publish", action="store_true", help="replace the zips of the pre-release on GitHub")
+    p.add_argument("--list", action="store_true", help="only list the parts the words pick")
     p.add_argument("--version", default="current", help="version of the zips (default: %(default)s)")
     p.add_argument("--blend", default=BLEND, help="the .blend file (default: blender/Grip.blend)")
     return p.parse_args(argv)
@@ -159,33 +162,41 @@ def addon_module(suffix):
     return None
 
 
-def export_stls(bpy, scene, words):
+def export_stls(bpy, scene, words, list_only=False):
     """Exports every Combi Export preset of the scene that has a matching ticked part, with only the
-    matching parts ticked (in memory: the .blend is not saved). Returns the number of parts exported."""
+    matching parts ticked (in memory: the .blend is not saved). Prints the parts picked per preset,
+    and with list_only stops there. Returns the number of parts picked."""
     presets = scene.batch_stl_presets
     total = 0
     for index, preset in enumerate(presets):
-        picked = 0
+        names, skipped = [], []
         for coll in preset.collections:
             if not coll.export:
                 continue
             keep = 0
             for obj in coll.objects:
-                if obj.export and matches([obj.name, obj.export_name], words):
+                if not obj.export:
+                    continue
+                label = obj.name if obj.export_name in ("", obj.name) else "%s (file %s)" % (obj.name, obj.export_name)
+                if matches([obj.name, obj.export_name], words):
                     keep += 1
-                elif obj.export:
+                    names.append(label)
+                else:
+                    skipped.append(label)
                     obj.export = False
             if not keep:
                 coll.export = False
-            picked += keep
-        if not picked:
+        picked = len(names)
+        total += picked
+        print("\n=== %s: %d of %d parts" % (preset.name, picked, picked + len(skipped)), flush=True)
+        for n in names:
+            print("  + " + n)
+        if not picked or list_only:
             continue
-        print("\n=== Export: %s (%d parts)" % (preset.name, picked), flush=True)
         with bpy.context.temp_override(scene=scene, view_layer=scene.view_layers[0]):
             result = bpy.ops.export_scene.batch_stl_multi(preset_index=index)
         if 'FINISHED' not in result:
             raise SystemExit("Export of %s did not finish: %s" % (preset.name, result))
-        total += picked
     if words and not total:
         raise SystemExit("No ticked part in the Combi Export presets of %s matches: %s"
                          % (scene.name, " ".join(words)))
@@ -335,6 +346,9 @@ def run_in_blender(bpy, argv):
     if scene is None:
         raise SystemExit("No scene %s in %s; there are: %s"
                          % (args.scene, args.blend, ", ".join(s.name for s in bpy.data.scenes)))
+    if args.list:
+        export_stls(bpy, scene, args.words, list_only=True)
+        return 0
     use_live_case(bpy)
     case_before = case_stls(args.scene)
     if args.export:
