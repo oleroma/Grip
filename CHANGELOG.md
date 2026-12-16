@@ -1,15 +1,18 @@
 # Changelog
 
-Releases will be listed here, newest first, with what changed for people who print, customize or contribute. Until the first release, changes collect under "Unreleased".
+Newest first.
 
-## Unreleased
+## 0.1.0 beta (2026-12-11)
+
+First pre-releases: [gripv-v0.1.0](https://github.com/oleroma/Grip/releases/tag/gripv-v0.1.0) and [gripx-v0.1.0](https://github.com/oleroma/Grip/releases/tag/gripx-v0.1.0), one zip per variant.
 
 ### Printed files
 
 - Exported parts are sorted into tolerance folders (`tight`, `default`, `loose`, `cap_*`, `press_*`), so you can reprint only the part that does not fit.
 - File names now match what the exporter writes, with underscores instead of spaces (`battery_cover.stl`, `dpad_stick_cap.stl`, …), on GripV and GripX. GripX triggers moved from `Xbox_style/` to `xbox_style/`.
-- GripV exports the scroll wheel (`parts/scrollwheel/`) and the nut lock (`parts/misc/`).
-- The GripX "Parts" preset no longer takes the capacitive part from the GripV settings. The GripX `capacitive_knob.stl` still has to be exported again.
+- GripV and GripX export the scroll wheel (`parts/scrollwheel/`).
+- Capacitive parts are `cap_knob.stl` and `cap_plate.stl`, exported per controller.
+- GripX: case tops with circle or hexagonal holes, long or short triggers, OrcaSlicer projects.
 - Design tuning: stick variants (including the Elite 2 stick base), triggers, face button, Select and Home caps, back screws, R4 and the GripX dualsense back case.
 
 ### Guides
@@ -34,4 +37,4 @@ Releases will be listed here, newest first, with what changed for people who pri
 - Issue forms for fit reports and problems.
 - orca_reload (now in the [Orca 3MF add-on](https://github.com/oleroma/orca_3mf)) updates the parts in OrcaSlicer projects from the STL files in one run.
 - [tracking_diff](tools/tracking_diff/README.md) lists the changes in `tracking.json` in readable form.
-- [release](tools/release/README.md) checks `orca_slicer/` and packs one zip per shape for a release.
+- [release](tools/release/README.md) checks `orca_slicer/`, packs one zip per variant and publishes it with release notes.

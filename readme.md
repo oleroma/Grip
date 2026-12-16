@@ -101,7 +101,7 @@ Fit parts come in `tight`, `default` and `loose`. Zips hold `default`; the rest 
 6. **Scroll wheel:** diameter and width.
 7. **Case:** grip texture with periodic surface patterns, or swap in your own case shape: drop your mesh into the "basemesh" collection and it is sliced and cut automatically.
 
-Most used settings: the **Grip** tab in the sidebar ([Grip Controls](extensions/grip_controls/README.md)). Docs: [docs/blender](docs/blender/README.md).
+Most used settings: the **Grip** tab in the sidebar ([Grip Controls](https://github.com/oleroma/grip_controls)). Docs: [docs/blender](docs/blender/README.md).
 
 ---
 

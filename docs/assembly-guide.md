@@ -2,8 +2,6 @@
 
 > **Draft, not checked step by step on a build.** The order and the checks below come from how the parts are designed in `Grip.blend`, the [printing guide](print-guide.md) and the development notes. Steps or details marked *unverified* are inferred and still need someone to try them. Photos and a video guide are still to come. If you assemble one, please send a [fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml) and tell us what was wrong here.
 
-This guide is for the solid (standard) case of GripV and GripX. Notes for the hollow GripV case are [at the end](#hollow-version).
-
 ## Before you start
 
 - **Printed parts:** everything on the [print list](../orca_slicer/README.md) for your shape, from the `default` tolerance folders.
@@ -15,7 +13,7 @@ Most fits come in three versions, `tight`, `default` and `loose`, in separate fo
 
 Some fits have no folders (caps in the case, sticks on the joystick, the battery cover, the pins, the board in its slot). For those, change the value in `Grip.blend` and export the part again: [Fit and tolerances](blender/customize/03-fit-and-tolerances.md) lists which value decides which fit.
 
-On GripX some neighbouring folders hold the same file for now (the `cap_*` folders and the trigger folders `default/` and `loose/`), so reprinting from them changes nothing.
+On GripX the three `cap_*` folders hold the same files for now, so reprinting a cap from another one changes nothing.
 
 ## 1. Clean the prints
 
@@ -30,7 +28,7 @@ On GripX some neighbouring folders hold the same file for now (the `cap_*` folde
 
 Each button is a shaft and a cap. With the case top upside down, slide each shaft into its hole from the inside. The collar (stopper) on the shaft keeps it from going through.
 
-- Every button uses the same shaft, `buttons/default/button.stl`: all button holes are the same for now.
+- Every button uses the same shaft, `buttons/default/button_D.stl`: all button holes are the same for now.
 
 **Check:** each shaft slides in and out freely without catching, and does not wobble.
 
@@ -77,8 +75,8 @@ L2, R2, L4 and R4 have no hinge and no screw. Each one is a curved bar that slid
 
 | If | Then |
 | --- | --- |
-| a trigger rubs or sticks | print it from `triggers/loose/` |
-| a trigger rattles | print it from `triggers/tight/` |
+| a trigger rubs or sticks | print it from `triggers/loose/` (GripX: `<style>/triggers/<long or short>/loose/`) |
+| a trigger rattles | print it from `triggers/tight/` (GripX: `<style>/triggers/<long or short>/tight/`) |
 
 Press travel is checked in step 7, once the board is in.
 
@@ -94,7 +92,7 @@ L1 and R1 sit in the openings at the top edge of the case. Each has a round stem
 
 Lower the board into the slot in the case bottom. It rests on a ledge around its edge. If you use the cable holder, the USB cable and the holder go into the USB opening now (probably, *unverified*).
 
-The scroll wheel is three pieces: wheel, core and holder. Put them together and fit them over the encoder on the board, probably at this point (*unverified*). The wheel should spin freely without wobbling; its side play has no folders (`scroll wheel tolerance`, [Scroll wheel](blender/customize/parts/scroll-wheel.md)). GripX has no exported scroll wheel yet.
+The scroll wheel is three pieces: wheel, core and holder. Put them together and fit them over the encoder on the board, probably at this point (*unverified*). The wheel should spin freely without wobbling; its side play has no folders (`scroll wheel tolerance`, [Scroll wheel](blender/customize/parts/scroll-wheel.md)).
 
 **Check:**
 
@@ -131,15 +129,6 @@ Push the two printed pins into their holes in the case bottom, one on each side.
 4. Put the screws in from the bottom (probably, *unverified*): the shorter pair at the front, the longer pair at the back. Tighten until the halves meet, and stop there; PLA threads and pockets do not take much force.
 
 **Check:** the seam is closed all round. Every button presses and returns, both sticks reach full tilt, the triggers and bumpers click and return, and the scroll wheel turns. If something got stiffer when you tightened the screws, loosen them a little. For a bumper with too much free play, or one that clicks by itself, use the press table in [step 7](#7-put-the-board-into-its-slot).
-
-## Hollow version
-
-The hollow GripV case has three parts: the top shell, the bottom shell and a middle plate that holds the board ([printing guide](print-guide.md#hollow-version)). What is different:
-
-- The board sits in a pocket of the **middle plate**, and the plate clips into the shells.
-- The shells line up on pins of the middle plate, so the two printed alignment pins are not used.
-- **Screws are still recommended.** The case is designed to go together without screws, but the current middle plate may not clamp hard enough on its own. Note that the exported hollow shells probably have no screw holes yet; check yours before you buy screws.
-- Parts that warped will not assemble. Clean each part thoroughly and check the critical spots before you start.
 
 ## Tell us how it went
 
