@@ -7,7 +7,7 @@ This guide is for the solid (standard) case of GripV and GripX. Notes for the ho
 ## Before you start
 
 - **Printed parts:** everything on the [print list](../orca_slicer/README.md) for your shape, from the `default` tolerance folders.
-- **Hardware:** the Alpakka board with its switches and joystick modules, a battery, four M2.5 DIN 912 screws and four M2.5 nuts, a 2 mm hex key. See the [bill of materials](bom.md).
+- **Hardware:** Alpakka electronics, four M2.5 DIN 912 screws and nuts, a 2 mm hex key. See the [bill of materials](bom.md).
 
 ### When a part is tight or loose
 
