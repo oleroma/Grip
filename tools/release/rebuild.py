@@ -10,8 +10,8 @@
    STLs changed (tools/render/grip_render.py -bake <variants>, which saves
    Grip.blend). Only variants that already have a bake are rebaked.
 
-It stops before exporting when Grip.blend is saved with "case bake" ticked
-(global parameters): the export must read the live case, not an old bake.
+When Grip.blend is saved with "case bake" ticked (global parameters), it is
+unticked for the export (not in the file), so the live case is exported.
 
 Usage:
     python tools/release/rebuild.py GripV                  export every part
@@ -317,13 +317,14 @@ def rebake(bpy, variants):
                             "-bake"] + variants)
 
 
-def check_live_case(bpy):
-    """Stops when the saved file has "case bake" ticked: the export would read old bakes."""
+def use_live_case(bpy):
+    """Unticks "case bake" (in memory, the file is not saved), so the export reads the live case,
+    not old bakes. The export worker's copy of the file is saved from this state, so it gets it too."""
     group = bpy.data.node_groups.get("global")
     node = group.nodes.get("global parameters") if group else None
     if node and CASE_BAKE in node.inputs and node.inputs[CASE_BAKE].default_value:
-        raise SystemExit('Grip.blend is saved with "case bake" ticked (global parameters), so the export '
-                         'would write the baked case, not the live one. Untick it, save, and run again.')
+        node.inputs[CASE_BAKE].default_value = False
+        print('"case bake" was ticked in Grip.blend: unticked for this export (the file is not changed)')
 
 
 def run_in_blender(bpy, argv):
@@ -334,7 +335,7 @@ def run_in_blender(bpy, argv):
     if scene is None:
         raise SystemExit("No scene %s in %s; there are: %s"
                          % (args.scene, args.blend, ", ".join(s.name for s in bpy.data.scenes)))
-    check_live_case(bpy)
+    use_live_case(bpy)
     case_before = case_stls(args.scene)
     if args.export:
         if not hasattr(scene, "batch_stl_presets"):

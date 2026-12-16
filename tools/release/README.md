@@ -150,7 +150,7 @@ python tools/release/rebuild.py GripV --no-export       only 3MFs and zips
 
 4. It rebakes the render case bakes (`tools/render/grip_render.py -bake <variants>`, which saves Grip.blend) of the variants whose `case_top`/`case_bottom` STLs changed, by content, since their last bake. Only variants that already have a bake are rebaked; `--no-bake` skips this. What each bake was made from is kept in `build/render/bakes/case/stl_hashes.json`.
 
-It stops before exporting when Grip.blend is saved with "case bake" ticked in the global parameters, because the export would then write the old baked case instead of the live one.
+When Grip.blend is saved with "case bake" ticked in the global parameters, the script unticks it for the export (the file is not changed), so the live case is exported, never an old bake.
 
 Blender is found like the render script does it (`BLENDER`, then `blender` on PATH, then the newest install). Combi Export and Orca 3MF must be enabled in that Blender.
 
