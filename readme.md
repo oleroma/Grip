@@ -10,8 +10,7 @@
 </h1>
 
 <p align="center">
-  <b>A procedural, 3D printable game controller case for the Alpakka, made with Blender geometry nodes.</b><br>
-  Print it as it is, or tune every part to your hand and your printer.
+  <b>A procedural, 3D printable game controller case for the Alpakka, made with Blender geometry nodes.</b>
 </p>
 
 > [!CAUTION]
