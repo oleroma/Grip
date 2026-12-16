@@ -12,6 +12,9 @@ class Rebuild(unittest.TestCase):
         self.assertTrue(rebuild.matches(["Case_Top"], ["case"]))
         self.assertTrue(rebuild.matches(["L1", "bumper_L1"], ["bumper", "case"]))
         self.assertFalse(rebuild.matches(["button_A", ""], ["case"]))
+        self.assertTrue(rebuild.matches(["cap"], ["=cap"]))
+        self.assertTrue(rebuild.matches(["Cap", "cap_file"], ["=CAP"]))
+        self.assertFalse(rebuild.matches(["abxy cap up"], ["=cap"]))
 
     def test_needs_build(self):
         with tempfile.TemporaryDirectory() as d:

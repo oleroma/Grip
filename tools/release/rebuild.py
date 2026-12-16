@@ -17,6 +17,7 @@ Usage:
     python tools/release/rebuild.py GripV                  export every part
     python tools/release/rebuild.py GripV case             only parts with "case" in the name
     python tools/release/rebuild.py GripV case button      "case" or "button"
+    python tools/release/rebuild.py GripV =cap case_top    exactly "cap" (not "abxy cap up"), and case_top
     python tools/release/rebuild.py GripV case --publish   and replace the pre-release zips
     python tools/release/rebuild.py GripV --no-export      only 3MFs and zips (STLs already exported)
     python tools/release/rebuild.py GripV case --list      only list the parts the words pick, and stop
@@ -82,11 +83,19 @@ def parse_args(argv):
 
 
 def matches(names, words):
-    """True when no words are given, or any word is in any of the names (case ignored)."""
+    """True when no words are given, or any word is in any of the names (case ignored).
+    A word starting with = must be the whole name: =cap picks cap, not abxy cap up."""
     if not words:
         return True
     low = [n.lower() for n in names if n]
-    return any(w.lower() in n for w in words for n in low)
+    for w in words:
+        w = w.lower()
+        if w.startswith("="):
+            if w[1:] in low:
+                return True
+        elif any(w in n for n in low):
+            return True
+    return False
 
 
 def file_hash(path):
