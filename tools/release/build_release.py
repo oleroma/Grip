@@ -736,6 +736,7 @@ NOTES_NEEDS = [
     "PLA, and a little conductive PLA for the capacitive part if you want the touch function.",
 ]
 NOTES_GUIDES = [
+    ("README: what Grip is, pictures and the gallery", REPO_URL + "#readme"),
     ("Printing guide", "docs/print-guide.md"),
     ("Print list", PRINT_LISTS),
     ("Assembly guide", "docs/assembly-guide.md"),
