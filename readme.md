@@ -20,8 +20,8 @@
 > **Print one test part before the whole controller**, and please [send a fit report](../../issues/new?template=fit-report.yml), good or bad. It helps tune the tolerances for everyone.
 
 <p align="center">
-  <a href="https://github.com/oleroma/Grip/releases?q=gripx&expanded=true"><img src="media/readme/button_gripx.svg" alt="Download GripX" width="49%"></a>
-  <a href="https://github.com/oleroma/Grip/releases?q=gripv&expanded=true"><img src="media/readme/button_gripv.svg" alt="Download GripV" width="49%"></a>
+  <a href="https://github.com/oleroma/Grip/releases?q=gripx&expanded=true"><img src="media/readme/download-gripx.svg" alt="Download GripX" width="49%"></a>
+  <a href="https://github.com/oleroma/Grip/releases?q=gripv&expanded=true"><img src="media/readme/download-gripv.svg" alt="Download GripV" width="49%"></a>
 </p>
 
 <p align="center">

@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="430" height="64" viewBox="-55 0 430 64">
-  <rect x="0.75" y="0.75" width="318.5" height="62.5" rx="12" fill="#232323" stroke="#4a4d52" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="64" viewBox="-89 0 430 64">
+  <rect x="0.75" y="0.75" width="250.5" height="62.5" rx="12" fill="#232323" stroke="#4a4d52" stroke-width="1.5"/>
   <g fill="none" stroke="#4493f8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
     <path d="M32 16 V37"/>
     <path d="M23 29 L32 38 L41 29"/>
     <path d="M19 42 V48 H45 V42"/>
   </g>
-  <text x="62" y="34" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="700" fill="#e6e6e6" letter-spacing="0.5">Download GripV</text>
+  <text x="62" y="34" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="700" fill="#e6e6e6" letter-spacing="0.5">Download GripX</text>
   <text x="63" y="51" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#9aa0a6">Beta · STL + OrcaSlicer 3MF</text>
 </svg>
