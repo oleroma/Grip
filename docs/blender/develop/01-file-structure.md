@@ -5,7 +5,7 @@
 | Scene | Role |
 |---|---|
 | `GripV` | what is exported for GripV: its basemesh, the case halves, the middle plate and all parts |
-| `GripX` | the same for GripX, with both style basemeshes (`basemesh_X_style`, `basemesh_D_style`) and `reinforcers` instead of the middle plate |
+| `GripX` | the same for GripX, with both style basemeshes (`basemesh_X_style`, `basemesh_D_style`) and `reinforcers` |
 | `source` | every object in the file, including about 230 that appear nowhere else: cutters, hand-modelled pieces, placement empties, logo curves, reference models, old variants (`basemesh GripR1`, `basemesh GripS`), tests and an archive |
 
 The scenes share collections rather than copying them. `parts` is one collection linked into several scenes, so a part is the same object in GripV and GripX; only the variant setting makes it different. Each scene has a workspace of the same name, and the GripV and GripX workspaces have node editors open on their controls panels.
@@ -24,7 +24,7 @@ parts
 ├ triggers      L2, R2, L4, R4
 ├ bumpers       L1, R1
 ├ capacitive, dpad stick (6 pieces), sticks, scrollwheel (3 pieces), battery cover, cable holder, pins, nut lock
-reinforcers                         ← GripX
+reinforcers                         ← GripV, GripX
 references      ← excluded: reference controllers, PCB and SMD models, M2.5 screws, the hidden object that holds the controls panel
 ```
 
