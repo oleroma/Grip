@@ -730,8 +730,7 @@ NOTES_EXPLAIN = [
     "not want to tune bumpers.",
 ]
 NOTES_NEEDS = [
-    "The electronics of an [Alpakka](https://inputlabs.io/alpakka) by Input Labs: Grip replaces its printed "
-    "case, buttons, sticks, triggers and bumpers.",
+    "The electronics of an [Alpakka](https://inputlabs.io/alpakka) by Input Labs: Grip is a case for it.",
     "4 M2.5 DIN 912 screws and 4 M2.5 nuts.",
     "PLA, and a little conductive PLA for the capacitive part if you want the touch function.",
 ]
