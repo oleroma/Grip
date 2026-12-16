@@ -19,19 +19,26 @@ also works: blender -b --python tools/render/grip_render.py -- <options>.
 
   python tools/render/grip_render.py -bake [GripV|GripX] [variant ...] [-missing]
       Bakes the case top and bottom of every variant (the heavy part, at subdivision "very high") with the Bake nodes that setup
-      puts in the node group "case bake", and saves Grip.blend (only the bake state changes). The bakes
+      puts in the node group "case bake", and saves Grip.blend (only the bake state changes; the variant
+      switches are put back as they were). The bakes
       are files in build/render/bakes/case/, never inside the .blend. -missing bakes only variants that have
       no bake yet. Run it again after changing the case model.
 
       In Blender: tick "case bake" in the global parameters (node group "global"). The case then comes
-      from the bake of whatever variant the global parameters select, instantly, in the viewport and
-      in renders; a variant without a bake stays live. Untick it to edit the case live as before.
+      from the bake of whatever variant the file is set to, instantly, in the viewport and in renders:
+      the group matches the current values against each variant's overrides, and shows the case live
+      when none matches or the variant has no bake. Untick it to edit the case live as before.
+
+  Variants come from variants/<controller>.json (see variants/README.md), the same files the release
+  builder reads: every combination of one word per group, named GripV-standard-dpad_stick-cap_knob.
+  SKIP below leaves some out of renders and bakes (stock bumpers) unless they are named. After
+  changing the variants, run -setup: it adds Bake nodes for new variants and removes those of gone ones.
 
   python tools/render/grip_render.py [-render] [GripV|GripX] [variant ...] [view ...] [-live] [-resume]
-      e.g.  standard_cap_plate detail top hollow_cap_knob front      -detail GripX standard_cap_plate
-            -top      -bake hollow_cap_knob
+      e.g.  standard-cap_plate detail top hollow-cap_knob front      -detail GripX standard-cap_plate
+            -top      -bake hollow-cap_knob
       render is the default: no command renders everything. Names pick what to
-      render: each variant (with or without GripV_/GripX_) or controller takes the views that follow it,
+      render: each variant (with or without GripV-/GripX-) or controller takes the views that follow it,
       and all views when none follow. A view as an option, -detail, goes to every variant named after it
       (up to the next -view after a variant), or to every variant when none follows. The plan is printed first.
       -info shows the state (variants, views, gallery, last render time, bakes); -help prints this text.
@@ -194,17 +201,47 @@ WORLD_STRENGTH = 0.3   # soft ambient from the grey studio sky; lower = more con
 
 IMAGE_TURN = {"top"}   # images turned 180 degrees after rendering (the camera stays as it is)
 
-VARIANTS = {
-    "GripV": [dict(body=b, dpad=d, cap=c) for b, d, c in itertools.product(
-        ["standard", "hollow"], [False, True], ["plate", "knob"])],
-    "GripX": [dict(style=s, dpad=d, cap=c) for s, d, c in itertools.product(
-        ["xbox", "dualsense"], [False, True], ["plate", "knob"])],
-}
+# The variants come from variants/<controller>.json (see variants/README.md), the same files the
+# release builder reads. SKIP leaves variants out of renders and bakes, like release.json's skip:
+# a variant holding all words of one entry is left out unless it is named on the command line.
+VARIANTS_DIR = os.path.join(REPO, "variants")
+SKIP = [["stock_bumpers"]]
+
+
+def load_variants():
+    """{controller: [{"name", "words", "overrides"}]}: every combination of one word per group.
+    Overrides: base first, then each word's; two words setting one thing differently is an error."""
+    out = {}
+    for fname in sorted(os.listdir(VARIANTS_DIR)):
+        if not fname.endswith(".json"):
+            continue
+        controller = fname[:-5]
+        path = os.path.join(VARIANTS_DIR, fname)
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        groups = list(data["variants"].values())
+        out[controller] = []
+        for combo in itertools.product(*[list(g.items()) for g in groups]):
+            over, by = dict(data.get("base", {})), {}
+            for word, sets in combo:
+                for key, value in sets.items():
+                    if key in by and over[key] != value:
+                        sys.exit(f"{path}: {by[key]!r} and {word!r} both set {key!r}, differently")
+                    over[key], by[key] = value, word
+            words = [w for w, _ in combo if w]
+            out[controller].append(dict(name="-".join([controller] + words), words=words, overrides=over))
+    return out
+
+
+VARIANTS = load_variants()
 
 
 def variant_name(controller, v):
-    first = f"{v['body']}" if controller == "GripV" else f"{v['style']}_style"
-    return "_".join([controller, first] + (["dpad_stick"] if v["dpad"] else []) + [f"cap_{v['cap']}"])
+    return v["name"]
+
+
+def skipped(v):
+    return any(set(e) <= set(v["words"]) for e in SKIP)
 
 
 # ---------------------------------------------------------------- setup
@@ -1000,29 +1037,53 @@ def enable_gpu():
     return None
 
 
+SHOW = "show"           # override "show / <part>": true shows that part in the render scenes
+ORIGINAL = {}           # override path -> its value in Grip.blend, to put back before saving
+
+
+def override_target(D, key):
+    """(object, attribute) an override path names: "group / node / input" or "group / node" (a value node)."""
+    parts = [p.strip() for p in key.split("/")]
+    try:
+        node = D.node_groups[parts[0]].nodes[parts[1]]
+        if len(parts) == 3:
+            return node.inputs[parts[2]], "default_value"
+        if len(parts) == 2:
+            attr = next(a for a in ("boolean", "integer", "string", "vector", "value") if hasattr(node, a))
+            return node, attr
+    except (KeyError, StopIteration):
+        pass
+    sys.exit(f"override {key!r}: not found in Grip.blend (node group / node / input)")
+
+
+def set_override(D, key, value):
+    if key.split("/")[0].strip() == SHOW:
+        part = key.split("/", 1)[1].strip()
+        for coll in (PARTS, EXPLODED_PARTS):
+            for e in D.collections[coll].objects:
+                if e.instance_collection and leaf_of(e) == part:
+                    e.hide_render = e.hide_viewport = not value
+        return
+    obj, attr = override_target(D, key)
+    ORIGINAL.setdefault(key, getattr(obj, attr))
+    setattr(obj, attr, value)
+
+
+def restore_overrides(D):
+    """Put every value an override changed back to what Grip.blend had."""
+    for key, value in ORIGINAL.items():
+        obj, attr = override_target(D, key)
+        setattr(obj, attr, value)
+    ORIGINAL.clear()
+
+
 def apply_variant(controller, v):
     D = bpy.data
     gp = D.node_groups["global"].nodes["global parameters"]
-    gp.inputs["variant"].default_value = controller
     gp.inputs["subdivision level"].default_value = SUBDIVISION
     gp.inputs["voxel resolution"].default_value = VOXEL_RESOLUTION
-    # top grid of the hollow shell: on only for the GripV hollow body
-    D.node_groups["GripV hollow parameters"].nodes["top grid"].boolean = controller == "GripV" and v.get("body") == "hollow"
-    if controller == "GripV":
-        gp.inputs["body type"].default_value = v["body"]
-        gp.inputs["hollow top"].default_value = v["body"] == "standard"
-    else:
-        gp.inputs["style"].default_value = v["style"]
-        gp.inputs["body type"].default_value = "standard"
-        gp.inputs["hollow top"].default_value = True
-    for c in ("GripV", "GripX"):
-        D.node_groups[f"{c} dpad stick"].nodes["dpad stick parameters"].inputs["dpad stick"].default_value = v["dpad"]
-        D.node_groups[f"{c} abxy"].nodes["capacitive plate parameters"].inputs["capacitive"].default_value = v["cap"]
-    plate = controller == "GripV" and v["body"] == "hollow"
-    for coll in (PARTS, EXPLODED_PARTS):
-        for e in D.collections[coll].objects:
-            if e.instance_collection and leaf_of(e) == "case middle plate":
-                e.hide_render = e.hide_viewport = not plate
+    for key, value in v["overrides"].items():
+        set_override(D, key, value)
 
 
 # ---------------------------------------------------------------- case bake
@@ -1056,18 +1117,36 @@ def part_empties(D):
                 yield e
 
 
-def case_index(controller, v):
-    """The Index Switch input of a variant: GripX, hollow body or DualSense style, D-pad stick, knob."""
-    second = v["style"] == "dualsense" if controller == "GripX" else v["body"] == "hollow"
-    return (controller == "GripX") * 8 + second * 4 + bool(v["dpad"]) * 2 + (v["cap"] == "knob")
+# How the case bake group reads an override in nodes, to show the bake of the variant the file is set to.
+# path (any controller for dpad/abxy) -> {value: [(reader, output, expected bool)]}; a bool override
+# reads the output as it is. Overrides with no reader (hollow top, top grid, show ...) are not matched.
+GLOBALS = "global / global parameters / "
+READERS = {
+    GLOBALS + "variant": {"GripV": [("globals", "GripV", True)], "GripX": [("globals", "gripx", True)],
+                          "GripR1": [("globals", "GripR1", True)]},
+    GLOBALS + "body type": {"standard": [("globals", "solid", True)], "hollow": [("globals", "hollow", True)],
+                            "indent": [("globals", "indent", True)], "lattice": [("globals", "lattice", True)]},
+    GLOBALS + "style": {"xbox": [("globals", "gripD", False)], "dualsense": [("globals", "gripD", True)]},
+    GLOBALS + "stock bumpers": ("globals", "stock R1L1"),
+    "dpad stick / dpad stick parameters / dpad stick": ("dpad", "dpad stick"),
+    "abxy / capacitive plate parameters / capacitive": {"plate": [("cap", "knob", False)], "knob": [("cap", "knob", True)]},
+}
+NOT_MATCHED = (GLOBALS + "hollow top", "hollow parameters / top grid", SHOW + " /")
 
 
-def case_bake_names():
-    names = [None] * 16
-    for controller, vs in VARIANTS.items():
-        for v in vs:
-            names[case_index(controller, v)] = "case bake " + variant_name(controller, v)
-    return names
+def match_conditions(v):
+    """[(reader, output, expected)] that pick this variant in nodes, and the override paths with no reader."""
+    conds, unread = [], []
+    for key, value in v["overrides"].items():
+        reader = READERS.get(key) or next((r for k, r in READERS.items() if not k.startswith(GLOBALS)
+                                           and key.split(" ", 1)[-1] == k), None)
+        if isinstance(reader, tuple) and isinstance(value, bool):
+            conds.append((*reader, value))
+        elif isinstance(reader, dict) and value in reader:
+            conds += reader[value]
+        elif not any(n in key for n in NOT_MATCHED):
+            unread.append(key)
+    return conds, unread
 
 
 def add_bool_global(D, name, description):
@@ -1097,38 +1176,46 @@ def add_bool_global(D, name, description):
             n.inputs[name].default_value = False
 
 
-def build_case_bake(D, rebuild=False):
-    """All the case bake logic lives in one node group, "case bake" (geometry in, geometry out): the 16
-    Bake nodes, the variant index from the globals, and the "case bake" tick that picks baked or live.
-    The node group "case" only gets one group node in front of its Group Output. Kept as it is if present
-    (rebuild=True: new nodes, which drops their bakes)."""
+def build_case_bake(D):
+    """All the case bake logic lives in one node group, "case bake" (geometry in, geometry out): one Bake
+    node per variant in the variants files, a match per variant that checks the file's current values
+    against its overrides, and the "case bake" tick that picks baked or live. The node group "case" only
+    gets one group node in front of its Group Output. Run again after changing the variants: Bake nodes
+    of new variants are added, those of variants that are gone removed, the others kept with their bakes."""
     add_bool_global(D, CASE_BAKE, "Use the baked case top and bottom (instant). Bake them with "
                     "tools/render/grip_render.py -bake. Off: live geometry nodes")
     t = D.node_groups[CASE_TREE]
     out = next(n for n in t.nodes if n.bl_idname == "NodeGroupOutput")
     use = t.nodes.get(CASE_GROUP)
-    if use and use.bl_idname == "GeometryNodeGroup" and use.node_tree and not rebuild:
-        return                                 # already there: keep the nodes and their bakes
-    # the live geometry: what feeds the output, past an older bake node or layout if there is one
-    live = out.inputs[0].links[0].from_socket
-    old = [n for n in t.nodes if n.name.startswith("case bake") or n.label == CASE_FRAME
-           or (n.parent and n.parent.label == CASE_FRAME)]
-    if live.node.name == CASE_GROUP:
-        live = live.node.inputs[0].links[0].from_socket
-    elif live.node in old:                     # the old layout: live input of its "use" switch
-        live = live.node.inputs[1].links[0].from_socket if live.node.inputs[1].links else live
-    x0, y0 = out.location.x, out.location.y
-    for n in old:
-        t.nodes.remove(n)
-    if CASE_GROUP in D.node_groups:
-        D.node_groups.remove(D.node_groups[CASE_GROUP])
+    if not (use and use.bl_idname == "GeometryNodeGroup" and use.node_tree):
+        # the live geometry: what feeds the output, past an older bake layout if there is one
+        live = out.inputs[0].links[0].from_socket
+        old = [n for n in t.nodes if n.name.startswith("case bake") or n.label == CASE_FRAME
+               or (n.parent and n.parent.label == CASE_FRAME)]
+        if live.node in old:                   # the old layout: live input of its "use" switch
+            live = live.node.inputs[1].links[0].from_socket if live.node.inputs[1].links else live
+        x0, y0 = out.location.x, out.location.y
+        for n in old:
+            t.nodes.remove(n)
+        if CASE_GROUP in D.node_groups:
+            D.node_groups.remove(D.node_groups[CASE_GROUP])
+        T = D.node_groups.new(CASE_GROUP, "GeometryNodeTree")
+        T.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+        T.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+        use = t.nodes.new("GeometryNodeGroup"); use.node_tree = T
+        use.name = use.label = CASE_GROUP; use.location = (x0, y0)
+        out.location = (x0 + 250, y0)
+        t.links.new(live, use.inputs[0]); t.links.new(use.outputs[0], out.inputs[0])
+    T = use.node_tree
+    T.description = ("Baked case per variant (render). Bake: tools/render/grip_render.py -bake. Tick 'case bake' "
+                     "in the global parameters to use the bakes: the variant whose values the file is set to is "
+                     "shown, live when none matches. Off passes the live case")
 
-    g_tree = D.node_groups.new(CASE_GROUP, "GeometryNodeTree")
-    g_tree.description = ("Baked case per variant (render). Bake: tools/render/grip_render.py -bake. "
-                          "Tick 'case bake' in the global parameters to use the bakes; off passes the live case")
-    g_tree.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
-    g_tree.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
-    T = g_tree
+    names = ["case bake " + v["name"] for c in VARIANTS for v in VARIANTS[c]]
+    bakes = {n.name: n for n in T.nodes if n.bl_idname == "GeometryNodeBake"}
+    for n in list(T.nodes):                    # everything but the Bake nodes that still have a variant
+        if n.name not in names or n.bl_idname != "GeometryNodeBake":
+            T.nodes.remove(n)
 
     def node(kind, name, x, y, tree=None):
         n = T.nodes.new(kind); n.name = n.label = name; n.location = (x, y)
@@ -1136,50 +1223,67 @@ def build_case_bake(D, rebuild=False):
             n.node_tree = D.node_groups[tree]
         return n
 
-    gi = node("NodeGroupInput", "Group Input", -300, 0)
-    go = node("NodeGroupOutput", "Group Output", 2000, 0)
+    gi = node("NodeGroupInput", "Group Input", -400, 0)
     live_in = gi.outputs[0]
-    g = node("GeometryNodeGroup", "globals", 0, 700, "global outputs")
-    sel_d = node("GeometryNodeGroup", "selector dpad", 0, 300, "selector")
+    g = node("GeometryNodeGroup", "globals", -400, 600, "global outputs")
+    sel_d = node("GeometryNodeGroup", "selector dpad", -600, 300, "selector")
     sel_d.inputs["part"].default_value = "dpad stick"
-    dpad = node("GeometryNodeGroup", "dpad", 200, 300, "dpad stick outputs")
+    dpad = node("GeometryNodeGroup", "dpad", -400, 300, "dpad stick outputs")
     T.links.new(sel_d.outputs[0], dpad.inputs[0])
-    sel_c = node("GeometryNodeGroup", "selector abxy", 0, 150, "selector")
+    sel_c = node("GeometryNodeGroup", "selector abxy", -600, 150, "selector")
     sel_c.inputs["part"].default_value = "abxy"
-    cap = node("GeometryNodeGroup", "cap", 200, 150, "cap plate outputs")
+    cap = node("GeometryNodeGroup", "cap", -400, 150, "cap plate outputs")
     T.links.new(sel_c.outputs[0], cap.inputs[0])
-    # GripV: hollow body; GripX: DualSense style (gripD can be on for GripV too, so pick by gripx)
-    second = node("GeometryNodeSwitch", "hollow or dualsense", 400, 600)
-    second.input_type = "BOOLEAN"
-    T.links.new(g.outputs["gripx"], second.inputs["Switch"])
-    T.links.new(g.outputs["hollow"], second.inputs["False"]); T.links.new(g.outputs["gripD"], second.inputs["True"])
-    acc = g.outputs["gripx"]
-    for i, bit in enumerate((second.outputs[0], dpad.outputs["dpad stick"], cap.outputs["knob"])):
-        m = node("ShaderNodeMath", f"variant index {i}", 600 + 180 * i, 450)
-        m.operation = "MULTIPLY_ADD"
-        T.links.new(acc, m.inputs[0]); m.inputs[1].default_value = 2.0; T.links.new(bit, m.inputs[2])
-        acc = m.outputs[0]
-    sw = node("GeometryNodeIndexSwitch", "variant switch", 1500, 0)
-    sw.data_type = "GEOMETRY"
-    while len(sw.index_switch_items) < 16:
-        sw.index_switch_items.new()
-    T.links.new(acc, sw.inputs["Index"])
-    for i, name in enumerate(case_bake_names()):
-        b = node("GeometryNodeBake", name, 1100, 600 - 120 * i)
-        b.bake_items.new("GEOMETRY", "Geometry")
-        T.links.new(live_in, b.inputs[0]); T.links.new(b.outputs[0], sw.inputs[i + 1])
-    use = node("GeometryNodeSwitch", "baked or live", 1750, 0)
-    use.input_type = "GEOMETRY"
-    T.links.new(g.outputs[CASE_BAKE], use.inputs["Switch"])
-    T.links.new(live_in, use.inputs["False"]); T.links.new(sw.outputs[0], use.inputs["True"])
-    T.links.new(use.outputs[0], go.inputs[0])
+    readers = {"globals": g, "dpad": dpad, "cap": cap}
 
-    gn = t.nodes.new("GeometryNodeGroup"); gn.node_tree = g_tree
-    gn.name = gn.label = CASE_GROUP; gn.location = (x0, y0)
-    out.location = (x0 + 250, y0)
-    t.links.new(live, gn.inputs[0]); t.links.new(gn.outputs[0], out.inputs[0])
+    shown = live_in                            # no match: the live case
+    i, seen = 0, {}
+    variants = [(c, v) for c in VARIANTS for v in VARIANTS[c]]
+    for controller, v in reversed(variants):   # the first variant that matches wins
+        i += 1
+        name = "case bake " + v["name"]
+        y = -200 * i
+        b = bakes.get(name) or node("GeometryNodeBake", name, 600, y)
+        if name not in bakes:
+            b.bake_items.new("GEOMETRY", "Geometry")
+        b.location = (600, y)
+        T.links.new(live_in, b.inputs[0])
+        conds, unread = match_conditions(v)
+        if unread:
+            print(f"CASE BAKE {v['name']}: not matched in nodes (picked only by the scripts): " + ", ".join(unread))
+        key = tuple(sorted(conds))
+        if key in seen:
+            print(f"CASE BAKE {v['name']}: matches the same values as {seen[key]}, so the viewport shows that one")
+        seen[key] = v["name"]
+        acc = None
+        for j, (reader, output, expected) in enumerate(conds):
+            bit = readers[reader].outputs[output]
+            if not expected:
+                nb = node("FunctionNodeBooleanMath", f"{v['name']} not {output}", 0 + 160 * j, y + 60)
+                nb.operation = "NOT"
+                T.links.new(bit, nb.inputs[0]); bit = nb.outputs[0]
+            if acc is None:
+                acc = bit
+            else:
+                a = node("FunctionNodeBooleanMath", f"{v['name']} and {j}", 80 + 160 * j, y)
+                a.operation = "AND"
+                T.links.new(acc, a.inputs[0]); T.links.new(bit, a.inputs[1]); acc = a.outputs[0]
+        sw = node("GeometryNodeSwitch", f"{v['name']} match", 900, y)
+        sw.input_type = "GEOMETRY"
+        if acc is None:
+            sw.inputs["Switch"].default_value = False
+        else:
+            T.links.new(acc, sw.inputs["Switch"])
+        T.links.new(shown, sw.inputs["False"]); T.links.new(b.outputs[0], sw.inputs["True"])
+        shown = sw.outputs[0]
+    use_sw = node("GeometryNodeSwitch", "baked or live", 1200, 0)
+    use_sw.input_type = "GEOMETRY"
+    T.links.new(g.outputs[CASE_BAKE], use_sw.inputs["Switch"])
+    T.links.new(live_in, use_sw.inputs["False"]); T.links.new(shown, use_sw.inputs["True"])
+    go = node("NodeGroupOutput", "Group Output", 1450, 0)
+    T.links.new(use_sw.outputs[0], go.inputs[0])
     set_bake_dirs(D)
-    print("CASE BAKE GROUP built:", CASE_GROUP, "in", CASE_TREE, flush=True)
+    print(f"CASE BAKE GROUP: {len(variants)} variants ({sum(n in names for n in bakes)} Bake nodes kept with their bakes)", flush=True)
 
 
 def set_bake_dirs(D):
@@ -1236,8 +1340,7 @@ def bake(picks=None, missing_only=False):
     gp = D.node_groups["global"].nodes["global parameters"]
     if CASE_BAKE not in gp.inputs:
         sys.exit("No case bake nodes yet: run  -setup  first")
-    keep = {k: gp.inputs[k].default_value for k in ("variant", "style", "body type", "hollow top",
-                                                     "subdivision level", "voxel resolution", CASE_BAKE)}
+    keep = {k: gp.inputs[k].default_value for k in ("subdivision level", "voxel resolution", CASE_BAKE)}
     record = read_json(BAKE_RECORD)
     for controller in VARIANTS:
         for v in VARIANTS[controller]:
@@ -1252,6 +1355,7 @@ def bake(picks=None, missing_only=False):
                 write_json(BAKE_RECORD, record)
     for k, val in keep.items():
         gp.inputs[k].default_value = val
+    restore_overrides(D)      # the file keeps the variant it was set to
     bpy.ops.wm.save_mainfile(filepath=BLEND)
 
 
@@ -1288,13 +1392,17 @@ def minutes(sec):
 
 def info():
     """-info: what there is, without opening Grip.blend."""
-    names = [variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]]
+    names = [variant_name(c, v) for c in VARIANTS for v in VARIANTS[c] if not skipped(v)]
     print("Commands: -setup | -bake | -render (default). -help prints the full help.")
-    print(f"Variants: {len(names)} ({', '.join(f'{c} {len(VARIANTS[c])}' for c in VARIANTS)})")
+    print(f"Variants: {len(names)} ({', '.join(f'{c} {sum(not skipped(v) for v in VARIANTS[c])}' for c in VARIANTS)}),"
+          f" from {VARIANTS_DIR}")
     print("  " + ", ".join(names))
+    left = [variant_name(c, v) for c in VARIANTS for v in VARIANTS[c] if skipped(v)]
+    if left:
+        print(f"  skipped (SKIP {SKIP}, render them by name): " + ", ".join(left))
     print(f"Views: {len(VIEWS)}: " + ", ".join(VIEWS))
     print(f"Pictures in a full render: {len(names) * len(VIEWS)}")
-    have = sum(os.path.isfile(os.path.join(OUT, n.split("_")[0], n, f"{w}.png")) for n in names for w in VIEWS)
+    have = sum(os.path.isfile(os.path.join(OUT, n.split("-")[0], n, f"{w}.png")) for n in names for w in VIEWS)
     print(f"Gallery: {have} of {len(names) * len(VIEWS)} pictures in {OUT}")
     last = read_json(os.path.join(OUT, RENDER_RECORD))
     if last:
@@ -1324,11 +1432,13 @@ def views_for(controller, v, picks):
     """The views to render of one variant, or None when picks leave it out. picks: [(who, [views])] where
     who is a variant name (with or without the controller), a controller or "*" (everything), and an
     empty view list means every view. No picks: every variant, every view."""
-    if not picks:
-        return list(VIEWS)
     name = variant_name(controller, v)
+    if not picks:
+        return None if skipped(v) else list(VIEWS)
     chosen = None
     for who, views in picks:
+        if who in ("*", controller) and skipped(v):
+            continue                                          # SKIP: only when named
         if who in ("*", controller, name, name[len(controller) + 1:]):
             chosen = (chosen or []) + [w for w in (views or VIEWS) if w not in (chosen or [])]
     return chosen and [w for w in VIEWS if w in chosen]      # in the usual view order
@@ -1353,7 +1463,7 @@ def parse_picks(words):
             if not picks:
                 picks.append(("*", []))
             picks[-1][1].append(w)
-        elif w in VARIANTS or w in known or any(f"{c}_{w}" in known for c in VARIANTS):
+        elif w in VARIANTS or w in known or any(f"{c}-{w}" in known for c in VARIANTS):
             picks.append((w, list(shared)))
             shared_used = True if shared else shared_used
         else:
@@ -1476,8 +1586,8 @@ def write_gallery(views):
             shots = [w for w in order if os.path.exists(os.path.join(folder, name, f"{w}.png"))]
             if not shots:
                 continue
-            nice = html.escape(name.replace(controller + "_", "").replace("_style", "").replace("dpad_stick", "D-pad stick")
-                               .replace("cap_", "cap ").replace("_", " · "))
+            nice = html.escape(" · ".join(w.replace("_style", "").replace("dpad_stick", "D-pad stick")
+                                          .replace("cap_", "cap ").replace("_", " ") for w in v["words"]))
             nav.append(f'<a class="sub" href="#{name}">{nice}</a>')
             figs = "".join(f'<figure><img loading="lazy" src="{controller}/{name}/{w}.png" alt="{name} {w}">'
                            f'<figcaption>{VIEW_LABELS.get(w, w)}</figcaption></figure>' for w in shots)
