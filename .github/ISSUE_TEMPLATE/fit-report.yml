@@ -3,14 +3,20 @@ description: Tell us how your Grip print fit.
 title: "Fit report: "
 labels: ["fit report"]
 body:
+  - type: dropdown
+    id: shape
+    attributes:
+      label: Shape
+      options:
+        - GripV
+        - GripX Xbox style
+        - GripX DualSense style
+    validations:
+      required: true
   - type: textarea
     id: report
     attributes:
       label: How did it fit?
-      description: Which zip, printer and filament, and which parts were too tight, good or too loose. Photos help.
-      value: |
-        Zip:
-        Printer / filament:
-        Fit:
+      description: Printer, filament, which parts were too tight, good or too loose. Photos help.
     validations:
       required: true
