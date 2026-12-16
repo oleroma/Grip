@@ -13571,7 +13571,7 @@
                             "screw head hole diameter": 5.2,
                             "screw head hole height": 4.8,
                             "screw hole diameter": 2.9,
-                            "screw length": 20.4,
+                            "screw length": 25.4,
                             "screwdriver guide slant height": 5.0,
                             "screwdriver hole diameter": 8.0
                         }
@@ -13886,7 +13886,7 @@
                             "subdivision level": "low",
                             "tolerance": "default",
                             "top wire cutouts": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -15748,7 +15748,7 @@
                             "subdivision level": "low",
                             "tolerance": "default",
                             "top wire cutouts": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
