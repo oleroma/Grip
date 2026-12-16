@@ -1220,63 +1220,56 @@ def build_case_bake(D):
         if n.name not in names or n.bl_idname != "GeometryNodeBake":
             T.nodes.remove(n)
 
-    def node(kind, name, x, y, tree=None):
-        n = T.nodes.new(kind); n.name = n.label = name; n.location = (x, y)
+    W, H = 200, 160                            # grid: one column / row per node
+
+    def node(kind, name, x, y, tree=None, frame=None):
+        n = T.nodes.new(kind); n.name = n.label = name
+        if frame:
+            n.parent = frame
+        n.location_absolute = (x, y)
         if tree:
             n.node_tree = D.node_groups[tree]
         return n
 
-    gi = node("NodeGroupInput", "Group Input", -400, 0)
-    live_in = gi.outputs[0]
-    g = node("GeometryNodeGroup", "globals", -400, 600, "global outputs")
-    sel_d = node("GeometryNodeGroup", "selector dpad", -600, 300, "selector")
+    def frame(label, x, y):
+        f = T.nodes.new("NodeFrame"); f.name = f.label = label
+        f.location = (x, y); f.label_size = 24; f.shrink = True
+        return f
+
+    # 1. what the file is set to: the readable outputs the variants are matched against
+    fr = frame("READ THE FILE", -1100, 800)
+    g = node("GeometryNodeGroup", "globals", -850, 750, "global outputs", fr)
+    sel_d = node("GeometryNodeGroup", "selector dpad", -1050, 450, "selector", fr)
     sel_d.inputs["part"].default_value = "dpad stick"
-    dpad = node("GeometryNodeGroup", "dpad", -400, 300, "dpad stick outputs")
+    dpad = node("GeometryNodeGroup", "dpad", -850, 450, "dpad stick outputs", fr)
     T.links.new(sel_d.outputs[0], dpad.inputs[0])
-    sel_c = node("GeometryNodeGroup", "selector abxy", -600, 150, "selector")
+    sel_c = node("GeometryNodeGroup", "selector abxy", -1050, 250, "selector", fr)
     sel_c.inputs["part"].default_value = "abxy"
-    cap = node("GeometryNodeGroup", "cap", -400, 150, "cap plate outputs")
+    cap = node("GeometryNodeGroup", "cap", -850, 250, "cap plate outputs", fr)
     T.links.new(sel_c.outputs[0], cap.inputs[0])
     readers = {"globals": g, "dpad": dpad, "cap": cap}
 
-    # One Index Switch with every Bake node, in VARIANTS order. Its index is worked out from the switches
-    # the way the variants are numbered: per controller, each group adds (word position x stride), and a
-    # controller adds its offset. A value no word of a group has (body type lattice) leaves the case live.
-    variants = [(c, v) for c in VARIANTS for v in VARIANTS[c]]
-    sw = node("GeometryNodeIndexSwitch", "variant switch", 900, 0)
-    sw.data_type = "GEOMETRY"
-    while len(sw.index_switch_items) < len(variants):
-        sw.index_switch_items.new()
-    while len(sw.index_switch_items) > len(variants):
-        sw.index_switch_items.remove(sw.index_switch_items[-1])
-    for i, (controller, v) in enumerate(variants):
-        name = "case bake " + v["name"]
-        b = bakes.get(name) or node("GeometryNodeBake", name, 600, -120 * i)
-        if name not in bakes:
-            b.bake_items.new("GEOMETRY", "Geometry")
-        b.location = (600, 300 - 120 * i)
-        T.links.new(live_in, b.inputs[0]); T.links.new(b.outputs[0], sw.inputs[i + 1])
-
-    col = [0]
-    def bool_of(conds, label):
-        """One boolean socket: the AND of the conditions (None when there are none)."""
+    # 2. which variant that is. Per controller one frame, one column pair per group (left: the checks of
+    # its words, right: what they add up to), in the order the variants are numbered: each group adds
+    # (word position x stride), a controller adds its offset. A value no word of a group has (body type
+    # lattice) leaves the case live. Only nodes that are used are made.
+    def bool_of(conds, label, x, y, f):
+        """One boolean socket: the AND of the conditions (None when there are none). Nodes go down from y."""
         acc = None
         for reader, output, expected in conds:
             bit = readers[reader].outputs[output]
             if not expected:
-                n = node("FunctionNodeBooleanMath", f"{label}: not {output}", -150 + 160 * col[0], -500)
+                n = node("FunctionNodeBooleanMath", f"{label}: not {output}", x, y, frame=f); y -= H
                 n.operation = "NOT"; T.links.new(bit, n.inputs[0]); bit = n.outputs[0]
             if acc is not None:
-                n = node("FunctionNodeBooleanMath", f"{label}: and", -150 + 160 * col[0], -600)
+                n = node("FunctionNodeBooleanMath", f"{label}: and", x, y, frame=f); y -= H
                 n.operation = "AND"; T.links.new(acc, n.inputs[0]); T.links.new(bit, n.inputs[1]); bit = n.outputs[0]
             acc = bit
-            col[0] += 1
-        return acc
+        return acc, y
 
-    def add(acc, bit, k, label):
+    def add(acc, bit, k, label, x, y, f):
         """acc + bit * k as a float socket (acc None: start from 0)."""
-        n = node("ShaderNodeMath", label, -150 + 160 * col[0], -800)
-        col[0] += 1
+        n = node("ShaderNodeMath", label, x, y, frame=f)
         n.operation = "MULTIPLY_ADD"
         T.links.new(bit, n.inputs[0]); n.inputs[1].default_value = float(k)
         if acc is None:
@@ -1285,14 +1278,18 @@ def build_case_bake(D):
             T.links.new(acc, n.inputs[2])
         return n.outputs[0]
 
-    index, valid, offset = None, None, 0
+    X0, Y = -500, 800
+    picks = []                                 # per controller: (is it, index, known)
+    offset, right = 0, X0
     for controller in VARIANTS:
         base, groups = GROUPS[controller]
-        here = bool_of(match_conditions({"overrides": base})[0], controller)
+        f = frame(f"{controller}: WHICH VARIANT", X0 - 50, Y + 50)
+        here, low = bool_of(match_conditions({"overrides": base})[0], controller, X0, Y, f)
         local, ok = None, here
         strides = [1] * len(groups)
         for gi in range(len(groups) - 2, -1, -1):
             strides[gi] = strides[gi + 1] * len(groups[gi + 1])
+        x = X0 + W if low != Y else X0         # no base checks: no empty column
         for gi, words in enumerate(groups):
             matches = []
             for pos, (word, sets) in enumerate(words):
@@ -1303,58 +1300,101 @@ def build_case_bake(D):
             # two words that are one bool on and off need no check that one of them matches
             flip = (len(words) == 2 and len(matches[0][2]) == len(matches[1][2]) == 1
                     and matches[0][2][0][:2] == matches[1][2][0][:2] and matches[0][2][0][2] != matches[1][2][0][2])
-            anyone = None
+            yl, bits = Y, []
             for pos, word, conds in matches:
-                bit = bool_of(conds, f"{controller} {word or 'plain'}")
-                if bit is None:
-                    continue
+                if flip and not pos:
+                    continue                   # its bit is never used
+                bit, yl = bool_of(conds, f"{controller} {word or 'plain'}", x, yl, f)
+                if bit is not None:
+                    bits.append((pos, word, bit))
+            xr = x + W if yl != Y else x       # the right column moves left when no checks were needed
+            yr, anyone = Y, None
+            for pos, word, bit in bits:
                 if pos:
-                    local = add(local, bit, pos * strides[gi], f"{controller} {word} x{pos * strides[gi]}")
+                    local = add(local, bit, pos * strides[gi], f"{controller} {word} x{pos * strides[gi]}", xr, yr, f)
+                    yr -= H + 40
                 if not flip:
                     if anyone is None:
                         anyone = bit
                     else:
-                        n = node("FunctionNodeBooleanMath", f"{controller} group {gi + 1}: or", -150 + 160 * col[0], -700)
+                        n = node("FunctionNodeBooleanMath", f"{controller} group {gi + 1}: or", xr, yr, frame=f); yr -= H
                         n.operation = "OR"; T.links.new(anyone, n.inputs[0]); T.links.new(bit, n.inputs[1])
-                        anyone = n.outputs[0]; col[0] += 1
+                        anyone = n.outputs[0]
             if anyone is not None:
                 if ok is None:
                     ok = anyone
                 else:
-                    n = node("FunctionNodeBooleanMath", f"{controller} group {gi + 1}: known", -150 + 160 * col[0], -600)
+                    n = node("FunctionNodeBooleanMath", f"{controller} group {gi + 1}: known", xr, yr, frame=f); yr -= H
                     n.operation = "AND"; T.links.new(ok, n.inputs[0]); T.links.new(anyone, n.inputs[1])
-                    ok = n.outputs[0]; col[0] += 1
-        # this controller's index (offset + local) when it is the one set, else what came before
+                    ok = n.outputs[0]
+            low = min(low, yl, yr)
+            x = xr + W
         if local is None:
-            local = add(None, here, 0, f"{controller} index")
+            local = add(None, here, 0, f"{controller} index", x, Y, f); x += W
         if offset:
-            n = node("ShaderNodeMath", f"{controller} offset {offset}", -150 + 160 * col[0], -900)
+            n = node("ShaderNodeMath", f"{controller} offset {offset}", x, Y, frame=f); x += W
             n.operation = "ADD"; T.links.new(local, n.inputs[0]); n.inputs[1].default_value = float(offset)
-            local = n.outputs[0]; col[0] += 1
-        if index is None:
-            index, valid = local, ok
-        else:
-            pick = node("GeometryNodeSwitch", f"{controller} index", -150 + 160 * col[0], -900)
-            pick.input_type = "FLOAT"
-            T.links.new(here, pick.inputs["Switch"]); T.links.new(index, pick.inputs["False"]); T.links.new(local, pick.inputs["True"])
-            index = pick.outputs[0]
-            pv = node("GeometryNodeSwitch", f"{controller} known", -150 + 160 * col[0], -1000)
-            pv.input_type = "BOOLEAN"
-            T.links.new(here, pv.inputs["Switch"]); T.links.new(valid, pv.inputs["False"]); T.links.new(ok, pv.inputs["True"])
-            valid = pv.outputs[0]; col[0] += 1
+            local = n.outputs[0]
+        picks.append((here, local, ok))
+        right = max(right, x)
         offset += len(VARIANTS[controller])
+        Y = low - 150
+
+    # 3. one index and one "known" for the controller that is set
+    x = right + 100
+    f = frame("PICK CONTROLLER", x - 50, 850)
+    index, valid = picks[0][1], picks[0][2]
+    for i, (here, local, ok) in enumerate(picks[1:]):
+        controller = list(VARIANTS)[i + 1]
+        pick = node("GeometryNodeSwitch", f"{controller} index", x, 800, frame=f)
+        pick.input_type = "FLOAT"
+        T.links.new(here, pick.inputs["Switch"]); T.links.new(index, pick.inputs["False"]); T.links.new(local, pick.inputs["True"])
+        index = pick.outputs[0]
+        pv = node("GeometryNodeSwitch", f"{controller} known", x, 550, frame=f)
+        pv.input_type = "BOOLEAN"
+        T.links.new(here, pv.inputs["Switch"]); T.links.new(valid, pv.inputs["False"]); T.links.new(ok, pv.inputs["True"])
+        valid = pv.outputs[0]
+        x += W
+
+    # 4. one Bake node per variant, in VARIANTS order, in one Index Switch
+    xb = x + 150
+    gi_node = node("NodeGroupInput", "Group Input", xb - 300, 0)
+    live_in = gi_node.outputs[0]
+    f = frame("BAKES: ONE PER VARIANT", xb - 50, 850)
+    variants = [(c, v) for c in VARIANTS for v in VARIANTS[c]]
+    for i, (controller, v) in enumerate(variants):
+        name = "case bake " + v["name"]
+        b = bakes.get(name)
+        if not b:
+            b = node("GeometryNodeBake", name, 0, 0)
+            b.bake_items.new("GEOMETRY", "Geometry")
+        b.parent = f; b.width = 330
+        b.location_absolute = (xb, 800 - 150 * i)
+        T.links.new(live_in, b.inputs[0])
+    sw = node("GeometryNodeIndexSwitch", "variant switch", xb + 420, 800)
+    sw.data_type = "GEOMETRY"
+    while len(sw.index_switch_items) < len(variants):
+        sw.index_switch_items.new()
+    while len(sw.index_switch_items) > len(variants):
+        sw.index_switch_items.remove(sw.index_switch_items[-1])
+    for i, (controller, v) in enumerate(variants):
+        T.links.new(T.nodes["case bake " + v["name"]].outputs[0], sw.inputs[i + 1])
     T.links.new(index, sw.inputs["Index"])
-    known = node("GeometryNodeSwitch", "known variant", 1050, 0)
+
+    # 5. the bake when the file is set to a variant and "case bake" is ticked, else live
+    known = node("GeometryNodeSwitch", "known variant", xb + 640, 800)
     known.input_type = "GEOMETRY"
     T.links.new(valid, known.inputs["Switch"]); T.links.new(live_in, known.inputs["False"])
     T.links.new(sw.outputs[0], known.inputs["True"])
-    shown = known.outputs[0]
-    use_sw = node("GeometryNodeSwitch", "baked or live", 1250, 0)
+    use_sw = node("GeometryNodeSwitch", "baked or live", xb + 840, 800)
     use_sw.input_type = "GEOMETRY"
     T.links.new(g.outputs[CASE_BAKE], use_sw.inputs["Switch"])
-    T.links.new(live_in, use_sw.inputs["False"]); T.links.new(shown, use_sw.inputs["True"])
-    go = node("NodeGroupOutput", "Group Output", 1500, 0)
+    T.links.new(live_in, use_sw.inputs["False"]); T.links.new(known.outputs[0], use_sw.inputs["True"])
+    go = node("NodeGroupOutput", "Group Output", xb + 1040, 800)
     T.links.new(use_sw.outputs[0], go.inputs[0])
+    for n in readers.values():                 # show only the outputs that are read
+        for o in n.outputs:
+            o.hide = not o.is_linked
     set_bake_dirs(D)
     print(f"CASE BAKE GROUP: {len(variants)} variants ({sum(n in names for n in bakes)} Bake nodes kept with their bakes)", flush=True)
 
