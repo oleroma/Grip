@@ -31,6 +31,14 @@ class Rebuild(unittest.TestCase):
             del stls[b]
             self.assertTrue(rebuild.needs_build(stls, rec, True)[0])
 
+    def test_stale_bakes(self):
+        before = {"V-a": {"x": "1"}, "V-b": {"x": "2"}}
+        after = {"V-a": {"x": "1"}, "V-b": {"x": "3"}, "V-c": {"y": "1"}}
+        self.assertEqual(rebuild.stale_bakes(before, after, {}), ["V-b", "V-c"])
+        self.assertEqual(rebuild.stale_bakes(before, after, {"V-a": {"x": "0"}, "V-c": {"y": "1"}}),
+                         ["V-a", "V-b"])
+        self.assertEqual(rebuild.stale_bakes(after, after, {"V-a": {}}), ["V-a"])
+
     def test_record_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "x", rebuild.RECORD)

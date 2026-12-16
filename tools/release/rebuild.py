@@ -5,7 +5,13 @@
 2. rebuild the ticked Orca projects (orca_3mf tab) whose STLs changed since
    their last rebuild, or whose 3MF is missing from build/3mf_builds/;
 3. rebuild the release zips (build_release.py SCENE current), and with
-   --publish replace the zips of that pre-release on GitHub.
+   --publish replace the zips of that pre-release on GitHub;
+4. rebake the render case bakes of the variants whose case_top/case_bottom
+   STLs changed (tools/render/grip_render.py -bake <variants>, which saves
+   Grip.blend). Only variants that already have a bake are rebaked.
+
+It stops before exporting when Grip.blend is saved with "case bake" ticked
+(global parameters): the export must read the live case, not an old bake.
 
 Usage:
     python tools/release/rebuild.py GripV                  export every part
@@ -16,7 +22,8 @@ Usage:
 
 Options:
     --version V    version for the zips (default: current, the last published one)
-    --no-zip       stop after the 3MFs
+    --no-zip       no release zips
+    --no-bake      no rebake of the render case bakes
     --publish      after the zips, upload them into the existing pre-release (--publish --replace)
     --blend PATH   the .blend to read (default: blender/Grip.blend)
 
@@ -45,6 +52,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 BLEND = os.path.join(REPO, "blender", "Grip.blend")
 RECORD = "stl_hashes.json"   # in the scene's builds folder: {project: {stl path: sha1}}
+BAKES = os.path.join(REPO, "build", "render", "bakes", "case")
+BAKE_RECORD = os.path.join(BAKES, "bakes.json")        # grip_render.py's: {variant: {...}} of the baked variants
+BAKE_HASHES = os.path.join(BAKES, RECORD)             # ours: {variant: {stl path: sha1}} at its last bake
+RENDER = os.path.join(REPO, "tools", "render", "grip_render.py")
+CASE_PARTS = ("case_top", "case_bottom")               # the baked objects, and their STL names' start
+CASE_BAKE = "case bake"                                # the tick in the global parameters
 
 
 # ---------------------------------------------------------------------------
@@ -57,7 +70,8 @@ def parse_args(argv):
     p.add_argument("scene", help="the scene, for example GripV")
     p.add_argument("words", nargs="*", help="only parts whose name has one of these words (default: all)")
     p.add_argument("--no-export", dest="export", action="store_false", help="skip the STL export")
-    p.add_argument("--no-zip", dest="zip", action="store_false", help="stop after the 3MFs")
+    p.add_argument("--no-zip", dest="zip", action="store_false", help="no release zips")
+    p.add_argument("--no-bake", dest="bake", action="store_false", help="no rebake of the render case bakes")
     p.add_argument("--publish", action="store_true", help="replace the zips of the pre-release on GitHub")
     p.add_argument("--version", default="current", help="version of the zips (default: %(default)s)")
     p.add_argument("--blend", default=BLEND, help="the .blend file (default: blender/Grip.blend)")
@@ -100,6 +114,12 @@ def needs_build(stls, recorded, out_exists):
     if changed or gone:
         return True, "changed: " + ", ".join(changed + gone)
     return False, "unchanged"
+
+
+def stale_bakes(before, after, record):
+    """The variants to rebake: their case STLs (after the export) differ from those of their last
+    bake (record), or, with no record yet, from those before this run's export."""
+    return sorted(v for v, now in after.items() if (record[v] if v in record else before.get(v)) != now)
 
 
 def load_record(path):
@@ -268,6 +288,44 @@ def release(scene_name, version, publish):
     return code
 
 
+def case_stls(scene_name):
+    """{variant: {case STL path: sha1}} for the variants of the scene that have a render case bake.
+    A variant's case STLs are the case_top/case_bottom files its release zip would take."""
+    import itertools
+    sys.path.insert(0, HERE)
+    import build_release
+    baked = [v for v in load_record(BAKE_RECORD) if v.startswith(scene_name + "-")]
+    if not baked:
+        return {}
+    scene = next((s for s in build_release.load_scenes(REPO) if s.folder == scene_name), None)
+    if scene is None:
+        return {}
+    out = {}
+    for combo in itertools.product(*[[(g, w) for w in words] for g, words in scene.groups]):
+        release = build_release.Release(scene, list(combo))  # also the skipped ones (hollow)
+        if release.id in baked:
+            paths = [scene.path(REPO, rel) for rel in release.files
+                     if rel.rsplit("/", 1)[-1].lower().startswith(CASE_PARTS)]
+            out[release.id] = {key(p): file_hash(p) for p in paths}
+    return out
+
+
+def rebake(bpy, variants):
+    """grip_render.py -bake <variants> in its own Blender (it opens and saves Grip.blend)."""
+    print("\n=== Rebake case: %s" % ", ".join(variants), flush=True)
+    return subprocess.call([bpy.app.binary_path, "-b", "--python-exit-code", "1", "--python", RENDER, "--",
+                            "-bake"] + variants)
+
+
+def check_live_case(bpy):
+    """Stops when the saved file has "case bake" ticked: the export would read old bakes."""
+    group = bpy.data.node_groups.get("global")
+    node = group.nodes.get("global parameters") if group else None
+    if node and CASE_BAKE in node.inputs and node.inputs[CASE_BAKE].default_value:
+        raise SystemExit('Grip.blend is saved with "case bake" ticked (global parameters), so the export '
+                         'would write the baked case, not the live one. Untick it, save, and run again.')
+
+
 def run_in_blender(bpy, argv):
     args = parse_args(argv)
     if os.path.normcase(os.path.abspath(bpy.data.filepath or "")) != os.path.normcase(os.path.abspath(args.blend)):
@@ -276,15 +334,37 @@ def run_in_blender(bpy, argv):
     if scene is None:
         raise SystemExit("No scene %s in %s; there are: %s"
                          % (args.scene, args.blend, ", ".join(s.name for s in bpy.data.scenes)))
+    check_live_case(bpy)
+    case_before = case_stls(args.scene)
     if args.export:
         if not hasattr(scene, "batch_stl_presets"):
             raise SystemExit("The Combi Export add-on is not enabled in this Blender")
         export_stls(bpy, scene, args.words)
     built = build_3mfs(bpy, scene)
     print("\n3MFs rebuilt: %s" % (", ".join(built) if built else "none"), flush=True)
-    if not args.zip:
-        return 0
-    return release(args.scene, args.version, args.publish)
+    code = release(args.scene, args.version, args.publish) if args.zip else 0
+    record = load_record(BAKE_HASHES)
+    if code or not args.bake:  # keep what the bakes were made from, so a later run still rebakes
+        for v, hashes in case_before.items():
+            record.setdefault(v, hashes)
+        save_record(BAKE_HASHES, record)
+        return code
+    case_after = case_stls(args.scene)
+    stale = stale_bakes(case_before, case_after, record)
+    if stale:
+        code = rebake(bpy, stale)
+        if code:
+            print("Rebake failed; the bakes of %s are out of date" % ", ".join(stale))
+            for v in stale:
+                record[v] = {}  # matches nothing: the next run rebakes it
+            save_record(BAKE_HASHES, record)
+            return code
+    print("\nCase bakes rebaked: %s" % (", ".join(stale) if stale else "none"), flush=True)
+    for v, hashes in case_after.items():
+        if v in stale or v not in record:
+            record[v] = hashes
+    save_record(BAKE_HASHES, record)
+    return 0
 
 
 def main():
