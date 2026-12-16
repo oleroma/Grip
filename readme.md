@@ -29,8 +29,6 @@
   <img src="media/readme/hero_gripv.webp" alt="GripV" width="49%">
 </p>
 
-<p align="center"><b>GripX</b> (DualSense style) &nbsp;&nbsp;|&nbsp;&nbsp; <b>GripV</b></p>
-
 <p align="center">
   🖨️ <a href="docs/print-guide.md"><b>Printing guide</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
