@@ -133,6 +133,29 @@ As `build/3mf_builds/` is not in git, the projects for a release have to be buil
 
 Each zip has one top folder with the release name, and its files are stored in a fixed order with a fixed date, so the same files always give the same zip. A new build replaces the folder and zip of an earlier build with the same name; a folder without `PRINT_LIST.md` was not made by this script and is never removed.
 
+## Rebuild after a change in Grip.blend
+
+`rebuild.py` does the whole chain after a change in Grip.blend (save it first):
+
+```
+python tools/release/rebuild.py GripV case              export the parts with "case" in their name
+python tools/release/rebuild.py GripV                   export every part
+python tools/release/rebuild.py GripV --no-export       only 3MFs and zips
+python tools/release/rebuild.py GripV case --list       only show which parts "case" picks
+```
+
+A word matches any part of an object's name (or File Name), case ignored: `stick` picks StickL, StickR, stick and dpad stick cap. A word starting with `=` must be the whole name: `=cap` picks only the capacitive part `cap`, not the button caps. Every run prints the parts its words picked, per preset, before exporting. `--list` shows that and stops, so you can check the words first.
+
+1. It opens Grip.blend in headless Blender, not saved, and exports the Combi Export parts of that scene whose object name (or File Name) contains one of the words, or every part with no words.
+2. It rebuilds the ticked Orca 3MF projects whose STLs changed since their last rebuild, compared by file content, into `build/3mf_builds/<scene>/<project>.3mf` (replacing the last one, no numbered copies). What each project was built from is kept in `stl_hashes.json` there, so the first run rebuilds every ticked project.
+3. It runs `build_release.py <scene> current`. It never publishes: run `build_release.py --publish --replace <scene>` yourself when the zips look right. `--version` picks another version, `--no-zip` stops after the 3MFs.
+
+4. With `--bake` it rebakes the render case bakes (`tools/render/grip_render.py -bake <variants>`, which saves Grip.blend) of the variants whose `case_top`/`case_bottom` STLs changed, by content, since their last bake. Only variants that already have a bake are rebaked. Without `--bake` nothing is baked, but a later `--bake` run still finds every variant whose case changed since its last bake. What each bake was made from is kept in `build/render/bakes/case/stl_hashes.json`.
+
+When Grip.blend is saved with "case bake" ticked in the global parameters, the script unticks it for the export (the file is not changed), so the live case is exported, never an old bake.
+
+Blender is found like the render script does it (`BLENDER`, then `blender` on PATH, then the newest install). Combi Export and Orca 3MF must be enabled in that Blender.
+
 ## What `--check` reports
 
 - every release and how many files it has;
