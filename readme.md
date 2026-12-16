@@ -14,16 +14,15 @@
   Print it as it is, or tune every part to your hand and your printer.
 </p>
 
+> [!CAUTION]
+> ## ⚠️ BETA: NOT A FINAL RELEASE
+> **This is the first public pre-release.** The parts print, assemble and fit on our printers, but they have **not been tested on yours yet**.
+> Expect fit problems, files that change between versions and guides that are still drafts.
+> **Print one test part before the whole controller**, and please [send a fit report](../../issues/new?template=fit-report.yml), good or bad. It helps tune the tolerances for everyone.
+
 <p align="center">
-  <a href="https://github.com/oleroma/Grip/releases?q=gripx&expanded=true"><b>Download GripX</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/oleroma/Grip/releases?q=gripv&expanded=true"><b>Download GripV</b></a>
-  &nbsp;·&nbsp;
-  <a href="docs/print-guide.md">Printing guide</a>
-  &nbsp;·&nbsp;
-  <a href="docs/assembly-guide.md">Assembly guide</a>
-  &nbsp;·&nbsp;
-  <a href="gallery.md">Gallery</a>
+  <a href="https://github.com/oleroma/Grip/releases?q=gripx&expanded=true"><img src="media/readme/download_gripx.svg" alt="Download GripX" width="49%"></a>
+  <a href="https://github.com/oleroma/Grip/releases?q=gripv&expanded=true"><img src="media/readme/download_gripv.svg" alt="Download GripV" width="49%"></a>
 </p>
 
 <p align="center">
@@ -33,7 +32,15 @@
 
 <p align="center"><b>GripX</b> (DualSense style) &nbsp;&nbsp;|&nbsp;&nbsp; <b>GripV</b></p>
 
-> **PRE-RELEASE.** The first release is a **beta**. Everything is functional, assembles properly and fits well. If you build one, please [send a fit report](../../issues/new?template=fit-report.yml), it helps us tune the tolerances for everyone.
+<p align="center">
+  🖨️ <a href="docs/print-guide.md"><b>Printing guide</b></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  🔧 <a href="docs/assembly-guide.md"><b>Assembly guide</b></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  🧾 <a href="docs/bom.md"><b>Bill of materials</b></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  🖼️ <a href="gallery.md"><b>Gallery</b></a>
+</p>
 
 ---
 

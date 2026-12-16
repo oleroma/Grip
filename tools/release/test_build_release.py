@@ -236,12 +236,12 @@ class ReleaseTest(unittest.TestCase):
         mine = [r for r in rels if r.scene is scene]
         names = ["%s-v0.1.0.zip" % r.id for r in mine]
         text = br.release_notes(scene, (0, 1, 0), mine, names)
-        self.assertIn("**Beta.**", text)
+        self.assertIn("**Beta: not a final release.**", text)
         for n in names:
             self.assertIn("`%s`" % n, text)
         self.assertIn("| --- | --- |", text)
         self.assertIn("fit-report.yml", text)
-        self.assertNotIn("**Beta.**", br.release_notes(scene, (0, 1, 0), mine, names, pre=False))
+        self.assertNotIn("**Beta: not a final release.**", br.release_notes(scene, (0, 1, 0), mine, names, pre=False))
 
     def test_publish_replace(self):
         out = os.path.join(self.repo, "build", "release")

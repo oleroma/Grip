@@ -762,8 +762,9 @@ def release_notes(scene, version, mine, zips, pre=True):
                 % (REPO_URL, BRANCH, HERO[scene.folder], scene.folder), ""]
     out += ["# %s" % name, ""]
     if pre:
-        out += ["> **Beta.** Every part prints, assembles and fits on our printers, and now it needs testing on "
-                "yours. If you build one, please [send a fit report](%s), good or bad." % FIT_REPORT, ""]
+        out += ["> [!CAUTION]", "> **Beta: not a final release.** The parts print, assemble and fit on our "
+                "printers, but they have not been tested on yours yet. Print one test part before the whole "
+                "controller, and please [send a fit report](%s), good or bad." % FIT_REPORT, ""]
     out += ["## Which zip to download", "",
             "Download **one** zip. Each holds every part of one version, at the `%s` tolerance, with its "
             "OrcaSlicer projects and a `%s`." % (DEFAULT_LEVEL, MARKER), ""]
