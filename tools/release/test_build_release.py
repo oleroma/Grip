@@ -229,6 +229,20 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaises(br.BuildError):  # not built
             br.publish(self.repo, scenes, rels, {"GripV": (0, 3, 0)}, out, run=run)
 
+    def test_release_notes(self):
+        scenes = br.load_scenes(self.repo)
+        rels = br.releases(scenes)
+        scene = scenes[0]
+        mine = [r for r in rels if r.scene is scene]
+        names = ["%s-v0.1.0.zip" % r.id for r in mine]
+        text = br.release_notes(scene, (0, 1, 0), mine, names)
+        self.assertIn("**Beta: not a final release.**", text)
+        for n in names:
+            self.assertIn("`%s`" % n, text)
+        self.assertIn("| --- | --- |", text)
+        self.assertIn("fit-report.yml", text)
+        self.assertNotIn("**Beta: not a final release.**", br.release_notes(scene, (0, 1, 0), mine, names, pre=False))
+
     def test_publish_replace(self):
         out = os.path.join(self.repo, "build", "release")
         with redirect_stdout(io.StringIO()):
@@ -256,6 +270,9 @@ class ReleaseTest(unittest.TestCase):
         deleted = [c[4] for c in calls if c[:3] == ["gh", "release", "delete-asset"]]
         self.assertEqual(deleted, ["GripV-old-v0.1.0.zip"])  # no longer built
         self.assertFalse(any(c[:3] == ["gh", "release", "create"] for c in calls))
+        edit = [c for c in calls if c[:3] == ["gh", "release", "edit"]]
+        self.assertEqual(len(edit), 1)  # the description is rewritten too
+        self.assertIn("--notes-file", edit[0])
         with self.assertRaises(br.BuildError):  # not published
             br.publish(self.repo, scenes, rels, {"GripV": (0, 2, 0)}, out, run=run, replace=True)
         view["isPrerelease"] = False
