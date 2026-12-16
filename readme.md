@@ -27,8 +27,8 @@
 </p>
 
 <p align="center">
-  <img src="media/readme/hero_gripx.jpg" alt="GripX, Xbox style" width="49%">
-  <img src="media/readme/hero_gripv.jpg" alt="GripV" width="49%">
+  <img src="media/readme/hero_gripx.webp" alt="GripX, Xbox style" width="49%">
+  <img src="media/readme/hero_gripv.webp" alt="GripV" width="49%">
 </p>
 
 <p align="center"><b>GripX</b> (Xbox style) &nbsp;&nbsp;|&nbsp;&nbsp; <b>GripV</b></p>
@@ -57,7 +57,7 @@ Each combination is its own download, named after what it contains, for example 
 ## **INSIDE**
 
 <p align="center">
-  <img src="media/readme/exploded.jpg" alt="Exploded views of GripX and GripV" width="100%">
+  <img src="media/readme/exploded.webp" alt="Exploded views of GripX and GripV" width="100%">
 </p>
 
 <p align="center"><b>GripX</b> (Xbox style, capacitive plate) &nbsp;&nbsp;|&nbsp;&nbsp; <b>GripV</b> (standard, capacitive knob)</p>

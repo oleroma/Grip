@@ -15,8 +15,8 @@ Back to the [README](readme.md).
 `GripX-xbox_style-cap_plate`
 
 <p align="center">
-  <img src="media/renders/GripX/GripX-xbox_style-cap_plate/exploded.jpg" alt="GripX-xbox_style-cap_plate exploded" width="49%">
-  <img src="media/renders/GripX/GripX-xbox_style-cap_plate/top.jpg" alt="GripX-xbox_style-cap_plate top" width="49%">
+  <img src="media/gallery/GripX-xbox_style-cap_plate/exploded.webp" alt="GripX-xbox_style-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripX-xbox_style-cap_plate/top.webp" alt="GripX-xbox_style-cap_plate top" width="49%">
 </p>
 
 ### D-pad buttons, capacitive knob
@@ -24,8 +24,8 @@ Back to the [README](readme.md).
 `GripX-xbox_style-cap_knob`
 
 <p align="center">
-  <img src="media/renders/GripX/GripX-xbox_style-cap_knob/exploded.jpg" alt="GripX-xbox_style-cap_knob exploded" width="49%">
-  <img src="media/renders/GripX/GripX-xbox_style-cap_knob/top.jpg" alt="GripX-xbox_style-cap_knob top" width="49%">
+  <img src="media/gallery/GripX-xbox_style-cap_knob/exploded.webp" alt="GripX-xbox_style-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripX-xbox_style-cap_knob/top.webp" alt="GripX-xbox_style-cap_knob top" width="49%">
 </p>
 
 ### D-pad stick, capacitive plate
@@ -33,8 +33,8 @@ Back to the [README](readme.md).
 `GripX-xbox_style-dpad_stick-cap_plate`
 
 <p align="center">
-  <img src="media/renders/GripX/GripX-xbox_style-dpad_stick-cap_plate/exploded.jpg" alt="GripX-xbox_style-dpad_stick-cap_plate exploded" width="49%">
-  <img src="media/renders/GripX/GripX-xbox_style-dpad_stick-cap_plate/top.jpg" alt="GripX-xbox_style-dpad_stick-cap_plate top" width="49%">
+  <img src="media/gallery/GripX-xbox_style-dpad_stick-cap_plate/exploded.webp" alt="GripX-xbox_style-dpad_stick-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripX-xbox_style-dpad_stick-cap_plate/top.webp" alt="GripX-xbox_style-dpad_stick-cap_plate top" width="49%">
 </p>
 
 ### D-pad stick, capacitive knob
@@ -42,8 +42,8 @@ Back to the [README](readme.md).
 `GripX-xbox_style-dpad_stick-cap_knob`
 
 <p align="center">
-  <img src="media/renders/GripX/GripX-xbox_style-dpad_stick-cap_knob/exploded.jpg" alt="GripX-xbox_style-dpad_stick-cap_knob exploded" width="49%">
-  <img src="media/renders/GripX/GripX-xbox_style-dpad_stick-cap_knob/top.jpg" alt="GripX-xbox_style-dpad_stick-cap_knob top" width="49%">
+  <img src="media/gallery/GripX-xbox_style-dpad_stick-cap_knob/exploded.webp" alt="GripX-xbox_style-dpad_stick-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripX-xbox_style-dpad_stick-cap_knob/top.webp" alt="GripX-xbox_style-dpad_stick-cap_knob top" width="49%">
 </p>
 
 ## GripX: DualSense style
@@ -53,8 +53,8 @@ Back to the [README](readme.md).
 `GripX-dualsense_style-cap_plate`
 
 <p align="center">
-  <img src="media/renders/GripX/GripX-dualsense_style-cap_plate/exploded.jpg" alt="GripX-dualsense_style-cap_plate exploded" width="49%">
-  <img src="media/renders/GripX/GripX-dualsense_style-cap_plate/top.jpg" alt="GripX-dualsense_style-cap_plate top" width="49%">
+  <img src="media/gallery/GripX-dualsense_style-cap_plate/exploded.webp" alt="GripX-dualsense_style-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripX-dualsense_style-cap_plate/top.webp" alt="GripX-dualsense_style-cap_plate top" width="49%">
 </p>
 
 ### D-pad buttons, capacitive knob
@@ -62,8 +62,8 @@ Back to the [README](readme.md).
 `GripX-dualsense_style-cap_knob`
 
 <p align="center">
-  <img src="media/renders/GripX/GripX-dualsense_style-cap_knob/exploded.jpg" alt="GripX-dualsense_style-cap_knob exploded" width="49%">
-  <img src="media/renders/GripX/GripX-dualsense_style-cap_knob/top.jpg" alt="GripX-dualsense_style-cap_knob top" width="49%">
+  <img src="media/gallery/GripX-dualsense_style-cap_knob/exploded.webp" alt="GripX-dualsense_style-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripX-dualsense_style-cap_knob/top.webp" alt="GripX-dualsense_style-cap_knob top" width="49%">
 </p>
 
 ### D-pad stick, capacitive plate
@@ -71,8 +71,8 @@ Back to the [README](readme.md).
 `GripX-dualsense_style-dpad_stick-cap_plate`
 
 <p align="center">
-  <img src="media/renders/GripX/GripX-dualsense_style-dpad_stick-cap_plate/exploded.jpg" alt="GripX-dualsense_style-dpad_stick-cap_plate exploded" width="49%">
-  <img src="media/renders/GripX/GripX-dualsense_style-dpad_stick-cap_plate/top.jpg" alt="GripX-dualsense_style-dpad_stick-cap_plate top" width="49%">
+  <img src="media/gallery/GripX-dualsense_style-dpad_stick-cap_plate/exploded.webp" alt="GripX-dualsense_style-dpad_stick-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripX-dualsense_style-dpad_stick-cap_plate/top.webp" alt="GripX-dualsense_style-dpad_stick-cap_plate top" width="49%">
 </p>
 
 ### D-pad stick, capacitive knob
@@ -80,8 +80,8 @@ Back to the [README](readme.md).
 `GripX-dualsense_style-dpad_stick-cap_knob`
 
 <p align="center">
-  <img src="media/renders/GripX/GripX-dualsense_style-dpad_stick-cap_knob/exploded.jpg" alt="GripX-dualsense_style-dpad_stick-cap_knob exploded" width="49%">
-  <img src="media/renders/GripX/GripX-dualsense_style-dpad_stick-cap_knob/top.jpg" alt="GripX-dualsense_style-dpad_stick-cap_knob top" width="49%">
+  <img src="media/gallery/GripX-dualsense_style-dpad_stick-cap_knob/exploded.webp" alt="GripX-dualsense_style-dpad_stick-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripX-dualsense_style-dpad_stick-cap_knob/top.webp" alt="GripX-dualsense_style-dpad_stick-cap_knob top" width="49%">
 </p>
 
 ## GripV: Standard
@@ -91,8 +91,8 @@ Back to the [README](readme.md).
 `GripV-standard-cap_plate`
 
 <p align="center">
-  <img src="media/renders/GripV/GripV-standard-cap_plate/exploded.jpg" alt="GripV-standard-cap_plate exploded" width="49%">
-  <img src="media/renders/GripV/GripV-standard-cap_plate/top.jpg" alt="GripV-standard-cap_plate top" width="49%">
+  <img src="media/gallery/GripV-standard-cap_plate/exploded.webp" alt="GripV-standard-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripV-standard-cap_plate/top.webp" alt="GripV-standard-cap_plate top" width="49%">
 </p>
 
 ### D-pad buttons, capacitive knob
@@ -100,8 +100,8 @@ Back to the [README](readme.md).
 `GripV-standard-cap_knob`
 
 <p align="center">
-  <img src="media/renders/GripV/GripV-standard-cap_knob/exploded.jpg" alt="GripV-standard-cap_knob exploded" width="49%">
-  <img src="media/renders/GripV/GripV-standard-cap_knob/top.jpg" alt="GripV-standard-cap_knob top" width="49%">
+  <img src="media/gallery/GripV-standard-cap_knob/exploded.webp" alt="GripV-standard-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripV-standard-cap_knob/top.webp" alt="GripV-standard-cap_knob top" width="49%">
 </p>
 
 ### D-pad stick, capacitive plate
@@ -109,8 +109,8 @@ Back to the [README](readme.md).
 `GripV-standard-dpad_stick-cap_plate`
 
 <p align="center">
-  <img src="media/renders/GripV/GripV-standard-dpad_stick-cap_plate/exploded.jpg" alt="GripV-standard-dpad_stick-cap_plate exploded" width="49%">
-  <img src="media/renders/GripV/GripV-standard-dpad_stick-cap_plate/top.jpg" alt="GripV-standard-dpad_stick-cap_plate top" width="49%">
+  <img src="media/gallery/GripV-standard-dpad_stick-cap_plate/exploded.webp" alt="GripV-standard-dpad_stick-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripV-standard-dpad_stick-cap_plate/top.webp" alt="GripV-standard-dpad_stick-cap_plate top" width="49%">
 </p>
 
 ### D-pad stick, capacitive knob
@@ -118,8 +118,8 @@ Back to the [README](readme.md).
 `GripV-standard-dpad_stick-cap_knob`
 
 <p align="center">
-  <img src="media/renders/GripV/GripV-standard-dpad_stick-cap_knob/exploded.jpg" alt="GripV-standard-dpad_stick-cap_knob exploded" width="49%">
-  <img src="media/renders/GripV/GripV-standard-dpad_stick-cap_knob/top.jpg" alt="GripV-standard-dpad_stick-cap_knob top" width="49%">
+  <img src="media/gallery/GripV-standard-dpad_stick-cap_knob/exploded.webp" alt="GripV-standard-dpad_stick-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripV-standard-dpad_stick-cap_knob/top.webp" alt="GripV-standard-dpad_stick-cap_knob top" width="49%">
 </p>
 
 More angles (front, back, side, bottom, 3/4 and detail) for every version are in [`media/renders/`](media/renders/).
