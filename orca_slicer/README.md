@@ -77,7 +77,7 @@ Paths start in `GripX/`, or in the top folder of a release zip, at `default` tol
 | ---: | --- | --- | --- |
 | 1 | Case bottom | `<style>/case/case_bottom_<s>.stl` | |
 | 1 | Case top | `<style>/case/circle_holes/` or `hexagonal_holes/`, `case_top_<s>_<dpad>_<cap>_<holes>.stl` | the name says which D-pad and capacitive part it takes |
-| 1 | Reinforcers | `reinforcers_<s>.stl` from the same folder as the top | |
+| – | Reinforcers | `reinforcers_<s>.stl` from the same folder as the top | not a part: a slicer modifier on the case top that adds material around the screw holes. The case project has it set up. |
 | 9 | Button shaft (ABXY, Home, Select) | `parts/buttons/default/button_D.stl` | |
 | 4 | D-pad shaft | `parts/buttons/default/button_D.stl` | D-pad buttons only |
 | 1 each | Face button caps | `parts/buttons/default/cap_default/` `triangle_D_CD.stl`, `circle_D_CD.stl`, `cross_D_CD.stl`, `square_D_CD.stl` | |
