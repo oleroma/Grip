@@ -7,7 +7,7 @@ import functools
 
 import bpy
 
-from . import resolve, sync
+from . import release, resolve, sync
 from .resolve import Field, Selector
 
 HINT_PREVIEW = "Keep both low while editing; the export presets raise them."
@@ -245,6 +245,15 @@ class VIEW3D_PT_grip_battery(GripSectionPanel, bpy.types.Panel):
     section = "battery"
 
 
+class VIEW3D_PT_grip_release(GripFilePanel, bpy.types.Panel):
+    bl_label = "Release"
+    bl_options = {'DEFAULT_CLOSED'}
+
+    @safe_draw
+    def draw(self, context):
+        release.draw(self.layout, context)
+
+
 class GRIP_OT_match_variant(bpy.types.Operator):
     """Set the global variant to the scene you are looking at (GripV or GripX)"""
     bl_idname = "grip.match_variant"
@@ -328,4 +337,5 @@ classes = (
     VIEW3D_PT_grip_sticks,
     VIEW3D_PT_grip_buttons,
     VIEW3D_PT_grip_battery,
-)
+    VIEW3D_PT_grip_release,
+) + release.classes

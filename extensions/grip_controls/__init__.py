@@ -5,7 +5,7 @@ scene shown. See README.md.
 """
 import sys
 
-_MODULES = ("resolve", "sync", "ui")
+_MODULES = ("resolve", "sync", "release", "ui")
 
 if "bpy" in locals():
     # Reload Scripts runs this file again but keeps the submodules: reload them too, dependencies first
@@ -16,17 +16,19 @@ if "bpy" in locals():
 
 import bpy
 
-from . import sync, ui
+from . import release, sync, ui
 
 
 def register():
     for cls in ui.classes:
         bpy.utils.register_class(cls)
+    release.register()
     sync.register()
 
 
 def unregister():
     sync.unregister()
+    release.unregister()
     for cls in reversed(ui.classes):
         try:
             bpy.utils.unregister_class(cls)
