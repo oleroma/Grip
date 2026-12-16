@@ -126,6 +126,23 @@ As `build/3mf_builds/` is not in git, the projects for a release have to be buil
 
 Each zip has one top folder with the release name, and its files are stored in a fixed order with a fixed date, so the same files always give the same zip. A new build replaces the folder and zip of an earlier build with the same name; a folder without `PRINT_LIST.md` was not made by this script and is never removed.
 
+## Rebuild after a change in Grip.blend
+
+`rebuild.py` does the whole chain after a change in Grip.blend (save it first):
+
+```
+python tools/release/rebuild.py GripV case              export the parts with "case" in their name
+python tools/release/rebuild.py GripV case --publish    ... and replace the pre-release zips
+python tools/release/rebuild.py GripV                   export every part
+python tools/release/rebuild.py GripV --no-export       only 3MFs and zips
+```
+
+1. It opens Grip.blend in headless Blender, not saved, and exports the Combi Export parts of that scene whose object name (or File Name) contains one of the words, or every part with no words.
+2. It rebuilds the ticked Orca 3MF projects whose STLs changed since their last rebuild, compared by file content, into `build/3mf_builds/<scene>/<project>.3mf` (replacing the last one, no numbered copies). What each project was built from is kept in `stl_hashes.json` there, so the first run rebuilds every ticked project.
+3. It runs `build_release.py <scene> current`, and with `--publish` also `--publish --replace <scene> current`. `--version` picks another version, `--no-zip` stops after the 3MFs.
+
+Blender is found like the render script does it (`BLENDER`, then `blender` on PATH, then the newest install). Combi Export and Orca 3MF must be enabled in that Blender.
+
 ## What `--check` reports
 
 - every release and how many files it has;
