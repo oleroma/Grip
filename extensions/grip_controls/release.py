@@ -6,6 +6,7 @@ rebuild.py reads Grip.blend as saved, so the file must be saved first. The scrip
 not in this add-on: the panel finds it next to the open file (blender/../tools/release/rebuild.py).
 """
 import os
+import shlex
 import subprocess
 
 import bpy
@@ -25,9 +26,54 @@ def script_path():
     return path if os.path.isfile(path) else None
 
 
+def part_names(scene):
+    """Every ticked object of the scene's Combi Export presets, each name once, sorted."""
+    names = []
+    for preset in getattr(scene, "batch_stl_presets", ()):
+        for coll in preset.collections:
+            if coll.export:
+                names += [o.name for o in coll.objects if o.export and o.name not in names]
+    return sorted(names, key=str.lower)
+
+
+def matches(name, words):
+    """As rebuild.py matches: a word anywhere in the name (case ignored), =word the whole name."""
+    low = name.lower()
+    for w in words:
+        w = w.lower()
+        if (w[1:] == low) if w.startswith("=") else (w in low):
+            return True
+    return False
+
+
+def search_words(self, context, edit_text):
+    """Suggestions while typing: the text so far plus each part name the last word matches."""
+    if edit_text.count('"') % 2:  # inside a quoted name: the last word starts at the open quote
+        cut = edit_text.rindex('"')
+    else:
+        cut = edit_text.rfind(" ") + 1
+    prefix, last = edit_text[:cut], edit_text[cut:].strip('"')
+    exact = last.startswith("=")
+    word = last[1:] if exact else last
+    for name in part_names(context.scene):
+        if word.lower() in name.lower():
+            if " " in name:  # a name with spaces goes in quotes, as one word
+                yield prefix.rstrip('"') + '"' + ("=" if exact else "") + name + '"'
+            else:
+                yield prefix + ("=" if exact else "") + name
+
+
+def split_words(text):
+    """The words of the field, split like a command line: "=abxy cap up" in quotes keeps its spaces."""
+    try:
+        return shlex.split(text)
+    except ValueError:  # an unclosed quote while typing
+        return text.replace('"', " ").split()
+
+
 def command(blend, script, scene, words, list_only=False, bake=False):
     """The command line that runs rebuild.py in a background Blender."""
-    args = [scene] + words.split()
+    args = [scene] + split_words(words)
     if list_only:
         args.append("--list")
     elif bake:
@@ -143,9 +189,10 @@ class GRIP_OT_rebuild_stop(bpy.types.Operator):
 
 class GripRebuildSettings(bpy.types.PropertyGroup):
     words: bpy.props.StringProperty(
-        name="Parts",
+        name="Parts", search=search_words, search_options={'SUGGESTION'},
         description="Words of the parts to export, separated by spaces: a word matches any part of an object's "
-                    "name (case ignored), =name the whole name (=cap). Empty: every part")
+                    "name (case ignored), =name the whole name (=cap), a name with spaces in quotes "
+                    "(\"=abxy cap up\"). Empty: every part. Suggestions show while typing")
     bake: bpy.props.BoolProperty(
         name="Bake", description="Rebake the render case bakes whose case STLs changed (saves Grip.blend)")
 
@@ -161,6 +208,13 @@ def draw(layout, context):
         return
     col = layout.column(align=True)
     col.prop(settings, "words")
+    words = split_words(settings.words)
+    picked = [n for n in part_names(context.scene) if matches(n, words)] if words else []
+    if words:
+        col.label(text=("Picks: " + ", ".join(picked)) if picked else "Picks nothing",
+                  icon='CHECKMARK' if picked else 'ERROR')
+    else:
+        col.label(text="Empty: all parts")
     col.prop(settings, "bake", toggle=True)
     row = layout.row(align=True)
     row.operator(GRIP_OT_rebuild.bl_idname, text="List parts", icon='VIEWZOOM').list_only = True
