@@ -1,17 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="84" viewBox="0 0 420 84">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f6a463"/>
-      <stop offset="1" stop-color="#e2722a"/>
-    </linearGradient>
-  </defs>
-  <rect x="1" y="1" width="418" height="82" rx="16" fill="url(#g)" stroke="#b9551a" stroke-width="2"/>
-  <g fill="none" stroke="#232323" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M44 20 V48"/>
-    <path d="M32 37 L44 49 L56 37"/>
-    <path d="M26 54 V62 H62 V54"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="430" height="64" viewBox="-55 0 430 64">
+  <rect x="0.75" y="0.75" width="318.5" height="62.5" rx="12" fill="#232323" stroke="#4a4d52" stroke-width="1.5"/>
+  <g fill="none" stroke="#f08a3c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 16 V37"/>
+    <path d="M23 29 L32 38 L41 29"/>
+    <path d="M19 42 V48 H45 V42"/>
   </g>
-  <line x1="84" y1="18" x2="84" y2="66" stroke="#232323" stroke-opacity="0.25" stroke-width="2"/>
-  <text x="102" y="45" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="27" font-weight="800" fill="#232323" letter-spacing="1">DOWNLOAD GripV</text>
-  <text x="103" y="66" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="14" font-weight="600" fill="#232323" fill-opacity="0.75">BETA · STL + OrcaSlicer 3MF</text>
+  <text x="62" y="34" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="20" font-weight="700" fill="#e6e6e6" letter-spacing="0.5">Download GripV</text>
+  <text x="63" y="51" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="12" font-weight="500" fill="#9aa0a6">Beta · STL + OrcaSlicer 3MF</text>
 </svg>
