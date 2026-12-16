@@ -17,7 +17,7 @@
 > ## ⚠️ BETA: NOT A FINAL RELEASE
 > **This is the first public pre-release.** The parts print, assemble and fit on our printers, but they have **not been tested on yours yet**.
 > Expect fit problems, files that change between versions and guides that are still drafts.
-> **Print one test part before the whole controller**, and please [send a fit report](../../issues/new?template=fit-report.yml), good or bad. It helps tune the tolerances for everyone.
+> **Print one test part before the whole controller**, and please [send a fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml), good or bad. It helps tune the tolerances for everyone.
 
 <p align="center">
   <a href="https://github.com/oleroma/Grip/releases?q=gripx&expanded=true"><img src="media/readme/download-gripx.svg" alt="Download GripX" width="49%"></a>
@@ -132,7 +132,7 @@ Test prints: GripV (top), GripX with grip texture (bottom).
 | put it together | [Assembly guide](docs/assembly-guide.md) and [bill of materials](docs/bom.md) (drafts) |
 | change a part to fit my hand or my printer | [Customize and export](docs/blender/customize/README.md) |
 | work on the Blender node system | [Contributor guide](docs/blender/develop/README.md) |
-| report how my print fit | [Open a fit report](../../issues/new?template=fit-report.yml) |
+| report how my print fit | [Open a fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml) |
 | help with the project | [Contributing](CONTRIBUTING.md) |
 
 For the Blender file, clone with [Git LFS](#lfs-and-file-download).
