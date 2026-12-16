@@ -2,22 +2,29 @@
 
 Packs the printed parts into one zip per variant, and checks that the zips can be built.
 
-A controller is released when its folder in `orca_slicer/` has a `release.json`. It lists only what the variants differ in, as groups of words:
+A controller is released when its folder in `orca_slicer/` has a `release.json`. The variants themselves come from [`variants/<controller>.json`](../variants/README.md), shared with the render script: its groups of words are the choices (the overrides under each word are for Blender and not read here):
+
+```json
+"variants": {
+  "body": {"standard": {...}, "hollow": {...}},
+  "dpad": {"": {...}, "dpad_stick": {...}},
+  "cap":  {"cap_plate": {...}, "cap_knob": {...}}
+}
+```
+
+`release.json` holds only the release's own rules (`skip`, `only`, `drop`, below):
 
 ```json
 {
-  "body": ["standard", "hollow"],
-  "dpad": ["", "dpad_stick"],
-  "cap": ["cap_plate", "cap_knob"],
   "only": {
     "stick_*": ["stick_circle_convex_icosahedron_18_deg.stl"]
   }
 }
 ```
 
-Every combination of one word per group is one zip: 2 × 2 × 2 = 8 for GripV, named `GripV-hollow-cap_knob`, `GripV-hollow-dpad_stick-cap_knob` and so on. `""` is the plain choice: the variant without a D-pad stick, which adds nothing to the name. The group names (`body`, `dpad`, `cap`) are only labels; add, rename or remove groups and words as the variants change.
+Every combination of one word per group is one zip: 2 × 2 × 2 = 8, named `GripV-hollow-cap_knob`, `GripV-hollow-dpad_stick-cap_knob` and so on. `""` is the plain choice: the variant without a D-pad stick, which adds nothing to the name. The group names (`body`, `dpad`, `cap`) are only labels; add, rename or remove groups and words in the variants file as the variants change.
 
-Nothing else is read: no presets and nothing inside the OrcaSlicer projects, only the names of the files on disk.
+Nothing else is read: no combi_export presets and nothing inside the OrcaSlicer projects, only the names of the files on disk.
 
 ## Which files go into a zip
 
