@@ -1,6 +1,6 @@
 # Printing guide (draft)
 
-> **Draft.** This is the first written version, based on the development notes. It covers print settings that matter for fit. Cleaning and assembly are in the [assembly guide](assembly-guide.md) and the hardware in the [bill of materials](bom.md), both drafts; a video guide is still to come. Settings below were tested on FDM printers with PLA unless stated otherwise.
+> **Draft.** This is the first written version, based on the development notes. It covers print settings that matter for fit. Cleaning and assembly: [assembly guide](assembly-guide.md). Hardware: [bill of materials](bom.md). Settings below were tested on FDM printers with PLA unless stated otherwise.
 
 ## What to print
 
@@ -8,7 +8,7 @@ Exported files live in `orca_slicer/`, each as `.stl` and, where available, as a
 
 | Folder | Contents |
 | --- | --- |
-| `orca_slicer/GripV/case_standard/`, `case_hollow/` | Case parts: bottom, top, and top variants with the capacitive button as a `knob` or a `plate`, with or without the D-pad stick |
+| `orca_slicer/GripV/case_standard/` | Case bottom and tops (capacitive `knob` or `plate`, with or without the D-pad stick) |
 | `orca_slicer/GripV/parts/` | Buttons and caps, sticks, triggers, bumpers, D-pad stick, battery cover, cable holder, pins, scroll wheel |
 | `orca_slicer/GripX/xbox_style/`, `dualsense_style/` | Case parts, bumpers and triggers for the two classic shapes |
 | `orca_slicer/GripX/parts/` | Buttons and caps, sticks, D-pad stick, battery cover, cable holder, pins |
@@ -28,17 +28,6 @@ The PCB sits on a 1 mm edge around its perimeter.
 
 If the PCB sits slightly shifted in Y (for example sticks that look misaligned), enable the **pillars** option in the global parameters.
 
-## Hollow version
-
-The hollow version has three parts: top case, bottom case and a middle plate that holds the PCB. It needs clean prints, because the geometry is intricate.
-
-- Print as cleanly as possible, with as little stringing and warping as you can get, and make sure the parts stick well to the bed. Parts that warp will not assemble.
-- Clean each part thoroughly and check the critical spots before assembly.
-- **Middle plate:** use settings tuned for the best support contact quality. A solid support interface greatly improves it.
-- **Bottom case:** the R2 and R4 triggers float above the bed. Use the **smallest support Z distance** and **normal or snug supports**, so the support top surface carries the R2/R4 shafts well.
-- **Top case:** use **tree supports**. There are spots above R1/L1 where regular supports cannot be removed.
-- **Screws:** the hollow case is designed to go together without screws, but the current middle plate may not give enough clamping force to hold the controller together on its own. Use the screws until this is confirmed with your print settings.
-
 ## Tolerances and printer calibration
 
 Every printer is a little different. The global parameters in `Grip.blend` have three presets for `tolerance`, `cap tolerance` and `press tolerance`: `tight`, `default` and `loose`. If the default exports do not fit, change the preset and re-export, or print a different variant from `orca_slicer/`.
@@ -46,7 +35,6 @@ Every printer is a little different. The global parameters in `Grip.blend` have 
 ## Still missing
 
 - Photos and a video guide for cleaning and assembly. The written [assembly guide](assembly-guide.md) is a draft that has not been checked step by step on a build yet.
-- A checked bill of materials. The [draft](bom.md) still has the filament amounts to confirm.
 - A few files are not confirmed yet (see [Known gaps](../orca_slicer/README.md#known-gaps)).
 - Recommended slicer profiles
 - A tolerance test print

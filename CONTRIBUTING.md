@@ -21,7 +21,7 @@ For anything else that is wrong (a broken export, a part that does not assemble,
 
 ## Extensions
 
-`extensions/combi_export` and `extensions/blender_tracking` are copied in automatically from their own repositories ([combi_export](https://github.com/oleroma/combi_export), [blender-tracking](https://github.com/oleroma/blender-tracking)). **Never edit them here by hand**: the next sync overwrites the change. Send changes to those repositories instead. `extensions/grip_controls` lives in Grip and is edited here; its [README](extensions/grip_controls/README.md) says how to test it.
+`extensions/combi_export` and `extensions/blender_tracking` are copied in automatically from their own repositories ([combi_export](https://github.com/oleroma/combi_export), [blender-tracking](https://github.com/oleroma/blender-tracking)). **Never edit them here by hand**: the next sync overwrites the change. Send changes to those repositories instead. `extensions/grip_controls` and `extensions/orca_3mf` are synced the same way from [grip_controls](https://github.com/oleroma/grip_controls) and [orca_3mf](https://github.com/oleroma/orca_3mf).
 
 ## Scripts and tools
 

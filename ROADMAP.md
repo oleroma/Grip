@@ -6,18 +6,19 @@ This is a living plan. Items move as testing goes on.
 
 Release the parametric controller with its base case shapes, so everyone can tune the parts to their own preferences:
 
-- GripV, the custom ergonomic "pistol-like" shape (solid and hollow)
-- GripX, the classic Xbox and DualSense styles (solid first, hollow in progress)
+- GripV, the custom ergonomic "pistol-like" shape
+- GripX, the classic Xbox and DualSense styles
 - Exported `.stl` and OrcaSlicer `.3mf` files for each shape, with a [print list](orca_slicer/README.md) per shape
 - The Blender project with adjustable triggers, bumpers, sticks, buttons, caps, tolerances and battery cover
 
 Needed before the release:
 
-- [ ] Documentation: printing guide ([first draft](docs/print-guide.md)) and [print list](orca_slicer/README.md), cleaning and assembly guide ([draft](docs/assembly-guide.md)), bill of materials ([draft](docs/bom.md)), video guide
-- [ ] Tooltips for the global parameters and the parameters that matter for fit (tolerances, triggers, bumpers, sticks)
-- [ ] Simplified controls for frequently used parameters in the Blender UI (a first version is the [Grip tab](extensions/grip_controls/README.md))
+- [x] Documentation: [printing guide](docs/print-guide.md), [print list](orca_slicer/README.md), [assembly guide](docs/assembly-guide.md), [bill of materials](docs/bom.md)
+- [ ] Video guide
+- [x] Tooltips for the global parameters and the parameters that matter for fit (tolerances, triggers, bumpers, sticks)
+- [x] Simplified controls for frequently used parameters in the Blender UI: the [Grip tab](https://github.com/oleroma/grip_controls)
 - [ ] Clean-up of the Blender file: unused and `_OLD` node groups, duplicated groups, naming typos
-- [ ] `.3mf` files for every released version (what exists so far is in the [print list](orca_slicer/README.md))
+- [x] `.3mf` files for every released version
 
 ## Next: ergonomics for your hand
 
