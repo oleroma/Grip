@@ -6,7 +6,7 @@
    their last rebuild, or whose 3MF is missing from build/3mf_builds/;
 3. rebuild the release zips (build_release.py SCENE current), and with
    --publish replace the zips of that pre-release on GitHub;
-4. rebake the render case bakes of the variants whose case_top/case_bottom
+4. with --bake, rebake the render case bakes of the variants whose case_top/case_bottom
    STLs changed (tools/render/grip_render.py -bake <variants>, which saves
    Grip.blend). Only variants that already have a bake are rebaked.
 
@@ -19,13 +19,14 @@ Usage:
     python tools/release/rebuild.py GripV case button      "case" or "button"
     python tools/release/rebuild.py GripV =cap case_top    exactly "cap" (not "abxy cap up"), and case_top
     python tools/release/rebuild.py GripV case --publish   and replace the pre-release zips
+    python tools/release/rebuild.py GripV case --bake      and rebake the changed case bakes
     python tools/release/rebuild.py GripV --no-export      only 3MFs and zips (STLs already exported)
     python tools/release/rebuild.py GripV case --list      only list the parts the words pick, and stop
 
 Options:
     --version V    version for the zips (default: current, the last published one)
     --no-zip       no release zips
-    --no-bake      no rebake of the render case bakes
+    --bake         also rebake the render case bakes of variants whose case STLs changed
     --list         list the parts the words pick (per preset) and stop; nothing is exported
     --publish      after the zips, upload them into the existing pre-release (--publish --replace)
     --blend PATH   the .blend to read (default: blender/Grip.blend)
@@ -74,7 +75,7 @@ def parse_args(argv):
     p.add_argument("words", nargs="*", help="only parts whose name has one of these words (default: all)")
     p.add_argument("--no-export", dest="export", action="store_false", help="skip the STL export")
     p.add_argument("--no-zip", dest="zip", action="store_false", help="no release zips")
-    p.add_argument("--no-bake", dest="bake", action="store_false", help="no rebake of the render case bakes")
+    p.add_argument("--bake", action="store_true", help="also rebake the render case bakes whose case STLs changed")
     p.add_argument("--publish", action="store_true", help="replace the zips of the pre-release on GitHub")
     p.add_argument("--list", action="store_true", help="only list the parts the words pick")
     p.add_argument("--version", default="current", help="version of the zips (default: %(default)s)")

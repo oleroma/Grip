@@ -151,7 +151,7 @@ A word matches any part of an object's name (or File Name), case ignored: `stick
 2. It rebuilds the ticked Orca 3MF projects whose STLs changed since their last rebuild, compared by file content, into `build/3mf_builds/<scene>/<project>.3mf` (replacing the last one, no numbered copies). What each project was built from is kept in `stl_hashes.json` there, so the first run rebuilds every ticked project.
 3. It runs `build_release.py <scene> current`, and with `--publish` also `--publish --replace <scene> current`. `--version` picks another version, `--no-zip` stops after the 3MFs.
 
-4. It rebakes the render case bakes (`tools/render/grip_render.py -bake <variants>`, which saves Grip.blend) of the variants whose `case_top`/`case_bottom` STLs changed, by content, since their last bake. Only variants that already have a bake are rebaked; `--no-bake` skips this. What each bake was made from is kept in `build/render/bakes/case/stl_hashes.json`.
+4. With `--bake` it rebakes the render case bakes (`tools/render/grip_render.py -bake <variants>`, which saves Grip.blend) of the variants whose `case_top`/`case_bottom` STLs changed, by content, since their last bake. Only variants that already have a bake are rebaked. Without `--bake` nothing is baked, but a later `--bake` run still finds every variant whose case changed since its last bake. What each bake was made from is kept in `build/render/bakes/case/stl_hashes.json`.
 
 When Grip.blend is saved with "case bake" ticked in the global parameters, the script unticks it for the export (the file is not changed), so the live case is exported, never an old bake.
 
