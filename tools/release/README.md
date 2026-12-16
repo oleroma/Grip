@@ -139,7 +139,6 @@ Each zip has one top folder with the release name, and its files are stored in a
 
 ```
 python tools/release/rebuild.py GripV case              export the parts with "case" in their name
-python tools/release/rebuild.py GripV case --publish    ... and replace the pre-release zips
 python tools/release/rebuild.py GripV                   export every part
 python tools/release/rebuild.py GripV --no-export       only 3MFs and zips
 python tools/release/rebuild.py GripV case --list       only show which parts "case" picks
@@ -149,7 +148,7 @@ A word matches any part of an object's name (or File Name), case ignored: `stick
 
 1. It opens Grip.blend in headless Blender, not saved, and exports the Combi Export parts of that scene whose object name (or File Name) contains one of the words, or every part with no words.
 2. It rebuilds the ticked Orca 3MF projects whose STLs changed since their last rebuild, compared by file content, into `build/3mf_builds/<scene>/<project>.3mf` (replacing the last one, no numbered copies). What each project was built from is kept in `stl_hashes.json` there, so the first run rebuilds every ticked project.
-3. It runs `build_release.py <scene> current`, and with `--publish` also `--publish --replace <scene> current`. `--version` picks another version, `--no-zip` stops after the 3MFs.
+3. It runs `build_release.py <scene> current`. It never publishes: run `build_release.py --publish --replace <scene>` yourself when the zips look right. `--version` picks another version, `--no-zip` stops after the 3MFs.
 
 4. With `--bake` it rebakes the render case bakes (`tools/render/grip_render.py -bake <variants>`, which saves Grip.blend) of the variants whose `case_top`/`case_bottom` STLs changed, by content, since their last bake. Only variants that already have a bake are rebaked. Without `--bake` nothing is baked, but a later `--bake` run still finds every variant whose case changed since its last bake. What each bake was made from is kept in `build/render/bakes/case/stl_hashes.json`.
 

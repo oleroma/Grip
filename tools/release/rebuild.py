@@ -4,8 +4,8 @@
    parts whose name has one of the given words;
 2. rebuild the ticked Orca projects (orca_3mf tab) whose STLs changed since
    their last rebuild, or whose 3MF is missing from build/3mf_builds/;
-3. rebuild the release zips (build_release.py SCENE current), and with
-   --publish replace the zips of that pre-release on GitHub;
+3. rebuild the release zips (build_release.py SCENE current). It never
+   publishes: run build_release.py --publish --replace SCENE yourself;
 4. with --bake, rebake the render case bakes of the variants whose case_top/case_bottom
    STLs changed (tools/render/grip_render.py -bake <variants>, which saves
    Grip.blend). Only variants that already have a bake are rebaked.
@@ -18,7 +18,6 @@ Usage:
     python tools/release/rebuild.py GripV case             only parts with "case" in the name
     python tools/release/rebuild.py GripV case button      "case" or "button"
     python tools/release/rebuild.py GripV =cap case_top    exactly "cap" (not "abxy cap up"), and case_top
-    python tools/release/rebuild.py GripV case --publish   and replace the pre-release zips
     python tools/release/rebuild.py GripV case --bake      and rebake the changed case bakes
     python tools/release/rebuild.py GripV --no-export      only 3MFs and zips (STLs already exported)
     python tools/release/rebuild.py GripV case --list      only list the parts the words pick, and stop
@@ -28,7 +27,6 @@ Options:
     --no-zip       no release zips
     --bake         also rebake the render case bakes of variants whose case STLs changed
     --list         list the parts the words pick (per preset) and stop; nothing is exported
-    --publish      after the zips, upload them into the existing pre-release (--publish --replace)
     --blend PATH   the .blend to read (default: blender/Grip.blend)
 
 Run with plain Python: it starts Blender headless (BLENDER, else blender on PATH,
@@ -68,7 +66,7 @@ CASE_BAKE = "case bake"                                # the tick in the global 
 # Plain helpers (no Blender), tested in test_rebuild.py
 
 def parse_args(argv):
-    """{scene, words, export, zip, publish, version, blend} from the command line."""
+    """{scene, words, export, zip, bake, list, version, blend} from the command line."""
     import argparse
     p = argparse.ArgumentParser(description="Export STLs, rebuild changed 3MFs and the release zips.")
     p.add_argument("scene", help="the scene, for example GripV")
@@ -76,7 +74,6 @@ def parse_args(argv):
     p.add_argument("--no-export", dest="export", action="store_false", help="skip the STL export")
     p.add_argument("--no-zip", dest="zip", action="store_false", help="no release zips")
     p.add_argument("--bake", action="store_true", help="also rebake the render case bakes whose case STLs changed")
-    p.add_argument("--publish", action="store_true", help="replace the zips of the pre-release on GitHub")
     p.add_argument("--list", action="store_true", help="only list the parts the words pick")
     p.add_argument("--version", default="current", help="version of the zips (default: %(default)s)")
     p.add_argument("--blend", default=BLEND, help="the .blend file (default: blender/Grip.blend)")
@@ -297,16 +294,12 @@ def build_3mfs(bpy, scene):
     return built
 
 
-def release(scene_name, version, publish):
-    """build_release.py SCENE VERSION, then with publish --publish --replace SCENE VERSION."""
+def release(scene_name, version):
+    """build_release.py SCENE VERSION (zips only, never published here)."""
     sys.path.insert(0, HERE)
     import build_release
     print("\n=== Release zips of %s" % scene_name, flush=True)
-    code = build_release.main([scene_name, version])
-    if code == 0 and publish:
-        print("\n=== Publish %s" % scene_name, flush=True)
-        code = build_release.main(["--publish", "--replace", scene_name, version])
-    return code
+    return build_release.main([scene_name, version])
 
 
 def case_stls(scene_name):
@@ -367,7 +360,7 @@ def run_in_blender(bpy, argv):
         export_stls(bpy, scene, args.words)
     built = build_3mfs(bpy, scene)
     print("\n3MFs rebuilt: %s" % (", ".join(built) if built else "none"), flush=True)
-    code = release(args.scene, args.version, args.publish) if args.zip else 0
+    code = release(args.scene, args.version) if args.zip else 0
     record = load_record(BAKE_HASHES)
     if code or not args.bake:  # keep what the bakes were made from, so a later run still rebakes
         for v, hashes in case_before.items():
