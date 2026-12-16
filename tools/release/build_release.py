@@ -715,9 +715,80 @@ def next_version(scene, spec, tags):
     return (major, minor, patch + 1)
 
 
-def release_notes(scene, version, mine, zips):
-    """The text of a GitHub release: just the name and version."""
-    return "%s v%d.%d.%d\n" % ((scene.folder,) + tuple(version))
+# The release page text. Fixed text lives here, not in a config file.
+HERO = {"GripV": "media/readme/hero_gripv.webp", "GripX": "media/readme/hero_gripx.webp"}
+GROUP_TITLES = {"body": "Case", "style": "Style", "dpad": "D-pad", "cap": "Capacitive part", "bumpers": "Bumpers"}
+WORD_LABELS = {"standard": "standard", "hollow": "hollow", "xbox_style": "Xbox style",
+               "dualsense_style": "DualSense style", "dpad_stick": "D-pad stick", "cap_knob": "knob",
+               "cap_plate": "plate", "stock_bumpers": "stock"}
+PLAIN_LABELS = {"dpad": "D-pad buttons", "bumpers": "generated"}
+NOTES_EXPLAIN = [
+    "The **capacitive part** is the Alpakka's touch surface: the **knob** is a small round part next to the "
+    "face buttons, the **plate** is a plate around them.",
+    "**D-pad buttons** are four separate buttons; the **D-pad stick** is a rocker D-pad.",
+    "**Stock bumpers** are fixed, hand-modelled L1/R1 bumpers instead of the generated ones, for when you do "
+    "not want to tune bumpers.",
+]
+NOTES_NEEDS = [
+    "The electronics of an [Alpakka](https://inputlabs.io/alpakka) by Input Labs: Grip replaces its printed "
+    "case, buttons, sticks, triggers and bumpers.",
+    "4 M2.5 DIN 912 screws and 4 M2.5 nuts.",
+    "PLA, and a little conductive PLA for the capacitive part if you want the touch function.",
+]
+NOTES_GUIDES = [
+    ("Printing guide", "docs/print-guide.md"),
+    ("Print list", PRINT_LISTS),
+    ("Assembly guide", "docs/assembly-guide.md"),
+    ("Bill of materials", "docs/bom.md"),
+    ("Customize and export your own parts", "docs/blender/customize/README.md"),
+]
+FIT_REPORT = REPO_URL + "/issues/new?template=fit-report.yml"
+
+
+def word_label(group, word):
+    if not word:
+        return PLAIN_LABELS.get(group, "regular")
+    return WORD_LABELS.get(word, word.replace("_", " "))
+
+
+def release_notes(scene, version, mine, zips, pre=True):
+    """The text of a GitHub release: a picture, which zip to pick, what else is
+    needed, the guides, a beta note and the licence."""
+    name = "%s v%d.%d.%d" % ((scene.folder,) + tuple(version))
+    out = []
+    if scene.folder in HERO:
+        out += ['<p align="center"><img src="%s/raw/%s/%s" alt="%s" width="600"></p>'
+                % (REPO_URL, BRANCH, HERO[scene.folder], scene.folder), ""]
+    out += ["# %s" % name, ""]
+    if pre:
+        out += ["> **Beta.** Every part prints, assembles and fits on our printers, and now it needs testing on "
+                "yours. If you build one, please [send a fit report](%s), good or bad." % FIT_REPORT, ""]
+    out += ["## Which zip to download", "",
+            "Download **one** zip. Each holds every part of one version, at the `%s` tolerance, with its "
+            "OrcaSlicer projects and a `%s`." % (DEFAULT_LEVEL, MARKER), ""]
+    # Only the groups whose word differs between the zips of this release.
+    groups = [g for g, _ in scene.groups
+              if len(set(dict(r.choice).get(g) for r in mine)) > 1]
+    used = set(w for r in mine for g, w in r.choice if g in groups)
+    head = ["Zip"] + [GROUP_TITLES.get(g, g.capitalize()) for g in groups]
+    out += ["| %s |" % " | ".join(head), "|" + " --- |" * len(head)]
+    for r, z in zip(mine, zips):
+        choice = dict(r.choice)
+        out.append("| `%s` | %s |" % (z, " | ".join(word_label(g, choice.get(g)) for g in groups)))
+    out.append("")
+    explain = [t for t, w in zip(NOTES_EXPLAIN, ("cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
+    out += ["- %s" % t for t in explain]
+    out += ["", "If a part does not fit, take its `tight` or `loose` version from [`%s/%s/`](%s) in the "
+                "repository and reprint only that part." % (ROOT, scene.folder, link("%s/%s" % (ROOT, scene.folder))),
+            "", "## What else you need", ""]
+    out += ["- %s" % t for t in NOTES_NEEDS]
+    out += ["", "Full list in the [bill of materials](%s)." % link("docs/bom.md"), "", "## Guides", ""]
+    out += ["- [%s](%s)" % (title, link(path)) for title, path in NOTES_GUIDES]
+    out += ["- [Report how your print fit](%s)" % FIT_REPORT,
+            "", "## License", "",
+            "Personal use under [%s](%s). Commercial use needs a separate licence. Credits: %s."
+            % (LICENSE_NAME, link(LICENSE), CREDITS), "", NOTICE]
+    return "\n".join(out) + "\n"
 
 
 def release_assets(tag, run):
@@ -769,14 +840,15 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
                 f.write("%s  %s\n" % (sha256_file(os.path.join(out_dir, n)), n))
         notes = os.path.join(out_dir, "%s-notes.md" % tag)
         with open(notes, "w", encoding="utf-8", newline="\n") as f:
-            f.write(release_notes(scene, version, mine, names))
+            f.write(release_notes(scene, version, mine, names, pre=pre or replace))
         files = [os.path.join(out_dir, n) for n in names] + [sums]
         if replace:
             is_pre, assets = release_assets(tag, run)
             if not is_pre:
                 raise BuildError("%s is a regular release; --replace only updates pre-releases" % tag)
             keep = set(names) | {os.path.basename(sums)}
-            steps = [(["gh", "release", "upload", tag, "--repo", REPO_URL, "--clobber"] + files, "upload")]
+            steps = [(["gh", "release", "upload", tag, "--repo", REPO_URL, "--clobber"] + files, "upload"),
+                     (["gh", "release", "edit", tag, "--repo", REPO_URL, "--notes-file", notes], "edit")]
             steps += [(["gh", "release", "delete-asset", tag, a, "--repo", REPO_URL, "--yes"], "delete-asset")
                       for a in assets if a not in keep]
         else:
