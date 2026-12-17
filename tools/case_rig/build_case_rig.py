@@ -79,8 +79,8 @@ MOCK_PARTS = ["abxy cap up", "abxy cap down", "abxy cap left", "abxy cap right",
               "dpad cap up", "dpad cap down", "dpad cap left", "dpad cap right",
               "select cap top left", "select cap top right", "select cap down left", "select cap down right",
               "home cap", "R2", "R4", "L2", "L4", "R1", "L1", "StickR", "StickL", "scrollwheel (alpakka)"]
-# the rig scene shows only the grip and the parts you hold or press; every other collection is excluded there
-SHOW_COLLS = ("GripV fill limit", "caps", "buttons", "triggers", "bumpers", "sticks", "dpad stick", "scrollwheel")
+# the rig scene shows only the grip, triggers and bumpers; every other collection is excluded there
+SHOW_COLLS = ("GripV fill limit", "triggers", "bumpers")
 HIDE_OBJECTS = ("seam",)
 
 
@@ -403,7 +403,7 @@ def add_trigger_rig(part, control):
              tb=val["top bevel"], h=val["height"], bro=val["button radius offset"], ph=val["button pressed height"],
              xoff=val["x offset"], o=val["tip angle offset"], sh=val["tip shear"])
     smd = bpy.data.objects[smd_name]
-    T, _, _ = tm.forward(p, tuple(smd.location), drop=tn.SMD_DROP)
+    T, N0, _ = tm.forward(p, tuple(smd.location), drop=tn.SMD_DROP)
     c = ng.nodes.new("GeometryNodeGroup")
     c.node_tree = control
     c.name = c.label = CONTROL_NODE
@@ -416,6 +416,8 @@ def add_trigger_rig(part, control):
         c.inputs[k].default_value = val[k]
         c.inputs["original " + k].default_value = val[k]
     c.inputs["original button top"].default_value = tuple(T)
+    c.inputs["face normal"].default_value = tuple(N0)
+    c.inputs["original face normal"].default_value = tuple(N0)
     c.inputs["original arch radius"].default_value = p["R"]
     for k in ("button rotation", "shift z", "trigger length"):
         c.inputs["original " + k].default_value = val[k]
@@ -656,34 +658,26 @@ def add_button_drivers(rig):
                 t.id, t.bone_target = rig, pb.name
                 t.transform_type, t.transform_space = "LOC_" + ax, "WORLD_SPACE"
             _driver(sock, "default_value", i, f"{T0[i]!r} + (top - {float(H0[i])!r})", [("top", "TRANSFORMS", tgt)])
-        # The handle's rest frame is the original face F0 = rx(o0) rz(psi0) (inside the button rotation), and it
-        # turns by euler ZYX with Y locked: R = rx(x) rz(z). Face normal (button-rotation frame), divided by cos z:
-        #   n = F0 (u, cos x, sin x),  u = -tan z
-        # -> tip angle offset o = atan2(n_z, n_y);  tip shear = tan psi / cos(a0 - o) = -n_x / (cos a0 n_y + sin a0 n_z).
-        # At rotation 0 the original values are used exactly (the gate), so the rest pose is bit-exact.
+        # The handle's local Y is the press face. Its rest frame is the original face M = rz(rot0) rx(o0) rz(psi0)
+        # and it turns by euler ZYX with Y locked (R = rx(x) rz(z)), so its world Y is, up to length,
+        #   M (-tan z, cos x, sin x).
+        # That direction goes to the control node's 'face normal': the trigger keeps it wherever the top moves
+        # (the node works out tip angle offset / tip shear). At rotation 0 the original value is used exactly.
         f = face_params(part)
-        F0 = Matrix.Rotation(f["o0"], 3, "X") @ Matrix.Rotation(f["psi0"], 3, "Z")
-        ca, sa = math.cos(f["a0"]), math.sin(f["a0"])
+        M = Matrix.Rotation(f["rot0"], 3, "Z") @ Matrix.Rotation(f["o0"], 3, "X") @ Matrix.Rotation(f["psi0"], 3, "Z")
         k = lambda v: format(v, ".12g")  # noqa: E731
-
-        def lin(row):        # row . (u, cos x, sin x), with u = -tan z
-            return f"({k(-row[0])}*tan(z)+{k(row[1])}*cos(x)+{k(row[2])}*sin(x))"
-        ny, nz = lin(F0[1]), lin(F0[2])
-        nx = lin(F0[0])
-        den = lin([ca * F0[1][i] + sa * F0[2][i] for i in range(3)])
-        gate = "abs(x)+abs(z)>0"
+        N0 = [float(v) for v in node.inputs["original face normal"].default_value]
 
         def rot(i):
             def s_(t):
                 t.id, t.data_path = rig, f'pose.bones["{pb.name}"].rotation_euler[{i}]'
             return s_
         vs = [("x", "SINGLE_PROP", rot(0)), ("z", "SINGLE_PROP", rot(2))]
-        e_o = f"atan2({nz}, {ny}) if {gate} else {f['o0']!r}"
-        e_sh = f"-{nx}/{den} if {gate} else {f['sh0']!r}"
-        for e in (e_o, e_sh):
-            assert len(e) < 256, (len(e), e)
-        _driver(node.inputs["tip angle offset"], "default_value", None, e_o, vs)
-        _driver(node.inputs["tip shear"], "default_value", None, e_sh, vs)
+        for i in range(3):
+            r = M[i]
+            e = f"({k(-r[0])}*tan(z)+{k(r[1])}*cos(x)+{k(r[2])}*sin(x)) if abs(x)+abs(z)>0 else {N0[i]!r}"
+            assert len(e) < 256, e
+            _driver(node.inputs["face normal"], "default_value", i, e, vs)
 
         def rad(t, pb=pb):
             t.id, t.data_path = rig, f'pose.bones["{pb.name}"]["arch radius"]'

@@ -78,22 +78,27 @@ def _control(part):
 
 def press_angle(part):
     """Angle (deg) between the press face normal and the direction the face travels when pressed (the
-    arch tangent at the face). Same arch fit as trigger_model.inverse()."""
+    arch tangent at the face). Same arch fit as the 'trigger top solve' node group."""
     node = _control(part)
     g = lambda n: float(node.inputs[n].default_value)  # noqa: E731
-    o, sh, R = g("tip angle offset"), g("tip shear"), g("arch radius")
-    tb, h, bro, ph, xo = g("top bevel"), g("height"), g("button radius offset"), g("button pressed height"), g("x offset")
+    R, tb, h, bro, ph, xo = g("arch radius"), g("top bevel"), g("height"), g("button radius offset"), \
+        g("button pressed height"), g("x offset")
+    N = node.inputs["face normal"].default_value
+    ln = math.sqrt(sum(c * c for c in N)) or 1.0
+    N = [c / ln for c in N]
     smd = node.inputs["SMD button"].default_value.matrix_world.translation
     top = node.inputs["button top"].default_value
     d = [top[0] - smd[0], top[1] - smd[1], top[2] - (smd[2] - 1.6 - ph)]
+    dxy2 = d[0] ** 2 + d[1] ** 2
+    phi = math.atan2(d[1], d[0])
     rho = R - h / 2
+    rot = phi - math.atan2(math.sqrt(max(dxy2 - xo * xo, 0.0)), xo)
     a = 0.0
     for _ in range(8):
-        v = (-sh, 1.0, -math.tan(a - o))
-        ln = math.sqrt(sum(c * c for c in v))
-        n = (v[0] / ln, (v[1] * math.cos(a) - v[2] * math.sin(a)) / ln, (v[1] * math.sin(a) + v[2] * math.cos(a)) / ln)
+        c, s_ = math.cos(rot), math.sin(rot)
+        n = (c * N[0] + s_ * N[1], -s_ * N[0] + c * N[1], N[2])        # rz(-rot) N, trigger frame
         qx = xo + tb * n[0]
-        qy = math.sqrt(max(d[0] ** 2 + d[1] ** 2 - qx ** 2, 0.0))
+        qy = math.sqrt(max(dxy2 - qx ** 2, 0.0))
         U = qy - tb * n[1] + bro
         V = d[2] - tb * n[2]
         W = max(math.hypot(U, V), 1e-6)
@@ -102,7 +107,11 @@ def press_angle(part):
         cy = (xx * U - yy * V) / W
         cz = (xx * V + yy * U) / W
         a = math.atan2(U - cy, cz - V)
-    return math.degrees(math.acos(1.0 / math.sqrt(sh * sh + 1.0 + math.tan(a - o) ** 2)))
+        rot = phi - math.atan2(qy, qx)
+    c, s_ = math.cos(rot), math.sin(rot)
+    n = (c * N[0] + s_ * N[1], -s_ * N[0] + c * N[1], N[2])
+    cosang = n[1] * math.cos(a) + n[2] * math.sin(a)                   # . the arch tangent rx(a) Y
+    return math.degrees(math.acos(max(-1.0, min(1.0, cosang))))
 
 
 # ---------------------------------------------------------------- operators

@@ -100,9 +100,9 @@ def build_solve():
     """
     ng = new_group("trigger top solve")
     for n, k in [("button top", "NodeSocketVector"), ("arch radius", "NodeSocketFloat"),
-                 ("SMD", "NodeSocketVector")] + [(p, "NodeSocketFloat") for p in PASS]:
+                 ("SMD", "NodeSocketVector"), ("face normal", "NodeSocketVector")] + [(p, "NodeSocketFloat") for p in PASS]:
         sock(ng, n, "INPUT", k)
-    for n in ["button rotation", "shift z", "trigger length", "tip angle"]:
+    for n in ["button rotation", "shift z", "trigger length", "tip angle", "tip angle offset", "tip shear"]:
         sock(ng, n, "OUTPUT", "NodeSocketFloat")
     b = Builder(ng)
     gi = b.node("NodeGroupInput")
@@ -110,7 +110,8 @@ def build_solve():
     I = {s.name: s for s in gi.outputs}
     R = I["arch radius"]
     tb, h, bro = I["top bevel"], I["height"], I["button radius offset"]
-    o, sh, xo = I["tip angle offset"], I["tip shear"], I["x offset"]
+    xo = I["x offset"]
+    N = b.vmath("NORMALIZE", I["face normal"])     # wanted press-face direction, world
 
     drop = b.add(I["button pressed height"], SMD_DROP)
     d = b.vmath("SUBTRACT", I["button top"], b.combine(0.0, 0.0, b.mul(drop, -1.0)))
@@ -130,13 +131,10 @@ def build_solve():
     ri.inputs["Iterations"].default_value = ITERATIONS
     a = ri.outputs["a"]
 
-    # top face normal at tip angle a, trigger-local frame
-    nv = b.vmath("NORMALIZE", b.combine(b.mul(sh, -1.0), 1.0,
-                                        b.mul(b.math("TANGENT", b.sub(a, o)), -1.0)))
-    vr = b.node("ShaderNodeVectorRotate", rotation_type="X_AXIS")
-    b.feed(vr.inputs["Vector"], nv)
-    b.feed(vr.inputs["Angle"], a)
-    nx, ny, nz = b.xyz(vr.outputs[0])
+    # the press face keeps the wanted world direction N: in the trigger frame (before 'button rotation')
+    # it is rz(-rot) N. Start rot at the zero-bevel answer.
+    b.feed(ri.inputs["rot"], b.sub(phi_t, b.atan2(b.sqrt_pos(b.sub(dxy2, b.sq(xo))), xo)))
+    nx, ny, nz = b.xyz(rot_z(b, N, b.mul(ri.outputs["rot"], -1.0)))
 
     qx = b.add(xo, b.mul(tb, nx))
     qy = b.sqrt_pos(b.sub(dxy2, b.sq(qx)))
@@ -161,7 +159,20 @@ def build_solve():
     b.feed(go.inputs["shift z"], CZ)
     b.feed(go.inputs["trigger length"], L)
     b.feed(go.inputs["tip angle"], A)
+    # tip angle offset / tip shear that give that face (trigger_model.face_normal solved for o and sh):
+    # n' = rz(-rot) N = (-sh cos(a-o), cos o, sin o) / k  ->  o = atan2(n'z, n'y), sh = -n'x / (cos a n'y + sin a n'z)
+    fx, fy, fz = b.xyz(rot_z(b, N, b.mul(ROT, -1.0)))
+    b.feed(go.inputs["tip angle offset"], b.atan2(fz, fy))
+    den = b.add(b.mul(b.math("COSINE", A), fy), b.mul(b.math("SINE", A), fz))
+    b.feed(go.inputs["tip shear"], b.div(b.mul(fx, -1.0), den))
     return ng
+
+
+def rot_z(b, v, angle):
+    vr = b.node("ShaderNodeVectorRotate", rotation_type="Z_AXIS")
+    b.feed(vr.inputs["Vector"], v)
+    b.feed(vr.inputs["Angle"], angle)
+    return vr.outputs[0]
 
 
 def build_control(solve):
@@ -180,14 +191,16 @@ def build_control(solve):
     ng.interface.items_tree["button top"].subtype = "TRANSLATION"
     sock(ng, "arch radius", "INPUT", "NodeSocketFloat", 30.0,
          "Radius of the arch (the old 'trigger radius'), mm")
+    sock(ng, "face normal", "INPUT", "NodeSocketVector", (0, 1, 0),
+         "Direction the press face points, world (any length). The trigger keeps it wherever the top goes")
     sock(ng, "SMD button", "INPUT", "NodeSocketObject", None,
          "The switch the trigger presses (R2_pcb_button / R4_pcb_button)")
     for p in PASS:
         sock(ng, p, "INPUT", "NodeSocketFloat")
     panel = ng.interface.new_panel("original (do not edit)", default_closed=True)
-    refs = ["button top", "arch radius", "button rotation", "shift z", "trigger length"] + PASS
+    refs = ["button top", "arch radius", "face normal", "button rotation", "shift z", "trigger length"] + PASS
     for r in refs:
-        kind = "NodeSocketVector" if r == "button top" else "NodeSocketFloat"
+        kind = "NodeSocketVector" if r in ("button top", "face normal") else "NodeSocketFloat"
         s = sock(ng, "original " + r, "INPUT", kind)
         ng.interface.move_to_parent(s, panel, len(panel.interface_items))
     for n in ["trigger radius", "button rotation", "shift z", "trigger length"] + PASS:
@@ -204,13 +217,15 @@ def build_control(solve):
         b.feed(s.inputs["button top"], gi.outputs[pre + "button top"])
         b.feed(s.inputs["arch radius"], gi.outputs[pre + "arch radius"])
         b.feed(s.inputs["SMD"], oi.outputs["Location"])
+        b.feed(s.inputs["face normal"], gi.outputs[pre + "face normal"])
         for p in PASS:
             b.feed(s.inputs[p], gi.outputs[pre + p])
         solves.append(s)
     for p in PASS:
-        b.feed(go.inputs[p], gi.outputs[p])
+        if p not in ("tip angle offset", "tip shear"):
+            b.feed(go.inputs[p], gi.outputs[p])
     b.feed(go.inputs["trigger radius"], gi.outputs["arch radius"])
-    for n in ["button rotation", "shift z", "trigger length"]:
+    for n in ["button rotation", "shift z", "trigger length", "tip angle offset", "tip shear"]:
         delta = b.sub(solves[0].outputs[n], solves[1].outputs[n])
         b.feed(go.inputs[n], b.add(gi.outputs["original " + n], delta))
     return ng
