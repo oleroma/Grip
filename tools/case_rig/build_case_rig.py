@@ -79,9 +79,8 @@ MOCK_PARTS = ["abxy cap up", "abxy cap down", "abxy cap left", "abxy cap right",
               "dpad cap up", "dpad cap down", "dpad cap left", "dpad cap right",
               "select cap top left", "select cap top right", "select cap down left", "select cap down right",
               "home cap", "R2", "R4", "L2", "L4", "R1", "L1", "StickR", "StickL", "scrollwheel (alpakka)"]
-# the rig scene shows only the grip, triggers and bumpers; every other collection is excluded there
-SHOW_COLLS = ("GripV fill limit", "triggers", "bumpers")
-HIDE_OBJECTS = ("seam",)
+# the only collections linked into the rig scene (besides 'case rig')
+SHOW_COLLS = ("basemesh GripV", "GripV fill limit", "triggers", "bumpers")
 
 
 def log(*a):
@@ -786,7 +785,7 @@ def build_mockup(parent_coll):
 # ---------------------------------------------------------------- scene, panel, add-ons
 def make_scene(coll):
     """'GripV rig': a linked copy of the GripV scene (same collections and settings, nothing copied)
-    plus the 'case rig' collection; only the grip and the parts in SHOW_COLLS are left on in its view layer."""
+    holding only the collections in SHOW_COLLS plus the 'case rig' collection."""
     src = bpy.data.scenes[SRC_SCENE]
     bpy.context.window.scene = src
     names = {s.name for s in bpy.data.scenes}
@@ -803,21 +802,19 @@ def make_scene(coll):
         sc.orca_reload.projects.clear()
         sc.orca_reload.save_json = False
 
-    def shown(c):
-        return c.name in SHOW_COLLS or c.name == coll.name or any(shown(ch) for ch in c.children)
-
-    def walk(lc):                     # a shown collection keeps all of its children
-        for ch in lc.children:
-            if ch.collection.name in SHOW_COLLS or ch.collection.name == coll.name:
-                continue
-            ch.exclude = not shown(ch.collection)
-            if not ch.exclude:
-                walk(ch)
+    # Only the grip, triggers, bumpers and the rig are linked into this scene (the rest stay in GripV only;
+    # unlinking from this scene deletes nothing). A collection inside another one is linked directly.
+    keep = {n: bpy.data.collections[n] for n in SHOW_COLLS}
+    for ch in list(sc.collection.children):
+        if ch != coll:
+            sc.collection.children.unlink(ch)
+    for n in SHOW_COLLS:
+        sc.collection.children.link(keep[n])
+    for o in list(sc.collection.objects):
+        sc.collection.objects.unlink(o)
     for vl in sc.view_layers:
-        walk(vl.layer_collection)
-        for n in HIDE_OBJECTS:
-            if n in sc.collection.objects:
-                bpy.data.objects[n].hide_set(True, view_layer=vl)
+        for lc in vl.layer_collection.children:
+            lc.exclude = False
     bpy.context.window.scene = sc
     return sc
 
