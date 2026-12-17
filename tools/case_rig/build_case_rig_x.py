@@ -1,7 +1,9 @@
-"""build_case_rig_x.py: the GripX (DualSense style) part of the case rig. Called by build_case_rig.py.
+"""build_case_rig_x.py: the GripX part of the case rig, one rig per style (DualSense, Xbox). Called by
+build_case_rig.py.
 
-Same rules as the GripV rig: own scene 'GripX rig', own armature 'case rig X', the one global 'use rig'
-switch (off = GripX exactly as modelled), and at rest every handle gives the original, bit for bit.
+Same rules as the GripV rig: each style has its own scene ('GripX rig' = DualSense, 'GripX xbox rig') and
+armature ('case rig X', 'case rig X xbox'), the one global 'use rig' switch (off = GripX exactly as
+modelled), and at rest every handle gives the original, bit for bit.
 
 Handles:
   handle tip     ball where the handle's axis (through its centre of mass) leaves the handle end. The handle
@@ -22,18 +24,23 @@ from mathutils import Vector
 
 import build_case_rig as bcr
 
-CAGE = "basemesh_D_style"
-STYLE = "dualsense"
-RIG = "case rig X"
-COLL = "case rig X"
-SCENE = "GripX rig"
 SRC_SCENE = "GripX"
-SHOW_COLLS = ("basemesh dualsense style", "caps", "buttons", "triggers", "bumpers", "sticks", "dpad stick",
-              "scrollwheel")
+PARTS_SHOWN = ("caps", "buttons", "triggers", "bumpers", "sticks", "dpad stick", "scrollwheel")
 ROOT, HANDLE, TIP, FRONT = "grip root", "handle", "handle tip", "handle front"
-STYLE_SWITCH = "Switch"                 # in GripX R2/R4 parameters: global gripD picks the DualSense trigger
-BUTTONS = {"R2": ("GripX R2 parameters", "R2_pcb_button", (15.0, 80.0)),
-           "R4": ("GripX R4 parameters", "R4_pcb_button", (15.0, 200.0))}
+STYLE_SWITCH = "Switch"                 # in GripX R2/R4 parameters: global gripD picks True = DualSense trigger
+STYLES = {
+    # style: cage, armature (and its collection), scene, basemesh collection shown, style switch input, tag
+    "dualsense": dict(cage="basemesh_D_style", rig="case rig X", scene="GripX rig",
+                      basemesh="basemesh dualsense style", input="True", tag=""),
+    "xbox": dict(cage="basemesh_X_style", rig="case rig X xbox", scene="GripX xbox rig",
+                 basemesh="basemesh xbox style", input="False", tag=" (xbox)"),
+}
+
+
+def buttons_of(style):
+    tag = STYLES[style]["tag"]
+    return {"R2": ("GripX R2 parameters", "R2_pcb_button", (15.0, 80.0), bcr.CONTROL_NODE + tag),
+            "R4": ("GripX R4 parameters", "R4_pcb_button", (15.0, 200.0), bcr.CONTROL_NODE + tag)}
 
 HANDLE_TOP_Z_MM = 58.5                  # the handle's solid (for its axis): all of it, up to the flat top
 Z_PIN_MM = 50.0                         # at and above this nothing moves (flat top at 58)
@@ -123,11 +130,12 @@ def weights(co, P, T):
     return W, mask, wt
 
 
-def trigger_sources(part):
-    """The DualSense trigger bundle (what the style switch's True input reads) and its manual node."""
-    ng = bpy.data.node_groups[BUTTONS[part][0]]
+def trigger_sources(part, style):
+    """The style's trigger bundle (what the style switch's True (DualSense) / False (Xbox) input reads) and its
+    manual node."""
+    ng = bpy.data.node_groups[buttons_of(style)[part][0]]
     sw = ng.nodes[STYLE_SWITCH]
-    t = bcr._sock(sw.inputs, "True")
+    t = bcr._sock(sw.inputs, STYLES[style]["input"])
     src = t.links[0].from_socket
     node = src.node
     if node.bl_idname == "GeometryNodeMenuSwitch":      # R4: long / short, pick the one in use
@@ -136,9 +144,9 @@ def trigger_sources(part):
     return node.name, (src, [t])
 
 
-def build_armature(P, T, Q, F, coll):
-    data = bpy.data.armatures.new(RIG)
-    rig = bpy.data.objects.new(RIG, data)
+def build_armature(P, T, Q, F, coll, style):
+    data = bpy.data.armatures.new(STYLES[style]["rig"])
+    rig = bpy.data.objects.new(STYLES[style]["rig"], data)
     coll.objects.link(rig)
     data.display_type = "STICK"
     data.show_names = True
@@ -174,7 +182,7 @@ def build_armature(P, T, Q, F, coll):
     fr.head, fr.tail = Q, F
     fr.align_roll(Vector((0.0, 1.0, 0.0)))              # local X ~ world X: R X tilts the face forward / back
     fr.parent = root                                    # on its own, like every other handle
-    bcr.add_button_bones(eb, root, BUTTONS)
+    bcr.add_button_bones(eb, root, buttons_of(style))
     bpy.ops.object.mode_set(mode="OBJECT")
     for pb in rig.pose.bones:
         pb.rotation_mode = "XYZ"
@@ -194,7 +202,7 @@ def front_widget(length, coll):
     return bcr.widget("WGT handle front", [(pts, edges), line] + end + arc, coll)
 
 
-def wire(rig, w, front_len):
+def wire(rig, w, front_len, style):
     pbs = rig.pose.bones
     pbs[ROOT].lock_location = pbs[ROOT].lock_rotation = (True, True, True)
     tip = pbs[TIP]
@@ -219,32 +227,38 @@ def wire(rig, w, front_len):
     c.min_x, c.max_x = -math.radians(FRONT_TURN_DEG), math.radians(FRONT_TURN_DEG)
     c.owner_space = "LOCAL"
     c.use_transform_limit = True
-    bcr.wire_buttons(rig, w, BUTTONS)
+    bcr.wire_buttons(rig, w, buttons_of(style))
 
 
-def bone_collections(rig):
+def bone_collections(rig, parts=()):
     arm = rig.data
     groups = {"grip shape (drag these)": [TIP, FRONT],
               "buttons (drag these)": ["R2 button top", "R4 button top"],
+              "sticks and bumpers (drag these)": list(parts),
               "mechanics (do not touch)": [ROOT, HANDLE]}
     for name, bones in groups.items():
         c = arm.collections.new(name)
         for b in bones:
             c.assign(arm.bones[b])
         c.is_visible = not name.startswith("mechanics")
-    for b, p in ((TIP, "THEME03"), (FRONT, "THEME04"), ("R2 button top", "THEME05"), ("R4 button top", "THEME05")):
+    for b, p in ((TIP, "THEME03"), (FRONT, "THEME04"), ("R2 button top", "THEME05"), ("R4 button top", "THEME05"),
+                 *((b, "THEME02") for b in parts)):
         arm.bones[b].color.palette = p
 
 
-def build(control, w):
+def build(control, w, style="dualsense"):
+    """One GripX style's rig: measures that style's basemesh with the global variant / style set to it, then
+    puts both back."""
+    cfg = STYLES[style]
+    buttons = buttons_of(style)
     gpn = bpy.data.node_groups["global"].nodes["global parameters"]
-    variant, style = gpn.inputs["variant"].default_value, gpn.inputs["style"].default_value
+    variant, style0 = gpn.inputs["variant"].default_value, gpn.inputs["style"].default_value
     gpn.inputs["variant"].default_value = "GripX"
-    gpn.inputs["style"].default_value = STYLE
-    cage = bpy.data.objects[CAGE]
-    assert not any(m.name == bcr.MOD_ARM for m in cage.modifiers), "GripX already has the case rig"
+    gpn.inputs["style"].default_value = style
+    cage = bpy.data.objects[cfg["cage"]]
+    assert not any(m.name == bcr.MOD_ARM for m in cage.modifiers), cfg["cage"] + " already has the case rig"
 
-    # measure on the evaluated (mirrored, subdivided) DualSense basemesh
+    # measure on the evaluated (mirrored, subdivided) basemesh of this style
     keep = bpy.context.window.scene
     bpy.context.window.scene = bpy.data.scenes[SRC_SCENE]
     V, Tr = bcr.eval_mesh(cage)
@@ -252,31 +266,35 @@ def build(control, w):
     P, T, Q, F = landmarks(V, Tr)
     co = cage_points(cage)
     W, mask, wt = weights(co, P, T)
-    bcr.log("GripX handle: pivot", P.round(1), "tip", T.round(1), "front", Q.round(1), "->", F.round(1),
+    bcr.log("GripX", style, "handle: pivot", P.round(1), "tip", T.round(1), "front", Q.round(1), "->", F.round(1),
             "moving cage points", int((wt > 0).sum()), "of", len(co))
 
-    for part in BUTTONS:
-        manual, source = trigger_sources(part)
-        bcr.add_trigger_rig(part, control, BUTTONS, manual=manual, source=source)
-        bcr.log("GripX", part, "rig trigger from", manual)
+    for part in buttons:
+        manual, source = trigger_sources(part, style)
+        bcr.add_trigger_rig(part, control, buttons, manual=manual, source=source)
+        bcr.log("GripX", style, part, "rig trigger from", manual)
 
-    coll = bpy.data.collections.new(COLL)
+    coll = bpy.data.collections.new(cfg["rig"])
     start = bpy.context.window.scene
-    sc = bcr.make_scene(coll, SRC_SCENE, SCENE, SHOW_COLLS)
+    sc = bcr.make_scene(coll, SRC_SCENE, cfg["scene"], (cfg["basemesh"],) + PARTS_SHOWN)
     coll.children.link(w["fin"].users_collection[0])      # the shared widget shapes
-    rig = build_armature(P, T, Q, F, coll)
+    rig = build_armature(P, T, Q, F, coll, style)
     bcr.write_groups(cage, W)
     bcr.write_mask(cage, mask)
     stack = bcr.install_modifiers(cage, rig)
-    bcr.log("basemesh_D_style modifiers", stack)
-    wire(rig, w, float(np.linalg.norm(F - Q)))
-    bcr.add_button_drivers(rig, BUTTONS)
-    bone_collections(rig)
-    bcr.store_rest(rig, "GripX", BUTTONS)
+    bcr.log(cfg["cage"], "modifiers", stack)
+    wire(rig, w, float(np.linalg.norm(F - Q)), style)
+    bcr.add_button_drivers(rig, buttons)
+    import build_case_rig_parts as parts
+    made = parts.build(rig, parts.gripx_config(style))
+    parts.widgets(rig, parts.part_widgets(w["fin"].users_collection[0]), made)
+    bone_collections(rig, made)
+    bcr.store_rest(rig, "GripX", buttons)
+    rig["style"] = style
     rig["case_rig_info"] = json.dumps({"pivot": P.tolist(), "tip": T.tolist(), "front": [Q.tolist(), F.tolist()],
                                        "moving_cage_points": int((wt > 0).sum()), "modifiers": stack})
     rig.select_set(False)
     bpy.context.window.scene = start
     gpn.inputs["variant"].default_value = variant
-    gpn.inputs["style"].default_value = style
+    gpn.inputs["style"].default_value = style0
     return rig, sc
