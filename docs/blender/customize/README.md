@@ -30,7 +30,7 @@ This guide is for changing parts of the controller and printing them. Each page 
 | L2/R2 triggers and L4/R4 back paddles | [Triggers](parts/triggers.md) |
 | L1/R1 bumpers | [Bumpers](parts/bumpers.md) |
 | battery compartment and cover | [Battery cover](parts/battery-cover.md) |
-| screws, nut lock, GripX reinforcers | [Screws](parts/screws.md) |
+| screws, nut lock, reinforcers | [Screws](parts/screws.md) |
 | alignment pins between the case halves | [Pins](parts/pins.md) |
 | scroll wheel | [Scroll wheel](parts/scroll-wheel.md) |
 | PCB slot, USB opening, cable holder | [PCB and cable](parts/pcb-and-cable.md) |

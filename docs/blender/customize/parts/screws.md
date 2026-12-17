@@ -30,7 +30,7 @@ The front pair and the back pair have their own settings, because they sit at di
 | `nut pocket length` | the slot the nut is slid in through |
 | `nut slot hideout depth` | how far inside the slot the nut sits |
 | `screw end slot offset` | extra room past the screw's tip |
-| `nut slot depth tolerance offset` | only affects the GripX reinforcers |
+| `nut slot depth tolerance offset` | only affects the reinforcers |
 
 ## Position
 
@@ -42,9 +42,9 @@ The front pair and the back pair have their own settings, because they sit at di
 ## Nut lock and reinforcers
 
 - **`nut lock`** is a small separate piece made from the FRONT screw settings. It probably wedges the front nut in its slot. Its size follows the nut settings. It is built at the world origin, not in place.
-- **`reinforcers`** (GripX only) are sleeves around the screws. `reinforcer offset` sets their wall thickness and `reinforcer top offset` their height. As generated they reach far below the case, so they are probably meant to be combined with something else rather than printed as they are.
+- **`reinforcers`** (GripV and GripX) are sleeves around the screws. `reinforcer offset` sets their wall thickness and `reinforcer top offset` their height. They are not printed: the case 3MFs use them as an Orca modifier on the case bottom and top (100% sparse infill, concentric sparse and internal solid infill on GripV), which adds material around the screw holes. GripV exports one `case_standard/reinforcers_standard.stl` for all standard variants.
 
-Neither is exported by a preset.
+`nut lock` is not exported by a preset. `reinforcers` are exported by the `Case standard` preset of each scene (on GripV, add the `reinforcers` collection to it in combi_export).
 
 ## Shell bodies
 
