@@ -26,6 +26,7 @@ GRIP = [
     ("handle tip", "Handle end", [("loc", 0, "splay out / in"), ("loc", 2, "swing forward / back"),
                                   ("loc", 1, "longer / shorter")]),
     ("handle front", "Handle front face", [("rot", 0, "tilt forward / back")]),
+    ("handle width", "Handle width", [("loc", 2, "wider / narrower")]),
 ]
 BUTTONS = [
     (p + " button top", p + " trigger", [("loc", 0, "across the face"), ("loc", 1, "out toward the finger"),
@@ -41,7 +42,7 @@ PARTS = [(n, n.replace("StickR", "Right stick").replace("StickL", "Left stick"),
 
 
 def rig_obj():
-    """The case rig of the scene you are in ('case rig' in GripV rig, 'case rig X' in GripX rig)."""
+    """The case rig of the scene you are in ('case rig' in GripV rig, 'case rig X dualsense' / 'case rig X xbox' in the GripX rigs)."""
     sc = bpy.context.scene
     for o in (sc.objects if sc else []):
         if o.type == "ARMATURE" and "rest_pose" in o:

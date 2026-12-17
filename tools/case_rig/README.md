@@ -76,7 +76,7 @@ One rig per style, built by `build_case_rig_x.py` (run as part of `build_case_ri
 
 | style | scene | armature | basemesh |
 | --- | --- | --- | --- |
-| DualSense | `GripX rig` | `case rig X` | `basemesh_D_style` |
+| DualSense | `GripX dualsense rig` | `case rig X dualsense` | `basemesh_D_style` |
 | Xbox | `GripX xbox rig` | `case rig X xbox` | `basemesh_X_style` |
 
 Set the global `style` to the one you are shaping: each rig drives only its own style. Both have the
@@ -89,9 +89,16 @@ parameters are per style already (Xbox trigger nodes are tagged `(xbox)`).
 | --- | --- |
 | `handle tip` | ball where the handle's axis (through its centre of mass) leaves the handle end. The handle swings about the pivot on that axis, level with the right stick: left / right = splay, up / down = swing, along the axis = length. The left handle mirrors. |
 | `handle front` | front face of the handle under the triggers; R X tilts it forward / back about its top |
+| `handle width` | ball on the outer side of the handle: G out / in makes the handle wider / narrower (most in the middle of its length, fading to the top shell and the end) |
 | `R2 button top`, `R4 button top` | the same trigger handles as GripV (R4 uses the "short" trigger, the one GripX has selected) |
 
-Never moves: the flat top and everything above z = 50, and the middle of the body (|x| < 28, the battery).
+The handle bends evenly along its axis (from just in front of the pivot over about 42 mm), through its whole height, so swinging it up or down doesn't fold it under the top shell. The DualSense axis is the main direction of the handle solid; the Xbox axis is the line through the middles of the handle's cross sections (its handle leans out). Never moves: the flat top (everything above z = 57), and the middle of the body (|x| < 28, the battery).
+
+## Stick hole preview
+
+Each rig scene has `<variant> grip with stick holes`: the rigged basemesh minus the case's own stick cutouts
+(group `sticks cutouts`), so the stick hole handles show their effect. The plain basemesh collection is hidden
+(eye) in the rig scenes. Nothing reads the preview, so exports don't change.
 
 ## Building it
 

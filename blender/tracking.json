@@ -5230,6 +5230,29 @@
             "[Position] Position -> Value [Store Named Attribute]",
             "[Store Named Attribute] Geometry -> Geometry [Group Output]"
         ],
+        "case rig stick hole preview": [
+            "[Group.001] Geometry -> Mesh 2 [Mesh Boolean]",
+            "[Group] variant  -> Mesh 1 [Mesh Boolean]",
+            "[Mesh Boolean] Mesh -> Geometry [Group Output]"
+        ],
+        "case rig width (dualsense)": [
+            "[Group Input] Geometry -> Geometry [Set Position]",
+            "[Math] Value -> Scale [Vector Math]",
+            "[Named Attribute] Attribute -> Value[1] [Math]",
+            "[Set Position] Geometry -> Geometry [Group Output]",
+            "[Vector Math] Vector -> Offset [Set Position]",
+            "[outward (outward)] Vector -> Vector[0] [Vector Math]",
+            "[width (width)] Value -> Value[0] [Math]"
+        ],
+        "case rig width (xbox)": [
+            "[Group Input] Geometry -> Geometry [Set Position]",
+            "[Math] Value -> Scale [Vector Math]",
+            "[Named Attribute] Attribute -> Value[1] [Math]",
+            "[Set Position] Geometry -> Geometry [Group Output]",
+            "[Vector Math] Vector -> Offset [Set Position]",
+            "[outward (outward)] Vector -> Vector[0] [Vector Math]",
+            "[width (width)] Value -> Value[0] [Math]"
+        ],
         "circle": [
             "[Curve Circle.001] Curve -> Geometry [Join Geometry]",
             "[Curve Circle] Curve -> Geometry [Join Geometry]",

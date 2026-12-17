@@ -755,6 +755,41 @@ def build_mockup(parent_coll):
     return coll
 
 
+# ---------------------------------------------------------------- stick hole preview
+HOLE_PREVIEW = "case rig stick hole preview"
+
+
+def add_hole_preview(sc, coll, basemesh_coll):
+    """'<scene> grip with stick holes': the rigged basemesh (what 'basemesh variant' gives, so it follows the
+    handles and the variant / style) minus the case's own stick cutouts (group 'sticks cutouts', the ones
+    'top bools' cuts with), so the stick hole handles show their effect. Nothing reads it, so exports don't
+    change. In this scene the plain basemesh collection is hidden (eye only; it still evaluates)."""
+    ng = bpy.data.node_groups.get(HOLE_PREVIEW)
+    if ng is None:
+        ng = bpy.data.node_groups.new(HOLE_PREVIEW, "GeometryNodeTree")
+        ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+        ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+        go = _node(ng, "NodeGroupOutput", (600, 0))
+        bv = _node(ng, "GeometryNodeGroup", (-300, 100))
+        bv.node_tree = bpy.data.node_groups["basemesh variant"]
+        cut = _node(ng, "GeometryNodeGroup", (-300, -100))
+        cut.node_tree = bpy.data.node_groups["sticks cutouts"]
+        boo = _node(ng, "GeometryNodeMeshBoolean", (200, 0), operation="DIFFERENCE", solver="EXACT")
+        ng.links.new(bv.outputs[0], _sock(boo.inputs, "Mesh 1"))
+        ng.links.new(cut.outputs[0], _sock(boo.inputs, "Mesh 2"))
+        ng.links.new(_sock(boo.outputs, "Mesh"), go.inputs[0])
+    name = sc.name.replace(" rig", "") + " grip with stick holes"
+    ob = bpy.data.objects.new(name, bpy.data.meshes.new(name))
+    coll.objects.link(ob)
+    m = ob.modifiers.new(HOLE_PREVIEW, "NODES")
+    m.node_group = ng
+    for vl in sc.view_layers:
+        lc = next((c for c in vl.layer_collection.children if c.collection.name == basemesh_coll), None)
+        if lc is not None:
+            lc.hide_viewport = True
+    return ob
+
+
 # ---------------------------------------------------------------- scene, panel, add-ons
 def make_scene(coll, src_name=SRC_SCENE, name=SCENE, show=SHOW_COLLS):
     """'GripV rig': a linked copy of the GripV scene (same collections and settings, nothing copied)
@@ -851,6 +886,7 @@ def main():
     start_scene = bpy.context.window.scene
     coll = bpy.data.collections.new(COLL)
     sc = make_scene(coll)                          # the rig is built in its own scene
+    add_hole_preview(sc, coll, "basemesh GripV")
     rig = build_armature(marks, co[top_edge], coll)
     zme = bpy.data.meshes.new(ZONE_OBJ)
     zme.from_pydata(zone[0].tolist(), [], zone[1].tolist())
