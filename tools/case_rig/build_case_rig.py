@@ -66,12 +66,6 @@ MANUAL_NODE = "trigger parameters.001"          # the trigger parameters node Gr
 RIG_NODE = "trigger parameters (rig)"
 CONTROL_NODE = "button top control"
 SWITCH_NODE = "use rig: trigger"
-def ctrl_name(buttons, part):
-    """The 'button top control' node of a trigger (GripX's two styles share one group: the Xbox one is tagged)."""
-    e = (buttons or BUTTONS)[part]
-    return e[3] if len(e) > 3 else CONTROL_NODE
-
-
 BUTTONS = {"R2": ("GripV R2 parameters", "R2_pcb_button", (15.0, 80.0)),
            "R4": ("GripV R4 parameters", "R4_pcb_button", (40.0, 200.0))}
 HANDLE_FINS = ("fin middle", "fin ring", "fin pinky", "stand")
@@ -390,14 +384,13 @@ def add_trigger_rig(part, control, buttons=None, manual=MANUAL_NODE, source=None
     """Second trigger parameters node fed by 'button top control'; a switch on 'use rig' picks it.
     'source' (optional): the output socket the switch stands in for, and the inputs it fed; default: the
     manual node's Bundle and every input it fed."""
-    grp, smd_name = (buttons or BUTTONS)[part][:2]
-    tag = ctrl_name(buttons, part)[len(CONTROL_NODE):]      # '' or ' (xbox)'
+    grp, smd_name, _ = (buttons or BUTTONS)[part]
     ng = bpy.data.node_groups[grp]
     man = ng.nodes[manual]
     at = _abs_location(man)
     rig_node = ng.nodes.new("GeometryNodeGroup")
     rig_node.node_tree = man.node_tree
-    rig_node.name = rig_node.label = RIG_NODE + tag
+    rig_node.name = rig_node.label = RIG_NODE
     rig_node.location = (at.x, at.y - 700)
     rig_node.width = man.width
     for sm, sr in zip(man.inputs, rig_node.inputs):
@@ -414,7 +407,7 @@ def add_trigger_rig(part, control, buttons=None, manual=MANUAL_NODE, source=None
     T, N0, _ = tm.forward(p, tuple(smd.location), drop=tn.SMD_DROP)
     c = ng.nodes.new("GeometryNodeGroup")
     c.node_tree = control
-    c.name = c.label = CONTROL_NODE + tag
+    c.name = c.label = CONTROL_NODE
     c.location = (at.x - 300, at.y - 700)
     c.width = 220
     c.inputs["button top"].default_value = tuple(T)
@@ -436,7 +429,7 @@ def add_trigger_rig(part, control, buttons=None, manual=MANUAL_NODE, source=None
     glob = next(n for n in ng.nodes if getattr(n, "node_tree", None) is bpy.data.node_groups["global outputs"])
     sw = ng.nodes.new("GeometryNodeSwitch")
     sw.input_type = "BUNDLE"
-    sw.name = sw.label = SWITCH_NODE + tag
+    sw.name = sw.label = SWITCH_NODE
     sw.location = (at.x + 250, at.y - 350)
     out_m, users = source if source else (_sock(man.outputs, "Bundle"), None)
     users = users or [l.to_socket for l in ng.links if l.from_socket == out_m]
@@ -451,7 +444,7 @@ def add_trigger_rig(part, control, buttons=None, manual=MANUAL_NODE, source=None
 def face_params(part, buttons=None):
     """Original trigger values -> rot0, tip angle offset o0, tip shear sh0, arch angle a0 and the
     handle's shear angle psi0 (press-face normal = rz(rot) @ rx(o) @ rz(psi) @ +Y, tan psi = sh cos(a - o))."""
-    node = bpy.data.node_groups[(buttons or BUTTONS)[part][0]].nodes[ctrl_name(buttons, part)]
+    node = bpy.data.node_groups[(buttons or BUTTONS)[part][0]].nodes[CONTROL_NODE]
     g = lambda n: float(node.inputs["original " + n].default_value)  # noqa: E731
     p = dict(R=g("arch radius"), z=g("shift z"), rot=g("button rotation"), L=g("trigger length"),
              tb=g("top bevel"), h=g("height"), bro=g("button radius offset"), ph=g("button pressed height"),
@@ -523,8 +516,8 @@ def build_armature(marks, top_edge_pts, coll):
 def add_button_bones(eb, root, buttons):
     """R2/R4: one handle per trigger. Its rest frame IS the original press face (local Y = face normal), so
     rotation 0 = original trigger and Alt+R resets it. The grip skin does not follow the triggers."""
-    for part, e in buttons.items():
-        t = Vector(bpy.data.node_groups[e[0]].nodes[ctrl_name(buttons, part)].inputs["button top"].default_value)
+    for part, (grp, _, _) in buttons.items():
+        t = Vector(bpy.data.node_groups[grp].nodes[CONTROL_NODE].inputs["button top"].default_value)
         f = face_params(part, buttons)
         r0 = f["rot0"]
         h = eb.new(part + " button top")
@@ -609,9 +602,8 @@ def add_button_drivers(rig, buttons=None):
     pbs = rig.pose.bones
     bpy.context.view_layer.update()
     buttons = buttons or BUTTONS
-    for part, e in buttons.items():
-        grp, (lo, hi) = e[0], e[2]
-        node = bpy.data.node_groups[grp].nodes[ctrl_name(buttons, part)]
+    for part, (grp, _, (lo, hi)) in buttons.items():
+        node = bpy.data.node_groups[grp].nodes[CONTROL_NODE]
         pb = pbs[part + " button top"]
         r0 = float(node.inputs["arch radius"].default_value)
         pb["arch radius"] = r0
@@ -685,9 +677,7 @@ def store_rest(rig, variant="GripV", groups=None):
         P[pb.name] = e
     rig["rest_pose"] = json.dumps(P)
     rig["variant"] = variant
-    groups = BUTTONS if groups is None else groups
-    rig["trigger groups"] = json.dumps({p: e[0] for p, e in groups.items()})
-    rig["trigger controls"] = json.dumps({p: ctrl_name(groups, p) for p in groups})
+    rig["trigger groups"] = json.dumps({p: g for p, (g, _, _) in (groups or BUTTONS).items()})
     rig["max press angle"] = MAX_PRESS_DEG
     rig.id_properties_ui("max press angle").update(min=5.0, max=60.0, default=MAX_PRESS_DEG,
                                                     description="press angle above this shows TOO STEEP")
@@ -866,14 +856,13 @@ def main():
     wire_handles(rig, w, marks)
     add_button_drivers(rig)
     import build_case_rig_parts as parts
-    made = parts.build(rig, parts.GRIPV)
+    made = parts.build(rig)
     parts.widgets(rig, parts.part_widgets(w["fin"].users_collection[0]), made)
     bone_collections(rig, made)
     store_rest(rig)
     build_mockup(coll)
     import build_case_rig_x
-    for style in build_case_rig_x.STYLES:
-        build_case_rig_x.build(control, w, style)
+    build_case_rig_x.build(control, w)
     install_ui()
     rig.select_set(False)
     bpy.context.window.scene = start_scene

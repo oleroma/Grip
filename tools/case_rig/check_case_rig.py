@@ -1,6 +1,6 @@
 """check_case_rig.py: fingerprint every part of a scene, to prove the case rig changes nothing unless asked.
 
-    python tools/case_rig/check_case_rig.py BLEND OUT.json [--scene GripV] [--variant GripV] [--style xbox]
+    python tools/case_rig/check_case_rig.py BLEND OUT.json [--scene GripV] [--variant GripV]
                                             [--use-rig on|off] [--pose test]
 
 Writes {object: {verts, faces, hash of the rounded vertex positions, bbox}} for every mesh object the
@@ -35,7 +35,6 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--scene", default="GripV")
     ap.add_argument("--variant", default="GripV")
-    ap.add_argument("--style", default=None, help="GripX style (dualsense / xbox)")
     ap.add_argument("--use-rig", choices=("on", "off"), default=None)
     ap.add_argument("--pose", choices=("test",), default=None)
     a = ap.parse_args(argv)
@@ -44,8 +43,6 @@ def main():
     bpy.ops.wm.open_mainfile(filepath=a.blend, load_ui=False)
     gp = bpy.data.node_groups["global"].nodes["global parameters"]
     gp.inputs["variant"].default_value = a.variant
-    if a.style:
-        gp.inputs["style"].default_value = a.style
     if a.use_rig is not None:
         gp.inputs["use rig"].default_value = a.use_rig == "on"
     if a.pose == "test":

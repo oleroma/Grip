@@ -88,9 +88,7 @@ def current_pose(rig):
 # ---------------------------------------------------------------- press angle (read-out only)
 def _control(part):
     groups = json.loads(rig_obj().get("trigger groups", "{}"))
-    ctrls = json.loads(rig_obj().get("trigger controls", "{}"))
-    return bpy.data.node_groups[groups.get(part, f"GripV {part} parameters")].nodes[
-        ctrls.get(part, "button top control")]
+    return bpy.data.node_groups[groups.get(part, f"GripV {part} parameters")].nodes["button top control"]
 
 
 def press_angle(part):
