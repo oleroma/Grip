@@ -13189,7 +13189,7 @@
                     "button top control (button top control)": {
                         "inputs": {
                             "SMD button": "R2_pcb_button",
-                            "arch radius": 0.0,
+                            "arch radius": 30.0,
                             "button pressed height": 1.29,
                             "button radius offset": 5.0,
                             "button top": [
@@ -13357,7 +13357,7 @@
                     "button top control (button top control)": {
                         "inputs": {
                             "SMD button": "R4_pcb_button",
-                            "arch radius": 0.0,
+                            "arch radius": 80.0,
                             "button pressed height": 1.29,
                             "button radius offset": 2.0,
                             "button top": [
