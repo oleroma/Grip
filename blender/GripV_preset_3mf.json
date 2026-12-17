@@ -246,7 +246,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -295,7 +308,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -342,7 +368,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -389,7 +428,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -436,7 +488,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -9227,7 +9292,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -9274,7 +9352,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -11151,7 +11242,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -11200,7 +11304,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -13212,7 +13329,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -13259,7 +13389,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -15271,7 +15414,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -15318,7 +15474,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -17195,7 +17364,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }
@@ -17244,7 +17426,20 @@
                                 "mirror": false,
                                 "seam": "seam",
                                 "source": null,
-                                "modifiers": [],
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
                                 "modifier_index": 0,
                                 "own": false
                             }

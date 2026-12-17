@@ -14,7 +14,7 @@ The file has three scenes, each with a workspace of the same name. You only need
 | Scene | What it is for |
 |---|---|
 | `GripV` | everything that is printed for the GripV controller |
-| `GripX` | the same for GripX. It holds both style basemeshes and the GripX-only `reinforcers` part. |
+| `GripX` | the same for GripX. It holds both style basemeshes. |
 | `source` | the workshop: cutter shapes, hand-modelled pieces, placement markers, reference models and old experiments. You do not need it to customise or export. |
 
 The scenes share their parts. There is one `abxy button` object, not one per scene, so a change made while looking at the GripV scene is a change to the same part in GripX.

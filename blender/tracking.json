@@ -1934,7 +1934,9 @@
             "[fill parameters.001] Bundle -> Bundle [Group Output]"
         ],
         "GripV gyroid indent parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
+            "[fill parameters] Bundle -> Bundle [Join Bundle]",
+            "[hollow lattice parameters] Bundle -> Bundle [Join Bundle]"
         ],
         "GripV gyroid skeleton parameters": [
             "[fill parameters.001] Bundle -> Bundle [Group Output]"
@@ -6807,11 +6809,14 @@
         ],
         "fill limit": [
             "[Group Input] Value -> Value[0] [sdf union]",
+            "[Index Switch] Output -> False [Switch]",
             "[Mesh to SDF Grid] SDF Grid -> Grid [Sample Grid.001]",
             "[Object Info.001] Geometry -> True [Switch]",
-            "[Object Info] Geometry -> False [Switch]",
+            "[Object Info.002] Geometry -> 1 [Index Switch]",
+            "[Object Info] Geometry -> 2 [Index Switch]",
             "[Sample Grid.001] Value -> Value[1] [sdf union]",
             "[Switch] Output -> Mesh [Mesh to SDF Grid]",
+            "[global outputs] variant index -> Index [Index Switch]",
             "[indent outputs] limit geometry smooth -> smooth [sdf union]",
             "[sdf union] Value -> Value [Group Output]"
         ],
@@ -7275,6 +7280,7 @@
         "indent": [
             "[Field to Grid] Value -> Value [protect parts]",
             "[Flip Faces] Mesh -> Mesh [Group Output]",
+            "[Flip Faces] Mesh -> Mesh [Viewer]",
             "[Grid to Mesh.002] Mesh -> Mesh [Flip Faces]",
             "[Math.001] Value -> Value[1] [Math]",
             "[Math] Value -> Grid [Grid to Mesh.002]",
@@ -7286,6 +7292,7 @@
             "[indent outputs.001] fill depth smooth -> smooth [sdf union]",
             "[indent outputs.002] boundary offset -> Value[1] [Math.001]",
             "[indent outputs.002] boundary smooth -> Value[2] [Math]",
+            "[indent outputs.003] voxel size -> Input [mesh to grid topology]",
             "[indent outputs] band width -> Band Width [basemesh to sdf]",
             "[indent outputs] voxel size -> Voxel Size [basemesh to sdf]",
             "[mesh to grid topology] Topology -> Topology [Field to Grid]",
@@ -7476,6 +7483,7 @@
             "[Smooth Geometry] Geometry -> Mesh [Mesh Boolean.010]",
             "[basemesh variant] variant  -> Mesh [Mesh to SDF Grid]",
             "[insert rim] Value -> Grid [Grid to Mesh.004]",
+            "[lattice outputs] voxel size -> Input [mesh to grid topology]",
             "[mesh to grid topology] Topology -> Topology [Field to Grid.001]",
             "[protect parts] Value -> Value [insert rim]"
         ],
@@ -8428,6 +8436,7 @@
             "[Bounding Box] Min -> Vector[0] [Vector Math]",
             "[Combine XYZ.001] Vector -> Vector[1] [Vector Math.002]",
             "[Cube Grid Topology.001] Topology -> Topology [Group Output]",
+            "[Group Input] Input -> Input [Reroute]",
             "[Math.004] Value -> X [Combine XYZ.001]",
             "[Math.004] Value -> Y [Combine XYZ.001]",
             "[Math.004] Value -> Z [Combine XYZ.001]",
@@ -8455,8 +8464,7 @@
             "[Vector Math.009] Vector -> Bounds Min [Cube Grid Topology.001]",
             "[Vector Math.010] Vector -> Bounds Max [Cube Grid Topology.001]",
             "[Vector Math] Vector -> Vector[0] [Vector Math.001]",
-            "[basemesh variant] variant  -> Geometry [Bounding Box]",
-            "[lattice outputs] voxel size -> Input [Reroute]"
+            "[basemesh variant] variant  -> Geometry [Bounding Box]"
         ],
         "middle plate": [
             "[Collection Info.002] Instances -> empties [place on curve]",

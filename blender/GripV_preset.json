@@ -272,6 +272,24 @@
                         }
                     ],
                     "nodegroups": []
+                },
+                {
+                    "collection_name": "reinforcers",
+                    "export": true,
+                    "use_tag": false,
+                    "tag": "",
+                    "sub_path": "",
+                    "objects": [
+                        {
+                            "name": "reinforcers",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": []
+                        }
+                    ],
+                    "nodegroups": []
                 }
             ],
             "nodegroups": [
@@ -1639,7 +1657,8 @@
                     "case_standard/case_top_standard_stock_bumpers_cap_knob.stl",
                     "case_standard/case_top_standard_stock_bumpers_cap_plate.stl",
                     "case_standard/case_top_standard_stock_bumpers_dpad_stick_cap_knob.stl",
-                    "case_standard/case_top_standard_stock_bumpers_dpad_stick_cap_plate.stl"
+                    "case_standard/case_top_standard_stock_bumpers_dpad_stick_cap_plate.stl",
+                    "case_standard/reinforcers_standard.stl"
                 ]
             },
             {

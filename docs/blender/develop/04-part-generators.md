@@ -111,7 +111,7 @@ With `bool` on the group returns the compartment instead of the cover. Shell bod
 | none | holes, head recesses, nut pockets | `screw bools` (case top), `bottom bools` |
 | `sdf` | solid bosses | `button shafts sdf` in shell bodies |
 | `nut lock` | a wedge for the front nut, built at the origin and not mirrored | object `nut lock` |
-| `reinforcer` | sleeves around the screws (frame "REINFORCER" in `screw`) | object `reinforcers` (GripX) |
+| `reinforcer` | sleeves around the screws (frame "REINFORCER" in `screw`) | object `reinforcers` (GripV, GripX) |
 
 `screw` reads the current basemesh (`basemesh variant`) and contains the constant 40 twice. The geometry is therefore tied to the split height and the basemesh top, but exactly how has not been traced.
 
