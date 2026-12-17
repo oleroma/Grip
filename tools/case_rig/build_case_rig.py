@@ -39,7 +39,8 @@ sys.path.insert(0, HERE)
 
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
-from mathutils import Vector  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
+from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import case_rig_core as rc  # noqa: E402
 import trigger_model as tm  # noqa: E402
@@ -69,6 +70,7 @@ BUTTONS = {"R2": ("GripV R2 parameters", "R2_pcb_button", (15.0, 80.0)),
            "R4": ("GripV R4 parameters", "R4_pcb_button", (40.0, 200.0))}
 HANDLE_FINS = ("fin middle", "fin ring", "fin pinky", "stand")
 GRIP_RANGE_MM = 15.0          # grip handles stay within this of their rest position (each axis)
+NORMAL_RADIUS_MM = 4.0       # handle arrows = the grip surface normal averaged over this radius
 BUTTON_RANGE_MM = 10.0        # R2/R4 button tops stay within this of the original top
 SEAT_FULL_MM, SEAT_ZERO_MM = 6.0, 20.0   # skin this close to a trigger follows it fully, fading to 0 here
 MAX_PRESS_DEG = 30.0
@@ -194,9 +196,26 @@ def measure(cage):
     dg = bpy.context.evaluated_depsgraph_get()
     trig = np.vstack([eval_mesh(bpy.data.objects[n], dg)[0] for n in ("R2", "R4")])
     bat, _ = eval_mesh(bpy.data.objects["battery bool"], dg)
+    bvh = BVHTree.FromObject(cage, dg)
     bpy.context.window.scene = keep
     bpy.data.scenes.remove(sc)
-    return A, S0, co, trig, bat
+    return A, S0, co, trig, bat, bvh
+
+
+def surface_normals(marks, bvh, mw, radius=NORMAL_RADIUS_MM):
+    """Point each landmark's normal along the grip mesh's own surface normal there (face normals within
+    'radius' averaged, so one facet doesn't tip it), keeping the outward side."""
+    inv = mw.inverted()
+    for m in marks.values():
+        p = inv @ Vector(m["p"])
+        hits = bvh.find_nearest_range(p, radius) or [bvh.find_nearest(p)]
+        n = Vector()
+        for _, fn, _, _ in hits:
+            n += fn
+        n = (mw.to_3x3() @ n).normalized()
+        if n.dot(Vector(m["n"])) < 0:
+            n = -n
+        m["n"] = list(n)
 
 
 # ---------------------------------------------------------------- modifiers on the cage
@@ -353,7 +372,6 @@ def make_widgets(parent_coll):
         "button": widget("WGT button top", [square(10.0, "y"), circle(2.0, "y"), arrow(11.0, head=2.0),
                                              ([(-7, 0, 0), (7, 0, 0)], [(0, 1)]),
                                              ([(0, 0, -7), (0, 0, 7)], [(0, 1)])], coll),
-        "grab": widget("WGT button grab", ball(3.0), coll),
     }
 
 
@@ -471,7 +489,7 @@ def build_armature(marks, top_edge_pts, coll):
     # fin / stand handles at the bone tips (local Y = the outward normal)
     for n in HANDLE_FINS:
         b = eb[n]
-        z = (b.matrix.to_3x3() @ Vector((0, 0, 1))).normalized()
+        z = Vector(marks[n]["n"]).normalized()        # arrow = the outward surface normal at the lobe tip
         y = (b.tail - b.head).normalized()
         h = eb.new(n + " handle")
         h.head = b.tail.copy()
@@ -479,17 +497,24 @@ def build_armature(marks, top_edge_pts, coll):
         h.align_roll(-y)
         h.parent = root                               # every handle on its own (select several to move them together)
         h.use_deform = False
-    # R2/R4 button tops (rest frame = world turned by the trigger's button rotation) and their skin seats
+    # R2/R4: one handle per trigger. Its rest frame IS the original press face (local Y = face normal), so
+    # rotation 0 = original trigger and Alt+R resets it. '<part> seat' carries the skin under the trigger.
     for part, (grp, _, _) in BUTTONS.items():
         t = Vector(bpy.data.node_groups[grp].nodes[CONTROL_NODE].inputs["button top"].default_value)
-        r0 = face_params(part)["rot0"]
-        for n, deform in ((part + " button top", False), (part + " seat", True), (part + " face", False)):
-            b = eb.new(n)
-            b.head = t
-            b.tail = t + Vector((-math.sin(r0), math.cos(r0), 0.0)) * 8.0
-            b.align_roll(Vector((0.0, 0.0, 1.0)))
-            b.parent = root
-            b.use_deform = deform
+        f = face_params(part)
+        r0 = f["rot0"]
+        h = eb.new(part + " button top")
+        h.head, h.tail = t, t + Vector((0.0, 8.0, 0.0))
+        face = (Matrix.Rotation(r0, 3, "Z") @ Matrix.Rotation(f["o0"], 3, "X") @ Matrix.Rotation(f["psi0"], 3, "Z"))
+        h.matrix = Matrix.Translation(t) @ face.to_4x4()
+        h.parent = root
+        h.use_deform = False
+        s = eb.new(part + " seat")
+        s.head = t
+        s.tail = t + Vector((-math.sin(r0), math.cos(r0), 0.0)) * 8.0
+        s.align_roll(Vector((0.0, 0.0, 1.0)))
+        s.parent = root
+        s.use_deform = True
     bpy.ops.object.mode_set(mode="OBJECT")
     for pb in rig.pose.bones:
         pb.rotation_mode = "XYZ"
@@ -513,7 +538,7 @@ def _limit(pb, rng, name="stay in range"):
     c.use_transform_limit = True
 
 
-def wire_handles(rig, w):
+def wire_handles(rig, w, marks):
     pbs = rig.pose.bones
     for n in HANDLE_FINS:
         h = pbs[n + " handle"]
@@ -535,27 +560,16 @@ def wire_handles(rig, w):
         _limit(pb, GRIP_RANGE_MM)
         if n == rc.THENAR:
             pb.custom_shape_translation = (0.0, pb.bone.length, 0.0)   # drawn at the thenar end
+            # the bone's Z is the normal squared to the bone; turn the widget so its arrow is the true surface normal
+            nl = pb.bone.matrix_local.to_3x3().inverted() @ Vector(marks[n]["n"]).normalized()
+            pb.custom_shape_rotation_euler = Vector((0.0, 0.0, 1.0)).rotation_difference(nl).to_euler()
     for part in BUTTONS:
-        # The handle (a ball) rests at rotation 0, so Alt+G / Alt+R give back the original trigger. Its X / Z
-        # rotation is the CHANGE of tilt / sideways tilt. '<part> face' draws the press face and its arrow:
-        # euler ZYX (original tilt + X, original shear angle + Z), so it matches the built face.
+        # One handle: G moves the press face, R tilts it (X = tilt, Z = sideways tilt; Y = spin, locked).
+        # It rests at rotation 0 = the original face, so Alt+G / Alt+R give back the original trigger.
         pb = pbs[part + " button top"]
-        pb.custom_shape = w["grab"]
-        f = face_params(part)
+        pb.custom_shape = w["button"]
         pb.rotation_mode = "ZYX"
         pb.lock_rotation = (False, True, False)
-        fb = pbs[part + " face"]
-        fb.rotation_mode = "ZYX"
-        fb.custom_shape = w["button"]
-        c = fb.constraints.new("COPY_LOCATION")
-        c.name = "at the button top"
-        c.target, c.subtarget = rig, pb.name
-        for i, base in ((0, f["o0"]), (2, f["psi0"])):
-            def tgt(t, j=i, pb=pb):
-                t.id, t.data_path = rig, f'pose.bones["{pb.name}"].rotation_euler[{j}]'
-            _driver(fb, "rotation_euler", i, f"{base!r} + r", [("r", "SINGLE_PROP", tgt)])
-        fb.lock_location = fb.lock_rotation = (True, True, True)
-        rig.data.bones[fb.name].hide_select = True
         _limit(pb, BUTTON_RANGE_MM, "stay near the switch")
         seat = pbs[part + " seat"]
         c = seat.constraints.new("COPY_LOCATION")
@@ -641,18 +655,34 @@ def add_button_drivers(rig):
                 t.id, t.bone_target = rig, pb.name
                 t.transform_type, t.transform_space = "LOC_" + ax, "WORLD_SPACE"
             _driver(sock, "default_value", i, f"{T0[i]!r} + (top - {float(H0[i])!r})", [("top", "TRANSFORMS", tgt)])
+        # The handle's rest frame is the original face F0 = rx(o0) rz(psi0) (inside the button rotation), and it
+        # turns by euler ZYX with Y locked: R = rx(x) rz(z). Face normal (button-rotation frame), divided by cos z:
+        #   n = F0 (u, cos x, sin x),  u = -tan z
+        # -> tip angle offset o = atan2(n_z, n_y);  tip shear = tan psi / cos(a0 - o) = -n_x / (cos a0 n_y + sin a0 n_z).
+        # At rotation 0 the original values are used exactly (the gate), so the rest pose is bit-exact.
         f = face_params(part)
-        o0, psi0, a0 = f["o0"], f["psi0"], f["a0"]
-        t0 = math.tan(psi0) / math.cos(a0 - o0)        # the same expression at rest: tip shear = sh0 exactly
+        F0 = Matrix.Rotation(f["o0"], 3, "X") @ Matrix.Rotation(f["psi0"], 3, "Z")
+        ca, sa = math.cos(f["a0"]), math.sin(f["a0"])
+        k = lambda v: format(v, ".12g")  # noqa: E731
+
+        def lin(row):        # row . (u, cos x, sin x), with u = -tan z
+            return f"({k(-row[0])}*tan(z)+{k(row[1])}*cos(x)+{k(row[2])}*sin(x))"
+        ny, nz = lin(F0[1]), lin(F0[2])
+        nx = lin(F0[0])
+        den = lin([ca * F0[1][i] + sa * F0[2][i] for i in range(3)])
+        gate = "abs(x)+abs(z)>0"
 
         def rot(i):
-            def s(t):
+            def s_(t):
                 t.id, t.data_path = rig, f'pose.bones["{pb.name}"].rotation_euler[{i}]'
-            return s
-        _driver(node.inputs["tip angle offset"], "default_value", None, f"{o0!r} + x",
-                [("x", "SINGLE_PROP", rot(0))])
-        _driver(node.inputs["tip shear"], "default_value", None, f"{f['sh0']!r} + tan({psi0!r} + z) / cos({a0 - o0!r} - x) - {t0!r}",
-                [("x", "SINGLE_PROP", rot(0)), ("z", "SINGLE_PROP", rot(2))])
+            return s_
+        vs = [("x", "SINGLE_PROP", rot(0)), ("z", "SINGLE_PROP", rot(2))]
+        e_o = f"atan2({nz}, {ny}) if {gate} else {f['o0']!r}"
+        e_sh = f"-{nx}/{den} if {gate} else {f['sh0']!r}"
+        for e in (e_o, e_sh):
+            assert len(e) < 256, (len(e), e)
+        _driver(node.inputs["tip angle offset"], "default_value", None, e_o, vs)
+        _driver(node.inputs["tip shear"], "default_value", None, e_sh, vs)
 
         def rad(t, pb=pb):
             t.id, t.data_path = rig, f'pose.bones["{pb.name}"]["arch radius"]'
@@ -665,7 +695,7 @@ def bone_collections(rig):
     groups = {
         "grip shape (drag these)": ["palm swell", "fin middle handle", "fin ring handle", "fin pinky handle",
                                     "stand handle", "thenar surface"],
-        "buttons (drag these)": ["R2 button top", "R4 button top", "R2 face", "R4 face"],
+        "buttons (drag these)": ["R2 button top", "R4 button top"],
         "mechanics (do not touch)": ["grip root", "fin middle", "fin ring", "fin pinky", "stand", "top back edge",
                                      "R2 seat", "R4 seat"],
     }
@@ -676,7 +706,7 @@ def bone_collections(rig):
         c.is_visible = not name.startswith("mechanics")
     cols = {"palm swell": "THEME01", "fin middle handle": "THEME03", "fin ring handle": "THEME04",
             "fin pinky handle": "THEME09", "stand handle": "THEME07", "thenar surface": "THEME06",
-            "R2 button top": "THEME05", "R4 button top": "THEME05", "R2 face": "THEME05", "R4 face": "THEME05"}
+            "R2 button top": "THEME05", "R4 button top": "THEME05"}
     for b, p in cols.items():
         arm.bones[b].color.palette = p
 
@@ -825,7 +855,7 @@ def main():
     gpn.inputs["variant"].default_value = "GripV"            # measure on GripV; put back below
 
     add_use_rig_switch()
-    A, S0, co, trig, bat = measure(cage)
+    A, S0, co, trig, bat, bvh = measure(cage)
     zone = rc.zone_mesh()
     cz, infl, oz = rc.zone_pins(co, A, S0, zone)
     top = rc.top_face(co)
@@ -835,6 +865,7 @@ def main():
     bat_pin = rc.battery_pins(co, bat_lo, bat_hi, rc.PARAMS["battery_margin_mm"])
     pinned = cz | infl | bat_pin
     marks = {k: v for k, v in json.load(open(os.path.join(HERE, "gripv_rig_points.json"))).items() if k != "about"}
+    surface_normals(marks, bvh, cage.matrix_world)
     W, free = rc.compute_weights(co, marks, pinned | top_edge, trig, top_edge)
     mask = rc.axis_mask(co, pinned & ~top_edge, top_edge)
     log("pins: zone", int(cz.sum()), "reach into zone", int((infl & ~top_edge).sum()), "top back edge",
@@ -861,7 +892,7 @@ def main():
     stack = install_modifiers(cage, rig)
     log("basemesh GripV modifiers", stack)
     log("trigger seats", add_trigger_seats(cage))
-    wire_handles(rig, w)
+    wire_handles(rig, w, marks)
     add_button_drivers(rig)
     bone_collections(rig)
     store_rest(rig)
