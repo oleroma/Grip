@@ -461,7 +461,7 @@ def build_armature(marks, top_edge_pts, coll):
         b = eb.new(name)
         b.head = P0
         b.tail = Vector(marks[name]["p"])
-        b.parent = ps
+        b.parent = root if name == rc.THENAR else ps     # the fins start at the palm swell; thenar is its own handle
         b.align_roll(Vector(marks[name]["n"]))          # local Z = outward surface normal at the tip
     te = eb.new(rc.TOP_EDGE)
     c = Vector(top_edge_pts.mean(0))
@@ -477,7 +477,7 @@ def build_armature(marks, top_edge_pts, coll):
         h.head = b.tail.copy()
         h.tail = b.tail + z * 8.0
         h.align_roll(-y)
-        h.parent = ps
+        h.parent = root                               # every handle on its own (select several to move them together)
         h.use_deform = False
     # R2/R4 button tops (rest frame = world turned by the trigger's button rotation) and their skin seats
     for part, (grp, _, _) in BUTTONS.items():
@@ -518,14 +518,15 @@ def wire_handles(rig, w):
     for n in HANDLE_FINS:
         h = pbs[n + " handle"]
         h.lock_rotation = (True, True, True)
-        h.lock_location = (False, False, True)          # along the fin does nothing: locked
         h.custom_shape = w["stand" if n == "stand" else "fin"]
         _limit(h, GRIP_RANGE_MM)
         pb = pbs[n]
-        c = pb.constraints.new("DAMPED_TRACK")
-        c.name = "aim at handle"
+        c = pb.constraints.new("STRETCH_TO")          # the lobe tip stays on its handle wherever the palm swell goes
+        c.name = "reach the handle"
         c.target, c.subtarget = rig, h.name
-        c.track_axis = "TRACK_Y"
+        c.rest_length = pb.bone.length
+        c.volume = "NO_VOLUME"
+        c.keep_axis = "SWING_Y"
         pb.lock_location = pb.lock_rotation = (True, True, True)
     for n, key in ((rc.PALM, "palm"), (rc.THENAR, "thenar")):
         pb = pbs[n]

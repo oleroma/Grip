@@ -17,11 +17,14 @@ Reshape the GripV handle by dragging handles, no hand scan needed. Grip does not
 
 | handle | moves |
 |---|---|
-| `palm swell` | the whole palm swell; the fins and the thenar surface hang off it |
+| `palm swell` | the palm swell alone (the fins stretch from it to their handles) |
 | `fin middle handle`, `fin ring handle`, `fin pinky handle` | the lobe that finger curls round |
 | `stand handle` | the low end of the handle (it stands on this and the pinky fins) |
 | `thenar surface` | the surface under the thumb base |
 | `R2 button top`, `R4 button top` | centre of the trigger's press face (G), its direction (R), `arch radius` |
+
+Every handle moves on its own: to move several together (say the whole palm area), select them
+(Shift+click or B) and press G.
 
 The exception zone, the flat top (Z 59.04), the battery box and the mirror seam never move. Each handle
 stays within 15 mm (triggers 10 mm) of its rest position. The panel shows the R2/R4 press angle and warns above
