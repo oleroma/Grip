@@ -1973,12 +1973,16 @@
         "GripV lever R1L1": [
             "[Index Switch] Output -> text [marks parameters]",
             "[Join Bundle] Bundle -> Bundle [Group Output]",
-            "[R1L1 lever parameters] Bundle -> Bundle [Join Bundle]",
-            "[R1L1 lever parameters] Bundle -> Bundle [lever R1L1 outputs]",
+            "[R1L1 lever parameters (rig) (R1L1 lever parameters (rig))] Bundle -> True [use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)]",
+            "[R1L1 lever parameters] Bundle -> False [use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)]",
             "[global outputs] button press tol -> tolerance [tolerance set (button tolerance)]",
+            "[global outputs] use rig -> Switch [use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)]",
             "[marks parameters] Bundle -> Bundle [Join Bundle]",
             "[marks parameters] Bundle -> Bundle [marks outputs]",
-            "[tolerance set (button tolerance)] Value -> button press tol [R1L1 lever parameters]"
+            "[tolerance set (button tolerance)] Value -> button press tol [R1L1 lever parameters (rig) (R1L1 lever parameters (rig))]",
+            "[tolerance set (button tolerance)] Value -> button press tol [R1L1 lever parameters]",
+            "[use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)] Output -> Bundle [Join Bundle]",
+            "[use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)] Output -> Bundle [lever R1L1 outputs]"
         ],
         "GripV middle plate parameters": [
             "[middle plate parameters] Bundle -> Bundle [Group Output]"
@@ -2060,27 +2064,39 @@
             "[tolerance set.001 (button tolerance)] Value -> caps fit tolerance [caps parameters]"
         ],
         "GripV stick L parameters": [
+            "[Group] use rig -> Switch [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
+            "[Group] use rig -> Switch [use rig: basic stick parameters (use rig: basic stick parameters)]",
             "[Join Bundle.016] Bundle -> Bundle [stick outputs]",
             "[Join Bundle.016] Bundle -> Input [Reroute.002 (connect here)]",
             "[Reroute.001] Output -> Bundle [Group Output]",
             "[Reroute.002 (connect here)] Output -> Input [Reroute.001]",
-            "[advanced stick parameters] Bundle -> Bundle [Join Bundle.016]",
-            "[basic stick parameters] Bundle -> Bundle [Join Bundle.016]",
+            "[advanced stick parameters (rig) (advanced stick parameters (rig))] Bundle -> True [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
+            "[advanced stick parameters] Bundle -> False [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
+            "[basic stick parameters (rig) (basic stick parameters (rig))] Bundle -> True [use rig: basic stick parameters (use rig: basic stick parameters)]",
+            "[basic stick parameters] Bundle -> False [use rig: basic stick parameters (use rig: basic stick parameters)]",
             "[grid texture parameters] Bundle -> Bundle [Join Bundle.016]",
             "[icosahedron texture parameters] Bundle -> Bundle [Join Bundle.016]",
             "[shield parameters] Bundle -> Bundle [Join Bundle.016]",
-            "[stick top parameters] Bundle -> Bundle [Join Bundle.016]"
+            "[stick top parameters] Bundle -> Bundle [Join Bundle.016]",
+            "[use rig: advanced stick parameters (use rig: advanced stick parameters)] Output -> Bundle [Join Bundle.016]",
+            "[use rig: basic stick parameters (use rig: basic stick parameters)] Output -> Bundle [Join Bundle.016]"
         ],
         "GripV stick R parameters": [
+            "[Group] use rig -> Switch [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
+            "[Group] use rig -> Switch [use rig: basic stick parameters (use rig: basic stick parameters)]",
             "[Join Bundle.017] Bundle -> Input [Reroute]",
             "[Reroute] Output -> Bundle [stick outputs.001]",
             "[Reroute] Output -> bundle [Group Output]",
-            "[advanced stick parameters] Bundle -> Bundle [Join Bundle.017]",
-            "[basic stick parameters] Bundle -> Bundle [Join Bundle.017]",
+            "[advanced stick parameters (rig) (advanced stick parameters (rig))] Bundle -> True [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
+            "[advanced stick parameters] Bundle -> False [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
+            "[basic stick parameters (rig) (basic stick parameters (rig))] Bundle -> True [use rig: basic stick parameters (use rig: basic stick parameters)]",
+            "[basic stick parameters] Bundle -> False [use rig: basic stick parameters (use rig: basic stick parameters)]",
             "[grid texture parameters] Bundle -> Bundle [Join Bundle.017]",
             "[icosahedron texture parameters] Bundle -> Bundle [Join Bundle.017]",
             "[shield parameters] Bundle -> Bundle [Join Bundle.017]",
-            "[stick top parameters] Bundle -> Bundle [Join Bundle.017]"
+            "[stick top parameters] Bundle -> Bundle [Join Bundle.017]",
+            "[use rig: advanced stick parameters (use rig: advanced stick parameters)] Output -> Bundle [Join Bundle.017]",
+            "[use rig: basic stick parameters (use rig: basic stick parameters)] Output -> Bundle [Join Bundle.017]"
         ],
         "GripV voronoi hollow parameters": [
             "[Join Bundle] Bundle -> Bundle [Group Output]",
@@ -13173,7 +13189,7 @@
                     "button top control (button top control)": {
                         "inputs": {
                             "SMD button": "R2_pcb_button",
-                            "arch radius": 30.0,
+                            "arch radius": 0.0,
                             "button pressed height": 1.29,
                             "button radius offset": 5.0,
                             "button top": [
@@ -13341,7 +13357,7 @@
                     "button top control (button top control)": {
                         "inputs": {
                             "SMD button": "R4_pcb_button",
-                            "arch radius": 80.0,
+                            "arch radius": 0.0,
                             "button pressed height": 1.29,
                             "button radius offset": 2.0,
                             "button top": [
@@ -13928,6 +13944,37 @@
                             "width": 20.0
                         }
                     },
+                    "R1L1 lever parameters (rig) (R1L1 lever parameters (rig))": {
+                        "inputs": {
+                            "R1L1 flex": true,
+                            "X": 28.0,
+                            "X tolerance": 1.0,
+                            "Y": -14.0,
+                            "Z": 40.0,
+                            "bevel inner": 3.0,
+                            "bevel inner subdiv": 2,
+                            "bumper Z tolerance": 0.52,
+                            "button front shift X": 18.0,
+                            "button height": 0.0,
+                            "button inset offset": 1.0,
+                            "button press tol": 0.0,
+                            "curved R1L1": false,
+                            "curved button bevel": 1.0,
+                            "curved button depth tolerance": 1.0,
+                            "curved button slant": -1.0,
+                            "curved button thickness": 6.1,
+                            "depth": 2.0,
+                            "height": 8.16,
+                            "insert depth": 5.0,
+                            "overlap": -5.16,
+                            "overlap slant": 2.9,
+                            "overlap tolerance": 0.48,
+                            "stem radius": 2.0,
+                            "stem tolerance": -0.025,
+                            "top bevel": 2.5,
+                            "width": 20.0
+                        }
+                    },
                     "marks parameters": {
                         "inputs": {
                             "Character Spacing": 1.1,
@@ -14209,7 +14256,41 @@
                             "swap stick rotation": true
                         }
                     },
+                    "advanced stick parameters (rig) (advanced stick parameters (rig))": {
+                        "inputs": {
+                            "X correction": 0.05,
+                            "Y correction": 1.0,
+                            "case cutout thickness": 2.5,
+                            "contact angle": 23.0,
+                            "hole bevel": 1.0,
+                            "hole radius": 8.6,
+                            "shaft X correction": 0.0,
+                            "shaft Y correction": 0.0,
+                            "stick XY correction": false,
+                            "stick hole subdivision": 128,
+                            "stick subdivision": 128,
+                            "swap stick rotation": true
+                        }
+                    },
                     "basic stick parameters": {
+                        "inputs": {
+                            "action": false,
+                            "action rotation": 3.1416,
+                            "base height": 8.8,
+                            "base size": 4.2,
+                            "contact bottom offset": 1.2,
+                            "contact top offset": 0.4,
+                            "middle bevel": 1.2,
+                            "range degrees": 18.0,
+                            "shaft Z offset": -0.5,
+                            "shaft tolerance": 0.2,
+                            "stick height": 7.0,
+                            "stick top radius": 7.0,
+                            "top bevel": 0.6,
+                            "topmost offset": 1.3
+                        }
+                    },
+                    "basic stick parameters (rig) (basic stick parameters (rig))": {
                         "inputs": {
                             "action": false,
                             "action rotation": 3.1416,
@@ -14288,7 +14369,41 @@
                             "swap stick rotation": false
                         }
                     },
+                    "advanced stick parameters (rig) (advanced stick parameters (rig))": {
+                        "inputs": {
+                            "X correction": 0.05,
+                            "Y correction": 1.0,
+                            "case cutout thickness": 2.5,
+                            "contact angle": 23.0,
+                            "hole bevel": 1.0,
+                            "hole radius": 8.6,
+                            "shaft X correction": 0.0,
+                            "shaft Y correction": 0.0,
+                            "stick XY correction": false,
+                            "stick hole subdivision": 128,
+                            "stick subdivision": 128,
+                            "swap stick rotation": false
+                        }
+                    },
                     "basic stick parameters": {
+                        "inputs": {
+                            "action": false,
+                            "action rotation": 2.3562,
+                            "base height": 8.8,
+                            "base size": 4.2,
+                            "contact bottom offset": 1.2,
+                            "contact top offset": 0.4,
+                            "middle bevel": 1.2,
+                            "range degrees": 18.0,
+                            "shaft Z offset": -0.5,
+                            "shaft tolerance": 0.2,
+                            "stick height": 7.0,
+                            "stick top radius": 7.0,
+                            "top bevel": 0.6,
+                            "topmost offset": 1.3
+                        }
+                    },
+                    "basic stick parameters (rig) (basic stick parameters (rig))": {
                         "inputs": {
                             "action": false,
                             "action rotation": 2.3562,

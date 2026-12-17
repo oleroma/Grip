@@ -35,6 +35,11 @@ BUTTONS = [
 ]
 
 
+PARTS = [(n, n.replace("StickR", "Right stick").replace("StickL", "Left stick"), [("ui", None, "")])
+         for n in ("StickR top", "StickR top edge", "StickR hole edge", "StickL top", "StickL top edge",
+                   "StickL hole edge", "R1 button")]
+
+
 def rig_obj():
     """The case rig of the scene you are in ('case rig' in GripV rig, 'case rig X' in GripX rig)."""
     sc = bpy.context.scene
@@ -260,6 +265,9 @@ def draw_bones(layout, rig, spec):
         for kind, idx, label in rows:
             if kind == "loc":
                 col.prop(pb, "location", index=idx, text=label + " (mm)")
+            elif kind == "ui":                              # labels stored on the bone: {axis: parameter}
+                for i, lab in json.loads(pb.get("ui", "{}")).items():
+                    col.prop(pb, "location", index=int(i), text=lab + " change (mm)")
             elif kind == "rot":
                 col.prop(pb, "rotation_euler", index=idx, text=label)
             else:
@@ -332,6 +340,22 @@ class CASERIG_PT_buttons(bpy.types.Panel):
         draw_bones(lay, rig, BUTTONS)
 
 
+class CASERIG_PT_parts(bpy.types.Panel):
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "Case rig"
+    bl_label = "Sticks and bumpers"
+    bl_parent_id = "CASERIG_PT_controls"
+
+    @classmethod
+    def poll(cls, context):
+        r = rig_obj()
+        return r is not None and "StickR top" in r.pose.bones
+
+    def draw(self, context):
+        draw_bones(self.layout, rig_obj(), PARTS)
+
+
 class CASERIG_PT_mockup(bpy.types.Panel):
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
@@ -354,7 +378,7 @@ class CASERIG_PT_mockup(bpy.types.Panel):
 
 CLASSES = (CASERIG_OT_reset_all, CASERIG_OT_reset_one, CASERIG_OT_select, CASERIG_OT_save_shape,
            CASERIG_OT_load_shape, CASERIG_OT_export_mockup, CASERIG_PT_controls, CASERIG_PT_shape,
-           CASERIG_PT_buttons, CASERIG_PT_mockup)
+           CASERIG_PT_buttons, CASERIG_PT_parts, CASERIG_PT_mockup)
 
 
 def register():

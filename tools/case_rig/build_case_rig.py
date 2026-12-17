@@ -644,12 +644,13 @@ def add_button_drivers(rig, buttons=None):
         d.type = "AVERAGE"
 
 
-def bone_collections(rig):
+def bone_collections(rig, parts=()):
     arm = rig.data
     groups = {
         "grip shape (drag these)": ["palm swell", "fin middle handle", "fin ring handle", "fin pinky handle",
                                     "stand handle", "thenar surface"],
         "buttons (drag these)": ["R2 button top", "R4 button top"],
+        "sticks and bumpers (drag these)": list(parts),
         "mechanics (do not touch)": ["grip root", "fin middle", "fin ring", "fin pinky", "stand", "top back edge"],
     }
     for name, bones in groups.items():
@@ -660,6 +661,7 @@ def bone_collections(rig):
     cols = {"palm swell": "THEME01", "fin middle handle": "THEME03", "fin ring handle": "THEME04",
             "fin pinky handle": "THEME09", "stand handle": "THEME07", "thenar surface": "THEME06",
             "R2 button top": "THEME05", "R4 button top": "THEME05"}
+    cols.update({b: "THEME02" for b in parts})
     for b, p in cols.items():
         arm.bones[b].color.palette = p
 
@@ -853,7 +855,10 @@ def main():
     log("basemesh GripV modifiers", stack)
     wire_handles(rig, w, marks)
     add_button_drivers(rig)
-    bone_collections(rig)
+    import build_case_rig_parts as parts
+    made = parts.build(rig)
+    parts.widgets(rig, parts.part_widgets(w["fin"].users_collection[0]), made)
+    bone_collections(rig, made)
     store_rest(rig)
     build_mockup(coll)
     import build_case_rig_x

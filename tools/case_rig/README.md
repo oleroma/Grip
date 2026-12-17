@@ -57,6 +57,19 @@ a manual/rig switch where they replace a value you would otherwise type.
 
 A hand rig (grip_scan) can plug in later from outside: it only moves these handles.
 
+## GripV sticks and bumpers
+
+Built by `build_case_rig_parts.py` (part of `build_case_rig.py`). Same pattern as the triggers: each parameters
+node a part reads gets a copy, `<node> (rig)`, driven by the handles, and a switch `use rig: <node>` on the
+global `use rig` picks it. The part groups themselves are untouched.
+
+| handle | moves | parameter |
+| --- | --- | --- |
+| `StickR top`, `StickL top` | up / down | `stick height` (basic stick parameters) |
+| `StickR top edge`, `StickL top edge` | in / out | `stick top radius` (rides on the top) |
+| `StickR hole edge`, `StickL hole edge` | in / out | `hole radius` (advanced stick parameters, the hole in the case) |
+| `R1 button` | sideways / forward | `button front shift X` / `button height` (R1L1 lever parameters; L1 mirrors) |
+
 ## GripX (DualSense style)
 
 Scene `GripX rig`, armature `case rig X`, built by `build_case_rig_x.py` (run as part of `build_case_rig.py`).
