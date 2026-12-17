@@ -66,9 +66,10 @@ global `use rig` picks it. The part groups themselves are untouched.
 | handle | moves | parameter |
 | --- | --- | --- |
 | `StickR top`, `StickL top` (arrow up) | G up / down | `stick height` (basic stick parameters) |
-| `StickR top radius`, `StickL top radius` (circle on the stick top's edge) | S | `stick top radius` = original x scale |
+| `StickR top radius`, `StickL top radius` (circle on the stick top's edge; follows the `top` height handle) | S | `stick top radius` = original x scale |
 | `StickR hole radius`, `StickL hole radius` (circle on the hole's edge) | S | `hole radius` (advanced stick parameters, the hole in the case) |
-| `R1 button` (on the middle of the bumper's face: two-sided arrow X, arrow Y) | G along X / Y | `button front shift X` / `button height` (R1L1 lever parameters; L1 mirrors) |
+| `R1 button X` (on the middle of the bumper's face: two-sided arrow X) | G along X | `button front shift X` (R1L1 lever parameters; L1 mirrors) |
+| `R1 button height` (same place: arrow Y) | G along Y | `button height` (R1L1 lever parameters; L1 mirrors) |
 
 ## GripX (DualSense and Xbox styles)
 

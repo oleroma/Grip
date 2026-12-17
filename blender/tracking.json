@@ -5172,7 +5172,7 @@
             "[shell structure] Output -> True [Switch.001]",
             "[top bools] Mesh -> False [Switch.004]"
         ],
-        "case rig X dualsense: R1 button (button height) label": [
+        "case rig X dualsense: R1 button X label": [
             "[Fill Curve] Mesh -> Geometry [Group Output]",
             "[Join Strings] String -> String [String to Curves]",
             "[Realize Instances] Geometry -> Curve [Fill Curve]",
@@ -5182,7 +5182,7 @@
             "[Value to String] String -> Strings [Join Strings]",
             "[value (value)] Value -> Value [Value to String]"
         ],
-        "case rig X dualsense: R1 button label": [
+        "case rig X dualsense: R1 button height label": [
             "[Fill Curve] Mesh -> Geometry [Group Output]",
             "[Join Strings] String -> String [String to Curves]",
             "[Realize Instances] Geometry -> Curve [Fill Curve]",
@@ -5252,7 +5252,7 @@
             "[Value to String] String -> Strings [Join Strings]",
             "[value (value)] Value -> Value [Value to String]"
         ],
-        "case rig X xbox: R1 button (button height) label": [
+        "case rig X xbox: R1 button X label": [
             "[Fill Curve] Mesh -> Geometry [Group Output]",
             "[Join Strings] String -> String [String to Curves]",
             "[Realize Instances] Geometry -> Curve [Fill Curve]",
@@ -5262,7 +5262,7 @@
             "[Value to String] String -> Strings [Join Strings]",
             "[value (value)] Value -> Value [Value to String]"
         ],
-        "case rig X xbox: R1 button label": [
+        "case rig X xbox: R1 button height label": [
             "[Fill Curve] Mesh -> Geometry [Group Output]",
             "[Join Strings] String -> String [String to Curves]",
             "[Realize Instances] Geometry -> Curve [Fill Curve]",
@@ -5413,7 +5413,7 @@
             "[outward (outward)] Vector -> Vector[0] [Vector Math]",
             "[width (width)] Value -> Value[0] [Math]"
         ],
-        "case rig: R1 button (button height) label": [
+        "case rig: R1 button X label": [
             "[Fill Curve] Mesh -> Geometry [Group Output]",
             "[Join Strings] String -> String [String to Curves]",
             "[Realize Instances] Geometry -> Curve [Fill Curve]",
@@ -5423,7 +5423,7 @@
             "[Value to String] String -> Strings [Join Strings]",
             "[value (value)] Value -> Value [Value to String]"
         ],
-        "case rig: R1 button label": [
+        "case rig: R1 button height label": [
             "[Fill Curve] Mesh -> Geometry [Group Output]",
             "[Join Strings] String -> String [String to Curves]",
             "[Realize Instances] Geometry -> Curve [Fill Curve]",

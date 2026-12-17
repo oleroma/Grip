@@ -10,8 +10,9 @@ Handles (bones in the 'case rig' armature, every one on its own, one or two axes
   StickR / StickL top        G Z         stick height            (basic stick parameters)
   StickR / StickL top edge   G sideways  stick top radius        (basic stick parameters; rides on the top)
   StickR / StickL hole edge  G sideways  hole radius in the case (advanced stick parameters)
-  R1 button                  G X / G Y   button front shift X / button height (R1L1 lever parameters;
-                                         L1 mirrors). The handle sits on the centre of the button's face.
+  R1 button X                G X         button front shift X (R1L1 lever parameters; L1 mirrors)
+  R1 button height           G Y         button height        (R1L1 lever parameters; L1 mirrors)
+                                         Both sit on the centre of the button's face.
 
 GripX: the two styles share the stick parameters nodes (the stick type menu picks one set), so each style
 gets its own copy, '<node> (rig dualsense)' / '<node> (rig xbox)', and a switch on the global gripD
@@ -193,10 +194,11 @@ SCALE_RANGE = (0.5, 2.0)                # radius circles scale between these
 def build(rig, cfg):
     """Handles (in the rig's own armature, each on its own):
       <stick> top          arrow pointing up at the stick top: G = stick height
-      <stick> top radius   circle on the stick top's edge: S = stick top radius (original x scale)
+      <stick> top radius   circle on the stick top's edge: S = stick top radius (original x scale);
+                           child of '<stick> top', so it follows the height
       <stick> hole radius  circle on the hole's edge in the case: S = hole radius
-      R1 button            on the middle of the bumper's face: two-sided arrow along X (button front shift X)
-                           and an arrow along Y (button height); G moves it in those two only. L1 mirrors."""
+      R1 button X          on the middle of the bumper's face: two-sided arrow along X, G = button front shift X
+      R1 button height     same place: arrow along Y, G = button height. L1 mirrors both."""
     M = measure(cfg)
     nodes = {}
     for stick, (grp, basic, adv) in cfg["sticks"].items():
@@ -225,11 +227,13 @@ def build(rig, cfg):
         top_z = float(V[:, 2].max())
         rt = float(basic.inputs["stick top radius"].default_value)
         rh = float(adv.inputs["hole radius"].default_value)
-        bone(stick + " top", (c[0], c[1], top_z))
-        bone(stick + " top radius", (c[0], c[1], top_z - 1.5))
+        top = bone(stick + " top", (c[0], c[1], top_z))
+        bone(stick + " top radius", (c[0], c[1], top_z - 1.5), parent=top)   # rides up/down with the height
         bone(stick + " hole radius", (c[0], c[1], surface_z(M["cage"], float(c[0]), float(c[1]))))
         radius[stick + " top radius"], radius[stick + " hole radius"] = rt, rh
-    bone("R1 button", face_centre(*M["R1"]))           # on the middle of the bumper's face
+    fc = face_centre(*M["R1"])                         # both on the middle of the bumper's face
+    bone("R1 button X", fc)
+    bone("R1 button height", fc)
     bpy.ops.object.mode_set(mode="OBJECT")
 
     pbs = rig.pose.bones
@@ -280,17 +284,15 @@ def build(rig, cfg):
             bcr._driver(sk, "default_value", None, f"{r0!r} * s", [("s", "SINGLE_PROP", tgt)])
             pbs[b]["ui"] = json.dumps({"s": sock})
             pbs[b]["show"] = json.dumps([[node.id_data.name, node.name, sock, "mm"]])
-    pb = pbs["R1 button"]
-    lock = [True, True, True]
-    ui = {}
-    for world, sock in ((X, "button front shift X"), (Y, "button height")):
+    for b, world, sock in (("R1 button X", X, "button front shift X"), ("R1 button height", Y, "button height")):
+        pb = pbs[b]
         i, s = axis_of(pb, world)
+        lock = [True, True, True]
         lock[i] = False
-        drive(lever, sock, rig, "R1 button", i, s)
-        ui[str(i)] = sock + " (L1 mirrors)"
-    pb.lock_location = lock
-    pb["ui"] = json.dumps(ui)
-    pb["show"] = json.dumps([[lever.id_data.name, lever.name, k, "mm"] for k in ("button front shift X", "button height")])
+        pb.lock_location = lock
+        drive(lever, sock, rig, b, i, s)
+        pb["ui"] = json.dumps({str(i): sock + " (L1 mirrors)"})
+        pb["show"] = json.dumps([[lever.id_data.name, lever.name, sock, "mm"]])
     rig["part radii"] = json.dumps(radius)
     return made
 
@@ -305,8 +307,10 @@ def widgets(rig, w, made):
         if n in radius:
             name = f"WGT {rig.name}: {n}"
             pb.custom_shape = bpy.data.objects.get(name) or bcr.widget(name, [bcr.circle(radius[n], "y", 48)], coll)
-        elif n == "R1 button":
-            pb.custom_shape = w["bumper"]
+        elif n == "R1 button X":
+            pb.custom_shape = w["bumper X"]
+        elif n == "R1 button height":
+            pb.custom_shape = w["bumper height"]
         else:
             pb.custom_shape = w["arrow up"]
         pb.custom_shape_wire_width = 2.5
@@ -322,9 +326,9 @@ def part_widgets(coll):
     get = bpy.data.objects.get
     up = get("WGT arrow up") or bcr.widget("WGT arrow up", [bcr.arrow(10.0, 1, 2.5), bcr.circle(1.2, "y")], coll)
     x = bcr.arrow(7.0, 0, 2.0)
-    bump = get("WGT bumper") or bcr.widget("WGT bumper", [x, _flip(x, 0), bcr.arrow(7.0, 2, 2.0),
-                                                          bcr.circle(1.5, "z")], coll)
-    return {"arrow up": up, "bumper": bump}
+    bx = get("WGT bumper X") or bcr.widget("WGT bumper X", [x, _flip(x, 0), bcr.circle(1.5, "z")], coll)
+    by = get("WGT bumper height") or bcr.widget("WGT bumper height", [bcr.arrow(7.0, 2, 2.0)], coll)
+    return {"arrow up": up, "bumper X": bx, "bumper height": by}
 
 
 # ---------------------------------------------------------------- value labels (native: Geometry Nodes text)
@@ -390,12 +394,12 @@ def labels(rig, coll, made):
             coll.objects.link(ob)
             m = ob.modifiers.new("label", "NODES")
             m.node_group = ng
-            if n == "R1 button":                        # stands up, read from the front (+Y)
+            if n.startswith("R1 button"):               # stands up, read from the front (+Y)
                 rot = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
-                at = head + Vector((-4.0, 2.0, 6.0 - 3.6 * k))
+                at = head + Vector((-4.0, 2.0, 6.0 if n == "R1 button X" else 2.4))
             else:                                       # flat, read from the top
                 rot = Matrix.Identity(4)
-                off = {"top": (3.0, 3.0, 3.0), "top radius": (3.0, -1.0, 0.0), "hole radius": (3.0, -5.0, 0.0)}
+                off = {"top": (3.0, 3.0, 3.0), "top radius": (3.0, -1.0, 0.0), "hole radius": (3.0, -5.0, 2.0)}
                 key = n.split(" ", 1)[1]
                 at = head + Vector(off.get(key, (3.0, 0.0, 0.0)))
             ob.matrix_world = Matrix.Translation(at) @ rot
@@ -406,3 +410,4 @@ def labels(rig, coll, made):
             c.inverse_matrix = rest.inverted()
             ob.hide_select = True
             ob.hide_render = True
+            ob.show_in_front = True                     # readable over the case surface

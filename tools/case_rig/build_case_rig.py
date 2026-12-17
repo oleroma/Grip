@@ -886,6 +886,7 @@ def main():
     coll.objects.link(zob)
     zob.display_type = "WIRE"
     zob.hide_render = zob.hide_select = True
+    zob.hide_set(True, view_layer=sc.view_layers[0])   # hidden (eye) in the rig scene; unhide to see it
     w = make_widgets(coll)
     write_groups(cage, W)
     write_mask(cage, mask)
