@@ -72,7 +72,6 @@ HANDLE_FINS = ("fin middle", "fin ring", "fin pinky", "stand")
 GRIP_RANGE_MM = 15.0          # grip handles stay within this of their rest position (each axis)
 NORMAL_RADIUS_MM = 4.0       # handle arrows = the grip surface normal averaged over this radius
 BUTTON_RANGE_MM = 10.0        # R2/R4 button tops stay within this of the original top
-SEAT_FULL_MM, SEAT_ZERO_MM = 6.0, 20.0   # skin this close to a trigger follows it fully, fading to 0 here
 MAX_PRESS_DEG = 30.0
 PASS = tn.PASS
 MOCK_PARTS = ["abxy cap up", "abxy cap down", "abxy cap left", "abxy cap right",
@@ -501,7 +500,7 @@ def build_armature(marks, top_edge_pts, coll):
         h.parent = root                               # every handle on its own (select several to move them together)
         h.use_deform = False
     # R2/R4: one handle per trigger. Its rest frame IS the original press face (local Y = face normal), so
-    # rotation 0 = original trigger and Alt+R resets it. '<part> seat' carries the skin under the trigger.
+    # rotation 0 = original trigger and Alt+R resets it. The grip skin does not follow the triggers.
     for part, (grp, _, _) in BUTTONS.items():
         t = Vector(bpy.data.node_groups[grp].nodes[CONTROL_NODE].inputs["button top"].default_value)
         f = face_params(part)
@@ -512,12 +511,6 @@ def build_armature(marks, top_edge_pts, coll):
         h.matrix = Matrix.Translation(t) @ face.to_4x4()
         h.parent = root
         h.use_deform = False
-        s = eb.new(part + " seat")
-        s.head = t
-        s.tail = t + Vector((-math.sin(r0), math.cos(r0), 0.0)) * 8.0
-        s.align_roll(Vector((0.0, 0.0, 1.0)))
-        s.parent = root
-        s.use_deform = True
     bpy.ops.object.mode_set(mode="OBJECT")
     for pb in rig.pose.bones:
         pb.rotation_mode = "XYZ"
@@ -574,56 +567,10 @@ def wire_handles(rig, w, marks):
         pb.rotation_mode = "ZYX"
         pb.lock_rotation = (False, True, False)
         _limit(pb, BUTTON_RANGE_MM, "stay near the switch")
-        seat = pbs[part + " seat"]
-        c = seat.constraints.new("COPY_LOCATION")
-        c.name = "follow the button"
-        c.target, c.subtarget = rig, pb.name
-        seat.lock_location = seat.lock_rotation = (True, True, True)
     for pb in pbs:
         pb.use_custom_shape_bone_size = False
         if pb.custom_shape is not None:
             pb.custom_shape_wire_width = 2.5
-
-
-def add_trigger_seats(cage):
-    """Skin under R2/R4 follows the button handle: weights 1 within SEAT_FULL_MM of the trigger,
-    fading to 0 at SEAT_ZERO_MM, taken only from 'grip root' (the fixed part)."""
-    me = cage.data
-    co = np.empty(len(me.vertices) * 3)
-    me.vertices.foreach_get("co", co)
-    co = co.reshape(-1, 3)
-    dg = bpy.context.evaluated_depsgraph_get()
-    seat = {}
-    for part in BUTTONS:
-        e = bpy.data.objects[part].evaluated_get(dg)
-        m = e.to_mesh()
-        T = np.empty(len(m.vertices) * 3)
-        m.vertices.foreach_get("co", T)
-        e.to_mesh_clear()
-        T = T.reshape(-1, 3) @ np.array(bpy.data.objects[part].matrix_world)[:3, :3].T
-        d = rc.nearest_dist(co, T[::2])
-        t = np.clip((SEAT_ZERO_MM - d) / (SEAT_ZERO_MM - SEAT_FULL_MM), 0.0, 1.0)
-        seat[part] = t * t * (3 - 2 * t)
-    root = cage.vertex_groups[rc.ROOT]
-    wsum = np.zeros(len(co))
-    wroot = np.zeros(len(co))
-    for v in me.vertices:
-        for g in v.groups:
-            wsum[v.index] += g.weight
-            if g.group == root.index:
-                wroot[v.index] = g.weight
-    tot = sum(seat.values())
-    share = np.where(tot > 0, np.minimum(tot * wsum, wroot) / np.maximum(tot, 1e-9), 0.0)
-    for part in seat:
-        seat[part] = seat[part] * share
-    taken = sum(seat.values())
-    for i in np.nonzero(taken > 0)[0]:
-        root.add([int(i)], float(wroot[i] - taken[i]), "REPLACE")
-    for part, w in seat.items():
-        vg = cage.vertex_groups.new(name=part + " seat")
-        for i in np.nonzero(w > 1e-5)[0]:
-            vg.add([int(i)], float(w[i]), "REPLACE")
-    return {p: int((w > 1e-3).sum()) for p, w in seat.items()}
 
 
 def _driver(owner, path, index, expr, variables):
@@ -691,8 +638,7 @@ def bone_collections(rig):
         "grip shape (drag these)": ["palm swell", "fin middle handle", "fin ring handle", "fin pinky handle",
                                     "stand handle", "thenar surface"],
         "buttons (drag these)": ["R2 button top", "R4 button top"],
-        "mechanics (do not touch)": ["grip root", "fin middle", "fin ring", "fin pinky", "stand", "top back edge",
-                                     "R2 seat", "R4 seat"],
+        "mechanics (do not touch)": ["grip root", "fin middle", "fin ring", "fin pinky", "stand", "top back edge"],
     }
     for name, bones in groups.items():
         c = arm.collections.new(name)
@@ -891,7 +837,6 @@ def main():
     write_mask(cage, mask)
     stack = install_modifiers(cage, rig)
     log("basemesh GripV modifiers", stack)
-    log("trigger seats", add_trigger_seats(cage))
     wire_handles(rig, w, marks)
     add_button_drivers(rig)
     bone_collections(rig)
