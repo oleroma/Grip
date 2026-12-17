@@ -30,6 +30,13 @@
 </p>
 
 <p align="center">
+  <img src="media/readme/gripx_side.webp" alt="GripX side" width="24%">
+  <img src="media/readme/gripx_bottom.webp" alt="GripX bottom" width="24%">
+  <img src="media/readme/gripv_side.webp" alt="GripV side" width="24%">
+  <img src="media/readme/gripv_bottom.webp" alt="GripV bottom" width="24%">
+</p>
+
+<p align="center">
   🖨️ <a href="docs/print-guide.md"><b>Printing guide</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   🔧 <a href="docs/assembly-guide.md"><b>Assembly guide</b></a>
