@@ -287,14 +287,14 @@ def make_pins_group():
 
 def install_modifiers(cage, rig):
     mr = cage.modifiers.new(MOD_REST, "NODES")
-    mr.node_group = make_rest_group()
+    mr.node_group = bpy.data.node_groups.get(MOD_REST) or make_rest_group()
     ma = cage.modifiers.new(MOD_ARM, "ARMATURE")
     ma.object = rig
     ma.use_vertex_groups = True
     ma.use_bone_envelopes = False
     ma.use_deform_preserve_volume = False
     mp = cage.modifiers.new(MOD_PINS, "NODES")
-    mp.node_group = make_pins_group()
+    mp.node_group = bpy.data.node_groups.get(MOD_PINS) or make_pins_group()
     for i, n in enumerate((MOD_REST, MOD_ARM, MOD_PINS)):
         cage.modifiers.move(cage.modifiers.find(n), i)
     cage.data.update()
@@ -380,11 +380,13 @@ def trigger_values(node):
     return {s.name: s.default_value for s in node.inputs if hasattr(s, "default_value") and not s.is_linked}
 
 
-def add_trigger_rig(part, control):
-    """Second trigger parameters node fed by 'button top control'; a switch on 'use rig' picks it."""
-    grp, smd_name, _ = BUTTONS[part]
+def add_trigger_rig(part, control, buttons=None, manual=MANUAL_NODE, source=None):
+    """Second trigger parameters node fed by 'button top control'; a switch on 'use rig' picks it.
+    'source' (optional): the output socket the switch stands in for, and the inputs it fed; default: the
+    manual node's Bundle and every input it fed."""
+    grp, smd_name, _ = (buttons or BUTTONS)[part]
     ng = bpy.data.node_groups[grp]
-    man = ng.nodes[MANUAL_NODE]
+    man = ng.nodes[manual]
     at = _abs_location(man)
     rig_node = ng.nodes.new("GeometryNodeGroup")
     rig_node.node_tree = man.node_tree
@@ -429,8 +431,8 @@ def add_trigger_rig(part, control):
     sw.input_type = "BUNDLE"
     sw.name = sw.label = SWITCH_NODE
     sw.location = (at.x + 250, at.y - 350)
-    out_m = _sock(man.outputs, "Bundle")
-    users = [l.to_socket for l in ng.links if l.from_socket == out_m]
+    out_m, users = source if source else (_sock(man.outputs, "Bundle"), None)
+    users = users or [l.to_socket for l in ng.links if l.from_socket == out_m]
     ng.links.new(out_m, _sock(sw.inputs, "False"))
     ng.links.new(_sock(rig_node.outputs, "Bundle"), _sock(sw.inputs, "True"))
     ng.links.new(_sock(glob.outputs, USE_RIG), _sock(sw.inputs, "Switch"))
@@ -439,10 +441,10 @@ def add_trigger_rig(part, control):
     return p, T
 
 
-def face_params(part):
+def face_params(part, buttons=None):
     """Original trigger values -> rot0, tip angle offset o0, tip shear sh0, arch angle a0 and the
     handle's shear angle psi0 (press-face normal = rz(rot) @ rx(o) @ rz(psi) @ +Y, tan psi = sh cos(a - o))."""
-    node = bpy.data.node_groups[BUTTONS[part][0]].nodes[CONTROL_NODE]
+    node = bpy.data.node_groups[(buttons or BUTTONS)[part][0]].nodes[CONTROL_NODE]
     g = lambda n: float(node.inputs["original " + n].default_value)  # noqa: E731
     p = dict(R=g("arch radius"), z=g("shift z"), rot=g("button rotation"), L=g("trigger length"),
              tb=g("top bevel"), h=g("height"), bro=g("button radius offset"), ph=g("button pressed height"),
@@ -499,18 +501,7 @@ def build_armature(marks, top_edge_pts, coll):
         h.align_roll(-y)
         h.parent = root                               # every handle on its own (select several to move them together)
         h.use_deform = False
-    # R2/R4: one handle per trigger. Its rest frame IS the original press face (local Y = face normal), so
-    # rotation 0 = original trigger and Alt+R resets it. The grip skin does not follow the triggers.
-    for part, (grp, _, _) in BUTTONS.items():
-        t = Vector(bpy.data.node_groups[grp].nodes[CONTROL_NODE].inputs["button top"].default_value)
-        f = face_params(part)
-        r0 = f["rot0"]
-        h = eb.new(part + " button top")
-        h.head, h.tail = t, t + Vector((0.0, 8.0, 0.0))
-        face = (Matrix.Rotation(r0, 3, "Z") @ Matrix.Rotation(f["o0"], 3, "X") @ Matrix.Rotation(f["psi0"], 3, "Z"))
-        h.matrix = Matrix.Translation(t) @ face.to_4x4()
-        h.parent = root
-        h.use_deform = False
+    add_button_bones(eb, root, BUTTONS)
     bpy.ops.object.mode_set(mode="OBJECT")
     for pb in rig.pose.bones:
         pb.rotation_mode = "XYZ"
@@ -520,6 +511,21 @@ def build_armature(marks, top_edge_pts, coll):
     pbs[rc.TOP_EDGE].lock_location = (True, False, True)
     pbs[rc.TOP_EDGE].lock_rotation = (True, True, True)
     return rig
+
+
+def add_button_bones(eb, root, buttons):
+    """R2/R4: one handle per trigger. Its rest frame IS the original press face (local Y = face normal), so
+    rotation 0 = original trigger and Alt+R resets it. The grip skin does not follow the triggers."""
+    for part, (grp, _, _) in buttons.items():
+        t = Vector(bpy.data.node_groups[grp].nodes[CONTROL_NODE].inputs["button top"].default_value)
+        f = face_params(part, buttons)
+        r0 = f["rot0"]
+        h = eb.new(part + " button top")
+        h.head, h.tail = t, t + Vector((0.0, 8.0, 0.0))
+        face = (Matrix.Rotation(r0, 3, "Z") @ Matrix.Rotation(f["o0"], 3, "X") @ Matrix.Rotation(f["psi0"], 3, "Z"))
+        h.matrix = Matrix.Translation(t) @ face.to_4x4()
+        h.parent = root
+        h.use_deform = False
 
 
 def _limit(pb, rng, name="stay in range"):
@@ -559,7 +565,12 @@ def wire_handles(rig, w, marks):
             # the bone's Z is the normal squared to the bone; turn the widget so its arrow is the true surface normal
             nl = pb.bone.matrix_local.to_3x3().inverted() @ Vector(marks[n]["n"]).normalized()
             pb.custom_shape_rotation_euler = Vector((0.0, 0.0, 1.0)).rotation_difference(nl).to_euler()
-    for part in BUTTONS:
+    wire_buttons(rig, w, BUTTONS)
+
+
+def wire_buttons(rig, w, buttons):
+    pbs = rig.pose.bones
+    for part in buttons:
         # One handle: G moves the press face, R tilts it (X = tilt, Z = sideways tilt; Y = spin, locked).
         # It rests at rotation 0 = the original face, so Alt+G / Alt+R give back the original trigger.
         pb = pbs[part + " button top"]
@@ -585,12 +596,13 @@ def _driver(owner, path, index, expr, variables):
     return d
 
 
-def add_button_drivers(rig):
+def add_button_drivers(rig, buttons=None):
     """R2/R4 handle -> 'button top control' inputs. Simple expressions only (no Python drivers),
     written as original + move, so the rest pose gives the original values exactly."""
     pbs = rig.pose.bones
     bpy.context.view_layer.update()
-    for part, (grp, _, (lo, hi)) in BUTTONS.items():
+    buttons = buttons or BUTTONS
+    for part, (grp, _, (lo, hi)) in buttons.items():
         node = bpy.data.node_groups[grp].nodes[CONTROL_NODE]
         pb = pbs[part + " button top"]
         r0 = float(node.inputs["arch radius"].default_value)
@@ -610,7 +622,7 @@ def add_button_drivers(rig):
         #   M (-tan z, cos x, sin x).
         # That direction goes to the control node's 'face normal': the trigger keeps it wherever the top moves
         # (the node works out tip angle offset / tip shear). At rotation 0 the original value is used exactly.
-        f = face_params(part)
+        f = face_params(part, buttons)
         M = Matrix.Rotation(f["rot0"], 3, "Z") @ Matrix.Rotation(f["o0"], 3, "X") @ Matrix.Rotation(f["psi0"], 3, "Z")
         k = lambda v: format(v, ".12g")  # noqa: E731
         N0 = [float(v) for v in node.inputs["original face normal"].default_value]
@@ -652,7 +664,7 @@ def bone_collections(rig):
         arm.bones[b].color.palette = p
 
 
-def store_rest(rig):
+def store_rest(rig, variant="GripV", groups=None):
     """The neutral pose (= original GripV), for the panel's reset buttons and the shape presets."""
     P = {}
     for pb in rig.pose.bones:
@@ -662,6 +674,8 @@ def store_rest(rig):
                 e[k] = float(pb[k])
         P[pb.name] = e
     rig["rest_pose"] = json.dumps(P)
+    rig["variant"] = variant
+    rig["trigger groups"] = json.dumps({p: g for p, (g, _, _) in (groups or BUTTONS).items()})
     rig["max press angle"] = MAX_PRESS_DEG
     rig.id_properties_ui("max press angle").update(min=5.0, max=60.0, default=MAX_PRESS_DEG,
                                                     description="press angle above this shows TOO STEEP")
@@ -730,15 +744,15 @@ def build_mockup(parent_coll):
 
 
 # ---------------------------------------------------------------- scene, panel, add-ons
-def make_scene(coll):
+def make_scene(coll, src_name=SRC_SCENE, name=SCENE, show=SHOW_COLLS):
     """'GripV rig': a linked copy of the GripV scene (same collections and settings, nothing copied)
     holding only the collections in SHOW_COLLS plus the 'case rig' collection."""
-    src = bpy.data.scenes[SRC_SCENE]
+    src = bpy.data.scenes[src_name]
     bpy.context.window.scene = src
     names = {s.name for s in bpy.data.scenes}
     bpy.ops.scene.new(type="LINK_COPY")
     sc = next(s for s in bpy.data.scenes if s.name not in names)
-    sc.name = SCENE
+    sc.name = name
     sc.collection.children.link(coll)
     # Olex's export add-ons treat a scene with presets as a controller and write its JSON next to the file:
     # the rig scene has none of its own (export the rigged grip from GripV with 'use rig' on)
@@ -751,11 +765,11 @@ def make_scene(coll):
 
     # Only the grip, triggers, bumpers and the rig are linked into this scene (the rest stay in GripV only;
     # unlinking from this scene deletes nothing). A collection inside another one is linked directly.
-    keep = {n: bpy.data.collections[n] for n in SHOW_COLLS}
+    keep = {n: bpy.data.collections[n] for n in show}
     for ch in list(sc.collection.children):
         if ch != coll:
             sc.collection.children.unlink(ch)
-    for n in SHOW_COLLS:
+    for n in show:
         sc.collection.children.link(keep[n])
     for o in list(sc.collection.objects):
         sc.collection.objects.unlink(o)
@@ -842,6 +856,8 @@ def main():
     bone_collections(rig)
     store_rest(rig)
     build_mockup(coll)
+    import build_case_rig_x
+    build_case_rig_x.build(control, w)
     install_ui()
     rig.select_set(False)
     bpy.context.window.scene = start_scene

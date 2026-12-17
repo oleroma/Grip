@@ -57,6 +57,19 @@ a manual/rig switch where they replace a value you would otherwise type.
 
 A hand rig (grip_scan) can plug in later from outside: it only moves these handles.
 
+## GripX (DualSense style)
+
+Scene `GripX rig`, armature `case rig X`, built by `build_case_rig_x.py` (run as part of `build_case_rig.py`).
+Same `use rig` switch; the rig goes on `basemesh_D_style` (modifiers in front of MirrorX).
+
+| handle | what it does |
+| --- | --- |
+| `handle tip` | ball where the handle's axis (through its centre of mass) leaves the handle end. The handle swings about the pivot on that axis, level with the right stick: left / right = splay, up / down = swing, along the axis = length. The left handle mirrors. |
+| `handle front` | front face of the handle under the triggers; R X tilts it forward / back about its top |
+| `R2 button top`, `R4 button top` | the same trigger handles as GripV (R4 uses the "short" trigger, the one GripX has selected) |
+
+Never moves: the flat top and everything above z = 50, and the middle of the body (|x| < 28, the battery).
+
 ## Building it
 
 The rig is built by a script, so it can be rebuilt on any later Grip.blend:

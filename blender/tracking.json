@@ -2119,43 +2119,77 @@
             "[Index Switch] Output -> text [marks parameters]",
             "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[Switch] Output -> Bundle [Join Bundle]",
+            "[button top control (button top control)] button pressed height -> button pressed height [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] button radius offset -> button radius offset [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] button rotation -> button rotation [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] height -> height [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] shift z -> shift z [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] tip angle offset -> tip angle offset [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] tip shear -> tip shear [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] top bevel -> top bevel [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] trigger length -> trigger length [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] trigger radius -> trigger radius [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] x offset -> x offset [trigger parameters (rig) (trigger parameters (rig))]",
             "[global outputs.001] button press tol -> tolerance [tolerance set (bp tol)]",
             "[global outputs.001] button tol -> tolerance [tolerance set.001 (x and rad tol)]",
             "[global outputs] gripD -> Switch [Switch]",
+            "[global outputs] use rig -> Switch [use rig: trigger (use rig: trigger)]",
             "[marks parameters] Bundle -> Bundle [Join Bundle]",
+            "[tolerance set (bp tol)] Value -> button press tolerance [trigger parameters (rig) (trigger parameters (rig))]",
             "[tolerance set (bp tol)] Value -> button press tolerance [trigger parameters.001]",
             "[tolerance set (bp tol)] Value -> button press tolerance [trigger parameters]",
+            "[tolerance set.001 (x and rad tol)] Value -> radius tolerance [trigger parameters (rig) (trigger parameters (rig))]",
             "[tolerance set.001 (x and rad tol)] Value -> radius tolerance [trigger parameters.001]",
             "[tolerance set.001 (x and rad tol)] Value -> radius tolerance [trigger parameters]",
+            "[tolerance set.001 (x and rad tol)] Value -> x tolerance [trigger parameters (rig) (trigger parameters (rig))]",
             "[tolerance set.001 (x and rad tol)] Value -> x tolerance [trigger parameters.001]",
             "[tolerance set.001 (x and rad tol)] Value -> x tolerance [trigger parameters]",
-            "[trigger parameters.001] Bundle -> True [Switch]",
+            "[trigger parameters (rig) (trigger parameters (rig))] Bundle -> True [use rig: trigger (use rig: trigger)]",
+            "[trigger parameters.001] Bundle -> False [use rig: trigger (use rig: trigger)]",
             "[trigger parameters] Bundle -> False [Switch]",
-            "[trigger parameters] Bundle -> parameter bundle [marks parameters]"
+            "[trigger parameters] Bundle -> parameter bundle [marks parameters]",
+            "[use rig: trigger (use rig: trigger)] Output -> True [Switch]"
         ],
         "GripX R4 parameters": [
             "[Index Switch] Output -> text [marks parameters]",
             "[Join Bundle] Bundle -> Bundle [Group Output]",
-            "[Menu Switch] Output -> True [Switch]",
+            "[Menu Switch] Output -> False [use rig: trigger (use rig: trigger)]",
             "[Switch] Output -> Bundle [Join Bundle]",
             "[Switch] Output -> parameter bundle [marks parameters]",
+            "[button top control (button top control)] button pressed height -> button pressed height [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] button radius offset -> button radius offset [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] button rotation -> button rotation [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] height -> height [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] shift z -> shift z [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] tip angle offset -> tip angle offset [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] tip shear -> tip shear [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] top bevel -> top bevel [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] trigger length -> trigger length [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] trigger radius -> trigger radius [trigger parameters (rig) (trigger parameters (rig))]",
+            "[button top control (button top control)] x offset -> x offset [trigger parameters (rig) (trigger parameters (rig))]",
             "[global outputs.001] button press tol -> tolerance [tolerance set (bp tol)]",
             "[global outputs.001] button tol -> tolerance [tolerance set.001 (x and rad tol)]",
             "[global outputs] gripD -> Switch [Switch]",
+            "[global outputs] use rig -> Switch [use rig: trigger (use rig: trigger)]",
             "[marks parameters] Bundle -> Bundle [Join Bundle]",
             "[marks parameters] Bundle -> Bundle [marks outputs]",
+            "[tolerance set (bp tol)] Value -> button press tolerance [trigger parameters (rig) (trigger parameters (rig))]",
             "[tolerance set (bp tol)] Value -> button press tolerance [trigger parameters.001]",
             "[tolerance set (bp tol)] Value -> button press tolerance [trigger parameters.002]",
             "[tolerance set (bp tol)] Value -> button press tolerance [trigger parameters]",
+            "[tolerance set.001 (x and rad tol)] Value -> radius tolerance [trigger parameters (rig) (trigger parameters (rig))]",
             "[tolerance set.001 (x and rad tol)] Value -> radius tolerance [trigger parameters.001]",
             "[tolerance set.001 (x and rad tol)] Value -> radius tolerance [trigger parameters.002]",
             "[tolerance set.001 (x and rad tol)] Value -> radius tolerance [trigger parameters]",
+            "[tolerance set.001 (x and rad tol)] Value -> x tolerance [trigger parameters (rig) (trigger parameters (rig))]",
             "[tolerance set.001 (x and rad tol)] Value -> x tolerance [trigger parameters.001]",
             "[tolerance set.001 (x and rad tol)] Value -> x tolerance [trigger parameters.002]",
             "[tolerance set.001 (x and rad tol)] Value -> x tolerance [trigger parameters]",
+            "[trigger parameters (rig) (trigger parameters (rig))] Bundle -> True [use rig: trigger (use rig: trigger)]",
             "[trigger parameters.001] Bundle -> long [Menu Switch]",
             "[trigger parameters.002] Bundle -> short [Menu Switch]",
-            "[trigger parameters] Bundle -> False [Switch]"
+            "[trigger parameters] Bundle -> False [Switch]",
+            "[use rig: trigger (use rig: trigger)] Output -> True [Switch]"
         ],
         "GripX abxy": [
             "[Index Switch] Output -> text [marks parameters]",
@@ -14350,6 +14384,50 @@
         "GripX controls": {
             "GripX R2 parameters": {
                 "nodes": {
+                    "button top control (button top control)": {
+                        "inputs": {
+                            "SMD button": "R2_pcb_button",
+                            "arch radius": 40.7,
+                            "button pressed height": 1.29,
+                            "button radius offset": 1.0,
+                            "button top": [
+                                49.6999,
+                                -6.596,
+                                25.7534
+                            ],
+                            "face normal": [
+                                0.1272,
+                                0.9719,
+                                -0.1983
+                            ],
+                            "height": 14.4,
+                            "original arch radius": 40.7,
+                            "original button pressed height": 1.29,
+                            "original button radius offset": 1.0,
+                            "original button rotation": -0.0244,
+                            "original button top": [
+                                49.6999,
+                                -6.596,
+                                25.7534
+                            ],
+                            "original face normal": [
+                                0.1272,
+                                0.9719,
+                                -0.1983
+                            ],
+                            "original height": 14.4,
+                            "original shift z": 20.6,
+                            "original tip angle offset": -0.2007,
+                            "original tip shear": -0.1047,
+                            "original top bevel": 1.0,
+                            "original trigger length": 30.15,
+                            "original x offset": 0.0,
+                            "tip angle offset": -0.2007,
+                            "tip shear": -0.1047,
+                            "top bevel": 1.0,
+                            "x offset": 0.0
+                        }
+                    },
                     "marks parameters": {
                         "inputs": {
                             "Character Spacing": 1.1,
@@ -14418,6 +14496,32 @@
                             "x tolerance": 0.3
                         }
                     },
+                    "trigger parameters (rig) (trigger parameters (rig))": {
+                        "inputs": {
+                            "action": false,
+                            "bevel": 2.0,
+                            "bevel cutoff": 0.5,
+                            "bevel subd": 1,
+                            "button press tolerance": 0.3,
+                            "button pressed height": 1.29,
+                            "button radius offset": 1.0,
+                            "button rotation": -0.0244,
+                            "height": 14.4,
+                            "radius tolerance": 0.3,
+                            "shift z": 20.6,
+                            "stopper height": 1.0,
+                            "stopper length": 21.7,
+                            "subdivision length": 1.0,
+                            "tip angle offset": -0.2007,
+                            "tip shear": -0.1047,
+                            "top bevel": 1.0,
+                            "trigger length": 30.15,
+                            "trigger radius": 40.7,
+                            "width": 10.8,
+                            "x offset": 0.0,
+                            "x tolerance": 0.3
+                        }
+                    },
                     "trigger parameters.001": {
                         "inputs": {
                             "action": false,
@@ -14448,6 +14552,50 @@
             },
             "GripX R4 parameters": {
                 "nodes": {
+                    "button top control (button top control)": {
+                        "inputs": {
+                            "SMD button": "R4_pcb_button",
+                            "arch radius": 37.5,
+                            "button pressed height": 1.29,
+                            "button radius offset": 2.0,
+                            "button top": [
+                                40.0585,
+                                -53.1894,
+                                18.1721
+                            ],
+                            "face normal": [
+                                -0.8771,
+                                0.1356,
+                                -0.4608
+                            ],
+                            "height": 12.0,
+                            "original arch radius": 37.5,
+                            "original button pressed height": 1.29,
+                            "original button radius offset": 2.0,
+                            "original button rotation": 1.3439,
+                            "original button top": [
+                                40.0585,
+                                -53.1894,
+                                18.1721
+                            ],
+                            "original face normal": [
+                                -0.8771,
+                                0.1356,
+                                -0.4608
+                            ],
+                            "original height": 12.0,
+                            "original shift z": 2.5,
+                            "original tip angle offset": -0.48,
+                            "original tip shear": 0.0698,
+                            "original top bevel": 0.9,
+                            "original trigger length": 25.8,
+                            "original x offset": 0.0,
+                            "tip angle offset": -0.48,
+                            "tip shear": 0.0698,
+                            "top bevel": 0.9,
+                            "x offset": 0.0
+                        }
+                    },
                     "marks parameters": {
                         "inputs": {
                             "Character Spacing": 1.1,
@@ -14512,6 +14660,32 @@
                             "trigger length": 21.2,
                             "trigger radius": 24.6,
                             "width": 11.0,
+                            "x offset": 0.0,
+                            "x tolerance": 0.3
+                        }
+                    },
+                    "trigger parameters (rig) (trigger parameters (rig))": {
+                        "inputs": {
+                            "action": false,
+                            "bevel": 2.0,
+                            "bevel cutoff": 0.5,
+                            "bevel subd": 1,
+                            "button press tolerance": 0.3,
+                            "button pressed height": 1.29,
+                            "button radius offset": 2.0,
+                            "button rotation": 1.3439,
+                            "height": 12.0,
+                            "radius tolerance": 0.3,
+                            "shift z": 2.5,
+                            "stopper height": 2.0,
+                            "stopper length": 15.001,
+                            "subdivision length": 1.0,
+                            "tip angle offset": -0.48,
+                            "tip shear": 0.0698,
+                            "top bevel": 0.9,
+                            "trigger length": 25.8,
+                            "trigger radius": 37.5,
+                            "width": 10.9,
                             "x offset": 0.0,
                             "x tolerance": 0.3
                         }

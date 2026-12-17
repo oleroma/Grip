@@ -22,6 +22,10 @@ GRIP = [
     ("fin pinky handle", "Pinky fin", [("loc", 1, "out / in"), ("loc", 0, "sideways")]),
     ("stand handle", "Handle end (stand)", [("loc", 1, "out / in"), ("loc", 0, "sideways")]),
     ("thenar surface", "Thumb base (thenar)", [("loc", 2, "out / in"), ("loc", 0, "along A"), ("loc", 1, "along B")]),
+    # GripX (DualSense style)
+    ("handle tip", "Handle end", [("loc", 0, "splay out / in"), ("loc", 2, "swing forward / back"),
+                                  ("loc", 1, "longer / shorter")]),
+    ("handle front", "Handle front face", [("rot", 0, "tilt forward / back")]),
 ]
 BUTTONS = [
     (p + " button top", p + " trigger", [("loc", 0, "across the face"), ("loc", 1, "out toward the finger"),
@@ -32,6 +36,11 @@ BUTTONS = [
 
 
 def rig_obj():
+    """The case rig of the scene you are in ('case rig' in GripV rig, 'case rig X' in GripX rig)."""
+    sc = bpy.context.scene
+    for o in (sc.objects if sc else []):
+        if o.type == "ARMATURE" and "rest_pose" in o:
+            return o
     return bpy.data.objects.get(RIG)
 
 
@@ -73,7 +82,8 @@ def current_pose(rig):
 
 # ---------------------------------------------------------------- press angle (read-out only)
 def _control(part):
-    return bpy.data.node_groups[f"GripV {part} parameters"].nodes["button top control"]
+    groups = json.loads(rig_obj().get("trigger groups", "{}"))
+    return bpy.data.node_groups[groups.get(part, f"GripV {part} parameters")].nodes["button top control"]
 
 
 def press_angle(part):
@@ -271,10 +281,11 @@ class CASERIG_PT_controls(bpy.types.Panel):
         s = use_rig_socket()
         if s is not None:
             box = lay.box()
-            box.prop(s, "default_value", text="Use rig (GripV follows the handles)", toggle=True,
+            v = rig_obj().get("variant", "GripV")
+            box.prop(s, "default_value", text=f"Use rig ({v} follows the handles)", toggle=True,
                      icon="CHECKBOX_HLT" if s.default_value else "CHECKBOX_DEHLT")
             if not s.default_value:
-                box.label(text="Off: GripV is exactly as modelled", icon="INFO")
+                box.label(text=f"Off: {v} is exactly as modelled", icon="INFO")
         lay.label(text="Drag a handle with G, or use the sliders.")
         lay.operator("caserig.reset_all", icon="LOOP_BACK")
         row = lay.row(align=True)
@@ -328,6 +339,11 @@ class CASERIG_PT_mockup(bpy.types.Panel):
     bl_label = "Mock-up print"
     bl_parent_id = "CASERIG_PT_controls"
     bl_options = {"DEFAULT_CLOSED"}
+
+    @classmethod
+    def poll(cls, context):            # the mock-up is GripV's for now
+        r = rig_obj()
+        return r is not None and r.get("variant", "GripV") == "GripV"
 
     def draw(self, context):
         c = bpy.data.collections.get(MOCK_COLL)
