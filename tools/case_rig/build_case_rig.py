@@ -79,8 +79,9 @@ MOCK_PARTS = ["abxy cap up", "abxy cap down", "abxy cap left", "abxy cap right",
               "dpad cap up", "dpad cap down", "dpad cap left", "dpad cap right",
               "select cap top left", "select cap top right", "select cap down left", "select cap down right",
               "home cap", "R2", "R4", "L2", "L4", "R1", "L1", "StickR", "StickL", "scrollwheel (alpakka)"]
-HEAVY_COLLS = ("case", "case middle plate", "buttons", "capacitive", "dpad stick", "battery cover",
-               "cable holder", "pins", "nut lock")
+# the rig scene shows only the grip and the parts you hold or press; every other collection is excluded there
+SHOW_COLLS = ("GripV fill limit", "caps", "buttons", "triggers", "bumpers", "sticks", "dpad stick", "scrollwheel")
+HIDE_OBJECTS = ("seam",)
 
 
 def log(*a):
@@ -791,7 +792,7 @@ def build_mockup(parent_coll):
 # ---------------------------------------------------------------- scene, panel, add-ons
 def make_scene(coll):
     """'GripV rig': a linked copy of the GripV scene (same collections and settings, nothing copied)
-    plus the 'case rig' collection; the heavy case parts are excluded from its view layer."""
+    plus the 'case rig' collection; only the grip and the parts in SHOW_COLLS are left on in its view layer."""
     src = bpy.data.scenes[SRC_SCENE]
     bpy.context.window.scene = src
     names = {s.name for s in bpy.data.scenes}
@@ -808,14 +809,21 @@ def make_scene(coll):
         sc.orca_reload.projects.clear()
         sc.orca_reload.save_json = False
 
-    def walk(lc):
-        yield lc
-        for c in lc.children:
-            yield from walk(c)
+    def shown(c):
+        return c.name in SHOW_COLLS or c.name == coll.name or any(shown(ch) for ch in c.children)
+
+    def walk(lc):                     # a shown collection keeps all of its children
+        for ch in lc.children:
+            if ch.collection.name in SHOW_COLLS or ch.collection.name == coll.name:
+                continue
+            ch.exclude = not shown(ch.collection)
+            if not ch.exclude:
+                walk(ch)
     for vl in sc.view_layers:
-        for lc in walk(vl.layer_collection):
-            if lc.collection.name in HEAVY_COLLS:
-                lc.exclude = True
+        walk(vl.layer_collection)
+        for n in HIDE_OBJECTS:
+            if n in sc.collection.objects:
+                bpy.data.objects[n].hide_set(True, view_layer=vl)
     bpy.context.window.scene = sc
     return sc
 
