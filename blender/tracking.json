@@ -6899,6 +6899,7 @@
             "[Separate Bundle.003] smooth sharp -> smooth sharp [Group Output]",
             "[Separate Bundle.003] thickness -> thickness [Group Output]",
             "[Separate Bundle.003] translate -> translate [Group Output]",
+            "[Separate Bundle.003] voronoi randomness -> voronoi randomness [Group Output]",
             "[Separate Bundle.003] voxel size -> voxel size [Group Output]",
             "[selector] selected bundle -> Bundle [Separate Bundle.003]"
         ],
@@ -13165,7 +13166,8 @@
             "[Group Input] Vector -> Vector [Voronoi Texture]",
             "[Math] Value -> Result [Group Output]",
             "[Voronoi Texture] Distance -> Value[0] [Math]",
-            "[fill outputs.001] thickness -> Value[1] [Math]"
+            "[fill outputs.001] thickness -> Value[1] [Math]",
+            "[fill outputs.001] voronoi randomness -> Randomness [Voronoi Texture]"
         ],
         "voronoi parameters": [
             "[Combine Bundle.003] Bundle -> Bundle [Group Output]",
