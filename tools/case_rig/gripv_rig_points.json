@@ -1,0 +1,9 @@
+{
+  "about": "Where the GripV case rig's bones end, on the GripV grip surface (mm, +X half). p = point, n = outward surface normal. First measured from a hand hold in grip_scan; the case rig only needs the points.",
+  "palm swell":     {"p": [82.9, -71.0, 25.4],     "n": [0.999, -0.028, -0.033]},
+  "fin middle":     {"p": [59.97, -17.38, 13.8],   "n": [0.414, 0.91, -0.017]},
+  "fin ring":       {"p": [60.15, -30.91, -6.12],  "n": [-0.032, 0.632, -0.774]},
+  "fin pinky":      {"p": [65.39, -50.56, -15.27], "n": [0.206, 0.06, -0.977]},
+  "stand":          {"p": [68.75, -79.75, 1.18],   "n": [0.181, -0.04, -0.983]},
+  "thenar surface": {"p": [76.12, -71.11, 42.32],  "n": [0.499, -0.629, 0.596]}
+}

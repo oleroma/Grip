@@ -1,0 +1,125 @@
+# GripV case rig
+
+Reshape the GripV handle by dragging handles, no hand scan needed. Grip does not change unless you turn the rig on.
+
+## Using it
+
+1. Open `blender/Grip.blend` and switch to the scene **GripV rig**.
+2. 3D view sidebar (**N**) > **Grip** tab > **Case rig** (the Grip Controls add-on in `extensions/`). Without
+   the add-on the handles still work, only the panel is missing.
+3. Tick **Use rig**. Off = GripV exactly as modelled, whatever the handles say.
+4. Drag a handle with **G**, turn it with **R** (R2/R4) or scale it with **S** (radius circles). **Alt+G** /
+   **Alt+R** / **Alt+S** put a handle back to the original (R2/R4: the ball is the handle; the square with the
+   arrow only shows the press face). Arch radius is a custom property of the R2/R4 handle (N panel > Bone).
+   **Back to original** puts every handle back. **Save shape / Load shape** writes or reads the handle
+   positions as a `.json` preset. No sliders: the numbers are in the parameter nodes. Each stick and bumper
+   handle shows the value it sets next to it (a Geometry Nodes text label, no script).
+5. To export the rigged grip, leave **Use rig** on and export from the GripV scene as usual.
+
+| handle | moves |
+|---|---|
+| `palm swell` | the palm swell alone (the fins stretch from it to their handles) |
+| `fin middle handle`, `fin ring handle`, `fin pinky handle` | the lobe that finger curls round |
+| `stand handle` | the low end of the handle (it stands on this and the pinky fins) |
+| `thenar surface` | the surface under the thumb base |
+| `R2 button top`, `R4 button top` | centre of the trigger's press face (G), its direction (R), `arch radius` |
+
+Every handle moves on its own: to move several together (say the whole palm area), select them
+(Shift+click or B) and press G.
+
+The exception zone, the flat top (Z 59.04), the battery box and the mirror seam never move. Each handle
+stays within 15 mm (triggers 10 mm) of its rest position. The panel shows the R2/R4 press angle and warns above
+`max press angle`.
+
+## What it adds to Grip.blend
+
+* `global parameters` > **use rig** (off), carried in the global bundle like `case bake`.
+* `basemesh GripV`: three modifiers in front of MirrorX: `case rig rest`, `case rig` (armature),
+  `case rig pins` (pins, and the plain cage when **use rig** is off), plus the rig's vertex groups and the
+  `rig_axis_mask` attribute.
+* `GripV R2 parameters` / `GripV R4 parameters`: your `trigger parameters.001` stays the manual one. A copy,
+  `trigger parameters (rig)`, is fed by `button top control` (node groups `trigger top control` /
+  `trigger top solve`), and the switch `use rig: trigger` picks which one goes on.
+  The copy took your values when the rig was built: after changing the manual node, rebuild the rig.
+* Scene **GripV rig** (a linked copy of GripV, heavy case parts excluded) with the collection `case rig`:
+  armature, handle shapes, exception zone, mock-up.
+
+GripX reads none of it.
+
+## Every handle works the same way
+
+A handle is a bone in the one `case rig` armature. It reads out as plain numbers (location, rotation or a
+custom property) through constraints or simple drivers (no Python drivers), its rest position gives the
+original values exactly ("original + move"), it has a range limit, and it is saved with the shape presets.
+What a handle does with its numbers is its own business: the grip handles bend the cage through bones, the
+trigger handles go through the arch solve. New handles (top buttons, bumpers) follow the same pattern, with
+a manual/rig switch where they replace a value you would otherwise type.
+
+A hand rig (grip_scan) can plug in later from outside: it only moves these handles.
+
+## GripV sticks and bumpers
+
+Built by `build_case_rig_parts.py` (part of `build_case_rig.py`). Same pattern as the triggers: each parameters
+node a part reads gets a copy, `<node> (rig)`, driven by the handles, and a switch `use rig: <node>` on the
+global `use rig` picks it. The part groups themselves are untouched.
+
+| handle | moves | parameter |
+| --- | --- | --- |
+| `StickR top`, `StickL top` (arrow up) | G up / down | `stick height` (basic stick parameters) |
+| `StickR top radius`, `StickL top radius` (circle on the stick top's edge; follows the `top` height handle) | S | `stick top radius` = original x scale |
+| `StickR hole radius`, `StickL hole radius` (circle on the hole's edge) | S | `hole radius` (advanced stick parameters, the hole in the case) |
+| `R1 button X` (on the middle of the bumper's face: two-sided arrow X) | G along X | `button front shift X` (R1L1 lever parameters; L1 mirrors) |
+| `R1 button height` (same place: arrow Y) | G along Y | `button height` (R1L1 lever parameters; L1 mirrors) |
+
+## GripX (DualSense and Xbox styles)
+
+One rig per style, built by `build_case_rig_x.py` (run as part of `build_case_rig.py`), same `use rig` switch:
+
+| style | scene | armature | basemesh |
+| --- | --- | --- | --- |
+| DualSense | `GripX dualsense rig` | `case rig X dualsense` | `basemesh_D_style` |
+| Xbox | `GripX xbox rig` | `case rig X xbox` | `basemesh_X_style` |
+
+Set the global `style` to the one you are shaping: each rig drives only its own style. Both have the
+handles below plus the same stick and bumper handles as GripV. The sticks' parameters nodes (the ones the
+stick type menu picks) are shared by both styles, so each style has its own copy, `<node> (rig dualsense)` /
+`<node> (rig xbox)`, and a switch on `gripD`, `style: <node>`, picks the one in use. The bumper and trigger
+parameters are per style already (Xbox trigger nodes are tagged `(xbox)`).
+
+| handle | what it does |
+| --- | --- |
+| `handle tip` | ball where the handle's axis (through its centre of mass) leaves the handle end. The handle swings about the pivot on that axis, level with the right stick: left / right = splay, up / down = swing, along the axis = length. The left handle mirrors. |
+| `handle front` | front face of the handle under the triggers; R X tilts it forward / back about its top |
+| `handle width` | ball on the outer side of the handle: G out / in makes the handle wider / narrower (most in the middle of its length, fading to the top shell and the end) |
+| `R2 button top`, `R4 button top` | the same trigger handles as GripV (R4 uses the "short" trigger, the one GripX has selected) |
+
+The handle bends evenly along its axis (from just in front of the pivot over about 42 mm), through its whole height, so swinging it up or down doesn't fold it under the top shell. The DualSense axis is the main direction of the handle solid; the Xbox axis is the line through the middles of the handle's cross sections (its handle leans out). Never moves: the flat top (everything above z = 57), and the middle of the body (|x| < 28, the battery).
+
+## Stick hole preview
+
+Each rig scene has `<variant> grip with stick holes`: the rigged basemesh minus the case's own stick cutouts
+(group `sticks cutouts`), so the stick hole handles show their effect. The plain basemesh collection is hidden
+(eye) in the rig scenes. Nothing reads the preview, so exports don't change.
+
+## Building it
+
+The rig is built by a script, so it can be rebuilt on any later Grip.blend:
+
+```
+python tools/case_rig/build_case_rig.py -- --in-place          # bpy 5.3 as a module, or:
+blender -b --python tools/case_rig/build_case_rig.py -- --in-place
+```
+
+It refuses a file that already has the rig. Without `--in-place` it writes `build/case_rig/Grip.blend`.
+
+Check that nothing changed (every part of a scene fingerprinted):
+
+```
+python tools/case_rig/check_case_rig.py ORIGINAL.blend build/a.json --scene GripV
+python tools/case_rig/check_case_rig.py blender/Grip.blend build/b.json --scene GripV --use-rig on
+python tools/case_rig/check_case_rig.py --compare build/a.json build/b.json
+```
+
+Files: `build_case_rig.py` (builder), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
+(trigger node groups), `trigger_model.py` (same trigger math in numpy), 
+`gripv_rig_points.json` (bone end points on GripV), `exception_zone.stl` (the part of GripV that never moves).
