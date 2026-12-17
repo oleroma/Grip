@@ -80,7 +80,8 @@ MOCK_PARTS = ["abxy cap up", "abxy cap down", "abxy cap left", "abxy cap right",
               "select cap top left", "select cap top right", "select cap down left", "select cap down right",
               "home cap", "R2", "R4", "L2", "L4", "R1", "L1", "StickR", "StickL", "scrollwheel (alpakka)"]
 # the only collections linked into the rig scene (besides 'case rig')
-SHOW_COLLS = ("basemesh GripV", "GripV fill limit", "triggers", "bumpers")
+SHOW_COLLS = ("basemesh GripV", "caps", "buttons", "triggers", "bumpers", "sticks", "dpad stick",
+              "scrollwheel")
 
 
 def log(*a):
