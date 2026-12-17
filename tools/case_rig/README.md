@@ -8,7 +8,9 @@ Reshape the GripV handle by dragging handles, no hand scan needed. Grip does not
 2. 3D view sidebar (**N**) > **Case rig** tab. The panel needs Python allowed for the file (Blender asks on
    open). Without it the handles still work, only the panel is missing.
 3. Tick **Use rig**. Off = GripV exactly as modelled, whatever the handles say.
-4. Drag a handle with **G** (R2/R4 also rotate with **R**), or use the sliders.
+4. Drag a handle with **G** (R2/R4 also rotate with **R**), or use the sliders. **Alt+G** / **Alt+R** put a
+   handle back to the original (R2/R4: the ball is the handle; the square with the arrow only shows the press
+   face). Arch radius is a custom property of the R2/R4 handle (N panel > Bone), reset in the panel.
    **Back to original GripV** puts every handle back. **Save shape / Load shape** writes or reads the handle
    positions as a `.json` preset.
 5. To export the rigged grip, leave **Use rig** on and export from the GripV scene as usual.

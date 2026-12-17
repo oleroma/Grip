@@ -353,6 +353,7 @@ def make_widgets(parent_coll):
         "button": widget("WGT button top", [square(10.0, "y"), circle(2.0, "y"), arrow(11.0, head=2.0),
                                              ([(-7, 0, 0), (7, 0, 0)], [(0, 1)]),
                                              ([(0, 0, -7), (0, 0, 7)], [(0, 1)])], coll),
+        "grab": widget("WGT button grab", ball(3.0), coll),
     }
 
 
@@ -482,7 +483,7 @@ def build_armature(marks, top_edge_pts, coll):
     for part, (grp, _, _) in BUTTONS.items():
         t = Vector(bpy.data.node_groups[grp].nodes[CONTROL_NODE].inputs["button top"].default_value)
         r0 = face_params(part)["rot0"]
-        for n, deform in ((part + " button top", False), (part + " seat", True)):
+        for n, deform in ((part + " button top", False), (part + " seat", True), (part + " face", False)):
             b = eb.new(n)
             b.head = t
             b.tail = t + Vector((-math.sin(r0), math.cos(r0), 0.0)) * 8.0
@@ -534,12 +535,26 @@ def wire_handles(rig, w):
         if n == rc.THENAR:
             pb.custom_shape_translation = (0.0, pb.bone.length, 0.0)   # drawn at the thenar end
     for part in BUTTONS:
+        # The handle (a ball) rests at rotation 0, so Alt+G / Alt+R give back the original trigger. Its X / Z
+        # rotation is the CHANGE of tilt / sideways tilt. '<part> face' draws the press face and its arrow:
+        # euler ZYX (original tilt + X, original shear angle + Z), so it matches the built face.
         pb = pbs[part + " button top"]
-        pb.custom_shape = w["button"]
+        pb.custom_shape = w["grab"]
         f = face_params(part)
-        pb.rotation_mode = "ZYX"                      # Rx(tip angle) @ Rz(shear angle)
-        pb.rotation_euler = (f["o0"], 0.0, f["psi0"])
+        pb.rotation_mode = "ZYX"
         pb.lock_rotation = (False, True, False)
+        fb = pbs[part + " face"]
+        fb.rotation_mode = "ZYX"
+        fb.custom_shape = w["button"]
+        c = fb.constraints.new("COPY_LOCATION")
+        c.name = "at the button top"
+        c.target, c.subtarget = rig, pb.name
+        for i, base in ((0, f["o0"]), (2, f["psi0"])):
+            def tgt(t, j=i, pb=pb):
+                t.id, t.data_path = rig, f'pose.bones["{pb.name}"].rotation_euler[{j}]'
+            _driver(fb, "rotation_euler", i, f"{base!r} + r", [("r", "SINGLE_PROP", tgt)])
+        fb.lock_location = fb.lock_rotation = (True, True, True)
+        rig.data.bones[fb.name].hide_select = True
         _limit(pb, BUTTON_RANGE_MM, "stay near the switch")
         seat = pbs[part + " seat"]
         c = seat.constraints.new("COPY_LOCATION")
@@ -626,16 +641,16 @@ def add_button_drivers(rig):
                 t.transform_type, t.transform_space = "LOC_" + ax, "WORLD_SPACE"
             _driver(sock, "default_value", i, f"{T0[i]!r} + (top - {float(H0[i])!r})", [("top", "TRANSFORMS", tgt)])
         f = face_params(part)
-        x0, z0 = float(pb.rotation_euler[0]), float(pb.rotation_euler[2])
-        t0 = math.tan(z0) / math.cos(f["a0"] - x0)
+        o0, psi0, a0 = f["o0"], f["psi0"], f["a0"]
+        t0 = math.tan(psi0) / math.cos(a0 - o0)        # the same expression at rest: tip shear = sh0 exactly
 
         def rot(i):
             def s(t):
                 t.id, t.data_path = rig, f'pose.bones["{pb.name}"].rotation_euler[{i}]'
             return s
-        _driver(node.inputs["tip angle offset"], "default_value", None, f"{f['o0']!r} + (x - {x0!r})",
+        _driver(node.inputs["tip angle offset"], "default_value", None, f"{o0!r} + x",
                 [("x", "SINGLE_PROP", rot(0))])
-        _driver(node.inputs["tip shear"], "default_value", None, f"{f['sh0']!r} + tan(z) / cos({f['a0']!r} - x) - {t0!r}",
+        _driver(node.inputs["tip shear"], "default_value", None, f"{f['sh0']!r} + tan({psi0!r} + z) / cos({a0 - o0!r} - x) - {t0!r}",
                 [("x", "SINGLE_PROP", rot(0)), ("z", "SINGLE_PROP", rot(2))])
 
         def rad(t, pb=pb):
@@ -649,7 +664,7 @@ def bone_collections(rig):
     groups = {
         "grip shape (drag these)": ["palm swell", "fin middle handle", "fin ring handle", "fin pinky handle",
                                     "stand handle", "thenar surface"],
-        "buttons (drag these)": ["R2 button top", "R4 button top"],
+        "buttons (drag these)": ["R2 button top", "R4 button top", "R2 face", "R4 face"],
         "mechanics (do not touch)": ["grip root", "fin middle", "fin ring", "fin pinky", "stand", "top back edge",
                                      "R2 seat", "R4 seat"],
     }
@@ -660,7 +675,7 @@ def bone_collections(rig):
         c.is_visible = not name.startswith("mechanics")
     cols = {"palm swell": "THEME01", "fin middle handle": "THEME03", "fin ring handle": "THEME04",
             "fin pinky handle": "THEME09", "stand handle": "THEME07", "thenar surface": "THEME06",
-            "R2 button top": "THEME05", "R4 button top": "THEME05"}
+            "R2 button top": "THEME05", "R4 button top": "THEME05", "R2 face": "THEME05", "R4 face": "THEME05"}
     for b, p in cols.items():
         arm.bones[b].color.palette = p
 

@@ -26,7 +26,7 @@ GRIP = [
 BUTTONS = [
     (p + " button top", p + " trigger", [("loc", 0, "across the face"), ("loc", 1, "out toward the finger"),
                                           ("loc", 2, "up toward the face buttons"), ("prop", "arch radius", "arch radius"),
-                                          ("rot", 0, "tilt (tip angle offset)"), ("rot", 2, "sideways tilt (tip shear)")])
+                                          ("rot", 0, "tilt change"), ("rot", 2, "sideways tilt change")])
     for p in ("R2", "R4")
 ]
 
@@ -294,7 +294,7 @@ class CASERIG_PT_buttons(bpy.types.Panel):
     def draw(self, context):
         lay = self.layout
         lay.label(text="Handle = centre of the press face, arrow = where it faces")
-        lay.label(text="G moves it, R rotates it (R X X / R Z Z for one axis)")
+        lay.label(text="G moves the ball, R rotates it (R X X / R Z Z); Alt+G / Alt+R = original")
         rig = rig_obj()
         lim = float(rig.get("max press angle", 30.0))
         box = lay.box()
