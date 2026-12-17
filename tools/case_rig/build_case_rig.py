@@ -58,7 +58,6 @@ WGT_COLL = "case rig widgets"
 MOCK_COLL = "case rig mock-up"
 SRC_SCENE = "GripV"
 SCENE = "GripV rig"
-UI_TEXT = "case_rig_ui.py"
 MOD_REST, MOD_ARM, MOD_PINS = "case rig rest", "case rig", "case rig pins"
 USE_RIG = "use rig"
 ZONE_OBJ = "exception zone (never changes)"
@@ -678,7 +677,7 @@ def store_rest(rig, variant="GripV", groups=None):
     """The neutral pose (= original GripV), for the panel's reset buttons and the shape presets."""
     P = {}
     for pb in rig.pose.bones:
-        e = {"loc": list(pb.location), "rot": list(pb.rotation_euler)}
+        e = {"loc": list(pb.location), "rot": list(pb.rotation_euler), "scale": list(pb.scale)}
         for k in pb.keys():
             if isinstance(pb[k], float):
                 e[k] = float(pb[k])
@@ -827,13 +826,6 @@ def make_scene(coll, src_name=SRC_SCENE, name=SCENE, show=SHOW_COLLS):
     return sc
 
 
-def install_ui():
-    src = open(os.path.join(HERE, "case_rig_ui.py")).read()
-    t = bpy.data.texts.new(UI_TEXT)
-    t.write(src)
-    t.use_module = True                      # registers on load when the file is trusted
-
-
 def enable_extensions():
     """Turn on the add-ons Grip.blend is made with, so their file data and save handlers behave as in
     Olex's Blender (their presets land next to the saved file)."""
@@ -904,13 +896,13 @@ def main():
     import build_case_rig_parts as parts
     made = parts.build(rig, parts.GRIPV)
     parts.widgets(rig, parts.part_widgets(w["fin"].users_collection[0]), made)
+    parts.labels(rig, coll, made)
     bone_collections(rig, made)
     store_rest(rig)
     build_mockup(coll)
     import build_case_rig_x
     for style in build_case_rig_x.STYLES:
         build_case_rig_x.build(control, w, style)
-    install_ui()
     rig.select_set(False)
     bpy.context.window.scene = start_scene
     gpn.inputs["variant"].default_value = variant

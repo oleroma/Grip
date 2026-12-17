@@ -133,13 +133,32 @@ def current_style():
 
 
 def variant_for_scene(scene_name):
-    """The variant a scene shows: the scenes GripV and GripX are named after their variant."""
-    return scene_name if scene_name in VARIANTS else None
+    """The variant a scene shows: the scenes GripV and GripX are named after their variant, and so are the case
+    rig scenes ('GripV rig', 'GripX dualsense rig', 'GripX xbox rig')."""
+    if scene_name in VARIANTS:
+        return scene_name
+    words = scene_name.split(" ")
+    if len(words) > 1 and words[-1] == "rig" and words[0] in VARIANTS:
+        return words[0]
+    return None
+
+
+def style_for_scene(scene_name):
+    """The GripX style a case rig scene shows ('GripX xbox rig' -> 'xbox'), or None."""
+    words = scene_name.split(" ")
+    if len(words) == 3 and words[0] == "GripX" and words[2] == "rig":
+        return words[1]
+    return None
 
 
 def set_variant(value):
     """Writes the global variant. Only writes when the value differs; returns True when it wrote."""
-    socket = global_socket("variant")
+    return set_global("variant", value)
+
+
+def set_global(name, value):
+    """Writes a global menu input. Only writes when the value differs; returns True when it wrote."""
+    socket = global_socket(name)
     if socket is None or value is None or socket.is_linked or socket.default_value == value:
         return False
     try:
@@ -237,18 +256,41 @@ def upstream_node(socket):
     return None
 
 
+def is_rig_copy(node):
+    """A case rig copy of a parameters node ('trigger parameters (rig)', '... (rig xbox)'): never the one to edit."""
+    return " (rig" in node.name
+
+
+def is_rig_switch(node):
+    """A Switch on the global 'use rig' (the case rig puts one after each parameters node it drives)."""
+    if node is None or node.bl_idname != "GeometryNodeSwitch":
+        return False
+    control = node.inputs.get("Switch")
+    return bool(control is not None and control.is_linked and control.links[0].from_socket.name == "use rig")
+
+
+def through_rig_switch(node):
+    """The node behind a 'use rig' Switch on its False (manual) side, or the node itself."""
+    for _ in range(8):
+        if not is_rig_switch(node):
+            return node
+        node = upstream_node(node.inputs.get("False"))
+    return node
+
+
 def pick_by_switch(tree, nodes, style):
     """The node a Switch driven by 'gripD' passes on for the style (False = xbox, True = dualsense)."""
     want = "True" if style == "dualsense" else "False"
     names = {n.name for n in nodes}
     for link in tree.links:
         switch = link.to_node
-        if (link.from_node.name not in names or switch.bl_idname != "GeometryNodeSwitch"
+        source = through_rig_switch(link.from_node)
+        if (source is None or source.name not in names or switch.bl_idname != "GeometryNodeSwitch"
                 or link.to_socket.name != want):
             continue
         control = switch.inputs.get("Switch")
         if control is not None and control.is_linked and control.links[0].from_socket.name == "gripD":
-            return link.from_node
+            return source
     return None
 
 
@@ -265,7 +307,8 @@ def find_constructor(tree, constructor, style=None, among=None, live=None):
     Unconnected alternatives and nodes in DEAD_FRAMES are skipped. When several connected nodes remain (GripX
     styles), the style decides: first by the gripD Switch they feed, then by the label of their frame.
     """
-    nodes = [n for n in tree.nodes if is_constructor(n, constructor) and (among is None or n.name in among)]
+    nodes = [n for n in tree.nodes if is_constructor(n, constructor) and not is_rig_copy(n)
+             and (among is None or n.name in among)]
     nodes = [n for n in nodes if not set(frame_labels(n)) & set(DEAD_FRAMES)]
     if not nodes:
         return None, NO_NODE
@@ -310,7 +353,8 @@ def find_preset(tree, live=None):
     joined = upstream_node(socket) if socket is not None else None
     if joined is None:
         return Preset(data, prop, item, None, NO_PRESET)
-    members = {link.from_node.name for link in tree.links if link.to_node == joined}
+    members = {through_rig_switch(link.from_node).name for link in tree.links if link.to_node == joined
+               if through_rig_switch(link.from_node) is not None}
     return Preset(data, prop, item, members, None)
 
 

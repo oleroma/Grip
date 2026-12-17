@@ -392,6 +392,7 @@ def build(control, w, style="dualsense"):
     import build_case_rig_parts as parts
     made = parts.build(rig, parts.gripx_config(style))
     parts.widgets(rig, parts.part_widgets(w["fin"].users_collection[0]), made)
+    parts.labels(rig, coll, made)
     bone_collections(rig, made)
     bcr.store_rest(rig, "GripX", buttons)
     rig["style"] = style

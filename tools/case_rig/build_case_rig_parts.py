@@ -187,7 +187,16 @@ def surface_z(cage, x, y):
     return float(hit[0].z) if hit[0] is not None else float(V[:, 2].max())
 
 
+SCALE_RANGE = (0.5, 2.0)                # radius circles scale between these
+
+
 def build(rig, cfg):
+    """Handles (in the rig's own armature, each on its own):
+      <stick> top          arrow pointing up at the stick top: G = stick height
+      <stick> top radius   circle on the stick top's edge: S = stick top radius (original x scale)
+      <stick> hole radius  circle on the hole's edge in the case: S = hole radius
+      R1 button            on the middle of the bumper's face: two-sided arrow along X (button front shift X)
+                           and an arrow along Y (button height); G moves it in those two only. L1 mirrors."""
     M = measure(cfg)
     nodes = {}
     for stick, (grp, basic, adv) in cfg["sticks"].items():
@@ -200,11 +209,12 @@ def build(rig, cfg):
     eb = rig.data.edit_bones
     root = eb[bcr.rc.ROOT]
     made = []
+    radius = {}
 
     def bone(name, head, parent=root):
         b = eb.new(name)
         b.head, b.tail = Vector(head), Vector(head) + Vector((0.0, 0.0, 6.0))
-        b.align_roll(Vector((0.0, 1.0, 0.0)))          # bone points up; axis_of() finds which local axis is which
+        b.align_roll(Vector((0.0, 1.0, 0.0)))          # bone points up (local Y = world Z), local Z = world Y
         b.parent = parent
         b.use_deform = False
         made.append(name)
@@ -212,13 +222,13 @@ def build(rig, cfg):
     for stick, (basic, adv) in nodes.items():
         V = M[stick][0]
         c = (V[:, :2].min(0) + V[:, :2].max(0)) / 2
-        out = 1.0 if c[0] > 0 else -1.0                # outward, away from the middle
+        top_z = float(V[:, 2].max())
         rt = float(basic.inputs["stick top radius"].default_value)
         rh = float(adv.inputs["hole radius"].default_value)
-        top = bone(stick + " top", (c[0], c[1], float(V[:, 2].max())))
-        bone(stick + " top edge", (c[0] + out * rt, c[1], float(V[:, 2].max()) - 1.5), top)
-        hx = float(c[0] + out * rh)
-        bone(stick + " hole edge", (hx, c[1], surface_z(M["cage"], hx, float(c[1]))))
+        bone(stick + " top", (c[0], c[1], top_z))
+        bone(stick + " top radius", (c[0], c[1], top_z - 1.5))
+        bone(stick + " hole radius", (c[0], c[1], surface_z(M["cage"], float(c[0]), float(c[1]))))
+        radius[stick + " top radius"], radius[stick + " hole radius"] = rt, rh
     bone("R1 button", face_centre(*M["R1"]))           # on the middle of the bumper's face
     bpy.ops.object.mode_set(mode="OBJECT")
 
@@ -226,10 +236,22 @@ def build(rig, cfg):
     for n in made:
         pb = pbs[n]
         pb.rotation_mode = "XYZ"
-        pb.lock_rotation = pb.lock_scale = (True, True, True)
+        pb.lock_rotation = pb.lock_scale = pb.lock_location = (True, True, True)
         pb.custom_shape = None
-        bcr._limit(pb, RANGE_MM)
         pb.use_custom_shape_bone_size = False
+        if n in radius:
+            pb.lock_scale = (False, True, False)        # S scales the circle in its own plane
+            c = pb.constraints.new("LIMIT_SCALE")
+            c.name = "stay in range"
+            for ax in "xz":
+                setattr(c, f"use_min_{ax}", True)
+                setattr(c, f"use_max_{ax}", True)
+                setattr(c, f"min_{ax}", SCALE_RANGE[0])
+                setattr(c, f"max_{ax}", SCALE_RANGE[1])
+            c.owner_space = "LOCAL"
+            c.use_transform_limit = True
+        else:
+            bcr._limit(pb, RANGE_MM)
 
     def axis_of(pb, world):
         """index and sign of the pose bone's local axis that lies along the world axis."""
@@ -240,17 +262,24 @@ def build(rig, cfg):
 
     X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
     for stick, (basic, adv) in nodes.items():
-        out = 1.0 if pbs[stick + " top"].head.x > 0 else -1.0
-        for b, world, node, sock, sgn in ((stick + " top", Z, basic, "stick height", 1.0),
-                                          (stick + " top edge", X, basic, "stick top radius", out),
-                                          (stick + " hole edge", X, adv, "hole radius", out)):
-            pb = pbs[b]
-            i, s = axis_of(pb, world)
-            lock = [True, True, True]
-            lock[i] = False
-            pb.lock_location = lock
-            drive(node, sock, rig, b, i, s * sgn)
-            pb["ui"] = json.dumps({str(i): sock})          # the panel's slider label
+        pb = pbs[stick + " top"]
+        i, sg = axis_of(pb, Z)
+        lock = [True, True, True]
+        lock[i] = False
+        pb.lock_location = lock
+        drive(basic, "stick height", rig, pb.name, i, sg)
+        pb["ui"] = json.dumps({str(i): "stick height"})          # the panel's slider label
+        pb["show"] = json.dumps([[basic.id_data.name, basic.name, "stick height", "mm"]])   # viewport label
+        for b, node, sock in ((stick + " top radius", basic, "stick top radius"),
+                              (stick + " hole radius", adv, "hole radius")):
+            sk = node.inputs[sock]
+            r0 = float(sk.default_value)
+
+            def tgt(t, b=b):
+                t.id, t.data_path = rig, f'pose.bones["{b}"].scale[0]'
+            bcr._driver(sk, "default_value", None, f"{r0!r} * s", [("s", "SINGLE_PROP", tgt)])
+            pbs[b]["ui"] = json.dumps({"s": sock})
+            pbs[b]["show"] = json.dumps([[node.id_data.name, node.name, sock, "mm"]])
     pb = pbs["R1 button"]
     lock = [True, True, True]
     ui = {}
@@ -261,19 +290,119 @@ def build(rig, cfg):
         ui[str(i)] = sock + " (L1 mirrors)"
     pb.lock_location = lock
     pb["ui"] = json.dumps(ui)
+    pb["show"] = json.dumps([[lever.id_data.name, lever.name, k, "mm"] for k in ("button front shift X", "button height")])
+    rig["part radii"] = json.dumps(radius)
     return made
 
 
 def widgets(rig, w, made):
+    """Arrows for moves, circles on the real edge for radii (one widget per circle: its own radius)."""
     pbs = rig.pose.bones
+    radius = json.loads(rig.get("part radii", "{}"))
+    coll = w["arrow up"].users_collection[0]
     for n in made:
-        pbs[n].custom_shape = w["part"] if not n.endswith("edge") else w["edge"]
-        pbs[n].custom_shape_wire_width = 2.5
+        pb = pbs[n]
+        if n in radius:
+            name = f"WGT {rig.name}: {n}"
+            pb.custom_shape = bpy.data.objects.get(name) or bcr.widget(name, [bcr.circle(radius[n], "y", 48)], coll)
+        elif n == "R1 button":
+            pb.custom_shape = w["bumper"]
+        else:
+            pb.custom_shape = w["arrow up"]
+        pb.custom_shape_wire_width = 2.5
+
+
+def _flip(part, axis):
+    pts, edges = part
+    return [tuple(-v if k == axis else v for k, v in enumerate(p)) for p in pts], edges
 
 
 def part_widgets(coll):
-    get = bpy.data.objects.get                         # shared by every rig
-    return {"part": get("WGT part handle") or bcr.widget("WGT part handle", bcr.ball(2.5) + [bcr.square(6.0, "z")],
-                                                         coll),
-            "edge": get("WGT radius handle") or bcr.widget("WGT radius handle", bcr.ball(1.8), coll)}
+    """Shared shapes. Bone space: Y = up (world Z), X = world -X, Z = world +Y."""
+    get = bpy.data.objects.get
+    up = get("WGT arrow up") or bcr.widget("WGT arrow up", [bcr.arrow(10.0, 1, 2.5), bcr.circle(1.2, "y")], coll)
+    x = bcr.arrow(7.0, 0, 2.0)
+    bump = get("WGT bumper") or bcr.widget("WGT bumper", [x, _flip(x, 0), bcr.arrow(7.0, 2, 2.0),
+                                                          bcr.circle(1.5, "z")], coll)
+    return {"arrow up": up, "bumper": bump}
 
+
+# ---------------------------------------------------------------- value labels (native: Geometry Nodes text)
+LABEL_SIZE_MM = 2.6
+
+
+def _label_group(name, prefix, unit):
+    """'<name>': text '<prefix> <value> <unit>' (String to Curves, filled). value is the Value node 'value',
+    which a driver keeps equal to the parameter the handle drives."""
+    ng = bpy.data.node_groups.new(name, "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    N, L = ng.nodes, ng.links
+    go = bcr._node(ng, "NodeGroupOutput", (900, 0))
+    val = bcr._node(ng, "ShaderNodeValue", (-600, 0))
+    val.name = val.label = "value"
+    v2s = bcr._node(ng, "FunctionNodeValueToString", (-400, 0))
+    bcr._sock(v2s.inputs, "Decimals").default_value = 2
+    L.new(val.outputs[0], bcr._sock(v2s.inputs, "Value"))
+    a = bcr._node(ng, "FunctionNodeInputString", (-400, 150))
+    a.string = prefix + " "
+    b = bcr._node(ng, "FunctionNodeInputString", (-400, -150))
+    b.string = " " + unit
+    join = bcr._node(ng, "GeometryNodeStringJoin", (-150, 0))
+    for src in (a.outputs[0], bcr._sock(v2s.outputs, "String"), b.outputs[0]):
+        L.new(src, bcr._sock(join.inputs, "Strings"))
+    txt = bcr._node(ng, "GeometryNodeStringToCurves", (100, 0))
+    bcr._sock(txt.inputs, "Size").default_value = LABEL_SIZE_MM
+    L.new(bcr._sock(join.outputs, "String"), bcr._sock(txt.inputs, "String"))
+    real = bcr._node(ng, "GeometryNodeRealizeInstances", (350, 0))
+    L.new(bcr._sock(txt.outputs, "Curve Instances"), real.inputs[0])
+    fill = bcr._node(ng, "GeometryNodeFillCurve", (600, 0))
+    L.new(real.outputs[0], bcr._sock(fill.inputs, "Curve"))
+    L.new(bcr._sock(fill.outputs, "Mesh"), go.inputs[0])
+    return ng
+
+
+def labels(rig, coll, made):
+    """A text label for every value a handle drives, following the handle (Child Of, no scale, so a scaled
+    radius circle doesn't scale its text). Stick labels lie flat (read from the top), bumper labels stand
+    facing the front (+Y)."""
+    from mathutils import Matrix
+    import math
+    bpy.context.view_layer.update()
+    pbs = rig.pose.bones
+    for n in made:
+        pb = pbs[n]
+        if "show" not in pb:
+            continue
+        rest = rig.matrix_world @ pb.bone.matrix_local
+        head = rest.to_translation()
+        for k, (grp, node, sock, unit) in enumerate(json.loads(pb["show"])):
+            name = f"{rig.name}: {n}" + (f" ({sock})" if k else "") + " label"
+            ng = _label_group(name, sock, unit)
+            sk = bpy.data.node_groups[grp].nodes[node].inputs[sock]
+
+            def tgt(t, grp=grp, node=node, sock=sock):
+                t.id_type = "NODETREE"
+                t.id = bpy.data.node_groups[grp]
+                t.data_path = f'nodes["{node}"].inputs["{sock}"].default_value'
+            d = bcr._driver(ng.nodes["value"].outputs[0], "default_value", None, "v", [("v", "SINGLE_PROP", tgt)])
+            ob = bpy.data.objects.new(name, bpy.data.meshes.new(name))
+            coll.objects.link(ob)
+            m = ob.modifiers.new("label", "NODES")
+            m.node_group = ng
+            if n == "R1 button":                        # stands up, read from the front (+Y)
+                rot = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
+                at = head + Vector((-4.0, 2.0, 6.0 - 3.6 * k))
+            else:                                       # flat, read from the top
+                rot = Matrix.Identity(4)
+                off = {"top": (3.0, 3.0, 3.0), "top radius": (3.0, -1.0, 0.0), "hole radius": (3.0, -5.0, 0.0)}
+                key = n.split(" ", 1)[1]
+                at = head + Vector(off.get(key, (3.0, 0.0, 0.0)))
+            ob.matrix_world = Matrix.Translation(at) @ rot
+            c = ob.constraints.new("CHILD_OF")
+            c.name = "follow the handle"
+            c.target, c.subtarget = rig, n
+            c.use_scale_x = c.use_scale_y = c.use_scale_z = False
+            c.inverse_matrix = rest.inverted()
+            ob.hide_select = True
+            ob.hide_render = True

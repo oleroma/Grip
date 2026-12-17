@@ -5,14 +5,15 @@ Reshape the GripV handle by dragging handles, no hand scan needed. Grip does not
 ## Using it
 
 1. Open `blender/Grip.blend` and switch to the scene **GripV rig**.
-2. 3D view sidebar (**N**) > **Case rig** tab. The panel needs Python allowed for the file (Blender asks on
-   open). Without it the handles still work, only the panel is missing.
+2. 3D view sidebar (**N**) > **Grip** tab > **Case rig** (the Grip Controls add-on in `extensions/`). Without
+   the add-on the handles still work, only the panel is missing.
 3. Tick **Use rig**. Off = GripV exactly as modelled, whatever the handles say.
-4. Drag a handle with **G** (R2/R4 also rotate with **R**), or use the sliders. **Alt+G** / **Alt+R** put a
-   handle back to the original (R2/R4: the ball is the handle; the square with the arrow only shows the press
-   face). Arch radius is a custom property of the R2/R4 handle (N panel > Bone), reset in the panel.
-   **Back to original GripV** puts every handle back. **Save shape / Load shape** writes or reads the handle
-   positions as a `.json` preset.
+4. Drag a handle with **G**, turn it with **R** (R2/R4) or scale it with **S** (radius circles). **Alt+G** /
+   **Alt+R** / **Alt+S** put a handle back to the original (R2/R4: the ball is the handle; the square with the
+   arrow only shows the press face). Arch radius is a custom property of the R2/R4 handle (N panel > Bone).
+   **Back to original** puts every handle back. **Save shape / Load shape** writes or reads the handle
+   positions as a `.json` preset. No sliders: the numbers are in the parameter nodes. Each stick and bumper
+   handle shows the value it sets next to it (a Geometry Nodes text label, no script).
 5. To export the rigged grip, leave **Use rig** on and export from the GripV scene as usual.
 
 | handle | moves |
@@ -42,7 +43,6 @@ stays within 15 mm (triggers 10 mm) of its rest position. The panel shows the R2
   The copy took your values when the rig was built: after changing the manual node, rebuild the rig.
 * Scene **GripV rig** (a linked copy of GripV, heavy case parts excluded) with the collection `case rig`:
   armature, handle shapes, exception zone, mock-up.
-* Text block `case_rig_ui.py` (the panel).
 
 GripX reads none of it.
 
@@ -65,10 +65,10 @@ global `use rig` picks it. The part groups themselves are untouched.
 
 | handle | moves | parameter |
 | --- | --- | --- |
-| `StickR top`, `StickL top` | up / down | `stick height` (basic stick parameters) |
-| `StickR top edge`, `StickL top edge` | in / out | `stick top radius` (rides on the top) |
-| `StickR hole edge`, `StickL hole edge` | in / out | `hole radius` (advanced stick parameters, the hole in the case) |
-| `R1 button` (on the middle of the bumper's face) | sideways / forward | `button front shift X` / `button height` (R1L1 lever parameters; L1 mirrors) |
+| `StickR top`, `StickL top` (arrow up) | G up / down | `stick height` (basic stick parameters) |
+| `StickR top radius`, `StickL top radius` (circle on the stick top's edge) | S | `stick top radius` = original x scale |
+| `StickR hole radius`, `StickL hole radius` (circle on the hole's edge) | S | `hole radius` (advanced stick parameters, the hole in the case) |
+| `R1 button` (on the middle of the bumper's face: two-sided arrow X, arrow Y) | G along X / Y | `button front shift X` / `button height` (R1L1 lever parameters; L1 mirrors) |
 
 ## GripX (DualSense and Xbox styles)
 
@@ -120,5 +120,5 @@ python tools/case_rig/check_case_rig.py --compare build/a.json build/b.json
 ```
 
 Files: `build_case_rig.py` (builder), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
-(trigger node groups), `trigger_model.py` (same trigger math in numpy), `case_rig_ui.py` (panel),
+(trigger node groups), `trigger_model.py` (same trigger math in numpy), 
 `gripv_rig_points.json` (bone end points on GripV), `exception_zone.stl` (the part of GripV that never moves).

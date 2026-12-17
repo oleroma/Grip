@@ -1,0 +1,283 @@
+"""Case rig: the 'Case rig' panel of the Grip tab, for the rig scenes of Grip.blend ('GripV rig',
+'GripX dualsense rig', 'GripX xbox rig').
+
+The handles in the viewport are the controls: drag (G), turn (R) or scale (S) them, and Alt+G / Alt+R / Alt+S put
+one back. This panel only adds what handles can't do: the 'use rig' switch, putting every handle back, shape
+presets (.json), the R2/R4 press angle read-out and the GripV mock-up export. No sliders: the numbers are in the
+parameter nodes. Drawing never writes.
+"""
+import json
+import math
+import os
+
+import bpy
+
+from . import resolve
+
+USE_RIG = "use rig"
+MOCK_COLL = "case rig mock-up"
+SHAPE_TAG = "case rig shape"
+
+
+def rig_obj(context):
+    """The case rig armature of the scene shown (it carries the rest pose), or None."""
+    scene = context.scene
+    for ob in (scene.objects if scene is not None else []):
+        if ob.type == 'ARMATURE' and "rest_pose" in ob:
+            return ob
+    return None
+
+
+def rest_pose(rig):
+    return json.loads(rig.get("rest_pose", "{}"))
+
+
+def apply_pose(rig, pose):
+    for pb in rig.pose.bones:
+        e = pose.get(pb.name)
+        if e is None:
+            continue
+        pb.location = e["loc"]
+        pb.rotation_euler = e["rot"]
+        if "scale" in e:
+            pb.scale = e["scale"]
+        for k, v in e.items():
+            if k not in ("loc", "rot", "scale") and k in pb:
+                pb[k] = v
+    rig.update_tag()
+
+
+def current_pose(rig):
+    pose = {}
+    for pb in rig.pose.bones:
+        if pb.bone.collections and pb.bone.collections[0].name.startswith("mechanics"):
+            continue
+        e = {"loc": list(pb.location), "rot": list(pb.rotation_euler), "scale": list(pb.scale)}
+        for k in pb.keys():
+            if isinstance(pb[k], float):
+                e[k] = float(pb[k])
+        pose[pb.name] = e
+    return pose
+
+
+# ---------------------------------------------------------------- press angle (read-out only)
+def _control(rig, part):
+    groups = json.loads(rig.get("trigger groups", "{}"))
+    ctrls = json.loads(rig.get("trigger controls", "{}"))
+    tree = bpy.data.node_groups.get(groups.get(part, f"GripV {part} parameters"))
+    return tree.nodes.get(ctrls.get(part, "button top control")) if tree is not None else None
+
+
+def press_angle(rig, part):
+    """Angle (deg) between the press face normal and the way the face travels when pressed (the arch tangent at
+    the face). Same arch fit as the node group 'trigger top solve'. None when the trigger has no rig control."""
+    node = _control(rig, part)
+    if node is None:
+        return None
+    g = lambda n: float(node.inputs[n].default_value)  # noqa: E731
+    R, tb, h, bro, ph, xo = g("arch radius"), g("top bevel"), g("height"), g("button radius offset"), \
+        g("button pressed height"), g("x offset")
+    N = node.inputs["face normal"].default_value
+    ln = math.sqrt(sum(c * c for c in N)) or 1.0
+    N = [c / ln for c in N]
+    smd_ob = node.inputs["SMD button"].default_value
+    if smd_ob is None:
+        return None
+    smd = smd_ob.matrix_world.translation
+    top = node.inputs["button top"].default_value
+    d = [top[0] - smd[0], top[1] - smd[1], top[2] - (smd[2] - 1.6 - ph)]
+    dxy2 = d[0] ** 2 + d[1] ** 2
+    phi = math.atan2(d[1], d[0])
+    rho = R - h / 2
+    rot = phi - math.atan2(math.sqrt(max(dxy2 - xo * xo, 0.0)), xo)
+    a = 0.0
+    for _ in range(8):
+        c, s_ = math.cos(rot), math.sin(rot)
+        n = (c * N[0] + s_ * N[1], -s_ * N[0] + c * N[1], N[2])        # rz(-rot) N, trigger frame
+        qx = xo + tb * n[0]
+        qy = math.sqrt(max(dxy2 - qx ** 2, 0.0))
+        U = qy - tb * n[1] + bro
+        V = d[2] - tb * n[2]
+        W = max(math.hypot(U, V), 1e-6)
+        xx = (R * R - rho * rho + W * W) / (2 * W)
+        yy = math.sqrt(max(R * R - xx * xx, 0.0))
+        cy = (xx * U - yy * V) / W
+        cz = (xx * V + yy * U) / W
+        a = math.atan2(U - cy, cz - V)
+        rot = phi - math.atan2(qy, qx)
+    c, s_ = math.cos(rot), math.sin(rot)
+    n = (c * N[0] + s_ * N[1], -s_ * N[0] + c * N[1], N[2])
+    cosang = n[1] * math.cos(a) + n[2] * math.sin(a)                   # . the arch tangent rx(a) Y
+    return math.degrees(math.acos(max(-1.0, min(1.0, cosang))))
+
+
+# ---------------------------------------------------------------- operators
+class GRIP_OT_rig_reset_all(bpy.types.Operator):
+    bl_idname = "grip.rig_reset_all"
+    bl_label = "Back to original"
+    bl_description = "Put every handle of this scene's case rig back to rest: the grip, triggers, sticks and bumpers become the original"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        return rig_obj(context) is not None
+
+    def execute(self, context):
+        rig = rig_obj(context)
+        apply_pose(rig, rest_pose(rig))
+        return {'FINISHED'}
+
+
+class GRIP_OT_rig_save_shape(bpy.types.Operator):
+    bl_idname = "grip.rig_save_shape"
+    bl_label = "Save shape"
+    bl_description = "Write every handle's position to a .json file (a shape preset)"
+    filepath: bpy.props.StringProperty(subtype='FILE_PATH')
+    filter_glob: bpy.props.StringProperty(default="*.json", options={'HIDDEN'})
+
+    @classmethod
+    def poll(cls, context):
+        return rig_obj(context) is not None
+
+    def invoke(self, context, event):
+        self.filepath = bpy.path.abspath("//grip_shape.json") if bpy.data.filepath else "grip_shape.json"
+        context.window_manager.fileselect_add(self)
+        return {'RUNNING_MODAL'}
+
+    def execute(self, context):
+        rig = rig_obj(context)
+        with open(self.filepath, "w") as f:
+            json.dump({SHAPE_TAG: 1, "rig": rig.name, "handles": current_pose(rig)}, f, indent=1)
+        self.report({'INFO'}, "Saved " + self.filepath)
+        return {'FINISHED'}
+
+
+class GRIP_OT_rig_load_shape(bpy.types.Operator):
+    bl_idname = "grip.rig_load_shape"
+    bl_label = "Load shape"
+    bl_description = "Put the handles where a saved shape preset (.json) says"
+    bl_options = {'REGISTER', 'UNDO'}
+    filepath: bpy.props.StringProperty(subtype='FILE_PATH')
+    filter_glob: bpy.props.StringProperty(default="*.json", options={'HIDDEN'})
+
+    @classmethod
+    def poll(cls, context):
+        return rig_obj(context) is not None
+
+    def invoke(self, context, event):
+        context.window_manager.fileselect_add(self)
+        return {'RUNNING_MODAL'}
+
+    def execute(self, context):
+        try:
+            with open(self.filepath) as f:
+                data = json.load(f)
+            pose = data["handles"]
+        except (OSError, ValueError, KeyError) as e:
+            self.report({'ERROR'}, f"Not a shape preset: {e}")
+            return {'CANCELLED'}
+        apply_pose(rig_obj(context), pose)
+        return {'FINISHED'}
+
+
+class GRIP_OT_rig_export_mockup(bpy.types.Operator):
+    bl_idname = "grip.rig_export_mockup"
+    bl_label = "Export mock-up STLs"
+    bl_description = "Write mockup_top.stl and mockup_bottom.stl (the grip as one solid, split like the case)"
+    directory: bpy.props.StringProperty(subtype='DIR_PATH')
+
+    @classmethod
+    def poll(cls, context):
+        return bpy.data.collections.get(MOCK_COLL) is not None
+
+    def invoke(self, context, event):
+        self.directory = bpy.path.abspath("//mockup/") if bpy.data.filepath else ""
+        context.window_manager.fileselect_add(self)
+        return {'RUNNING_MODAL'}
+
+    def execute(self, context):
+        coll = bpy.data.collections[MOCK_COLL]
+        was = coll.hide_viewport
+        coll.hide_viewport = False
+        os.makedirs(self.directory, exist_ok=True)
+        if context.mode != 'OBJECT':
+            bpy.ops.object.mode_set(mode='OBJECT')
+        written = []
+        try:
+            for name in ("mock-up top", "mock-up bottom"):
+                ob = bpy.data.objects[name]
+                for o in context.view_layer.objects:
+                    o.select_set(False)
+                ob.hide_set(False)
+                ob.select_set(True)
+                context.view_layer.objects.active = ob
+                path = os.path.join(self.directory, name.replace("mock-up ", "mockup_") + ".stl")
+                bpy.ops.wm.stl_export(filepath=path, export_selected_objects=True, apply_modifiers=True)
+                written.append(path)
+        finally:
+            coll.hide_viewport = was
+        self.report({'INFO'}, "Wrote " + ", ".join(written))
+        return {'FINISHED'}
+
+
+# ---------------------------------------------------------------- panel
+class VIEW3D_PT_grip_case_rig(bpy.types.Panel):
+    bl_space_type = 'VIEW_3D'
+    bl_region_type = 'UI'
+    bl_category = "Grip"
+    bl_label = "Case rig"
+
+    @classmethod
+    def poll(cls, context):
+        try:
+            return resolve.is_grip_file() and rig_obj(context) is not None
+        except Exception:
+            return False
+
+    def draw(self, context):
+        layout = self.layout
+        try:
+            rig = rig_obj(context)
+            socket = resolve.global_socket(USE_RIG)
+            box = layout.box()
+            if socket is None:
+                box.label(text="This Grip.blend has no 'use rig' switch", icon='ERROR')
+            else:
+                on = bool(socket.default_value)
+                box.prop(socket, "default_value", text="Use rig", toggle=True,
+                         icon='CHECKBOX_HLT' if on else 'CHECKBOX_DEHLT')
+                box.label(text="On: the grip follows the handles" if on else "Off: exactly as modelled", icon='INFO')
+            col = layout.column(align=True)
+            col.label(text="Drag the handles: G move, R turn, S scale")
+            col.label(text="Alt+G / Alt+R / Alt+S put one back")
+            layout.operator(GRIP_OT_rig_reset_all.bl_idname, icon='LOOP_BACK')
+            row = layout.row(align=True)
+            row.operator(GRIP_OT_rig_save_shape.bl_idname, icon='EXPORT')
+            row.operator(GRIP_OT_rig_load_shape.bl_idname, icon='IMPORT')
+
+            if "R2 button top" in rig.pose.bones:
+                lim = float(rig.get("max press angle", 30.0))
+                box = layout.box()
+                box.label(text="Press angle (face vs the way the button moves)")
+                for part in ("R2", "R4"):
+                    ang = press_angle(rig, part)
+                    if ang is None:
+                        continue
+                    row = box.row()
+                    row.alert = ang > lim
+                    row.label(text=f"{part}: {ang:.0f} deg" + ("  too steep" if ang > lim else ""),
+                              icon='ERROR' if ang > lim else 'CHECKMARK')
+                box.prop(rig, '["max press angle"]', text="Warn above (deg)")
+
+            coll = bpy.data.collections.get(MOCK_COLL)
+            if coll is not None and coll.name in {c.name for c in rig.users_collection[0].children}:
+                box = layout.box()
+                box.label(text="Mock-up print")
+                box.prop(coll, "hide_viewport", text="Hide mock-up (faster posing)", toggle=True)
+                box.operator(GRIP_OT_rig_export_mockup.bl_idname, icon='EXPORT')
+        except Exception as e:
+            layout.label(text=f"Could not draw: {e}", icon='ERROR')
+
+
+classes = (GRIP_OT_rig_reset_all, GRIP_OT_rig_save_shape, GRIP_OT_rig_load_shape, GRIP_OT_rig_export_mockup,
+           VIEW3D_PT_grip_case_rig)

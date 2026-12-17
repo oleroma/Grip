@@ -5172,6 +5172,166 @@
             "[shell structure] Output -> True [Switch.001]",
             "[top bools] Mesh -> False [Switch.004]"
         ],
+        "case rig X dualsense: R1 button (button height) label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X dualsense: R1 button label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X dualsense: StickL hole radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X dualsense: StickL top label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X dualsense: StickL top radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X dualsense: StickR hole radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X dualsense: StickR top label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X dualsense: StickR top radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X xbox: R1 button (button height) label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X xbox: R1 button label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X xbox: StickL hole radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X xbox: StickL top label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X xbox: StickL top radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X xbox: StickR hole radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X xbox: StickR top label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X xbox: StickR top radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
         "case rig mock-up half": [
             "[Group Input] bottom -> bottom [Group]",
             "[Group] Geometry -> Geometry [Group Output]",
@@ -5252,6 +5412,86 @@
             "[Vector Math] Vector -> Offset [Set Position]",
             "[outward (outward)] Vector -> Vector[0] [Vector Math]",
             "[width (width)] Value -> Value[0] [Math]"
+        ],
+        "case rig: R1 button (button height) label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig: R1 button label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig: StickL hole radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig: StickL top label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig: StickL top radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig: StickR hole radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig: StickR top label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig: StickR top radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
         ],
         "circle": [
             "[Curve Circle.001] Curve -> Geometry [Join Geometry]",
