@@ -68,12 +68,22 @@ global `use rig` picks it. The part groups themselves are untouched.
 | `StickR top`, `StickL top` | up / down | `stick height` (basic stick parameters) |
 | `StickR top edge`, `StickL top edge` | in / out | `stick top radius` (rides on the top) |
 | `StickR hole edge`, `StickL hole edge` | in / out | `hole radius` (advanced stick parameters, the hole in the case) |
-| `R1 button` | sideways / forward | `button front shift X` / `button height` (R1L1 lever parameters; L1 mirrors) |
+| `R1 button` (on the middle of the bumper's face) | sideways / forward | `button front shift X` / `button height` (R1L1 lever parameters; L1 mirrors) |
 
-## GripX (DualSense style)
+## GripX (DualSense and Xbox styles)
 
-Scene `GripX rig`, armature `case rig X`, built by `build_case_rig_x.py` (run as part of `build_case_rig.py`).
-Same `use rig` switch; the rig goes on `basemesh_D_style` (modifiers in front of MirrorX).
+One rig per style, built by `build_case_rig_x.py` (run as part of `build_case_rig.py`), same `use rig` switch:
+
+| style | scene | armature | basemesh |
+| --- | --- | --- | --- |
+| DualSense | `GripX rig` | `case rig X` | `basemesh_D_style` |
+| Xbox | `GripX xbox rig` | `case rig X xbox` | `basemesh_X_style` |
+
+Set the global `style` to the one you are shaping: each rig drives only its own style. Both have the
+handles below plus the same stick and bumper handles as GripV. The sticks' parameters nodes (the ones the
+stick type menu picks) are shared by both styles, so each style has its own copy, `<node> (rig dualsense)` /
+`<node> (rig xbox)`, and a switch on `gripD`, `style: <node>`, picks the one in use. The bumper and trigger
+parameters are per style already (Xbox trigger nodes are tagged `(xbox)`).
 
 | handle | what it does |
 | --- | --- |
