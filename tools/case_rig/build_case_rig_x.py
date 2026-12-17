@@ -5,7 +5,7 @@ switch (off = GripX exactly as modelled), and at rest every handle gives the ori
 
 Handles:
   handle tip     ball where the handle's axis (through its centre of mass) leaves the handle end. The handle
-                 swings about the axis's upper end (where it meets the body) to reach the ball: left / right =
+                 swings about the axis's upper end (the handle's centre of mass) to reach the ball: left / right =
                  splay, up / down = swing, along the axis = longer / shorter. The other side mirrors.
   handle front   the front face of the handle (under the triggers). R tilts it forward / back about the
                  point where it leaves the top shell.
@@ -35,8 +35,7 @@ STYLE_SWITCH = "Switch"                 # in GripX R2/R4 parameters: global grip
 BUTTONS = {"R2": ("GripX R2 parameters", "R2_pcb_button", (15.0, 80.0)),
            "R4": ("GripX R4 parameters", "R4_pcb_button", (15.0, 200.0))}
 
-HANDLE_TOP_Z_MM = 45.0                  # the handle's solid (for its axis) is taken below this
-PIVOT_AT = "StickR"                     # the swing pivot: on the axis, level with this stick (front / back)
+HANDLE_TOP_Z_MM = 58.5                  # the handle's solid (for its axis): all of it, up to the flat top
 Z_PIN_MM = 50.0                         # at and above this nothing moves (flat top at 58)
 Z_FREE_MM = 32.0                        # the handle follows fully below this
 X_PIN_MM = 28.0                         # |x| below this never moves (battery: |x| <= 19.3)
@@ -61,11 +60,10 @@ def cage_points(cage):
     return co.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
 
 
-def handle_axis(V, T, pivot_y):
+def handle_axis(V, T):
     """The handle's own axis: the main direction of its solid (inside points of the mesh, right handle, below
-    the top shell), through its centre of mass. Returns (pivot, tip): the pivot sits on that line level with
-    the right stick (y = pivot_y), where the handle meets the body; the tip where the line leaves the surface
-    at the handle end."""
+    its full height), through its centre of mass. Returns (pivot, tip, centre): the pivot is the centre of
+    mass itself, the tip where the axis leaves the surface at the handle end."""
     from mathutils.bvhtree import BVHTree
     bvh = BVHTree.FromPolygons([Vector(v) for v in V.tolist()], T.tolist())
     g = np.mgrid[X_FREE_MM:V[:, 0].max():2.0, V[:, 1].min():V[:, 1].max():2.0, V[:, 2].min():HANDLE_TOP_Z_MM:2.0]
@@ -88,14 +86,13 @@ def handle_axis(V, T, pivot_y):
         u = -u                                          # toward the handle end (back)
     hit = bvh.ray_cast(Vector(c.tolist()), Vector(u.tolist()))
     tip = np.array(hit[0][:])
-    pivot = c + u * ((pivot_y - c[1]) / u[1])
-    return pivot, tip, c
+    return c, tip, c
 
 
-def landmarks(V, T, pivot_y):
+def landmarks(V, T):
     """Pivot P and tip T of the handle axis; the front pivot Q (top of the handle's front face, just under the
     top shell) and F (bottom of that front face)."""
-    P, Tip, _ = handle_axis(V, T, pivot_y)
+    P, Tip, _ = handle_axis(V, T)
     S = V[V[:, 0] >= 0.0]
     h = S[S[:, 0] > X_FREE_MM]
     fr = h[(h[:, 2] < FRONT_TOP_Z) & (h[:, 2] > 30.0)]
@@ -251,9 +248,8 @@ def build(control, w):
     keep = bpy.context.window.scene
     bpy.context.window.scene = bpy.data.scenes[SRC_SCENE]
     V, Tr = bcr.eval_mesh(cage)
-    stick, _ = bcr.eval_mesh(bpy.data.objects[PIVOT_AT])
     bpy.context.window.scene = keep
-    P, T, Q, F = landmarks(V, Tr, float(stick[:, 1].mean()))
+    P, T, Q, F = landmarks(V, Tr)
     co = cage_points(cage)
     W, mask, wt = weights(co, P, T)
     bcr.log("GripX handle: pivot", P.round(1), "tip", T.round(1), "front", Q.round(1), "->", F.round(1),
