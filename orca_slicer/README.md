@@ -51,7 +51,7 @@ Paths start in `GripV/`, or in the top folder of a release zip, at `default` tol
 | ---: | --- | --- | --- |
 | 1 | Case bottom | `case_standard/case_bottom_standard.stl` | |
 | 1 | Case top | `case_standard/case_top_standard_<dpad>_<cap>.stl` | the name says which D-pad and capacitive part it takes |
-| – | Reinforcers | `case_standard/reinforcers_standard.stl` | not a part: a slicer modifier on the case bottom and top (100% concentric infill) that adds material around the screw holes. The case project has it set up. |
+| – | Reinforcers | `case_standard/reinforcers_standard.stl` | not a part: a slicer modifier on the case bottom and top (100% infill, concentric sparse and internal solid infill) that adds material around the screw holes. The case project has it set up. |
 | 9 | Button shaft (ABXY, Home, Select) | `parts/buttons/default/button_D.stl` | every button uses this shaft |
 | 4 | D-pad shaft | `parts/buttons/default/button_D.stl` | D-pad buttons only |
 | 1 each | Face button caps | `parts/buttons/default/cap_default/` `triangle_D_CD.stl`, `circle_D_CD.stl`, `cross_D_CD.stl`, `square_D_CD.stl` | |

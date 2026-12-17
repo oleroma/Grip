@@ -254,6 +254,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -315,6 +316,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -374,6 +376,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -433,6 +436,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -492,6 +496,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -9295,6 +9300,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -9354,6 +9360,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -11243,6 +11250,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -11304,6 +11312,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -13328,6 +13337,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -13387,6 +13397,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -15411,6 +15422,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -15470,6 +15482,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -17359,6 +17372,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
@@ -17420,6 +17434,7 @@
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
                                             "sparse_infill_density": "100%",
                                             "sparse_infill_pattern": "concentric"
                                         }
