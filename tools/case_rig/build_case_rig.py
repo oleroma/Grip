@@ -773,7 +773,7 @@ def add_hole_preview(sc, coll, basemesh_coll):
         bv.node_tree = bpy.data.node_groups["basemesh variant"]
         cut = _node(ng, "GeometryNodeGroup", (-300, -100))
         cut.node_tree = bpy.data.node_groups["sticks cutouts"]
-        boo = _node(ng, "GeometryNodeMeshBoolean", (200, 0), operation="DIFFERENCE", solver="EXACT")
+        boo = _node(ng, "GeometryNodeMeshBoolean", (200, 0), operation="DIFFERENCE", solver="MANIFOLD")
         ng.links.new(bv.outputs[0], _sock(boo.inputs, "Mesh 1"))
         ng.links.new(cut.outputs[0], _sock(boo.inputs, "Mesh 2"))
         ng.links.new(_sock(boo.outputs, "Mesh"), go.inputs[0])

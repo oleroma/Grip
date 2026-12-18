@@ -78,7 +78,7 @@ Bundle items the handles drive: triggers `trigger radius`, `button rotation`, `s
 
 ## Stick hole preview
 
-Each rig scene has `<variant> grip with stick holes` (group `case rig stick hole preview`): the rigged basemesh variant minus the case's own `sticks cutouts` (exact boolean), so the stick hole handles show their effect. The plain basemesh collection is hidden (eye) in rig scenes. Nothing reads the preview, so exports do not change.
+Each rig scene has `<variant> grip with stick holes` (group `case rig stick hole preview`): the rigged basemesh variant minus the case's own `sticks cutouts` (Manifold boolean), so the stick hole handles show their effect. The plain basemesh collection is hidden (eye) in rig scenes. Nothing reads the preview, so exports do not change.
 
 ## The Grip Controls panel
 
