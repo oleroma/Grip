@@ -1,4 +1,4 @@
-r"""Short close-up animation of the GripV left stick changing: top shape, texture, curvature, texture height,
+r"""Short (8 s) close-up animation of the GripV left stick changing: top shape, texture, curvature, texture height,
 range, height, top radius and hole size, a few at a time, then back to the original so the clip loops.
 
   python tools/render/grip_stick_animation.py [-setup] [-fps 12] [-quality low|high] [-frames 1-60]
@@ -52,7 +52,8 @@ VALUES = "GripV stick L parameters (rig)"
 RIG_ACTION = "stick animation rig"
 VALUES_ACTION = "stick animation values"
 VARIANT = "GripV-standard-cap_knob"
-SECONDS = 5.0
+SECONDS = 8.0
+STRETCH = SECONDS / 5.0          # the keys below are written for 5 s; they are stretched to SECONDS
 BASE_FPS = A.BASE_FPS
 GRIP = "GripV grip with stick holes"
 GRIP_COLL = "stick animation grip"
@@ -85,11 +86,11 @@ BONE_KEYS = {          # GripV rig handles: StickL top Y = up (mm), radius circl
 
 
 def frame_of(t):
-    return 1 + round(t * BASE_FPS)
+    return 1 + round(t * STRETCH * BASE_FPS)
 
 
 def padded(keys):
-    return [(0.0, keys[0][1])] + keys + [(SECONDS, keys[-1][1])]
+    return [(0.0, keys[0][1])] + keys + [(SECONDS / STRETCH, keys[-1][1])]
 
 
 def build_actions(D):
@@ -217,6 +218,8 @@ def main():
         return
     sc = D.scenes.get(SCENE) or build_scene(D)
     bpy.context.window.scene = sc
+    build_actions(D)                            # the keys as this script has them now (not saved)
+    sc.frame_end = round(SECONDS * BASE_FPS)
     gp.inputs["use rig"].default_value = True
     arm, tree = D.objects[RIG], D.node_groups[VALUES]
     for owner, act in ((arm, D.actions[RIG_ACTION]), (tree, D.actions[VALUES_ACTION])):
