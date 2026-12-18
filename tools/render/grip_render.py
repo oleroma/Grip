@@ -183,9 +183,10 @@ VIEWS = {
     "side": Vector((-1.0, 0.0, 0.0)),    # straight along X+, from the left
     "detail": None,                       # close-up of the top face, left half
     "exploded": Vector((-0.75, -1.0, 0.75)),
-    "below": Vector((0.75, 1.0, -0.95)),   # 3/4 from below, from the front (trigger side); only when named
+    "front_above": Vector((0.75, 1.0, 0.95)),    # 3/4 from the front (trigger side), above; only when named
+    "front_below": Vector((0.75, 1.0, -0.95)),   # 3/4 from the front (trigger side), below; only when named
 }
-ON_REQUEST = {"below"}   # views a full run leaves out: render them by naming them (-below)
+ON_REQUEST = {"front_above", "front_below"}   # views a full run leaves out: render them by naming them (-below)
 # Studio lighting: (name, direction from the controller to the light, distance mm, width, height,
 # radiance, colour). Warm key, cool fill and rims; all soft area lights, unseen by the camera.
 LIGHTS = [
@@ -1656,7 +1657,7 @@ def render(picks=None, resume=False, live=False, out=None):
                     make_camera(D, s, view, *leaf_bounds(D, [l[0] for l in LEAVES if not l[0].startswith("render")]))
                 s.camera = D.objects[f"render cam {view}"]
                 # dim the under light instead of hiding it: visibility changes rebuild the scene
-                under.data.energy = 3.0 if view in ("bottom", "below") else 0.0
+                under.data.energy = 3.0 if view in ("bottom", "front_below") else 0.0
                 s.render.filepath = os.path.join(folder, f"{view}.png")
                 t_img = time.time()
                 bpy.ops.render.render(write_still=True, scene=s.name)
@@ -1699,7 +1700,7 @@ bg.onclick=()=>{document.body.classList.toggle('clear');bg.textContent=document.
 let tx,ty;lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
 lb.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;Math.abs(dx)>Math.abs(dy)?view(dx<0?1:-1):vari(dy<0?1:-1);});"""
 
-VIEW_LABELS = {"exploded": "Exploded", "three_quarter": "3/4", "top": "Top", "bottom": "Bottom", "front": "Front", "back": "Back", "side": "Side", "detail": "Close-up", "below": "3/4 below"}
+VIEW_LABELS = {"exploded": "Exploded", "three_quarter": "3/4", "top": "Top", "bottom": "Bottom", "front": "Front", "back": "Back", "side": "Side", "detail": "Close-up", "front_above": "3/4 front", "front_below": "3/4 front below"}
 
 
 def write_gallery(views):
