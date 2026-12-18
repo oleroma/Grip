@@ -1,8 +1,8 @@
 """add_case_width.py: one 'case width' handle per case rig that makes the whole controller wider (or narrower)
 evenly, shell only.
 
-Olex's picture (2026-12-18): two vertical lines through the controller, seen from the top, at the right stick
-(X = +-34 mm). The middle between the lines stays as it is, everything outside them moves straight out
+Olex's pictures (2026-12-18): two vertical lines through the controller, moved in to the crease beside the
+battery section (X = +-25 mm, stretch over X 22 .. 28) so the handles keep their shape. The middle between the lines stays as it is, everything outside them moves straight out
 sideways, and the shell stretches at the lines. The case top and bottom simply get wider (they are cut from
 the basemesh), the handles move out whole.
 
@@ -46,8 +46,8 @@ import build_case_rig_parts as parts  # noqa: E402
 REPO = os.path.dirname(os.path.dirname(HERE))
 BONE = "case width"
 MOD = "case width"
-STRETCH_AT_X = 34.0          # Olex's lines: through the right stick's centre (X 34.0), mirrored on the left
-STRETCH_ZONE = 12.0          # the stretch is spread over this band around the line (smooth, no kink)
+STRETCH_AT_X = 25.0          # the crease beside the battery section (its flat bottom ends at X 21.5, the handle starts at 28)
+STRETCH_ZONE = 6.0           # the stretch sits in that crease only (X 22 .. 28), so the handles keep their shape
 RANGE = (-5.0, 15.0)         # side move limits (mm): shell only, so narrowing soon runs into the parts
 RIGS = {"case rig": "basemesh GripV",
         "case rig X dualsense": "basemesh_D_style",

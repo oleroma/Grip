@@ -79,7 +79,7 @@ L1 mirrors R1.
 |---|---|---|
 | `case width` | two-sided arrow on the outer edge of the flat top, right side | **G** left/right: moves each side of the controller straight out (or in) by that much; the label shows how much wider the whole controller gets (twice the move). Range -5 to +15 mm per side. |
 
-The controller stretches at two lines, X = ±34 mm (through the right stick's centre, mirrored), spread over a 12 mm band so the shell has no kink. The middle stays as it is, everything outside the lines (handles included) moves out whole, and the case top and bottom simply get wider. Only the shell changes: sticks, buttons, D-pad, bumpers and triggers stay where the board puts them. The grip handles on the moving side are drawn moved with it. The line and band are the Value nodes `stretch at X` and `stretch zone` in the group `case width (<rig>)`.
+The controller stretches at two lines, X = ±25 mm, in the crease beside the battery section (spread over X 22 to 28 mm), so the handles keep their shape. The middle stays as it is, everything outside the lines (handles included) moves out whole, and the case top and bottom simply get wider. Only the shell changes: sticks, buttons, D-pad, bumpers and triggers stay where the board puts them. The grip handles on the moving side are drawn moved with it. The line and band are the Value nodes `stretch at X` and `stretch zone` in the group `case width (<rig>)`.
 
 ## What the rig changes in the file
 
