@@ -31,7 +31,8 @@ also works: blender -b --python tools/render/grip_render.py -- <options>.
 
   Variants come from variants/<controller>.json (see variants/README.md), the same files the release
   builder reads: every combination of one word per group, named GripV-standard-dpad_stick-cap_knob.
-  SKIP below leaves some out of renders and bakes (stock bumpers) unless they are named. After
+  SKIP below leaves some out of renders and bakes (stock bumpers) unless they are named. COSMETIC
+  below adds looks that are not variants (indent): add the word to a name, GripV-standard-cap_knob-indent. After
   changing the variants, run -setup: it adds Bake nodes for new variants and removes those of gone ones.
 
   python tools/render/grip_render.py [-render] [GripV|GripX] [variant ...] [view ...] [-live] [-resume]
@@ -206,6 +207,12 @@ IMAGE_TURN = {"top"}   # images turned 180 degrees after rendering (the camera s
 # a variant holding all words of one entry is left out unless it is named on the command line.
 VARIANTS_DIR = os.path.join(REPO, "variants")
 SKIP = [["stock_bumpers"]]
+# Cosmetic looks of a variant, for renders only (not in variants/, so releases do not see them): name a
+# variant with the word added, GripV-standard-cap_knob-indent, to render it that way. Never in a plain
+# run, never baked: always rendered with the case live.
+COSMETIC = {
+    "indent": {"global / global parameters / body type": "indent"},
+}
 
 
 def load_variants():
@@ -239,12 +246,21 @@ GROUPS = {}    # controller -> (base overrides, [[(word, overrides)] per group])
 VARIANTS = load_variants()
 
 
+def with_cosmetic(controller):
+    """The variants of a controller plus each one's cosmetic looks (named, live, never baked)."""
+    out = list(VARIANTS[controller])
+    for word, sets in COSMETIC.items():
+        out += [dict(v, name=f"{v['name']}-{word}", words=v["words"] + [word],
+                     overrides={**v["overrides"], **sets}, cosmetic=True) for v in VARIANTS[controller]]
+    return out
+
+
 def variant_name(controller, v):
     return v["name"]
 
 
 def skipped(v):
-    return any(set(e) <= set(v["words"]) for e in SKIP)
+    return v.get("cosmetic") or any(set(e) <= set(v["words"]) for e in SKIP)
 
 
 # ---------------------------------------------------------------- setup
@@ -1561,7 +1577,7 @@ def parse_picks(words):
     """Names in order. A variant or controller takes the plain views that follow it (none: all views).
     A view in brackets, [detail], goes to every variant named after it, up to the next bracketed view;
     with no variant after it, to every variant. Views before any variant apply to every variant."""
-    known = {variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]}
+    known = {variant_name(c, v) for c in VARIANTS for v in with_cosmetic(c)}
     picks, shared, shared_used = [], [], True
     def close_shared():
         if shared and not shared_used:           # [view] with no variant after it: every variant
@@ -1613,7 +1629,7 @@ def render(picks=None, resume=False, live=False, out=None):
     base = out or OUT
     start, images = time.time(), []
     for controller in VARIANTS:
-        for v in VARIANTS[controller]:
+        for v in with_cosmetic(controller):
             name = variant_name(controller, v)
             views = views_for(controller, v, picks)
             if not views:
@@ -1624,7 +1640,7 @@ def render(picks=None, resume=False, live=False, out=None):
                 continue
             apply_variant(controller, v)
             led_lights(D)
-            baked = not live and case_baked(D, controller, v)   # rendering never bakes: no bake, live case
+            baked = not live and not v.get("cosmetic") and case_baked(D, controller, v)   # rendering never bakes: no bake, live case
             gp.inputs[CASE_BAKE].default_value = baked
             print("CASE", name, "baked" if baked else "live", flush=True)
             set_trigger_dirs(D)
@@ -1751,7 +1767,7 @@ if __name__ == "__main__":
     elif command == "bake":
         bake(picks, missing_only="-missing" in args)
     else:
-        plan = [(variant_name(c, v), views_for(c, v, picks)) for c in VARIANTS for v in VARIANTS[c]]
+        plan = [(variant_name(c, v), views_for(c, v, picks)) for c in VARIANTS for v in with_cosmetic(c)]
         plan = [(n, w) for n, w in plan if w]
         print(f"PLAN: {sum(len(w) for _, w in plan)} pictures", flush=True)
         for n, w in plan:
