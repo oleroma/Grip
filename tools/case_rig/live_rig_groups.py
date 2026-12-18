@@ -5,17 +5,18 @@ value that no handle drives kept what it had when the rig was built (Known issue
 
 After, each '(rig)' group is:
 
-    <manual group> ──────────────────────────────────────────────────┐
-         └─ Separate Bundle (the items the handles change) ─┐        ├─ Join Bundle ─ Group Output
-                       handle moves (Value nodes, drivers) ─┴─ Combine Bundle 'rig values' ─┘
+    <manual group> ─────────────────────────── Store Bundle Item ─ Store Bundle Item ─ … ─ Group Output
+         └─ Separate Bundle (the items the handles change) ─┐        ↑ (one per item the handles change)
+                       handle moves (Value nodes, drivers) ─┴────────┘
 
-Join Bundle lets the last bundle win, so the handle-driven items replace the manual ones and every other item
-(and every other part of the manual group: marks, tolerances, style and stick type switches) comes straight from
-the manual group. The handles now add a move to the manual value (sticks and bumpers: manual + move, radii:
+Store Bundle Item replaces one item of the manual bundle, so the handle-driven items replace the manual ones and
+every other item (and every other part of the manual group: marks, tolerances, style and stick type switches)
+comes straight from the manual group. (A Join Bundle would do the same but warns about the duplicate items.)
+The handles now add a move to the manual value (sticks and bumpers: manual + move, radii:
 manual x scale; triggers: 'button top control' solves the trigger from the manual values plus the handle), so at
 rest every value is the manual one exactly, whatever you type into the manual group.
 
-GripX has two rigs: each style gets its own 'rig values' bundle, and a Switch on 'gripD' picks the one of the
+GripX has two rigs: each style gets its own chain of stores, and a Switch on 'gripD' picks the one of the
 style in use (True = dualsense).
 
 Run on a Grip.blend with '(rig)' groups (Grip main since PR 32):
@@ -145,7 +146,7 @@ def collect(rig):
 def rebuild(variant, part):
     manual = bpy.data.node_groups[f"{variant} {part}"]
     rig = bpy.data.node_groups[f"{variant} {part} (rig)"]
-    if rig.nodes.get("rig values") or rig.nodes.get("rig values dualsense"):
+    if any(n.bl_idname == "NodeStoreBundleItem" for n in rig.nodes):
         print("already live:", rig.name)
         return []
     sets, controls = collect(rig)
@@ -159,11 +160,15 @@ def rebuild(variant, part):
     for n in [n for n in rig.nodes if n.name not in keep]:
         rig.nodes.remove(n)
     out = next(n for n in rig.nodes if n.bl_idname == "NodeGroupOutput")
-    out.location = (1400, 0)
+    out.location = (3400, 0)
 
-    m = node(rig, "GeometryNodeGroup", manual.name, -900, 200)
-    m.node_tree = manual
-    join = node(rig, "NodeJoinBundle", "manual + rig values", 1150, 0)
+    # the manual bundle comes in through the group input
+    for item in list(rig.interface.items_tree):
+        if item.item_type == "SOCKET" and item.in_out == "INPUT":
+            rig.interface.remove(item)
+    rig.interface.new_socket("Bundle", in_out="INPUT", socket_type="NodeSocketBundle",
+                             description=f"the bundle of '{manual.name}'")
+    m = node(rig, "NodeGroupInput", "manual bundle", -900, 200)
     styles = sorted(set(sets) | set(controls), key=lambda s: s or "")
     items = sorted({e["item"] for es in sets.values() for e in es} | (set(
         CONTROL_KEYS.get(k, k) for k in CONTROL_OUT) | {"trigger radius"} if controls else set()))
@@ -176,13 +181,15 @@ def rebuild(variant, part):
     y = 0
     for st in styles:
         tag = f" {st}" if st else ""
-        comb = node(rig, "NodeCombineBundle", f"rig values{tag}", 850, y)
-        combines[st] = comb
+        stores = {}                                 # item -> the socket that gives its rig value
+        combines[st] = stores
 
-        def item_in(it, comb=comb):
-            if it not in comb.inputs:
-                comb.bundle_items.new("FLOAT", it)
-            return comb.inputs[it]
+        def item_in(it, stores=stores, y=y, tag=tag):
+            n = node(rig, "NodeStoreBundleItem", f"rig value{tag}: {it}", 850 + 200 * len(stores), y + 300)
+            n.socket_type = "FLOAT"
+            n.inputs["Path"].default_value = it
+            stores[it] = n
+            return n.inputs["Item"]
         x0 = -350
         for k, e in enumerate(sets.get(st, [])):
             val = node(rig, "ShaderNodeValue", f"move{tag}: {e['item']}", x0, y - 120 * k)
@@ -218,19 +225,43 @@ def rebuild(variant, part):
                 rig.links.new(ctl.outputs[s], item_in(CONTROL_KEYS.get(s, s)))
         y -= 900
 
-    rig.links.new(m.outputs[0], join.inputs[0])                     # manual first ...
+    glob = node(rig, "GeometryNodeGroup", "global outputs", 3000, 500)
+    glob.node_tree = bpy.data.node_groups["global outputs"]
+    ends = {}
+    for st, stores in combines.items():                             # manual bundle -> store -> store -> ...
+        prev = m.outputs[0]
+        for n in stores.values():
+            rig.links.new(prev, n.inputs["Bundle"])
+            prev = n.outputs["Bundle"]
+        ends[st] = prev
     if len(styles) == 1:
-        rig.links.new(combines[styles[0]].outputs[0], join.inputs[0])   # ... rig values last: they win
+        rig_out = ends[styles[0]]
     else:
-        glob = node(rig, "GeometryNodeGroup", "global outputs", 850, 400)
-        glob.node_tree = bpy.data.node_groups["global outputs"]
-        sw = node(rig, "GeometryNodeSwitch", "style: rig values", 1000, 0)
+        sw = node(rig, "GeometryNodeSwitch", "style: rig values", 3200, 0)
         sw.input_type = "BUNDLE"
         rig.links.new(glob.outputs["gripD"], sw.inputs["Switch"])
-        rig.links.new(combines["dualsense"].outputs[0], sw.inputs["True"])
-        rig.links.new(combines["xbox"].outputs[0], sw.inputs["False"])
-        rig.links.new(sw.outputs[0], join.inputs[0])
-    rig.links.new(join.outputs[0], out.inputs[0])
+        rig.links.new(ends["dualsense"], sw.inputs["True"])
+        rig.links.new(ends["xbox"], sw.inputs["False"])
+        rig_out = sw.outputs[0]
+    use = node(rig, "GeometryNodeSwitch", "use rig", 3400, 100)       # off: the manual bundle straight through
+    use.input_type = "BUNDLE"
+    rig.links.new(glob.outputs["use rig"], use.inputs["Switch"])
+    rig.links.new(m.outputs[0], use.inputs["False"])
+    rig.links.new(rig_out, use.inputs["True"])
+    rig.links.new(use.outputs[0], out.inputs[0])
+    out.location = (3600, 0)
+
+    # the selector: manual group -> rig group -> parts bundle (no switch there any more)
+    sel = bpy.data.node_groups[f"{variant} parameters"]
+    sw_sel = next(n for n in sel.nodes if n.bl_idname == "GeometryNodeSwitch" and n.name.startswith("use rig: ")
+                  and getattr(n.inputs["True"].links[0].from_node, "node_tree", None) == rig)
+    mnode = sw_sel.inputs["False"].links[0].from_node
+    rnode = sw_sel.inputs["True"].links[0].from_node
+    for link in list(sw_sel.outputs[0].links):
+        sel.links.new(rnode.outputs[0], link.to_socket)
+    sel.links.new(mnode.outputs[0], rnode.inputs[0])
+    rnode.location = (mnode.location.x + 200, mnode.location.y)
+    sel.nodes.remove(sw_sel)
     print(f"{rig.name}: reads '{manual.name}' live; handles change {items}")
     return labels
 

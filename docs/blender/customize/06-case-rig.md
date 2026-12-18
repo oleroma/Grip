@@ -75,11 +75,11 @@ L1 mirrors R1.
 
 ## What the rig changes in the file
 
-When **use rig** is on, the controller reads the rig's own parameter groups, which read yours:
+Each rigged part has a `(rig)` group right after its parameter group:
 
 - `GripV R2 parameters`, `GripV stick R parameters`, `GripV lever R1L1` and the others hold **only your manual values**. Edit them as before, with the rig on or off.
-- `GripV R2 parameters (rig)` and the other `(rig)` groups take your manual group as it is and add only what the handles change on top: your value plus the handle's move (radii: your value times the handle's scale).
-- In `GripV parameters` / `GripX parameters`, a switch `use rig: <part>` picks the manual group or the `(rig)` one.
+- `GripV R2 parameters (rig)` and the other `(rig)` groups take your group's values as they are. With **use rig** off they pass them straight on. With it on, they change only what the handles change: your value plus the handle's move (radii: your value times the handle's scale).
+- In `GripV parameters` / `GripX parameters` they are chained: `GripV R2 parameters` → `GripV R2 parameters (rig)` → the parts bundle.
 
 So a handle at rest always gives exactly your manual value, and a change you make in the manual group shows with the rig on too. If you change a value a handle moves (say `stick height`), the handle keeps its offset on top of your new value.
 

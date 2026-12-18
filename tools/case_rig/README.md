@@ -40,11 +40,11 @@ stays within 15 mm (triggers 10 mm) of its rest position. The panel shows the R2
   `case rig pins` (pins, and the plain cage when **use rig** is off), plus the rig's vertex groups and the
   `rig_axis_mask` attribute.
 * Every rigged part (R2, R4, stick R, stick L, lever R1L1; GripV and GripX): its parameter group, e.g.
-  `GripV R2 parameters`, holds only your manual nodes. `GripV R2 parameters (rig)` reads that group live and
-  replaces only the items the handles drive (`rig values`: manual value + handle move, radii x scale; triggers
-  through `button top control` with node groups `trigger top control` / `trigger top solve`), with the handles'
-  drivers. In the variant selector (`GripV parameters` / `GripX parameters`) a switch `use rig: <part>` picks the
-  manual group or the rig one. Editing the manual group works with the rig on too. (Made by
+  `GripV R2 parameters`, holds only your manual nodes. `GripV R2 parameters (rig)` follows it in the variant selector
+  (`GripV parameters` / `GripX parameters`): it takes the manual bundle as input and, with `use rig` on, replaces
+  only the items the handles drive with *Store Bundle Item* (manual value + handle move, radii x scale; triggers
+  through `button top control` with node groups `trigger top control` / `trigger top solve`). It holds the
+  handles' drivers. Editing the manual group works with the rig on too. (Made by
   `split_rig_groups.py` + `live_rig_groups.py`, 2026-12-18.)
 * Scene **GripV rig** (a linked copy of GripV, heavy case parts excluded) with the collection `case rig`:
   armature, handle shapes, exception zone, mock-up. GripX: see below.
@@ -63,8 +63,7 @@ A hand rig (grip_scan) can plug in later from outside: it only moves these handl
 ## GripV sticks and bumpers
 
 Built by `build_case_rig_parts.py` (part of `build_case_rig.py`). Same pattern as the triggers: the handle moves
-are added to the manual values in the part's `(rig)` group, and `use rig: <part>` in the variant selector
-picks it.
+are added to the manual values in the part's `(rig)` group.
 
 | handle | moves | parameter |
 | --- | --- | --- |
@@ -85,7 +84,7 @@ One rig per style, built by `build_case_rig_x.py` (run as part of `build_case_ri
 
 Set the global `style` to the one you are shaping: each rig drives only its own style. Both have the
 handles below plus the same stick and bumper handles as GripV. In each `(rig)` group, each style has
-its own `rig values <style>` (Xbox trigger controls are tagged `(xbox)`), and a switch on `gripD`,
+its own chain of stores (Xbox trigger controls are tagged `(xbox)`), and a switch on `gripD`,
 `style: rig values`, picks the one in use. The moves apply to whatever stick type or trigger the manual group
 picks.
 

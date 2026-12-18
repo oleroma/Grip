@@ -74,7 +74,7 @@ _TRIGGER_INPUT = {"trigger top bevel": "top bevel", "trigger height": "height"}
 
 def _value(socket, style=None, depth=0):
     """What a 'button top control' input really gets. Since the '(rig)' groups read the manual group live, most
-    inputs are linked: from 'manual values' (a Separate Bundle on the manual group: read the manual
+    inputs are linked: from 'manual values' (a Separate Bundle on the manual bundle: read the manual
     'trigger parameters' node), from a handle move (Value node) or from a Math node adding the two. None when it
     can't tell (say a short / long menu picks the trigger)."""
     if not socket.is_linked:
@@ -93,6 +93,9 @@ def _value(socket, style=None, depth=0):
     if src.bl_idname == "NodeSeparateBundle":
         feed = src.inputs[0].links[0].from_node if src.inputs[0].is_linked else None
         tree = getattr(feed, "node_tree", None)
+        if feed is not None and feed.bl_idname == "NodeGroupInput":   # '<group> (rig)' gets '<group>'s bundle
+            name = socket.node.id_data.name
+            tree = bpy.data.node_groups.get(name[:-len(" (rig)")]) if name.endswith(" (rig)") else None
         if tree is not None:
             node, _problem = resolve.find_constructor(tree, "trigger parameters", style)
             name = _TRIGGER_INPUT.get(out.name, out.name)
