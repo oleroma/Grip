@@ -15,7 +15,8 @@ face normal comes from the 'tip angle offset' / 'tip shear' cut in
 
 forward(): original parameters -> button top centre.
 inverse(): button top centre + arch radius -> button rotation, shift z,
-           trigger length. Same math as the 'trigger top solve' node group.
+           trigger length (and the radius used: never one that puts the
+           arch axis below the switch contact). Same math as the 'trigger top solve' node group.
 
 Parameter dict keys: R z rot L tb h bro ph xoff o sh
 (trigger radius, shift z, button rotation [rad], trigger length, top bevel,
@@ -64,7 +65,7 @@ def inverse(top, R, smd, p, iters=8, drop=SMD_DROP):
     tb, h, bro, ph, xo = p["tb"], p["h"], p["bro"], p["ph"], p["xoff"]
     base = np.asarray(smd, float) - np.array([0, 0, drop + ph])
     d = np.asarray(top, float) - base
-    rho = R - h / 2
+    R_in = R
     a = 0.0
     for _ in range(iters):
         n = face_normal(a, p["o"], p["sh"])
@@ -73,6 +74,9 @@ def inverse(top, R, smd, p, iters=8, drop=SMD_DROP):
         rot = np.arctan2(d[1], d[0]) - np.arctan2(qy, qx)
         U = qy - tb * n[1] + bro
         V = d[2] - tb * n[2]
+        # arch floor (trigger_nodes.build_solve): the axis never below the switch contact
+        R = max(R_in, (U * U + V * V - h * h / 4) / max(2 * U - h, 1e-6))
+        rho = R - h / 2
         W = max(np.hypot(U, V), 1e-6)
         xx = (R * R - rho * rho + W * W) / (2 * W)
         yy = np.sqrt(max(R * R - xx * xx, 0.0))
@@ -80,4 +84,4 @@ def inverse(top, R, smd, p, iters=8, drop=SMD_DROP):
         cz = (xx * V + yy * U) / W
         a = np.arctan2(U - cy, cz - V)
     tal = (np.pi / 2 - np.arcsin(np.clip(cz / R, -1, 1))) * R
-    return dict(rot=rot, z=cz, L=tal + R * a + tb, a=a)
+    return dict(rot=rot, z=cz, L=tal + R * a + tb, a=a, R=R)
