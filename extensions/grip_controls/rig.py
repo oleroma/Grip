@@ -68,13 +68,53 @@ def _control(rig, part):
     return tree.nodes.get(ctrls.get(part, "button top control")) if tree is not None else None
 
 
+# 'trigger parameters' bundle item -> constructor input, where the names differ
+_TRIGGER_INPUT = {"trigger top bevel": "top bevel", "trigger height": "height"}
+
+
+def _value(socket, style=None, depth=0):
+    """What a 'button top control' input really gets. Since the '(rig)' groups read the manual group live, most
+    inputs are linked: from 'manual values' (a Separate Bundle on the manual bundle: read the manual
+    'trigger parameters' node), from a handle move (Value node) or from a Math node adding the two. None when it
+    can't tell (say a short / long menu picks the trigger)."""
+    if not socket.is_linked:
+        return socket.default_value
+    if depth > 8:
+        return None
+    src = socket.links[0].from_node
+    out = socket.links[0].from_socket
+    if src.bl_idname == "ShaderNodeValue":
+        return src.outputs[0].default_value
+    if src.bl_idname == "ShaderNodeMath" and src.operation in ("ADD", "MULTIPLY"):
+        a, b = (_value(i, style, depth + 1) for i in src.inputs[:2])
+        if a is None or b is None:
+            return None
+        return a + b if src.operation == "ADD" else a * b
+    if src.bl_idname == "NodeSeparateBundle":
+        feed = src.inputs[0].links[0].from_node if src.inputs[0].is_linked else None
+        tree = getattr(feed, "node_tree", None)
+        if feed is not None and feed.bl_idname == "NodeGroupInput":   # '<group> (rig)' gets '<group>'s bundle
+            name = socket.node.id_data.name
+            tree = bpy.data.node_groups.get(name[:-len(" (rig)")]) if name.endswith(" (rig)") else None
+        if tree is not None:
+            node, _problem = resolve.find_constructor(tree, "trigger parameters", style)
+            name = _TRIGGER_INPUT.get(out.name, out.name)
+            if node is not None and name in node.inputs:
+                return _value(node.inputs[name], style, depth + 1)
+    return None
+
+
 def press_angle(rig, part):
     """Angle (deg) between the press face normal and the way the face travels when pressed (the arch tangent at
     the face). Same arch fit as the node group 'trigger top solve'. None when the trigger has no rig control."""
     node = _control(rig, part)
     if node is None:
         return None
-    g = lambda n: float(node.inputs[n].default_value)  # noqa: E731
+    style = rig.get("style")
+
+    def g(n):
+        v = _value(node.inputs[n], style)      # the live value; else the value stored on the control
+        return float(node.inputs[n].default_value if v is None else v)
     R, tb, h, bro, ph, xo = g("arch radius"), g("top bevel"), g("height"), g("button radius offset"), \
         g("button pressed height"), g("x offset")
     N = node.inputs["face normal"].default_value

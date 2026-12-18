@@ -40,13 +40,12 @@ stays within 15 mm (triggers 10 mm) of its rest position. The panel shows the R2
   `case rig pins` (pins, and the plain cage when **use rig** is off), plus the rig's vertex groups and the
   `rig_axis_mask` attribute.
 * Every rigged part (R2, R4, stick R, stick L, lever R1L1; GripV and GripX): its parameter group, e.g.
-  `GripV R2 parameters`, holds only your manual nodes. Its duplicate `GripV R2 parameters (rig)` holds the
-  rig's copies (`trigger parameters (rig)` fed by `button top control` with node groups `trigger top control` /
-  `trigger top solve`; `basic/advanced stick parameters (rig)`; `R1L1 lever parameters (rig)`; GripX sticks
-  pick their style's copy with `style: <node>`) and the handles' drivers. In the variant selector
-  (`GripV parameters` / `GripX parameters`) a switch `use rig: <part>` picks the manual group or the rig one.
-  (Made by `split_rig_groups.py`, 2026-12-18.)
-  The copy took your values when the rig was built: after changing the manual node, rebuild the rig.
+  `GripV R2 parameters`, holds only your manual nodes. `GripV R2 parameters (rig)` follows it in the variant selector
+  (`GripV parameters` / `GripX parameters`): it takes the manual bundle as input and, with `use rig` on, replaces
+  only the items the handles drive with *Store Bundle Item* (manual value + handle move, radii x scale; triggers
+  through `button top control` with node groups `trigger top control` / `trigger top solve`). It holds the
+  handles' drivers. Editing the manual group works with the rig on too. (Made by
+  `split_rig_groups.py` + `live_rig_groups.py`, 2026-12-18.)
 * Scene **GripV rig** (a linked copy of GripV, heavy case parts excluded) with the collection `case rig`:
   armature, handle shapes, exception zone, mock-up. GripX: see below.
 
@@ -63,9 +62,8 @@ A hand rig (grip_scan) can plug in later from outside: it only moves these handl
 
 ## GripV sticks and bumpers
 
-Built by `build_case_rig_parts.py` (part of `build_case_rig.py`). Same pattern as the triggers: the rig copy of
-the parameters node (`<node> (rig)`, driven by the handles) lives in the part's `(rig)` group, and
-`use rig: <part>` in the variant selector picks it.
+Built by `build_case_rig_parts.py` (part of `build_case_rig.py`). Same pattern as the triggers: the handle moves
+are added to the manual values in the part's `(rig)` group.
 
 | handle | moves | parameter |
 | --- | --- | --- |
@@ -85,10 +83,10 @@ One rig per style, built by `build_case_rig_x.py` (run as part of `build_case_ri
 | Xbox | `GripX xbox rig` | `case rig X xbox` | `basemesh_X_style` |
 
 Set the global `style` to the one you are shaping: each rig drives only its own style. Both have the
-handles below plus the same stick and bumper handles as GripV. The sticks' parameters nodes (the ones the
-stick type menu picks) are shared by both styles, so each style has its own copy, `<node> (rig dualsense)` /
-`<node> (rig xbox)`, and a switch on `gripD`, `style: <node>`, picks the one in use (inside the `(rig)` group). The bumper and trigger
-parameters are per style already (Xbox trigger nodes are tagged `(xbox)`).
+handles below plus the same stick and bumper handles as GripV. In each `(rig)` group, each style has
+its own chain of stores (Xbox trigger controls are tagged `(xbox)`), and a switch on `gripD`,
+`style: rig values`, picks the one in use. The moves apply to whatever stick type or trigger the manual group
+picks.
 
 | handle | what it does |
 | --- | --- |
@@ -116,9 +114,10 @@ blender -b --python tools/case_rig/build_case_rig.py -- --in-place
 
 It refuses a file that already has the rig. Without `--in-place` it writes `build/case_rig/Grip.blend`.
 
-Then `python tools/case_rig/split_rig_groups.py` moves the rig nodes into their `(rig)` groups.
+Then `python tools/case_rig/split_rig_groups.py` moves the rig nodes into their `(rig)` groups, and
+`python tools/case_rig/live_rig_groups.py` makes those groups read the manual groups live.
 `check_case_rig.py ... --use-rig on --pose test` moves and scales a few handles (on every rig) to compare posed
-results.
+results; `--edit manual` changes a few manual values first (rig on and off must then agree).
 
 Check that nothing changed (every part of a scene fingerprinted):
 
@@ -128,6 +127,6 @@ python tools/case_rig/check_case_rig.py blender/Grip.blend build/b.json --scene 
 python tools/case_rig/check_case_rig.py --compare build/a.json build/b.json
 ```
 
-Files: `build_case_rig.py` (builder), `build_case_rig_x.py` (GripX rigs), `build_case_rig_parts.py` (stick and bumper handles, value labels), `split_rig_groups.py` ((rig) groups), `check_case_rig.py` (checks), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
+Files: `build_case_rig.py` (builder), `build_case_rig_x.py` (GripX rigs), `build_case_rig_parts.py` (stick and bumper handles, value labels), `split_rig_groups.py` ((rig) groups), `live_rig_groups.py` (live (rig) groups), `check_case_rig.py` (checks), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
 (trigger node groups), `trigger_model.py` (same trigger math in numpy), 
 `gripv_rig_points.json` (bone end points on GripV), `exception_zone.stl` (the part of GripV that never moves).

@@ -13,7 +13,7 @@ Reshape the grip by dragging handles in the viewport, no hand scan needed ([how 
 - Trigger handles (R2/R4) on every rig: one ball at the press face, G moves it, R turns it, and the face always points where the handle points. Moving a trigger never bends the grip.
 - Stick handles (height arrow, top radius and hole radius circles to scale) and bumper handles (R1 button X, R1 button height) on every rig, each showing the value it sets as a Geometry Nodes text label.
 - Every handle works on its own, Alt+G / Alt+R / Alt+S give back the original exactly, and only native Blender features are used (bones, constraints, simple drivers, Geometry Nodes): no scripts needed.
-- The rigged parts read their own `(rig)` parameter groups (`GripV R2 parameters (rig)`, …), switched by `use rig: <part>` in the variant selector, so the manual parameter groups hold only your values.
+- Each rigged part's parameter group is followed by a `(rig)` group (`GripV R2 parameters (rig)`, …) in the variant selector. It takes the manual values and, with `use rig` on, changes only what the handles change, so the manual parameter groups hold only your values and editing one works with the rig on too.
 - The **Grip** tab has a **Case rig** panel (Grip Controls): use rig, back to original, save/load shape, press angle read-out, mock-up export. No sliders: numbers stay in the parameter nodes. The text-block panel script is gone.
 - Scripts and checks in [`tools/case_rig/`](tools/case_rig/README.md).
 

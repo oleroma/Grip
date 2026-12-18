@@ -68,7 +68,7 @@ To check the numbers, save and run `python tools/tracking_diff/tracking_diff.py 
 
 ## Add a handle to the case rig
 
-Follow the rules in [Case rig](08-case-rig.md#rules-every-handle-follows): one bone with only its axes unlocked, a range limit, "original + move" drivers, and the driven constructor in the part's `(rig)` group (make one with the same layout as `split_rig_groups.py` if the part has none yet, with a `use rig: <part>` switch in the variant selector). Then compare every part with `check_case_rig.py` at rest (must be identical) and posed.
+Follow the rules in [Case rig](08-case-rig.md#rules-every-handle-follows): one bone with only its axes unlocked, a range limit, "original + move" drivers, and a store of the driven bundle item in the part's `(rig)` group (if the part has none yet, make one like `live_rig_groups.py` does: bundle in, Separate Bundle, move, Store Bundle Item, `use rig` switch, chained after the manual group in the variant selector). The item must be a plain bundle item of its constructor. Then compare every part with `check_case_rig.py` at rest (must be identical) and posed.
 
 ## Pitfalls
 
