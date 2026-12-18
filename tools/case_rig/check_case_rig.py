@@ -15,6 +15,11 @@ import sys
 TEST_POSE = {"palm swell": (3.0, 0.0, 0.0), "fin ring handle": (0.0, 3.0, 0.0), "R2 button top": (0.0, 2.0, 0.0),
              "R4 button top": (1.0, 0.0, 1.0), "StickR top": (0.0, 1.5, 0.0), "R1 button X": (1.0, 0.0, 0.0),
              "R1 button height": (0.0, 0.0, 1.0)}     # bones a rig doesn't have are skipped
+TEST_EDIT = (("R2 parameters", "trigger parameters", "trigger length", 2.0),
+             ("R4 parameters", "trigger parameters", "top bevel", 0.3),
+             ("stick R parameters", "basic stick parameters", "stick height", 1.0),
+             ("stick L parameters", "advanced stick parameters", "hole radius", 0.5),
+             ("lever R1L1", "R1L1 lever parameters", "button front shift X", 1.0))
 TEST_SCALE = {"StickL hole radius": (1.2, 1.0, 1.2), "StickR top radius": (0.9, 1.0, 0.9)}
 
 
@@ -41,6 +46,8 @@ def main():
     ap.add_argument("--style", default=None, help="GripX style (dualsense / xbox)")
     ap.add_argument("--use-rig", choices=("on", "off"), default=None)
     ap.add_argument("--pose", choices=("test",), default=None)
+    ap.add_argument("--edit", choices=("manual",), default=None,
+                    help="change a few values in the manual parameter groups first (rig on and off must then agree)")
     a = ap.parse_args(argv)
     import bpy
     import numpy as np
@@ -51,6 +58,11 @@ def main():
         gp.inputs["style"].default_value = a.style
     if a.use_rig is not None:
         gp.inputs["use rig"].default_value = a.use_rig == "on"
+    if a.edit == "manual":
+        for grp, tree, sock, delta in TEST_EDIT:
+            for n in bpy.data.node_groups[f"{a.variant} {grp}"].nodes:
+                if getattr(n, "node_tree", None) is not None and n.node_tree.name == tree and " (rig" not in n.name:
+                    n.inputs[sock].default_value += delta
     if a.pose == "test":
         rig = bpy.data.objects["case rig" if a.variant == "GripV" else f"case rig X {a.style or 'dualsense'}"]
         for b, loc in TEST_POSE.items():

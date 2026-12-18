@@ -39,7 +39,7 @@ The parts read the rig through the normal [parameter system](02-parameter-system
 ```mermaid
 flowchart LR
   M["GripV R2 parameters<br/>(manual nodes only)"] -->|False| S{"use rig: R2"}
-  R["GripV R2 parameters (rig)<br/>rig copy + drivers"] -->|True| S
+  R["GripV R2 parameters (rig)<br/>manual group + handle moves"] -->|True| S
   G["global outputs › use rig"] --> S
   S --> P["parts bundle › R2"]
   subgraph "GripV parameters (variant selector)"
@@ -49,20 +49,33 @@ flowchart LR
 ```
 
 - **`<part group>`** (for example `GripV R2 parameters`) holds only the manual constructors, as before the rig. Edit it as usual. `GripV controls` / `GripX controls` show these.
-- **`<part group> (rig)`** is a duplicate of it in which the constructor is replaced by its rig copy, and which holds the handles' drivers:
-  - triggers: `trigger parameters (rig)`, fed by `button top control` (group `trigger top control`, which uses `trigger top solve`). The control takes the press-face centre (`button top`), `face normal` and `arch radius` and solves the trigger's rotation, `shift z` and length on the arch, so the face points where the handle points. GripX has a second set tagged `(xbox)` and keeps its `gripD` style `Switch`.
-  - sticks: `basic stick parameters (rig)` and `advanced stick parameters (rig)`. GripX's stick nodes are shared by both styles (the stick type *Menu Switch* picks one), so it has `… (rig dualsense)` and `… (rig xbox)` copies behind a `gripD` switch `style: <node>`.
-  - bumpers: `R1L1 lever parameters (rig)` (GripX: one per style).
+- **`<part group> (rig)`** reads the manual group live and changes only the items the handles drive:
+
+  ```mermaid
+  flowchart LR
+    M["node: GripV R2 parameters"] --> J["Join Bundle<br/>'manual + rig values'"]
+    M --> SB["Separate Bundle<br/>'manual values'"]
+    SB --> A["Math: manual + move<br/>(radii: manual × scale)"]
+    V["Value 'move: …'<br/>(driver on a handle)"] --> A
+    A --> C["Combine Bundle<br/>'rig values'"]
+    C --> J
+    J --> O["Group Output"]
+  ```
+
+  *Join Bundle* lets the bundle linked last win, so `rig values` replaces just those items. Everything else (other items, marks, tolerance sets, the GripX style switch, the stick type menu) comes straight from the manual group.
+  - sticks and bumpers: one `move: <item>` Value node per item, with a driver that reads the handle (`d` for a move, `s` for a scale), and an `apply: <item>` Math node (Add, or Multiply for radii).
+  - triggers: `button top control` (group `trigger top control`, which uses `trigger top solve`) takes the press-face centre (`button top`), `face normal` and `arch radius` from the handle, and every other input and every `original …` input from `manual values`. `arch radius` is the manual `trigger radius` plus `move: arch radius` (the handle's `arch radius` property minus its rest value). The control outputs "original + solve(now) − solve(rest)", so at rest it gives the manual values exactly, and it solves the trigger's rotation, `shift z` and length on the arch so the face points where the handle points. Its outputs feed `rig values`.
+  - GripX: each style has its own `rig values <style>` (with its own controls and moves, driven by its own rig), and a Switch on `gripD`, `style: rig values`, picks the style in use (True = dualsense).
 - **`use rig: <part>`** in the variant selector (`GripV parameters` / `GripX parameters`) is a Bundle *Switch* on `use rig` between the two groups.
 
-The rig copies were made from the manual constructors, so inputs that no handle drives hold the manual values **as they were when the rig was built**. A later change to such an input in the manual group does not reach the `(rig)` group. Change both, or rebuild the rig.
+Because the moves are added to the live manual values, a handle at rest gives exactly the manual value even after you edit the manual group, and with any GripX stick type or trigger length menu choice. Only the items a handle drives can be in `rig values`, and each must be a plain bundle item of its constructor (an input copied unchanged into the constructor's *Combine Bundle*); `live_rig_groups.py` checks that.
 
-Drivers: each driver sits in the `(rig)` group's animation data and reads one bone transform channel (location along the free axis, rotation, scale X, or a custom property like `arch radius`) with an expression Blender evaluates without Python ("simple expression"), such as `18.0 - d` for the bumper or `7.0 * s` for a radius. The trigger face normal uses `sin`/`cos`/`tan` of the handle's rotation the same way.
+Bundle items the handles drive: triggers `trigger radius`, `button rotation`, `shift z`, `trigger length`, `trigger top bevel`, `trigger height`, `button radius offset`, `button pressed height`, `x offset`, `tip angle offset`, `tip shear`; sticks `stick heght` (sic), `stick top radius`, `hole radius`; bumpers `button front shift X`, `bumper button height`.
 
 ## Handle shapes and value labels
 
 - Handle shapes are mesh objects named `WGT …` used as bone custom shapes: arrows for moves, a circle drawn at the real radius for the stick top and hole radius (so scaling it shows the new size), a two-sided X arrow and a separate up arrow for the bumper, balls for the grip handles.
-- Value labels (`<rig>: <bone> label`) are mesh objects with a Geometry Nodes group of the same name: a Value node `value` (a driver keeps it equal to the parameter the handle sets) › *Value to String* › *Join Strings* › *String to Curves* › *Fill Curve*. Each label has a Child Of constraint to its bone with scale off, so it follows the handle without scaling with a radius circle. They draw in front and never render. Each bone's custom property `show` lists what its labels read (group, node, input, unit).
+- Value labels (`<rig>: <bone> label`) are mesh objects with a Geometry Nodes group of the same name: a Value node `value` (a driver computes the parameter the handle sets: the manual node's input plus the handle's move, or times its scale) › *Value to String* › *Join Strings* › *String to Curves* › *Fill Curve*. Each label has a Child Of constraint to its bone with scale off, so it follows the handle without scaling with a radius circle. They draw in front and never render. Each bone's custom property `show` lists the manual value its labels start from (group, node, input, unit). On GripX sticks that is the node of the stick type the rig was built on.
 
 ## Stick hole preview
 
@@ -70,7 +83,7 @@ Each rig scene has `<variant> grip with stick holes` (group `case rig stick hole
 
 ## The Grip Controls panel
 
-`Grip` tab › **Case rig** comes from the [Grip Controls](05-add-ons.md#grip_controls-the-grip-tab) add-on (`rig.py`). It finds the rig as the armature with a `rest_pose` property in the current scene, toggles `use rig`, resets handles to `rest_pose`, saves and loads handle poses as JSON, reads the R2/R4 press angle from the `button top control` node named in the rig's `trigger groups` / `trigger controls` properties, and exports the mock-up. Rig scenes (`… rig`) set `variant` and `style` like the normal scenes. The Parts sections of the tab skip rig copies, so they always edit the manual nodes.
+`Grip` tab › **Case rig** comes from the [Grip Controls](05-add-ons.md#grip_controls-the-grip-tab) add-on (`rig.py`). It finds the rig as the armature with a `rest_pose` property in the current scene, toggles `use rig`, resets handles to `rest_pose`, saves and loads handle poses as JSON, reads the R2/R4 press angle from the `button top control` node named in the rig's `trigger groups` / `trigger controls` properties (following its links back to the manual `trigger parameters` node and the handle moves; where a menu picks the trigger, it uses the values stored on the control), and exports the mock-up. Rig scenes (`… rig`) set `variant` and `style` like the normal scenes. The Parts sections of the tab skip rig copies, so they always edit the manual nodes.
 
 ## Scripts and checks
 
@@ -78,8 +91,9 @@ Each rig scene has `<variant> grip with stick holes` (group `case rig stick hole
 |---|---|
 | `build_case_rig.py -- --in-place` | builds all three rigs on a Grip.blend without a rig (GripV in itself, GripX through `build_case_rig_x.py`, sticks and bumpers through `build_case_rig_parts.py`). It still makes the older layout (rig copies and `use rig` switches inside the part groups). |
 | `split_rig_groups.py` | moves the rig copies into `(rig)` groups and puts the switches in the variant selector (the layout above). Run it after a build. It saves with the repo's add-ons on, so `tracking.json` is written. |
-| `check_case_rig.py BLEND OUT.json [--scene GripX --variant GripX --style xbox] [--use-rig on/off] [--pose test]` | fingerprints every part's evaluated mesh in a scene. `--compare A B` lists what differs. `--pose test` moves and scales a set of handles on the scene's rig. |
+| `live_rig_groups.py` | turns the `(rig)` groups that `split_rig_groups.py` makes (copies) into the live layout above. Run it after `split_rig_groups.py`. |
+| `check_case_rig.py BLEND OUT.json [--scene GripX --variant GripX --style xbox] [--use-rig on/off] [--pose test] [--edit manual]` | fingerprints every part's evaluated mesh in a scene. `--compare A B` lists what differs. `--pose test` moves and scales a set of handles on the scene's rig. `--edit manual` changes a few values in the manual groups first, so rig on and rig off must still agree. |
 
-Before committing a rig change, compare against main for all three rigs with `use rig` off, on, and with `--pose test`: every part must be identical (or differ only where you meant it to). Then run the Grip Controls tests with `GRIP_REPO` pointing at your clone.
+Before committing a rig change, compare against main for all three rigs with `use rig` off, on, and with `--pose test`: every part must be identical (or differ only where you meant it to). With `--edit manual`, rig on and rig off must be identical. Then run the Grip Controls tests with `GRIP_REPO` pointing at your clone.
 
 Main's `Grip.blend` already contains the rig, so a change to it is made as a script that edits that file (like `split_rig_groups.py`), not by rebuilding from scratch.
