@@ -1829,7 +1829,6 @@
             "[tolerance set.001 (button tolerance)] Value -> x tolerance [trigger parameters (rig) (trigger parameters (rig))]",
             "[tolerance set.001 (button tolerance)] Value -> x tolerance [trigger parameters.001]",
             "[trigger parameters (rig) (trigger parameters (rig))] Bundle -> True [use rig: trigger (use rig: trigger)]",
-            "[trigger parameters.001] Bundle -> Bundle [Join Bundle]",
             "[trigger parameters.001] Bundle -> False [use rig: trigger (use rig: trigger)]",
             "[use rig: trigger (use rig: trigger)] Output -> Bundle [Join Bundle]",
             "[use rig: trigger (use rig: trigger)] Output -> Bundle [trigger outputs]",
@@ -1860,7 +1859,6 @@
             "[tolerance set.001 (button tolerance)] Value -> x tolerance [trigger parameters (rig) (trigger parameters (rig))]",
             "[tolerance set.001 (button tolerance)] Value -> x tolerance [trigger parameters.001]",
             "[trigger parameters (rig) (trigger parameters (rig))] Bundle -> True [use rig: trigger (use rig: trigger)]",
-            "[trigger parameters.001] Bundle -> Bundle [Join Bundle]",
             "[trigger parameters.001] Bundle -> False [use rig: trigger (use rig: trigger)]",
             "[use rig: trigger (use rig: trigger)] Output -> Bundle [Join Bundle]",
             "[use rig: trigger (use rig: trigger)] Output -> parameter bundle [marks parameters]"
@@ -7660,21 +7658,12 @@
             "[Group Input] texture sharpness -> texture sharpness [Combine Bundle]"
         ],
         "indent": [
-            "[Compare] Result -> Switch [smooth sdf (smooth sdf)]",
             "[Field to Grid] Value -> Value [protect parts]",
             "[Flip Faces] Mesh -> Mesh [Group Output]",
-            "[Flip Faces] Mesh -> Mesh [Viewer]",
-            "[Grid to Mesh.002] Mesh -> False [smooth sdf (smooth sdf)]",
-            "[Grid to Mesh.002] Mesh -> Mesh [Mesh to SDF Grid]",
-            "[Grid to Mesh] Mesh -> True [smooth sdf (smooth sdf)]",
-            "[Group.001] smooth sdf -> A [Compare]",
-            "[Group.001] smooth sdf -> Iterations [SDF Grid Laplacian]",
-            "[Group.001] voxel size -> Voxel Size [Mesh to SDF Grid]",
+            "[Grid to Mesh.002] Mesh -> Geometry [smooth meshed voxels (smooth meshed voxels)]",
             "[Group] smooth meshed voxels -> Iterations [smooth meshed voxels (smooth meshed voxels)]",
             "[Math.001] Value -> Value[1] [Math]",
             "[Math] Value -> Grid [Grid to Mesh.002]",
-            "[Mesh to SDF Grid] SDF Grid -> Grid [SDF Grid Laplacian]",
-            "[SDF Grid Laplacian] Grid -> Grid [Grid to Mesh]",
             "[Sample Grid] Value -> Value[0] [Math.001]",
             "[Sample Grid] Value -> Value[0] [sdf shrink (fill depth)]",
             "[basemesh to sdf] basemesh sdf -> Grid [Sample Grid]",
@@ -7691,8 +7680,7 @@
             "[protect parts] Value -> Value [fill limit]",
             "[sdf shrink (fill depth)] Value -> Value[1] [sdf union]",
             "[sdf union] Value -> Value[0] [Math]",
-            "[smooth meshed voxels (smooth meshed voxels)] Geometry -> Mesh [Flip Faces]",
-            "[smooth sdf (smooth sdf)] Output -> Geometry [smooth meshed voxels (smooth meshed voxels)]"
+            "[smooth meshed voxels (smooth meshed voxels)] Geometry -> Mesh [Flip Faces]"
         ],
         "indent outputs": [
             "[Separate Bundle] band width -> band width [Group Output]",
@@ -14847,7 +14835,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripV",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -17188,7 +17176,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripV",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
