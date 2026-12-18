@@ -80,6 +80,8 @@ One zip per combination.
 
 ## **FEATURES**
 
+Every part is procedurally generated in Blender: change a value or drag a handle, and the case, buttons, sticks and triggers follow. Shape it to your hand and export.
+
 ### HORIZONTALLY PRINTED BUTTONS
 
 Printed lying down, with snap-on caps: better feel, less squeak, tighter tolerances.
