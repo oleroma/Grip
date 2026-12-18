@@ -21,7 +21,7 @@ TEST_EDIT = (("R2 parameters", "trigger parameters", "trigger length", 2.0),
              ("stick R parameters", "basic stick parameters", "stick height", 1.0),
              ("stick L parameters", "advanced stick parameters", "hole radius", 0.5),
              ("lever R1L1", "R1L1 lever parameters", "button front shift X", 1.0))
-TEST_SCALE = {"StickL hole radius": (1.2, 1.0, 1.2), "StickR top radius": (0.9, 1.0, 0.9)}
+TEST_SCALE = {"StickL hole radius": (1.2, 1.0, 1.2), "StickR top radius": (0.9, 1.0, 0.9), "R4 arch": (1.2, 1.2, 1.2)}
 
 
 def compare(a, b):

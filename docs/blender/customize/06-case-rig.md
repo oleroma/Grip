@@ -57,7 +57,8 @@ The handle bends evenly along its axis, so swinging it up doesn't fold it under 
 
 | Handle | What it does |
 |---|---|
-| `R2 button top`, `R4 button top` | the ball is the centre of the trigger's press face. **G** moves it, **R** turns the face. `arch radius` is a custom property of the handle (sidebar › Bone). The trigger's face always points where the handle points. L2/L4 mirror. |
+| `R2 button top`, `R4 button top` | the ball is the centre of the trigger's press face. **G** moves it, **R** turns the face. The trigger's face always points where the handle points. L2/L4 mirror. |
+| `R2 arch`, `R4 arch` | the trigger's arch: an arc round the arch axis through the press face centre, moving and turning with `button top`. **S** scales it about the press face: the arc's radius is the arch you get (`arch radius` = manual trigger radius + arc radius change). Alt+S resets. Range R2 15 to 80 mm, R4 40 to 200 mm (GripX 15 to 200). The label shows the arch radius. |
 | `R2 stopper`, `R4 stopper` | two-sided arrow at the end of the stopper (the ridge on the inside of the trigger arch). **G** along the arch: `stopper length`, the end of the stopper stays under the handle. Range: 6 mm up to 10 mm longer (and 4 mm short of the press face). The label shows the length. It marks the stopper of the trigger as modelled; after moving `button top` the move still applies, but the arrow no longer sits exactly on the end. |
 
 Moving a trigger handle never bends the grip.
