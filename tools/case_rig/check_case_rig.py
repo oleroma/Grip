@@ -12,7 +12,10 @@ import hashlib
 import json
 import sys
 
-TEST_POSE = {"palm swell": (3.0, 0.0, 0.0), "fin ring handle": (0.0, 3.0, 0.0), "R2 button top": (0.0, 2.0, 0.0)}
+TEST_POSE = {"palm swell": (3.0, 0.0, 0.0), "fin ring handle": (0.0, 3.0, 0.0), "R2 button top": (0.0, 2.0, 0.0),
+             "R4 button top": (1.0, 0.0, 1.0), "StickR top": (0.0, 1.5, 0.0), "R1 button X": (1.0, 0.0, 0.0),
+             "R1 button height": (0.0, 0.0, 1.0)}     # bones a rig doesn't have are skipped
+TEST_SCALE = {"StickL hole radius": (1.2, 1.0, 1.2), "StickR top radius": (0.9, 1.0, 0.9)}
 
 
 def compare(a, b):
@@ -49,9 +52,13 @@ def main():
     if a.use_rig is not None:
         gp.inputs["use rig"].default_value = a.use_rig == "on"
     if a.pose == "test":
-        rig = bpy.data.objects["case rig"]
+        rig = bpy.data.objects["case rig" if a.variant == "GripV" else f"case rig X {a.style or 'dualsense'}"]
         for b, loc in TEST_POSE.items():
-            rig.pose.bones[b].location = loc
+            if b in rig.pose.bones:
+                rig.pose.bones[b].location = loc
+        for b, sc_ in TEST_SCALE.items():
+            if b in rig.pose.bones:
+                rig.pose.bones[b].scale = sc_
     sc = bpy.data.scenes[a.scene]
     bpy.context.window.scene = sc
     dg = bpy.context.evaluated_depsgraph_get()
