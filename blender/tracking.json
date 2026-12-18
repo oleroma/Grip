@@ -15539,7 +15539,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -17402,7 +17402,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
