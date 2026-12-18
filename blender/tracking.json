@@ -1983,16 +1983,20 @@
         "GripV lever R1L1": [
             "[Index Switch] Output -> text [marks parameters]",
             "[Join Bundle] Bundle -> Bundle [Group Output]",
-            "[R1L1 lever parameters (rig) (R1L1 lever parameters (rig))] Bundle -> True [use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)]",
-            "[R1L1 lever parameters] Bundle -> False [use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)]",
+            "[R1L1 lever parameters] Bundle -> Bundle [Join Bundle]",
+            "[R1L1 lever parameters] Bundle -> Bundle [lever R1L1 outputs]",
             "[global outputs] button press tol -> tolerance [tolerance set (button tolerance)]",
-            "[global outputs] use rig -> Switch [use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)]",
             "[marks parameters] Bundle -> Bundle [Join Bundle]",
             "[marks parameters] Bundle -> Bundle [marks outputs]",
-            "[tolerance set (button tolerance)] Value -> button press tol [R1L1 lever parameters (rig) (R1L1 lever parameters (rig))]",
-            "[tolerance set (button tolerance)] Value -> button press tol [R1L1 lever parameters]",
-            "[use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)] Output -> Bundle [Join Bundle]",
-            "[use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)] Output -> Bundle [lever R1L1 outputs]"
+            "[tolerance set (button tolerance)] Value -> button press tol [R1L1 lever parameters]"
+        ],
+        "GripV lever R1L1 (rig)": [
+            "[Index Switch] Output -> text [marks parameters]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
+            "[R1L1 lever parameters (rig) (R1L1 lever parameters (rig))] Bundle -> Bundle [Join Bundle]",
+            "[global outputs] button press tol -> tolerance [tolerance set (button tolerance)]",
+            "[marks parameters] Bundle -> Bundle [Join Bundle]",
+            "[tolerance set (button tolerance)] Value -> button press tol [R1L1 lever parameters (rig) (R1L1 lever parameters (rig))]"
         ],
         "GripV middle plate parameters": [
             "[middle plate parameters] Bundle -> Bundle [Group Output]"
@@ -2015,7 +2019,8 @@
             "[GripV hollow parameters] Bundle -> hollow [parts bundle]",
             "[GripV home] Bundle -> home [parts bundle]",
             "[GripV lattice parameters] Bundle -> lattice [parts bundle]",
-            "[GripV lever R1L1] Bundle -> R1L1 [parts bundle]",
+            "[GripV lever R1L1 (rig) (GripV lever R1L1 (rig))] Bundle -> True [use rig: lever R1L1 (use rig: lever R1L1)]",
+            "[GripV lever R1L1] Bundle -> False [use rig: lever R1L1 (use rig: lever R1L1)]",
             "[GripV middle plate parameters] Bundle -> middle plate [parts bundle]",
             "[GripV pcb cutout parameters] Bundle -> pcb [parts bundle]",
             "[GripV pins parameters] Bundle -> pin [parts bundle]",
@@ -2023,17 +2028,25 @@
             "[GripV screw parameters] Bundle -> screw [parts bundle]",
             "[GripV scrollwheel] Bundle -> scrollwheel [parts bundle]",
             "[GripV select] Bundle -> select [parts bundle]",
-            "[GripV stick L parameters] Bundle -> stick L [parts bundle]",
-            "[GripV stick R parameters] bundle -> stick R [parts bundle]",
+            "[GripV stick L parameters (rig) (GripV stick L parameters (rig))] Bundle -> True [use rig: stick L (use rig: stick L)]",
+            "[GripV stick L parameters] Bundle -> False [use rig: stick L (use rig: stick L)]",
+            "[GripV stick R parameters (rig) (GripV stick R parameters (rig))] bundle -> True [use rig: stick R (use rig: stick R)]",
+            "[GripV stick R parameters] bundle -> False [use rig: stick R (use rig: stick R)]",
             "[GripV voronoi indent parameters] Bundle -> 3 [Index Switch.001]",
             "[Group Input] Index -> Index [GripV screw parameters]",
             "[Index Switch.001] Output -> indent [parts bundle]",
             "[global outputs] fill type -> Index [Index Switch.001]",
             "[global outputs] use rig -> Switch [use rig: R2 (use rig: R2)]",
             "[global outputs] use rig -> Switch [use rig: R4 (use rig: R4)]",
+            "[global outputs] use rig -> Switch [use rig: lever R1L1 (use rig: lever R1L1)]",
+            "[global outputs] use rig -> Switch [use rig: stick L (use rig: stick L)]",
+            "[global outputs] use rig -> Switch [use rig: stick R (use rig: stick R)]",
             "[parts bundle] Bundle -> variant1 [Group Output]",
             "[use rig: R2 (use rig: R2)] Output -> R2 [parts bundle]",
-            "[use rig: R4 (use rig: R4)] Output -> R4 [parts bundle]"
+            "[use rig: R4 (use rig: R4)] Output -> R4 [parts bundle]",
+            "[use rig: lever R1L1 (use rig: lever R1L1)] Output -> R1L1 [parts bundle]",
+            "[use rig: stick L (use rig: stick L)] Output -> stick L [parts bundle]",
+            "[use rig: stick R (use rig: stick R)] Output -> stick R [parts bundle]"
         ],
         "GripV pcb cutout parameters": [
             "[pcb cutout parameters] Bundle -> Bundle [Group Output]"
@@ -2080,39 +2093,48 @@
             "[tolerance set.001 (button tolerance)] Value -> caps fit tolerance [caps parameters]"
         ],
         "GripV stick L parameters": [
-            "[Group] use rig -> Switch [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
-            "[Group] use rig -> Switch [use rig: basic stick parameters (use rig: basic stick parameters)]",
             "[Join Bundle.016] Bundle -> Bundle [stick outputs]",
             "[Join Bundle.016] Bundle -> Input [Reroute.002 (connect here)]",
             "[Reroute.001] Output -> Bundle [Group Output]",
             "[Reroute.002 (connect here)] Output -> Input [Reroute.001]",
-            "[advanced stick parameters (rig) (advanced stick parameters (rig))] Bundle -> True [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
-            "[advanced stick parameters] Bundle -> False [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
-            "[basic stick parameters (rig) (basic stick parameters (rig))] Bundle -> True [use rig: basic stick parameters (use rig: basic stick parameters)]",
-            "[basic stick parameters] Bundle -> False [use rig: basic stick parameters (use rig: basic stick parameters)]",
+            "[advanced stick parameters] Bundle -> Bundle [Join Bundle.016]",
+            "[basic stick parameters] Bundle -> Bundle [Join Bundle.016]",
             "[grid texture parameters] Bundle -> Bundle [Join Bundle.016]",
             "[icosahedron texture parameters] Bundle -> Bundle [Join Bundle.016]",
             "[shield parameters] Bundle -> Bundle [Join Bundle.016]",
-            "[stick top parameters] Bundle -> Bundle [Join Bundle.016]",
-            "[use rig: advanced stick parameters (use rig: advanced stick parameters)] Output -> Bundle [Join Bundle.016]",
-            "[use rig: basic stick parameters (use rig: basic stick parameters)] Output -> Bundle [Join Bundle.016]"
+            "[stick top parameters] Bundle -> Bundle [Join Bundle.016]"
+        ],
+        "GripV stick L parameters (rig)": [
+            "[Join Bundle.016] Bundle -> Input [Reroute.002 (connect here)]",
+            "[Reroute.001] Output -> Bundle [Group Output]",
+            "[Reroute.002 (connect here)] Output -> Input [Reroute.001]",
+            "[advanced stick parameters (rig) (advanced stick parameters (rig))] Bundle -> Bundle [Join Bundle.016]",
+            "[basic stick parameters (rig) (basic stick parameters (rig))] Bundle -> Bundle [Join Bundle.016]",
+            "[grid texture parameters] Bundle -> Bundle [Join Bundle.016]",
+            "[icosahedron texture parameters] Bundle -> Bundle [Join Bundle.016]",
+            "[shield parameters] Bundle -> Bundle [Join Bundle.016]",
+            "[stick top parameters] Bundle -> Bundle [Join Bundle.016]"
         ],
         "GripV stick R parameters": [
-            "[Group] use rig -> Switch [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
-            "[Group] use rig -> Switch [use rig: basic stick parameters (use rig: basic stick parameters)]",
             "[Join Bundle.017] Bundle -> Input [Reroute]",
             "[Reroute] Output -> Bundle [stick outputs.001]",
             "[Reroute] Output -> bundle [Group Output]",
-            "[advanced stick parameters (rig) (advanced stick parameters (rig))] Bundle -> True [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
-            "[advanced stick parameters] Bundle -> False [use rig: advanced stick parameters (use rig: advanced stick parameters)]",
-            "[basic stick parameters (rig) (basic stick parameters (rig))] Bundle -> True [use rig: basic stick parameters (use rig: basic stick parameters)]",
-            "[basic stick parameters] Bundle -> False [use rig: basic stick parameters (use rig: basic stick parameters)]",
+            "[advanced stick parameters] Bundle -> Bundle [Join Bundle.017]",
+            "[basic stick parameters] Bundle -> Bundle [Join Bundle.017]",
             "[grid texture parameters] Bundle -> Bundle [Join Bundle.017]",
             "[icosahedron texture parameters] Bundle -> Bundle [Join Bundle.017]",
             "[shield parameters] Bundle -> Bundle [Join Bundle.017]",
-            "[stick top parameters] Bundle -> Bundle [Join Bundle.017]",
-            "[use rig: advanced stick parameters (use rig: advanced stick parameters)] Output -> Bundle [Join Bundle.017]",
-            "[use rig: basic stick parameters (use rig: basic stick parameters)] Output -> Bundle [Join Bundle.017]"
+            "[stick top parameters] Bundle -> Bundle [Join Bundle.017]"
+        ],
+        "GripV stick R parameters (rig)": [
+            "[Join Bundle.017] Bundle -> Input [Reroute]",
+            "[Reroute] Output -> bundle [Group Output]",
+            "[advanced stick parameters (rig) (advanced stick parameters (rig))] Bundle -> Bundle [Join Bundle.017]",
+            "[basic stick parameters (rig) (basic stick parameters (rig))] Bundle -> Bundle [Join Bundle.017]",
+            "[grid texture parameters] Bundle -> Bundle [Join Bundle.017]",
+            "[icosahedron texture parameters] Bundle -> Bundle [Join Bundle.017]",
+            "[shield parameters] Bundle -> Bundle [Join Bundle.017]",
+            "[stick top parameters] Bundle -> Bundle [Join Bundle.017]"
         ],
         "GripV voronoi hollow parameters": [
             "[Join Bundle] Bundle -> Bundle [Group Output]",
@@ -2369,19 +2391,22 @@
         "GripX lever R1L1": [
             "[Index Switch] Output -> text [marks parameters]",
             "[Join Bundle] Bundle -> Bundle [Group Output]",
-            "[R1L1 lever parameters (rig) (R1L1 lever parameters (rig))] Bundle -> True [use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)]",
-            "[R1L1 lever parameters.001 (rig) (R1L1 lever parameters.001 (rig))] Bundle -> True [use rig: R1L1 lever parameters.001 (use rig: R1L1 lever parameters.001)]",
-            "[R1L1 lever parameters.001] Bundle -> False [use rig: R1L1 lever parameters.001 (use rig: R1L1 lever parameters.001)]",
-            "[R1L1 lever parameters] Bundle -> False [use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)]",
+            "[R1L1 lever parameters.001] Bundle -> True [Switch]",
+            "[R1L1 lever parameters] Bundle -> Bundle [lever R1L1 outputs]",
+            "[R1L1 lever parameters] Bundle -> False [Switch]",
             "[Switch] Output -> Bundle [Join Bundle]",
             "[global outputs.001] button press tol -> tolerance [tolerance set (button tolerance)]",
             "[global outputs] gripD -> Switch [Switch]",
-            "[global outputs] use rig -> Switch [use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)]",
-            "[global outputs] use rig -> Switch [use rig: R1L1 lever parameters.001 (use rig: R1L1 lever parameters.001)]",
-            "[marks parameters] Bundle -> Bundle [Join Bundle]",
-            "[use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)] Output -> Bundle [lever R1L1 outputs]",
-            "[use rig: R1L1 lever parameters (use rig: R1L1 lever parameters)] Output -> False [Switch]",
-            "[use rig: R1L1 lever parameters.001 (use rig: R1L1 lever parameters.001)] Output -> True [Switch]"
+            "[marks parameters] Bundle -> Bundle [Join Bundle]"
+        ],
+        "GripX lever R1L1 (rig)": [
+            "[Index Switch] Output -> text [marks parameters]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
+            "[R1L1 lever parameters (rig) (R1L1 lever parameters (rig))] Bundle -> False [Switch]",
+            "[R1L1 lever parameters.001 (rig) (R1L1 lever parameters.001 (rig))] Bundle -> True [Switch]",
+            "[Switch] Output -> Bundle [Join Bundle]",
+            "[global outputs] gripD -> Switch [Switch]",
+            "[marks parameters] Bundle -> Bundle [Join Bundle]"
         ],
         "GripX parameters": [
             "[GripX FischerKoch CY indent parameters] Bundle -> 2 [Index Switch.001]",
@@ -2401,7 +2426,8 @@
             "[GripX gyroid indent parameters] Bundle -> 0 [Index Switch.001]",
             "[GripX hollow parameters] Bundle -> hollow [parts bundle]",
             "[GripX home] Bundle -> home [parts bundle]",
-            "[GripX lever R1L1] Bundle -> R1L1 [parts bundle]",
+            "[GripX lever R1L1 (rig) (GripX lever R1L1 (rig))] Bundle -> True [use rig: lever R1L1 (use rig: lever R1L1)]",
+            "[GripX lever R1L1] Bundle -> False [use rig: lever R1L1 (use rig: lever R1L1)]",
             "[GripX pcb cutout parameters] Bundle -> pcb [parts bundle]",
             "[GripX pins] Bundle -> pin [parts bundle]",
             "[GripX primitive indent parameters] Bundle -> 5 [Index Switch.001]",
@@ -2409,17 +2435,25 @@
             "[GripX scrollwheel] Bundle -> scrollwheel [parts bundle]",
             "[GripX select] Bundle -> select [parts bundle]",
             "[GripX shell middle plate parameters] Bundle -> middle plate [parts bundle]",
-            "[GripX stick L parameters] Bundle -> stick L [parts bundle]",
-            "[GripX stick R parameters] bundle -> stick R [parts bundle]",
+            "[GripX stick L parameters (rig) (GripX stick L parameters (rig))] Bundle -> True [use rig: stick L (use rig: stick L)]",
+            "[GripX stick L parameters] Bundle -> False [use rig: stick L (use rig: stick L)]",
+            "[GripX stick R parameters (rig) (GripX stick R parameters (rig))] bundle -> True [use rig: stick R (use rig: stick R)]",
+            "[GripX stick R parameters] bundle -> False [use rig: stick R (use rig: stick R)]",
             "[GripX voronoi indent parameters] Bundle -> 3 [Index Switch.001]",
             "[Group Input] Index -> Index [GripX screw parameters]",
             "[Index Switch.001] Output -> indent [parts bundle]",
             "[global outputs] fill type -> Index [Index Switch.001]",
             "[global outputs] use rig -> Switch [use rig: R2 (use rig: R2)]",
             "[global outputs] use rig -> Switch [use rig: R4 (use rig: R4)]",
+            "[global outputs] use rig -> Switch [use rig: lever R1L1 (use rig: lever R1L1)]",
+            "[global outputs] use rig -> Switch [use rig: stick L (use rig: stick L)]",
+            "[global outputs] use rig -> Switch [use rig: stick R (use rig: stick R)]",
             "[parts bundle] Bundle -> gripx [Group Output]",
             "[use rig: R2 (use rig: R2)] Output -> R2 [parts bundle]",
-            "[use rig: R4 (use rig: R4)] Output -> R4 [parts bundle]"
+            "[use rig: R4 (use rig: R4)] Output -> R4 [parts bundle]",
+            "[use rig: lever R1L1 (use rig: lever R1L1)] Output -> R1L1 [parts bundle]",
+            "[use rig: stick L (use rig: stick L)] Output -> stick L [parts bundle]",
+            "[use rig: stick R (use rig: stick R)] Output -> stick R [parts bundle]"
         ],
         "GripX pcb": [
             "[Group Input] Geometry -> Geometry [pcb]",
@@ -2482,10 +2516,6 @@
             "[middle plate parameters.001] Bundle -> Bundle [Group Output]"
         ],
         "GripX stick L parameters": [
-            "[Group] gripD -> Switch [style: advanced stick parameters.006 (style: advanced stick parameters.006)]",
-            "[Group] gripD -> Switch [style: basic stick parameters.006 (style: basic stick parameters.006)]",
-            "[Group] use rig -> Switch [use rig: advanced stick parameters.006 (use rig: advanced stick parameters.006)]",
-            "[Group] use rig -> Switch [use rig: basic stick parameters.006 (use rig: basic stick parameters.006)]",
             "[Join Bundle.017] Bundle -> Input [Reroute.003]",
             "[Join Bundle.018] Bundle -> Input [Reroute.001]",
             "[Join Bundle.019] Bundle -> Input [Reroute.002]",
@@ -2504,18 +2534,14 @@
             "[advanced stick parameters.003] Bundle -> Bundle [Join Bundle.019]",
             "[advanced stick parameters.004] Bundle -> Bundle [Join Bundle.020]",
             "[advanced stick parameters.005] Bundle -> Bundle [Join Bundle.021]",
-            "[advanced stick parameters.006 (rig dualsense) (advanced stick parameters.006 (rig dualsense))] Bundle -> True [style: advanced stick parameters.006 (style: advanced stick parameters.006)]",
-            "[advanced stick parameters.006 (rig xbox) (advanced stick parameters.006 (rig xbox))] Bundle -> False [style: advanced stick parameters.006 (style: advanced stick parameters.006)]",
-            "[advanced stick parameters.006] Bundle -> False [use rig: advanced stick parameters.006 (use rig: advanced stick parameters.006)]",
+            "[advanced stick parameters.006] Bundle -> Bundle [Join Bundle.022]",
             "[advanced stick parameters] Bundle -> Bundle [Join Bundle.013]",
             "[basic stick parameters.001] Bundle -> Bundle [Join Bundle.017]",
             "[basic stick parameters.002] Bundle -> Bundle [Join Bundle.018]",
             "[basic stick parameters.003] Bundle -> Bundle [Join Bundle.019]",
             "[basic stick parameters.004] Bundle -> Bundle [Join Bundle.020]",
             "[basic stick parameters.005] Bundle -> Bundle [Join Bundle.021]",
-            "[basic stick parameters.006 (rig dualsense) (basic stick parameters.006 (rig dualsense))] Bundle -> True [style: basic stick parameters.006 (style: basic stick parameters.006)]",
-            "[basic stick parameters.006 (rig xbox) (basic stick parameters.006 (rig xbox))] Bundle -> False [style: basic stick parameters.006 (style: basic stick parameters.006)]",
-            "[basic stick parameters.006] Bundle -> False [use rig: basic stick parameters.006 (use rig: basic stick parameters.006)]",
+            "[basic stick parameters.006] Bundle -> Bundle [Join Bundle.022]",
             "[basic stick parameters] Bundle -> Bundle [Join Bundle.013]",
             "[grid texture parameters.001] Bundle -> Bundle [Join Bundle.017]",
             "[grid texture parameters.002] Bundle -> Bundle [Join Bundle.018]",
@@ -2546,17 +2572,104 @@
             "[stick top parameters.005] Bundle -> Bundle [Join Bundle.021]",
             "[stick top parameters.006] Bundle -> Bundle [Join Bundle.022]",
             "[stick top parameters] Bundle -> Bundle [Join Bundle.013]",
-            "[sticks xy correction] Value -> stick XY correction [advanced stick parameters]",
-            "[style: advanced stick parameters.006 (style: advanced stick parameters.006)] Output -> True [use rig: advanced stick parameters.006 (use rig: advanced stick parameters.006)]",
-            "[style: basic stick parameters.006 (style: basic stick parameters.006)] Output -> True [use rig: basic stick parameters.006 (use rig: basic stick parameters.006)]",
-            "[use rig: advanced stick parameters.006 (use rig: advanced stick parameters.006)] Output -> Bundle [Join Bundle.022]",
-            "[use rig: basic stick parameters.006 (use rig: basic stick parameters.006)] Output -> Bundle [Join Bundle.022]"
+            "[sticks xy correction] Value -> stick XY correction [advanced stick parameters]"
+        ],
+        "GripX stick L parameters (rig)": [
+            "[Group] gripD -> Switch [style: advanced stick parameters.006 (style: advanced stick parameters.006)]",
+            "[Group] gripD -> Switch [style: basic stick parameters.006 (style: basic stick parameters.006)]",
+            "[Join Bundle.017] Bundle -> Input [Reroute.003]",
+            "[Join Bundle.018] Bundle -> Input [Reroute.001]",
+            "[Join Bundle.019] Bundle -> Input [Reroute.002]",
+            "[Join Bundle.020] Bundle -> Input [Reroute]",
+            "[Join Bundle.021] Bundle -> Xbox cap easy print short (60%) [Menu Switch]",
+            "[Join Bundle.022] Bundle -> Input [Reroute.004]",
+            "[Menu Switch] Output -> Bundle [Group Output]",
+            "[Reroute.001] Output -> Xbox cap [Menu Switch]",
+            "[Reroute.002] Output -> Xbox cap easy print tall [Menu Switch]",
+            "[Reroute.003] Output -> Octagonal 18d range [Menu Switch]",
+            "[Reroute.004] Output -> Xbox Elite2 stick base short [Menu Switch]",
+            "[Reroute] Output -> Xbox Elite2 stick base [Menu Switch]",
+            "[advanced stick parameters.001] Bundle -> Bundle [Join Bundle.017]",
+            "[advanced stick parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[advanced stick parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[advanced stick parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[advanced stick parameters.005] Bundle -> Bundle [Join Bundle.021]",
+            "[advanced stick parameters.006 (rig dualsense) (advanced stick parameters.006 (rig dualsense))] Bundle -> True [style: advanced stick parameters.006 (style: advanced stick parameters.006)]",
+            "[advanced stick parameters.006 (rig xbox) (advanced stick parameters.006 (rig xbox))] Bundle -> False [style: advanced stick parameters.006 (style: advanced stick parameters.006)]",
+            "[basic stick parameters.001] Bundle -> Bundle [Join Bundle.017]",
+            "[basic stick parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[basic stick parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[basic stick parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[basic stick parameters.005] Bundle -> Bundle [Join Bundle.021]",
+            "[basic stick parameters.006 (rig dualsense) (basic stick parameters.006 (rig dualsense))] Bundle -> True [style: basic stick parameters.006 (style: basic stick parameters.006)]",
+            "[basic stick parameters.006 (rig xbox) (basic stick parameters.006 (rig xbox))] Bundle -> False [style: basic stick parameters.006 (style: basic stick parameters.006)]",
+            "[grid texture parameters.001] Bundle -> Bundle [Join Bundle.017]",
+            "[grid texture parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[grid texture parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[grid texture parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[grid texture parameters.005] Bundle -> Bundle [Join Bundle.021]",
+            "[grid texture parameters.006] Bundle -> Bundle [Join Bundle.022]",
+            "[icosahedron texture parameters.001] Bundle -> Bundle [Join Bundle.017]",
+            "[icosahedron texture parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[icosahedron texture parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[icosahedron texture parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[icosahedron texture parameters.005] Bundle -> Bundle [Join Bundle.021]",
+            "[icosahedron texture parameters.006] Bundle -> Bundle [Join Bundle.022]",
+            "[shield parameters.001] Bundle -> Bundle [Join Bundle.017]",
+            "[shield parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[shield parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[shield parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[shield parameters.005] Bundle -> Bundle [Join Bundle.021]",
+            "[shield parameters.006] Bundle -> Bundle [Join Bundle.022]",
+            "[stick menu] Menu -> Menu [Menu Switch]",
+            "[stick top parameters.001] Bundle -> Bundle [Join Bundle.017]",
+            "[stick top parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[stick top parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[stick top parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[stick top parameters.005] Bundle -> Bundle [Join Bundle.021]",
+            "[stick top parameters.006] Bundle -> Bundle [Join Bundle.022]",
+            "[style: advanced stick parameters.006 (style: advanced stick parameters.006)] Output -> Bundle [Join Bundle.022]",
+            "[style: basic stick parameters.006 (style: basic stick parameters.006)] Output -> Bundle [Join Bundle.022]"
         ],
         "GripX stick R parameters": [
+            "[Join Bundle.017] Bundle -> Input [Reroute.003]",
+            "[Join Bundle.018] Bundle -> Input [Reroute]",
+            "[Join Bundle.019] Bundle -> Input [Reroute.002]",
+            "[Join Bundle.020] Bundle -> Input [Reroute.001]",
+            "[Menu Switch] Output -> bundle [Group Output]",
+            "[Menu] Menu -> Menu [Menu Switch]",
+            "[Reroute.001] Output -> 8 dir [Menu Switch]",
+            "[Reroute.002] Output -> small square [Menu Switch]",
+            "[Reroute.003] Output -> normal [Menu Switch]",
+            "[Reroute] Output -> small round [Menu Switch]",
+            "[advanced stick parameters.001] Bundle -> Bundle [Join Bundle.017]",
+            "[advanced stick parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[advanced stick parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[advanced stick parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[basic stick parameters.001] Bundle -> Bundle [Join Bundle.017]",
+            "[basic stick parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[basic stick parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[basic stick parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[grid texture parameters.001] Bundle -> Bundle [Join Bundle.017]",
+            "[grid texture parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[grid texture parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[grid texture parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[icosahedron texture parameters.001] Bundle -> Bundle [Join Bundle.017]",
+            "[icosahedron texture parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[icosahedron texture parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[icosahedron texture parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[shield parameters.001] Bundle -> Bundle [Join Bundle.017]",
+            "[shield parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[shield parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[shield parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[stick top parameters.002] Bundle -> Bundle [Join Bundle.018]",
+            "[stick top parameters.003] Bundle -> Bundle [Join Bundle.019]",
+            "[stick top parameters.004] Bundle -> Bundle [Join Bundle.020]",
+            "[stick top parameters.normal] Bundle -> Bundle [Join Bundle.017]"
+        ],
+        "GripX stick R parameters (rig)": [
             "[Group] gripD -> Switch [style: advanced stick parameters.001 (style: advanced stick parameters.001)]",
             "[Group] gripD -> Switch [style: basic stick parameters.001 (style: basic stick parameters.001)]",
-            "[Group] use rig -> Switch [use rig: advanced stick parameters.001 (use rig: advanced stick parameters.001)]",
-            "[Group] use rig -> Switch [use rig: basic stick parameters.001 (use rig: basic stick parameters.001)]",
             "[Join Bundle.017] Bundle -> Input [Reroute.003]",
             "[Join Bundle.018] Bundle -> Input [Reroute]",
             "[Join Bundle.019] Bundle -> Input [Reroute.002]",
@@ -2569,13 +2682,11 @@
             "[Reroute] Output -> small round [Menu Switch]",
             "[advanced stick parameters.001 (rig dualsense) (advanced stick parameters.001 (rig dualsense))] Bundle -> True [style: advanced stick parameters.001 (style: advanced stick parameters.001)]",
             "[advanced stick parameters.001 (rig xbox) (advanced stick parameters.001 (rig xbox))] Bundle -> False [style: advanced stick parameters.001 (style: advanced stick parameters.001)]",
-            "[advanced stick parameters.001] Bundle -> False [use rig: advanced stick parameters.001 (use rig: advanced stick parameters.001)]",
             "[advanced stick parameters.002] Bundle -> Bundle [Join Bundle.018]",
             "[advanced stick parameters.003] Bundle -> Bundle [Join Bundle.019]",
             "[advanced stick parameters.004] Bundle -> Bundle [Join Bundle.020]",
             "[basic stick parameters.001 (rig dualsense) (basic stick parameters.001 (rig dualsense))] Bundle -> True [style: basic stick parameters.001 (style: basic stick parameters.001)]",
             "[basic stick parameters.001 (rig xbox) (basic stick parameters.001 (rig xbox))] Bundle -> False [style: basic stick parameters.001 (style: basic stick parameters.001)]",
-            "[basic stick parameters.001] Bundle -> False [use rig: basic stick parameters.001 (use rig: basic stick parameters.001)]",
             "[basic stick parameters.002] Bundle -> Bundle [Join Bundle.018]",
             "[basic stick parameters.003] Bundle -> Bundle [Join Bundle.019]",
             "[basic stick parameters.004] Bundle -> Bundle [Join Bundle.020]",
@@ -2595,10 +2706,8 @@
             "[stick top parameters.003] Bundle -> Bundle [Join Bundle.019]",
             "[stick top parameters.004] Bundle -> Bundle [Join Bundle.020]",
             "[stick top parameters.normal] Bundle -> Bundle [Join Bundle.017]",
-            "[style: advanced stick parameters.001 (style: advanced stick parameters.001)] Output -> True [use rig: advanced stick parameters.001 (use rig: advanced stick parameters.001)]",
-            "[style: basic stick parameters.001 (style: basic stick parameters.001)] Output -> True [use rig: basic stick parameters.001 (use rig: basic stick parameters.001)]",
-            "[use rig: advanced stick parameters.001 (use rig: advanced stick parameters.001)] Output -> Bundle [Join Bundle.017]",
-            "[use rig: basic stick parameters.001 (use rig: basic stick parameters.001)] Output -> Bundle [Join Bundle.017]"
+            "[style: advanced stick parameters.001 (style: advanced stick parameters.001)] Output -> Bundle [Join Bundle.017]",
+            "[style: basic stick parameters.001 (style: basic stick parameters.001)] Output -> Bundle [Join Bundle.017]"
         ],
         "GripX voronoi hollow parameters": [
             "[Join Bundle] Bundle -> Bundle [Group Output]",
@@ -14186,37 +14295,6 @@
                             "width": 20.0
                         }
                     },
-                    "R1L1 lever parameters (rig) (R1L1 lever parameters (rig))": {
-                        "inputs": {
-                            "R1L1 flex": true,
-                            "X": 28.0,
-                            "X tolerance": 1.0,
-                            "Y": -14.0,
-                            "Z": 40.0,
-                            "bevel inner": 3.0,
-                            "bevel inner subdiv": 2,
-                            "bumper Z tolerance": 0.52,
-                            "button front shift X": 18.0,
-                            "button height": 0.0,
-                            "button inset offset": 1.0,
-                            "button press tol": 0.0,
-                            "curved R1L1": false,
-                            "curved button bevel": 1.0,
-                            "curved button depth tolerance": 1.0,
-                            "curved button slant": -1.0,
-                            "curved button thickness": 6.1,
-                            "depth": 2.0,
-                            "height": 8.16,
-                            "insert depth": 5.0,
-                            "overlap": -5.16,
-                            "overlap slant": 2.9,
-                            "overlap tolerance": 0.48,
-                            "stem radius": 2.0,
-                            "stem tolerance": -0.025,
-                            "top bevel": 2.5,
-                            "width": 20.0
-                        }
-                    },
                     "marks parameters": {
                         "inputs": {
                             "Character Spacing": 1.1,
@@ -14498,41 +14576,7 @@
                             "swap stick rotation": true
                         }
                     },
-                    "advanced stick parameters (rig) (advanced stick parameters (rig))": {
-                        "inputs": {
-                            "X correction": 0.05,
-                            "Y correction": 1.0,
-                            "case cutout thickness": 2.5,
-                            "contact angle": 23.0,
-                            "hole bevel": 1.0,
-                            "hole radius": 8.6,
-                            "shaft X correction": 0.0,
-                            "shaft Y correction": 0.0,
-                            "stick XY correction": false,
-                            "stick hole subdivision": 128,
-                            "stick subdivision": 128,
-                            "swap stick rotation": true
-                        }
-                    },
                     "basic stick parameters": {
-                        "inputs": {
-                            "action": false,
-                            "action rotation": 3.1416,
-                            "base height": 8.8,
-                            "base size": 4.2,
-                            "contact bottom offset": 1.2,
-                            "contact top offset": 0.4,
-                            "middle bevel": 1.2,
-                            "range degrees": 18.0,
-                            "shaft Z offset": -0.5,
-                            "shaft tolerance": 0.2,
-                            "stick height": 7.0,
-                            "stick top radius": 7.0,
-                            "top bevel": 0.6,
-                            "topmost offset": 1.3
-                        }
-                    },
-                    "basic stick parameters (rig) (basic stick parameters (rig))": {
                         "inputs": {
                             "action": false,
                             "action rotation": 3.1416,
@@ -14611,41 +14655,7 @@
                             "swap stick rotation": false
                         }
                     },
-                    "advanced stick parameters (rig) (advanced stick parameters (rig))": {
-                        "inputs": {
-                            "X correction": 0.05,
-                            "Y correction": 1.0,
-                            "case cutout thickness": 2.5,
-                            "contact angle": 23.0,
-                            "hole bevel": 1.0,
-                            "hole radius": 8.6,
-                            "shaft X correction": 0.0,
-                            "shaft Y correction": 0.0,
-                            "stick XY correction": false,
-                            "stick hole subdivision": 128,
-                            "stick subdivision": 128,
-                            "swap stick rotation": false
-                        }
-                    },
                     "basic stick parameters": {
-                        "inputs": {
-                            "action": false,
-                            "action rotation": 2.3562,
-                            "base height": 8.8,
-                            "base size": 4.2,
-                            "contact bottom offset": 1.2,
-                            "contact top offset": 0.4,
-                            "middle bevel": 1.2,
-                            "range degrees": 18.0,
-                            "shaft Z offset": -0.5,
-                            "shaft tolerance": 0.2,
-                            "stick height": 7.0,
-                            "stick top radius": 7.0,
-                            "top bevel": 0.6,
-                            "topmost offset": 1.3
-                        }
-                    },
-                    "basic stick parameters (rig) (basic stick parameters (rig))": {
                         "inputs": {
                             "action": false,
                             "action rotation": 2.3562,
@@ -15413,69 +15423,7 @@
                             "width": 21.0
                         }
                     },
-                    "R1L1 lever parameters (rig) (R1L1 lever parameters (rig))": {
-                        "inputs": {
-                            "R1L1 flex": false,
-                            "X": 28.0,
-                            "X tolerance": 1.0,
-                            "Y": -14.0,
-                            "Z": 40.0,
-                            "bevel inner": 4.0,
-                            "bevel inner subdiv": 2,
-                            "bumper Z tolerance": 0.3,
-                            "button front shift X": 17.0,
-                            "button height": 2.4,
-                            "button inset offset": 1.0,
-                            "button press tol": 0.0,
-                            "curved R1L1": false,
-                            "curved button bevel": 1.0,
-                            "curved button depth tolerance": 1.0,
-                            "curved button slant": -1.0,
-                            "curved button thickness": 6.1,
-                            "depth": 1.8,
-                            "height": 10.6,
-                            "insert depth": 2.5,
-                            "overlap": -4.0,
-                            "overlap slant": 3.0,
-                            "overlap tolerance": 0.3,
-                            "stem radius": 3.0,
-                            "stem tolerance": 0.1,
-                            "top bevel": 2.5,
-                            "width": 21.0
-                        }
-                    },
                     "R1L1 lever parameters.001": {
-                        "inputs": {
-                            "R1L1 flex": false,
-                            "X": 28.0,
-                            "X tolerance": 1.0,
-                            "Y": -14.0,
-                            "Z": 40.0,
-                            "bevel inner": 4.0,
-                            "bevel inner subdiv": 2,
-                            "bumper Z tolerance": 0.3,
-                            "button front shift X": 18.0,
-                            "button height": 2.4,
-                            "button inset offset": 1.0,
-                            "button press tol": 0.0,
-                            "curved R1L1": false,
-                            "curved button bevel": 1.0,
-                            "curved button depth tolerance": 1.0,
-                            "curved button slant": -1.0,
-                            "curved button thickness": 6.1,
-                            "depth": 1.8,
-                            "height": 10.6,
-                            "insert depth": 2.5,
-                            "overlap": -3.6,
-                            "overlap slant": 3.0,
-                            "overlap tolerance": 0.3,
-                            "stem radius": 3.0,
-                            "stem tolerance": 0.1,
-                            "top bevel": 2.7,
-                            "width": 21.0
-                        }
-                    },
-                    "R1L1 lever parameters.001 (rig) (R1L1 lever parameters.001 (rig))": {
                         "inputs": {
                             "R1L1 flex": false,
                             "X": 28.0,
@@ -15912,38 +15860,6 @@
                             "swap stick rotation": false
                         }
                     },
-                    "advanced stick parameters.006 (rig dualsense) (advanced stick parameters.006 (rig dualsense))": {
-                        "inputs": {
-                            "X correction": 0.05,
-                            "Y correction": 0.8,
-                            "case cutout thickness": 2.0,
-                            "contact angle": 14.0,
-                            "hole bevel": 0.0,
-                            "hole radius": 8.3,
-                            "shaft X correction": 0.0,
-                            "shaft Y correction": 0.0,
-                            "stick XY correction": false,
-                            "stick hole subdivision": 8,
-                            "stick subdivision": 128,
-                            "swap stick rotation": false
-                        }
-                    },
-                    "advanced stick parameters.006 (rig xbox) (advanced stick parameters.006 (rig xbox))": {
-                        "inputs": {
-                            "X correction": 0.05,
-                            "Y correction": 0.8,
-                            "case cutout thickness": 2.0,
-                            "contact angle": 14.0,
-                            "hole bevel": 0.0,
-                            "hole radius": 8.3,
-                            "shaft X correction": 0.0,
-                            "shaft Y correction": 0.0,
-                            "stick XY correction": false,
-                            "stick hole subdivision": 8,
-                            "stick subdivision": 128,
-                            "swap stick rotation": false
-                        }
-                    },
                     "basic stick parameters": {
                         "inputs": {
                             "action": false,
@@ -16053,42 +15969,6 @@
                         }
                     },
                     "basic stick parameters.006": {
-                        "inputs": {
-                            "action": false,
-                            "action rotation": -0.4119,
-                            "base height": 9.3,
-                            "base size": 4.2,
-                            "contact bottom offset": 3.9,
-                            "contact top offset": -3.2,
-                            "middle bevel": 1.2,
-                            "range degrees": 18.1,
-                            "shaft Z offset": -0.5,
-                            "shaft tolerance": 0.2,
-                            "stick height": 3.2,
-                            "stick top radius": 2.98,
-                            "top bevel": 0.3,
-                            "topmost offset": 4.9
-                        }
-                    },
-                    "basic stick parameters.006 (rig dualsense) (basic stick parameters.006 (rig dualsense))": {
-                        "inputs": {
-                            "action": false,
-                            "action rotation": -0.4119,
-                            "base height": 9.3,
-                            "base size": 4.2,
-                            "contact bottom offset": 3.9,
-                            "contact top offset": -3.2,
-                            "middle bevel": 1.2,
-                            "range degrees": 18.1,
-                            "shaft Z offset": -0.5,
-                            "shaft tolerance": 0.2,
-                            "stick height": 3.2,
-                            "stick top radius": 2.98,
-                            "top bevel": 0.3,
-                            "topmost offset": 4.9
-                        }
-                    },
-                    "basic stick parameters.006 (rig xbox) (basic stick parameters.006 (rig xbox))": {
                         "inputs": {
                             "action": false,
                             "action rotation": -0.4119,
@@ -16413,38 +16293,6 @@
                             "swap stick rotation": false
                         }
                     },
-                    "advanced stick parameters.001 (rig dualsense) (advanced stick parameters.001 (rig dualsense))": {
-                        "inputs": {
-                            "X correction": 0.2,
-                            "Y correction": -0.1,
-                            "case cutout thickness": 2.0,
-                            "contact angle": 18.0,
-                            "hole bevel": 2.0,
-                            "hole radius": 8.0,
-                            "shaft X correction": 0.0,
-                            "shaft Y correction": 0.0,
-                            "stick XY correction": false,
-                            "stick hole subdivision": 8,
-                            "stick subdivision": 128,
-                            "swap stick rotation": false
-                        }
-                    },
-                    "advanced stick parameters.001 (rig xbox) (advanced stick parameters.001 (rig xbox))": {
-                        "inputs": {
-                            "X correction": 0.2,
-                            "Y correction": -0.1,
-                            "case cutout thickness": 2.0,
-                            "contact angle": 18.0,
-                            "hole bevel": 2.0,
-                            "hole radius": 8.0,
-                            "shaft X correction": 0.0,
-                            "shaft Y correction": 0.0,
-                            "stick XY correction": false,
-                            "stick hole subdivision": 8,
-                            "stick subdivision": 128,
-                            "swap stick rotation": false
-                        }
-                    },
                     "advanced stick parameters.002": {
                         "inputs": {
                             "X correction": 0.2,
@@ -16494,42 +16342,6 @@
                         }
                     },
                     "basic stick parameters.001": {
-                        "inputs": {
-                            "action": false,
-                            "action rotation": -1.5708,
-                            "base height": 9.3,
-                            "base size": 4.2,
-                            "contact bottom offset": 2.48,
-                            "contact top offset": 1.1,
-                            "middle bevel": 1.0,
-                            "range degrees": 18.0,
-                            "shaft Z offset": -0.5,
-                            "shaft tolerance": 0.2,
-                            "stick height": 5.6,
-                            "stick top radius": 5.75,
-                            "top bevel": 0.4,
-                            "topmost offset": 0.6
-                        }
-                    },
-                    "basic stick parameters.001 (rig dualsense) (basic stick parameters.001 (rig dualsense))": {
-                        "inputs": {
-                            "action": false,
-                            "action rotation": -1.5708,
-                            "base height": 9.3,
-                            "base size": 4.2,
-                            "contact bottom offset": 2.48,
-                            "contact top offset": 1.1,
-                            "middle bevel": 1.0,
-                            "range degrees": 18.0,
-                            "shaft Z offset": -0.5,
-                            "shaft tolerance": 0.2,
-                            "stick height": 5.6,
-                            "stick top radius": 5.75,
-                            "top bevel": 0.4,
-                            "topmost offset": 0.6
-                        }
-                    },
-                    "basic stick parameters.001 (rig xbox) (basic stick parameters.001 (rig xbox))": {
                         "inputs": {
                             "action": false,
                             "action rotation": -1.5708,

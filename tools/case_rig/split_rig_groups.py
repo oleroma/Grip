@@ -1,7 +1,10 @@
 """split_rig_groups.py: move the case rig's parameter copies out of the parts' own parameter groups.
 
-Before: '<Variant> R2 parameters' held both the manual 'trigger parameters' node and the rig copy
-('trigger parameters (rig)' + 'button top control'), with a 'use rig: trigger' switch between them.
+Parts: R2, R4 (triggers), stick R, stick L, lever R1L1 (bumpers), in GripV and GripX.
+
+Before, e.g. '<Variant> R2 parameters' held both the manual 'trigger parameters' node and the rig copy
+('trigger parameters (rig)' + 'button top control'), with a 'use rig: trigger' switch between them (sticks
+and bumpers the same: '<node> (rig)' + 'use rig: <node>'; GripX sticks also 'style: <node>').
 
 After:
   '<Variant> R2 parameters'        only the manual nodes again (as before the rig).
@@ -13,7 +16,7 @@ After:
 At rest the rig copy gives the same values as the manual node, so every part stays the same. Run on a
 Grip.blend that already holds the rig (Grip main since PR 31):
 
-    python tools/case_rig/split_rig_groups.py [--blend blender/Grip.blend] [--parts R2,R4]
+    python tools/case_rig/split_rig_groups.py [--blend blender/Grip.blend] [--parts "R2 parameters,stick R parameters,lever R1L1"]
 
 It opens and saves the file with Olex's add-ons on (as Blender does on his PC), so tracking.json is written too.
 """
@@ -29,6 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 VARIANTS = ("GripV", "GripX")
 RIG_TAG = " (rig"
+PARTS = ("R2 parameters", "R4 parameters", "stick R parameters", "stick L parameters", "lever R1L1")
 RIGS = {"GripV": ("case rig",), "GripX": ("case rig X dualsense", "case rig X xbox")}
 
 
@@ -72,17 +76,18 @@ def keep_side(tree, side):
         if side == "True" and lose is not None:
             move_outputs(tree, lose, keep)          # anything else reading the manual node reads the rig one
         tree.nodes.remove(sw)
-    # nodes left without a use: the removed side, and what fed only it (the rig's 'button top control')
-    while True:
-        gone = {n.name for n in tree.nodes if n.bl_idname == "GeometryNodeGroup" and not any(o.links for o in n.outputs)
-                and ((side == "False" and RIG_TAG in n.name) or (side == "True" and RIG_TAG not in n.name
-                                                                and n.node_tree.name == "trigger parameters"))}
-        gone |= {n.name for n in tree.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree
-                 and n.node_tree.name == "trigger top control" and side == "False"}
-        if not gone:
-            break
-        for name in gone:
-            drop(tree, tree.nodes[name])
+    if side == "False":                             # rig copies, style switches and controls left without a use
+        while True:
+            gone = [n for n in tree.nodes if not any(o.links for o in n.outputs) and is_rig_part(n)]
+            if not gone:
+                break
+            for n in gone:
+                drop(tree, n)
+
+
+def is_rig_part(node):
+    return (RIG_TAG in node.name or node.name.startswith("style: ")
+            or (getattr(node, "node_tree", None) is not None and node.node_tree.name == "trigger top control"))
 
 
 def prune(tree):
@@ -105,8 +110,30 @@ def prune(tree):
             tree.nodes.remove(f)
 
 
+def retarget(manual, rig):
+    """Drivers elsewhere (value labels) and the bones' 'show' lists that read a node now in the rig group."""
+    for ng in bpy.data.node_groups:
+        for fc in (ng.animation_data.drivers if ng.animation_data else ()):
+            for v in fc.driver.variables:
+                for t in v.targets:
+                    if t.id == manual and t.data_path.startswith('nodes["'):
+                        node = t.data_path.split('"')[1]
+                        if node in rig.nodes and node not in manual.nodes:
+                            t.id = rig
+    for ob in bpy.data.objects:
+        if ob.type != "ARMATURE":
+            continue
+        for pb in ob.pose.bones:
+            if "show" in pb:
+                show = json.loads(pb["show"])
+                new = [[rig.name if g == manual.name and n in rig.nodes else g, n, *r] for g, n, *r in show]
+                if new != show:
+                    pb["show"] = json.dumps(new)
+
+
 def split(variant, part):
-    name = f"{variant} {part} parameters"
+    name = f"{variant} {part}"
+    short = part.removesuffix(" parameters")
     manual = bpy.data.node_groups[name]
     rig_name = name + " (rig)"
     if rig_name in bpy.data.node_groups:
@@ -130,10 +157,13 @@ def split(variant, part):
     rnode.parent = gnode.parent
     sw = sel.nodes.new("GeometryNodeSwitch")
     sw.input_type = "BUNDLE"
-    sw.name = sw.label = f"use rig: {part}"
+    sw.name = sw.label = f"use rig: {short}"
     sw.location = gnode.location.x + 220, gnode.location.y - 30
     sw.parent = gnode.parent
     glob = next(n for n in sel.nodes if getattr(n, "node_tree", None) and n.node_tree.name == "global outputs")
+    for sock in gnode.inputs:
+        if sock.is_linked:
+            sel.links.new(sock.links[0].from_socket, rnode.inputs[sock.name])
     for link in list(gnode.outputs[0].links):
         sel.links.new(sw.outputs[0], link.to_socket)
     sel.links.new(gnode.outputs[0], sw.inputs["False"])
@@ -144,17 +174,18 @@ def split(variant, part):
         ob = bpy.data.objects.get(rn)
         if ob is not None and "trigger groups" in ob:
             g = json.loads(ob["trigger groups"])
-            if g.get(part) == name:
-                g[part] = rig_name
+            if g.get(short) == name:
+                g[short] = rig_name
                 ob["trigger groups"] = json.dumps(g)
-    print(f"{name}: rig nodes moved to '{rig_name}' ({n_drv} drivers), switch 'use rig: {part}' in '{sel.name}'")
+    retarget(manual, rig)
+    print(f"{name}: rig nodes moved to '{rig_name}' ({n_drv} drivers), switch 'use rig: {short}' in '{sel.name}'")
 
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     ap = argparse.ArgumentParser()
     ap.add_argument("--blend", default=os.path.join(REPO, "blender", "Grip.blend"))
-    ap.add_argument("--parts", default="R2,R4")
+    ap.add_argument("--parts", default=",".join(PARTS))
     a = ap.parse_args(argv)
     repos = bpy.context.preferences.extensions.repos
     if "grip_repo" not in {r.module for r in repos}:

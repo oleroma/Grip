@@ -37,12 +37,13 @@ stays within 15 mm (triggers 10 mm) of its rest position. The panel shows the R2
 * `basemesh GripV`: three modifiers in front of MirrorX: `case rig rest`, `case rig` (armature),
   `case rig pins` (pins, and the plain cage when **use rig** is off), plus the rig's vertex groups and the
   `rig_axis_mask` attribute.
-* Triggers: `GripV R2 parameters` / `GripV R4 parameters` (and the GripX ones) hold only your manual nodes.
-  Their duplicates `GripV R2 parameters (rig)` / `GripV R4 parameters (rig)` hold the rig's
-  `trigger parameters (rig)`, fed by `button top control` (node groups `trigger top control` /
-  `trigger top solve`). In the variant selector (`GripV parameters` / `GripX parameters`) the switches
-  `use rig: R2` / `use rig: R4` pick the manual group or the rig one. (Made by `split_rig_groups.py`,
-  2026-12-18; the other rigged parts still use a switch inside their own group.)
+* Every rigged part (R2, R4, stick R, stick L, lever R1L1; GripV and GripX): its parameter group, e.g.
+  `GripV R2 parameters`, holds only your manual nodes. Its duplicate `GripV R2 parameters (rig)` holds the
+  rig's copies (`trigger parameters (rig)` fed by `button top control` with node groups `trigger top control` /
+  `trigger top solve`; `basic/advanced stick parameters (rig)`; `R1L1 lever parameters (rig)`; GripX sticks
+  pick their style's copy with `style: <node>`) and the handles' drivers. In the variant selector
+  (`GripV parameters` / `GripX parameters`) a switch `use rig: <part>` picks the manual group or the rig one.
+  (Made by `split_rig_groups.py`, 2026-12-18.)
   The copy took your values when the rig was built: after changing the manual node, rebuild the rig.
 * Scene **GripV rig** (a linked copy of GripV, heavy case parts excluded) with the collection `case rig`:
   armature, handle shapes, exception zone, mock-up.
@@ -115,8 +116,8 @@ blender -b --python tools/case_rig/build_case_rig.py -- --in-place
 
 It refuses a file that already has the rig. Without `--in-place` it writes `build/case_rig/Grip.blend`.
 
-Then `python tools/case_rig/split_rig_groups.py` moves the trigger rig nodes into their `(rig)` groups.
-`check_case_rig.py ... --use-rig on --pose test` moves a few handles (both rigs' R2/R4 too) to compare posed
+Then `python tools/case_rig/split_rig_groups.py` moves the rig nodes into their `(rig)` groups.
+`check_case_rig.py ... --use-rig on --pose test` moves and scales a few handles (on every rig) to compare posed
 results.
 
 Check that nothing changed (every part of a scene fingerprinted):
