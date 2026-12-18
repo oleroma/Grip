@@ -14,7 +14,7 @@ import sys
 
 TEST_POSE = {"palm swell": (3.0, 0.0, 0.0), "fin ring handle": (0.0, 3.0, 0.0), "R2 button top": (0.0, 2.0, 0.0),
              "R4 button top": (1.0, 0.0, 1.0), "StickR top": (0.0, 1.5, 0.0), "R1 button X": (1.0, 0.0, 0.0),
-             "R1 button height": (0.0, 0.0, 1.0)}     # bones a rig doesn't have are skipped
+             "R1 button height": (0.0, 0.0, 1.0), "case width": (-2.0, 0.0, 0.0)}   # bones a rig doesn't have are skipped
 TEST_EDIT = (("R2 parameters", "trigger parameters", "trigger length", 2.0),
              ("R4 parameters", "trigger parameters", "top bevel", 0.3),
              ("stick R parameters", "basic stick parameters", "stick height", 1.0),
