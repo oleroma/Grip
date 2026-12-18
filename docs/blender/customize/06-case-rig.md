@@ -28,7 +28,7 @@ A rig scene shows the grip with its stick holes cut (`… grip with stick holes`
 
 The panel has no sliders on purpose: the handles are for shaping, and exact numbers belong in the parameter nodes. It does show the R2/R4 press angle and warns when it gets steeper than `max press angle`.
 
-Every stick and bumper handle shows the value it sets next to it (for example `stick height 9.00 mm`). These labels are made with Geometry Nodes, so they work without scripts.
+Every stick, bumper and stopper handle shows the value it sets next to it (for example `stick height 9.00 mm`). These labels are made with Geometry Nodes, so they work without scripts. All labels of a rig sit in one collection inside the rig's collection: `handle labels` (GripV rig), `handle labels (dualsense)`, `handle labels (xbox)`. Hide it (eye in the Outliner) to hide every label.
 
 ## The handles
 
@@ -58,6 +58,7 @@ The handle bends evenly along its axis, so swinging it up doesn't fold it under 
 | Handle | What it does |
 |---|---|
 | `R2 button top`, `R4 button top` | the ball is the centre of the trigger's press face. **G** moves it, **R** turns the face. `arch radius` is a custom property of the handle (sidebar › Bone). The trigger's face always points where the handle points. L2/L4 mirror. |
+| `R2 stopper`, `R4 stopper` | two-sided arrow at the end of the stopper (the ridge on the inside of the trigger arch). **G** along the arch: `stopper length`, the end of the stopper stays under the handle. Range: 6 mm up to 10 mm longer (and 4 mm short of the press face). The label shows the length. It marks the stopper of the trigger as modelled; after moving `button top` the move still applies, but the arrow no longer sits exactly on the end. |
 
 Moving a trigger handle never bends the grip.
 

@@ -25,6 +25,7 @@ Full docs: [Case rig, customize guide](../../docs/blender/customize/06-case-rig.
 | `stand handle` | the low end of the handle (it stands on this and the pinky fins) |
 | `thenar surface` | the surface under the thumb base |
 | `R2 button top`, `R4 button top` | centre of the trigger's press face (G), its direction (R), `arch radius` |
+| `R2 stopper`, `R4 stopper` | G along the arch: `stopper length` (end of the ridge on the inside of the trigger); all rigs |
 | `case width` | G along X: both sides of the shell move straight out (stretch only in the crease beside the battery section), parts stay; all rigs |
 
 Every handle moves on its own: to move several together (say the whole palm area), select them
@@ -117,7 +118,9 @@ It refuses a file that already has the rig. Without `--in-place` it writes `buil
 
 Then `python tools/case_rig/split_rig_groups.py` moves the rig nodes into their `(rig)` groups, and
 `python tools/case_rig/live_rig_groups.py` makes those groups read the manual groups live, and
-`python tools/case_rig/add_case_width.py` adds the `case width` handle.
+`python tools/case_rig/add_case_width.py` adds the `case width` handle, and
+`python tools/case_rig/add_stopper_handles.py` adds the trigger stopper handles and puts each rig's value labels in
+one `handle labels` collection (hide it to hide them all).
 `check_case_rig.py ... --use-rig on --pose test` moves and scales a few handles (on every rig) to compare posed
 results; `--edit manual` changes a few manual values first (rig on and off must then agree).
 
@@ -129,6 +132,6 @@ python tools/case_rig/check_case_rig.py blender/Grip.blend build/b.json --scene 
 python tools/case_rig/check_case_rig.py --compare build/a.json build/b.json
 ```
 
-Files: `build_case_rig.py` (builder), `build_case_rig_x.py` (GripX rigs), `build_case_rig_parts.py` (stick and bumper handles, value labels), `split_rig_groups.py` ((rig) groups), `live_rig_groups.py` (live (rig) groups), `add_case_width.py` (case width handle), `check_case_rig.py` (checks), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
+Files: `build_case_rig.py` (builder), `build_case_rig_x.py` (GripX rigs), `build_case_rig_parts.py` (stick and bumper handles, value labels), `split_rig_groups.py` ((rig) groups), `live_rig_groups.py` (live (rig) groups), `add_case_width.py` (case width handle), `add_stopper_handles.py` (stopper handles, labels collection), `check_case_rig.py` (checks), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
 (trigger node groups), `trigger_model.py` (same trigger math in numpy), 
 `gripv_rig_points.json` (bone end points on GripV), `exception_zone.stl` (the part of GripV that never moves).
