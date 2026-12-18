@@ -51,6 +51,7 @@ Paths start in `GripV/`, or in the top folder of a release zip, at `default` tol
 | ---: | --- | --- | --- |
 | 1 | Case bottom | `case_standard/case_bottom_standard.stl` | |
 | 1 | Case top | `case_standard/case_top_standard_<dpad>_<cap>.stl` | the name says which D-pad and capacitive part it takes |
+| or | Gyroid case | `case_standard/gyroid/case_bottom_gyroid.stl` and `case_top_gyroid_<dpad>_<cap>.stl` | instead of the plain case bottom and top: the same case with a gyroid pattern pressed into the surface. Plate `gyroid` in the case project. |
 | – | Reinforcers | `case_standard/reinforcers_standard.stl` | not a part: a slicer modifier on the case bottom and top (100% infill, concentric sparse and internal solid infill) that adds material around the screw holes. The case project has it set up. |
 | 9 | Button shaft (ABXY, Home, Select) | `parts/buttons/default/button_D.stl` | every button uses this shaft |
 | 4 | D-pad shaft | `parts/buttons/default/button_D.stl` | D-pad buttons only |
@@ -78,6 +79,7 @@ Paths start in `GripX/`, or in the top folder of a release zip, at `default` tol
 | ---: | --- | --- | --- |
 | 1 | Case bottom | `<style>/case/case_bottom_<s>.stl` | |
 | 1 | Case top | `<style>/case/circle_holes/` or `hexagonal_holes/`, `case_top_<s>_<dpad>_<cap>_<holes>.stl` | the name says which D-pad and capacitive part it takes |
+| or | Gyroid case | `<style>/case/gyroid/case_bottom_<s>_gyroid.stl` and `gyroid/<holes>/case_top_<s>_gyroid_<dpad>_<cap>_<holes>.stl` | instead of the plain case bottom and top: the same case with a gyroid pattern pressed into the surface. Plates `gyroid/circle_holes` and `gyroid/hexagonal_holes` in the case project. |
 | – | Reinforcers | `reinforcers_<s>.stl` from the same folder as the top | not a part: a slicer modifier on the case top that adds material around the screw holes. The case project has it set up. |
 | 9 | Button shaft (ABXY, Home, Select) | `parts/buttons/default/button_D.stl` | |
 | 4 | D-pad shaft | `parts/buttons/default/button_D.stl` | D-pad buttons only |

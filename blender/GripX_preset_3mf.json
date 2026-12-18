@@ -15830,9 +15830,217 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_xbox_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_xbox_gyroid_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../circle_holes/reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_xbox_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_xbox_gyroid_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../hexagonal_holes/reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 0
+                "plate_index": 4
             },
             {
                 "name": "GripX_parts_dualsense_style_cap_plate.3mf",
@@ -17894,9 +18102,217 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_dualsense_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_dualsense_gyroid_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../circle_holes/reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_dualsense_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_dualsense_gyroid_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../hexagonal_holes/reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 0
+                "plate_index": 4
             },
             {
                 "name": "GripX_parts_xbox_style_cap_knob.3mf",
@@ -20012,9 +20428,217 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_xbox_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_xbox_gyroid_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../circle_holes/reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_xbox_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_xbox_gyroid_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../hexagonal_holes/reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 0
+                "plate_index": 4
             },
             {
                 "name": "GripX_parts_dualsense_style_cap_knob.3mf",
@@ -22076,9 +22700,217 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_dualsense_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_dualsense_gyroid_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../circle_holes/reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_dualsense_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_dualsense_gyroid_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../hexagonal_holes/reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 0
+                "plate_index": 4
             },
             {
                 "name": "GripX_parts_xbox_style_dpad_stick_cap_plate.3mf",
@@ -24325,9 +25157,217 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_xbox_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_xbox_gyroid_dpad_stick_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../circle_holes/reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_xbox_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_xbox_gyroid_dpad_stick_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../hexagonal_holes/reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 0
+                "plate_index": 4
             },
             {
                 "name": "GripX_parts_dualsense_style_dpad_stick_cap_plate.3mf",
@@ -26520,9 +27560,217 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_dualsense_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_dualsense_gyroid_dpad_stick_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../circle_holes/reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_dualsense_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_dualsense_gyroid_dpad_stick_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../hexagonal_holes/reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 0
+                "plate_index": 4
             },
             {
                 "name": "GripX_parts_xbox_style_dpad_stick_cap_knob.3mf",
@@ -28769,9 +30017,217 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_xbox_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_xbox_gyroid_dpad_stick_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../circle_holes/reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_xbox_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_xbox_gyroid_dpad_stick_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../hexagonal_holes/reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 0
+                "plate_index": 4
             },
             {
                 "name": "GripX_parts_dualsense_style_dpad_stick_cap_knob.3mf",
@@ -30909,9 +32365,217 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_dualsense_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_dualsense_gyroid_dpad_stick_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../circle_holes/reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "gyroid/hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "../case_bottom_dualsense_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_dualsense_gyroid_dpad_stick_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "../../hexagonal_holes/reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 0
+                "plate_index": 4
             }
         ],
         "project_index": 24,

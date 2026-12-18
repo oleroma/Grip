@@ -369,6 +369,321 @@
             ]
         },
         {
+            "name": "Case gyroid",
+            "data_version": 4,
+            "preset_prefix": "",
+            "collections": [
+                {
+                    "collection_name": "case",
+                    "export": true,
+                    "use_tag": false,
+                    "tag": "",
+                    "sub_path": "case/gyroid",
+                    "objects": [
+                        {
+                            "name": "case_top",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": [
+                                {
+                                    "group": "dpad stick parameters",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "Combine Bundle [NodeCombineBundle]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "dpad stick",
+                                                    "override_type": "BOOLEAN",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "True",
+                                                            "use_tag": true,
+                                                            "tag": "dpad_stick",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "False",
+                                                            "use_tag": false,
+                                                            "tag": "*",
+                                                            "use_dir": false,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "group": "capacitive plate parameters",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "Menu",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "plate",
+                                                            "use_tag": true,
+                                                            "tag": "cap_*",
+                                                            "use_dir": false,
+                                                            "dir_tag": "cap_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "knob",
+                                                            "use_tag": true,
+                                                            "tag": "cap_*",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "group": "stick outputs",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "Group Output [GROUP_OUTPUT]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "stick hole subdivision",
+                                                    "override_type": "INT",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "128",
+                                                            "value_menu": "",
+                                                            "use_tag": true,
+                                                            "tag": "circle_holes",
+                                                            "use_dir": true,
+                                                            "dir_tag": "circle_holes",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "8",
+                                                            "value_menu": "",
+                                                            "use_tag": true,
+                                                            "tag": "hexagonal_holes",
+                                                            "use_dir": true,
+                                                            "dir_tag": "hexagonal_holes",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "case_bottom",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": []
+                        }
+                    ],
+                    "nodegroups": []
+                }
+            ],
+            "nodegroups": [
+                {
+                    "group": "global",
+                    "sub_path": "",
+                    "tag": "",
+                    "nodes": [
+                        {
+                            "name": "global parameters [global parameters]",
+                            "sub_path": "",
+                            "tag": "",
+                            "inputs": [
+                                {
+                                    "name": "body type",
+                                    "override_type": "MENU",
+                                    "values": [
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "indent",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": false,
+                                            "dir_tag": "",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "subdivision level",
+                                    "override_type": "MENU",
+                                    "values": [
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "very high",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": false,
+                                            "dir_tag": "",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "voxel resolution",
+                                    "override_type": "MENU",
+                                    "values": [
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "high",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": false,
+                                            "dir_tag": "",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "style",
+                                    "override_type": "MENU",
+                                    "values": [
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "dualsense",
+                                            "use_tag": true,
+                                            "tag": "*",
+                                            "use_dir": true,
+                                            "dir_tag": "*_style",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        },
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "xbox",
+                                            "use_tag": true,
+                                            "tag": "*",
+                                            "use_dir": true,
+                                            "dir_tag": "*_style",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "fill type",
+                                    "override_type": "MENU",
+                                    "values": [
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "Gyroid",
+                                            "use_tag": true,
+                                            "tag": "gyroid",
+                                            "use_dir": false,
+                                            "dir_tag": "",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        }
+                                    ]
+                                },
+                                {
+                                    "name": "hollow top",
+                                    "override_type": "BOOLEAN",
+                                    "values": [
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "False",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": false,
+                                            "dir_tag": "",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Parts",
             "data_version": 4,
             "preset_prefix": "parts",
@@ -1523,6 +1838,29 @@
                     "xbox_style/case/hexagonal_holes/case_top_xbox_dpad_stick_cap_plate_hexagonal_holes.stl",
                     "xbox_style/case/hexagonal_holes/reinforcers_xbox.stl",
                     "xbox_style/case/reinforcers_xbox.stl"
+                ]
+            },
+            {
+                "name": "Case gyroid",
+                "files": [
+                    "dualsense_style/case/gyroid/case_bottom_dualsense_gyroid.stl",
+                    "dualsense_style/case/gyroid/circle_holes/case_top_dualsense_gyroid_cap_knob_circle_holes.stl",
+                    "dualsense_style/case/gyroid/circle_holes/case_top_dualsense_gyroid_cap_plate_circle_holes.stl",
+                    "dualsense_style/case/gyroid/circle_holes/case_top_dualsense_gyroid_dpad_stick_cap_knob_circle_holes.stl",
+                    "dualsense_style/case/gyroid/circle_holes/case_top_dualsense_gyroid_dpad_stick_cap_plate_circle_holes.stl",
+                    "dualsense_style/case/gyroid/hexagonal_holes/case_top_dualsense_gyroid_cap_knob_hexagonal_holes.stl",
+                    "dualsense_style/case/gyroid/hexagonal_holes/case_top_dualsense_gyroid_cap_plate_hexagonal_holes.stl",
+                    "dualsense_style/case/gyroid/hexagonal_holes/case_top_dualsense_gyroid_dpad_stick_cap_knob_hexagonal_holes.stl",
+                    "dualsense_style/case/gyroid/hexagonal_holes/case_top_dualsense_gyroid_dpad_stick_cap_plate_hexagonal_holes.stl",
+                    "xbox_style/case/gyroid/case_bottom_xbox_gyroid.stl",
+                    "xbox_style/case/gyroid/circle_holes/case_top_xbox_gyroid_cap_knob_circle_holes.stl",
+                    "xbox_style/case/gyroid/circle_holes/case_top_xbox_gyroid_cap_plate_circle_holes.stl",
+                    "xbox_style/case/gyroid/circle_holes/case_top_xbox_gyroid_dpad_stick_cap_knob_circle_holes.stl",
+                    "xbox_style/case/gyroid/circle_holes/case_top_xbox_gyroid_dpad_stick_cap_plate_circle_holes.stl",
+                    "xbox_style/case/gyroid/hexagonal_holes/case_top_xbox_gyroid_cap_knob_hexagonal_holes.stl",
+                    "xbox_style/case/gyroid/hexagonal_holes/case_top_xbox_gyroid_cap_plate_hexagonal_holes.stl",
+                    "xbox_style/case/gyroid/hexagonal_holes/case_top_xbox_gyroid_dpad_stick_cap_knob_hexagonal_holes.stl",
+                    "xbox_style/case/gyroid/hexagonal_holes/case_top_xbox_gyroid_dpad_stick_cap_plate_hexagonal_holes.stl"
                 ]
             },
             {

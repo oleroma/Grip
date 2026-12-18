@@ -9371,9 +9371,118 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_bottom_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "../reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_gyroid_cap_plate.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "../reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 1
+                "plate_index": 2
             },
             {
                 "name": "GripV_case_hollow_cap_plate.3mf",
@@ -11323,9 +11432,118 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_bottom_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "../reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_gyroid_cap_knob.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "../reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 1
+                "plate_index": 2
             },
             {
                 "name": "GripV_case_hollow_cap_knob.3mf",
@@ -13408,9 +13626,118 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_bottom_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "../reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_gyroid_dpad_stick_cap_plate.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "../reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 1
+                "plate_index": 2
             },
             {
                 "name": "GripV_case_hollow_dpad_stick_cap_plate.3mf",
@@ -15493,9 +15820,118 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_bottom_gyroid.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "../reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_gyroid_dpad_stick_cap_knob.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "../reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 1
+                "plate_index": 2
             },
             {
                 "name": "GripV_case_hollow_dpad_stick_cap_knob.3mf",
@@ -17445,9 +17881,118 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "gyroid",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_bottom_gyroid_stock_bumpers.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "../reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            },
+                            {
+                                "name": "",
+                                "use": true,
+                                "path": "case_top_gyroid_stock_bumpers_cap_knob.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": false,
+                                        "x": 0.0,
+                                        "y": 0.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_standard.stl",
+                                        "use": true,
+                                        "path": "../reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
-                "plate_index": 1
+                "plate_index": 2
             }
         ],
         "project_index": 3,
