@@ -319,6 +319,19 @@
                                             "sweep_start": "0",
                                             "sweep_step": "1",
                                             "sweep_count": "2"
+                                        },
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "indent",
+                                            "use_tag": true,
+                                            "tag": "*",
+                                            "use_dir": false,
+                                            "dir_tag": "",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
                                         }
                                     ]
                                 },
@@ -1648,8 +1661,18 @@
             {
                 "name": "Case standard",
                 "files": [
+                    "case_standard/case_bottom_indent.stl",
+                    "case_standard/case_bottom_indent_stock_bumpers.stl",
                     "case_standard/case_bottom_standard.stl",
                     "case_standard/case_bottom_standard_stock_bumpers.stl",
+                    "case_standard/case_top_indent_cap_knob.stl",
+                    "case_standard/case_top_indent_cap_plate.stl",
+                    "case_standard/case_top_indent_dpad_stick_cap_knob.stl",
+                    "case_standard/case_top_indent_dpad_stick_cap_plate.stl",
+                    "case_standard/case_top_indent_stock_bumpers_cap_knob.stl",
+                    "case_standard/case_top_indent_stock_bumpers_cap_plate.stl",
+                    "case_standard/case_top_indent_stock_bumpers_dpad_stick_cap_knob.stl",
+                    "case_standard/case_top_indent_stock_bumpers_dpad_stick_cap_plate.stl",
                     "case_standard/case_top_standard_cap_knob.stl",
                     "case_standard/case_top_standard_cap_plate.stl",
                     "case_standard/case_top_standard_dpad_stick_cap_knob.stl",
@@ -1658,6 +1681,7 @@
                     "case_standard/case_top_standard_stock_bumpers_cap_plate.stl",
                     "case_standard/case_top_standard_stock_bumpers_dpad_stick_cap_knob.stl",
                     "case_standard/case_top_standard_stock_bumpers_dpad_stick_cap_plate.stl",
+                    "case_standard/reinforcers_indent.stl",
                     "case_standard/reinforcers_standard.stl"
                 ]
             },

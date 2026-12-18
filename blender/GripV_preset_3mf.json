@@ -507,6 +507,310 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent.stl",
+                                "use": true,
+                                "path": "case_bottom_indent.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 169.33859252929688,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_cap_knob.stl",
+                                "use": true,
+                                "path": "case_top_indent_cap_knob.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 128.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_cap_plate.stl",
+                                "use": true,
+                                "path": "case_top_indent_cap_plate.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 128.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dpad_stick_cap_knob.stl",
+                                "use": true,
+                                "path": "case_top_indent_dpad_stick_cap_knob.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 128.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dpad_stick_cap_plate.stl",
+                                "use": true,
+                                "path": "case_top_indent_dpad_stick_cap_plate.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 128.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
                 "plate_index": 4
@@ -9371,6 +9675,128 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent.stl",
+                                "use": true,
+                                "path": "case_bottom_indent.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 169.33859252929688,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_cap_plate.stl",
+                                "use": true,
+                                "path": "case_top_indent_cap_plate.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 128.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
                 "plate_index": 1
@@ -11309,6 +11735,130 @@
                                         "name": "reinforcers_standard.stl",
                                         "use": true,
                                         "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent.stl",
+                                "use": true,
+                                "path": "case_bottom_indent.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 169.33859252929688,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_cap_knob.stl",
+                                "use": true,
+                                "path": "case_top_indent_cap_knob.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 128.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -13408,6 +13958,128 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent.stl",
+                                "use": true,
+                                "path": "case_bottom_indent.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 169.33859252929688,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dpad_stick_cap_plate.stl",
+                                "use": true,
+                                "path": "case_top_indent_dpad_stick_cap_plate.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 128.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
                 "plate_index": 1
@@ -15493,6 +16165,128 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent.stl",
+                                "use": true,
+                                "path": "case_bottom_indent.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 169.33859252929688,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dpad_stick_cap_knob.stl",
+                                "use": true,
+                                "path": "case_top_indent_dpad_stick_cap_knob.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 128.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
                 "plate_index": 1
@@ -17431,6 +18225,130 @@
                                         "name": "reinforcers_standard.stl",
                                         "use": true,
                                         "path": "reinforcers_standard.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent_stock_bumpers.stl",
+                                "use": true,
+                                "path": "case_bottom_indent_stock_bumpers.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 169.33859252929688,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "internal_solid_infill_pattern": "concentric",
+                                            "sparse_infill_density": "100%",
+                                            "sparse_infill_pattern": "concentric"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case_standard",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1",
+                            "filament_volume_maps": "0"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_stock_bumpers_cap_knob.stl",
+                                "use": true,
+                                "path": "case_top_indent_stock_bumpers_cap_knob.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": -3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 128.0,
+                                        "y": 128.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": "seam",
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",

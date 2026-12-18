@@ -695,6 +695,548 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "case",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent_dualsense.stl",
+                                "use": true,
+                                "path": "case_bottom_indent_dualsense.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_dualsense.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "hexagonal_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_cap_plate_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_dualsense.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "hexagonal_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_cap_knob_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_dualsense.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "hexagonal_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_dpad_stick_cap_plate_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_dpad_stick_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_dualsense.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "hexagonal_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_dpad_stick_cap_knob_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_dpad_stick_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_dualsense.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "circle_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_cap_plate_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_dualsense.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "circle_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_cap_knob_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_dualsense.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "circle_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_dpad_stick_cap_plate_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_dpad_stick_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_dualsense.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "circle_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_dpad_stick_cap_knob_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_dpad_stick_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_dualsense.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
                 "plate_index": 0
@@ -1430,6 +1972,549 @@
                                         "name": "reinforcers_xbox.stl",
                                         "use": true,
                                         "path": "reinforcers_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent_xbox.stl",
+                                "use": true,
+                                "path": "case_bottom_indent_xbox.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_xbox.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "hexagonal_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_cap_plate_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_xbox.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "hexagonal_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_cap_knob_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_xbox.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "hexagonal_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_dpad_stick_cap_plate_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_dpad_stick_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_xbox.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "hexagonal_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_dpad_stick_cap_knob_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_dpad_stick_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_xbox.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "circle_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush",
+                            "filament_maps": "1"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_cap_plate_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_xbox.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "circle_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_cap_knob_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_xbox.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "circle_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_dpad_stick_cap_plate_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_dpad_stick_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_xbox.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "circle_holes",
+                        "orca_meta": {
+                            "locked": "false",
+                            "filament_map_mode": "Auto For Flush"
+                        },
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_dpad_stick_cap_knob_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_dpad_stick_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "reinforcers_indent_xbox.stl",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -15830,6 +16915,177 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "case",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent_xbox.stl",
+                                "use": true,
+                                "path": "case_bottom_indent_xbox.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_cap_plate_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_cap_plate_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
                 "plate_index": 0
@@ -17882,6 +19138,177 @@
                                         "name": "",
                                         "use": true,
                                         "path": "reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent_dualsense.stl",
+                                "use": true,
+                                "path": "case_bottom_indent_dualsense.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_cap_plate_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_cap_plate_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -20012,6 +21439,177 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "case",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent_xbox.stl",
+                                "use": true,
+                                "path": "case_bottom_indent_xbox.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_cap_knob_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_cap_knob_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
                 "plate_index": 0
@@ -22064,6 +23662,177 @@
                                         "name": "",
                                         "use": true,
                                         "path": "reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent_dualsense.stl",
+                                "use": true,
+                                "path": "case_bottom_indent_dualsense.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_cap_knob_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_cap_knob_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -24325,6 +26094,177 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "case",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent_xbox.stl",
+                                "use": true,
+                                "path": "case_bottom_indent_xbox.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_dpad_stick_cap_plate_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_dpad_stick_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_dpad_stick_cap_plate_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_dpad_stick_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
                 "plate_index": 0
@@ -26508,6 +28448,177 @@
                                         "name": "",
                                         "use": true,
                                         "path": "reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent_dualsense.stl",
+                                "use": true,
+                                "path": "case_bottom_indent_dualsense.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_dpad_stick_cap_plate_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_dpad_stick_cap_plate_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_dpad_stick_cap_plate_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_dpad_stick_cap_plate_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -28769,6 +30880,177 @@
                             }
                         ],
                         "part_index": 0
+                    },
+                    {
+                        "name": "case",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent_xbox.stl",
+                                "use": true,
+                                "path": "case_bottom_indent_xbox.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_dpad_stick_cap_knob_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_dpad_stick_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_xbox_dpad_stick_cap_knob_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_xbox_dpad_stick_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_xbox.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
                     }
                 ],
                 "plate_index": 0
@@ -30897,6 +33179,177 @@
                                         "name": "",
                                         "use": true,
                                         "path": "reinforcers_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "case",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_bottom_indent_dualsense.stl",
+                                "use": true,
+                                "path": "case_bottom_indent_dualsense.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "circle_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_dpad_stick_cap_knob_circle_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_dpad_stick_cap_knob_circle_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
+                                        "kind": "modifier_part",
+                                        "orca_part": {
+                                            "extruder": "1",
+                                            "sparse_infill_density": "100%"
+                                        }
+                                    }
+                                ],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "hexagonal_holes",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "case_top_indent_dualsense_dpad_stick_cap_knob_hexagonal_holes.stl",
+                                "use": true,
+                                "path": "case_top_indent_dualsense_dpad_stick_cap_knob_hexagonal_holes.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    1.0
+                                ],
+                                "angle": 0.0,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {
+                                    "extruder": "1"
+                                },
+                                "mirror": false,
+                                "seam": null,
+                                "source": null,
+                                "modifiers": [
+                                    {
+                                        "name": "",
+                                        "use": true,
+                                        "path": "reinforcers_indent_dualsense.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
