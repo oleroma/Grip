@@ -97,12 +97,19 @@ def build_solve():
     Same math as trigger_model.inverse(): a fixed-point loop over the tip
     angle a, because the top bevel follows the top face normal, which tilts
     with a. Converges to float precision in 3-4 rounds.
+
+    Arch floor (Olex, 2026-12-18: the arch centre never goes lower than the button): the arch axis never
+    drops below the switch contact (shift z >= 0). shift z grows with the radius, so the radius used is
+    max(arch radius, R0), where R0 puts the axis level with the contact:
+        R0 = (U^2 + V^2 - h^2/4) / (2 U - h)
+    (axis at (R0, 0) from the contact, R0 - h/2 from the top). Output 'arch radius' = the radius used.
     """
     ng = new_group("trigger top solve")
     for n, k in [("button top", "NodeSocketVector"), ("arch radius", "NodeSocketFloat"),
                  ("SMD", "NodeSocketVector"), ("face normal", "NodeSocketVector")] + [(p, "NodeSocketFloat") for p in PASS]:
         sock(ng, n, "INPUT", k)
-    for n in ["button rotation", "shift z", "trigger length", "tip angle", "tip angle offset", "tip shear"]:
+    for n in ["button rotation", "shift z", "trigger length", "tip angle", "tip angle offset", "tip shear",
+              "arch radius"]:
         sock(ng, n, "OUTPUT", "NodeSocketFloat")
     b = Builder(ng)
     gi = b.node("NodeGroupInput")
@@ -119,14 +126,12 @@ def build_solve():
     dx, dy, dz = b.xyz(d)
     dxy2 = b.add(b.sq(dx), b.sq(dy))
     phi_t = b.atan2(dy, dx)
-    rho = b.sub(R, b.mul(h, 0.5))
-    rr = b.sub(b.sq(R), b.sq(rho))
 
     ri = b.node("GeometryNodeRepeatInput")
     ro = b.node("GeometryNodeRepeatOutput")
     ri.pair_with_output(ro)
     ro.repeat_items.clear()
-    for n in ("a", "rot", "cz"):
+    for n in ("a", "rot", "cz", "R"):
         ro.repeat_items.new("FLOAT", n)
     ri.inputs["Iterations"].default_value = ITERATIONS
     a = ri.outputs["a"]
@@ -141,6 +146,12 @@ def build_solve():
     rot = b.sub(phi_t, b.atan2(qy, qx))
     U = b.add(b.sub(qy, b.mul(tb, ny)), bro)
     V = b.sub(dz, b.mul(tb, nz))
+    # arch floor: never a radius that puts the axis below the switch contact
+    floor = b.div(b.sub(b.add(b.sq(U), b.sq(V)), b.mul(b.sq(h), 0.25)),
+                  b.math("MAXIMUM", b.sub(b.mul(U, 2.0), h), 1e-6))
+    R = b.math("MAXIMUM", I["arch radius"], floor)
+    rho = b.sub(R, b.mul(h, 0.5))
+    rr = b.sub(b.sq(R), b.sq(rho))
     W = b.math("MAXIMUM", b.sqrt_pos(b.add(b.sq(U), b.sq(V))), 1e-6)
     xx = b.div(b.add(rr, b.sq(W)), b.mul(W, 2.0))
     yy = b.sqrt_pos(b.sub(b.sq(R), b.sq(xx)))
@@ -150,8 +161,10 @@ def build_solve():
     b.feed(ro.inputs["a"], a_new)
     b.feed(ro.inputs["rot"], rot)
     b.feed(ro.inputs["cz"], cz)
+    b.feed(ro.inputs["R"], R)
 
-    A, ROT, CZ = ro.outputs["a"], ro.outputs["rot"], ro.outputs["cz"]
+    A, ROT, CZ, R = ro.outputs["a"], ro.outputs["rot"], ro.outputs["cz"], ro.outputs["R"]
+    b.feed(go.inputs["arch radius"], R)
     asin = b.math("ARCSINE", b.math("MINIMUM", b.math("MAXIMUM", b.div(CZ, R), -1.0), 1.0))
     tal = b.mul(b.sub(math.pi / 2, asin), R)
     L = b.add(b.add(tal, b.mul(R, A)), tb)
@@ -224,7 +237,7 @@ def build_control(solve):
     for p in PASS:
         if p not in ("tip angle offset", "tip shear"):
             b.feed(go.inputs[p], gi.outputs[p])
-    b.feed(go.inputs["trigger radius"], gi.outputs["arch radius"])
+    b.feed(go.inputs["trigger radius"], solves[0].outputs["arch radius"])   # = arch radius unless the floor lifts it
     for n in ["button rotation", "shift z", "trigger length", "tip angle offset", "tip shear"]:
         delta = b.sub(solves[0].outputs[n], solves[1].outputs[n])
         b.feed(go.inputs[n], b.add(gi.outputs["original " + n], delta))

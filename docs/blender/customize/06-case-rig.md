@@ -61,7 +61,7 @@ The handle bends evenly along its axis, so swinging it up doesn't fold it under 
 | `R2 arch`, `R4 arch` | a short arc at the press face (moves and turns with `button top`); the long red line `<rig>: R2/R4 arch line` is the trigger's real arch (Geometry Nodes, built from the same values as the trigger, so it follows `button top`, this handle and manual edits). **S** scales it about the press face and turns it the way the real arch swings (the trigger keeps its press face and its switch contact): the arc is the arch you get, within about half a millimetre (`arch radius` = manual trigger radius + arc radius change). Alt+S resets. Range R2 15 to 80 mm, R4 40 to 200 mm (GripX 15 to 200). The label shows the arch radius. |
 | `R2 stopper`, `R4 stopper` | two-sided arrow at the end of the stopper (the ridge on the inside of the trigger arch). **G** along the arch: `stopper length`, the end of the stopper stays under the handle. Range: 6 mm up to 10 mm longer (and 4 mm short of the press face). The label shows the length. It marks the stopper of the trigger as modelled; after moving `button top` the move still applies, but the arrow no longer sits exactly on the end. |
 
-Moving a trigger handle never bends the grip.
+Moving a trigger handle never bends the grip. The arch centre never goes below the switch: where `button top` or `arch` would put it lower, the trigger takes the smallest arch that keeps the centre level with the switch contact (the red arch line shows the arch really used; the arch label still shows what the handle asks for).
 
 ### Sticks and bumpers (all rigs)
 
