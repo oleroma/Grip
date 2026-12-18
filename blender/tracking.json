@@ -15879,8 +15879,8 @@
                     "tolerance set.001 (button tolerance)": {
                         "inputs": {
                             "default": -0.16,
-                            "loose": -0.16,
-                            "tight": -0.16,
+                            "loose": -0.26,
+                            "tight": -0.06,
                             "tolerance": 0
                         }
                     }
@@ -16033,8 +16033,8 @@
                     "tolerance set.001 (button tolerance)": {
                         "inputs": {
                             "default": -0.16,
-                            "loose": -0.16,
-                            "tight": -0.16,
+                            "loose": -0.26,
+                            "tight": -0.06,
                             "tolerance": 0
                         }
                     }
@@ -16195,8 +16195,8 @@
                     "tolerance set.001 (button tolerance)": {
                         "inputs": {
                             "default": -0.16,
-                            "loose": -0.16,
-                            "tight": -0.16,
+                            "loose": -0.26,
+                            "tight": -0.06,
                             "tolerance": 0
                         }
                     }
@@ -16527,8 +16527,8 @@
                     "tolerance set.001 (button tolerance)": {
                         "inputs": {
                             "default": -0.16,
-                            "loose": -0.16,
-                            "tight": -0.16,
+                            "loose": -0.26,
+                            "tight": -0.06,
                             "tolerance": 0
                         }
                     }
