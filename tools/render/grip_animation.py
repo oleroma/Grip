@@ -93,19 +93,29 @@ def build_action(D, arm):
         D.actions.remove(old)
     keep = arm.animation_data.action if arm.animation_data else None
     arm.animation_data_create()
-    for b in arm.pose.bones:                      # keys start from rest
-        b.location = (0, 0, 0); b.rotation_euler = (0, 0, 0); b.scale = (1, 1, 1)
+    arm.animation_data.action = None
     for (bone, prop, i), keys in KEYS.items():
         pb = arm.pose.bones[bone]
+        was = getattr(pb, prop)[i]                # the pose you left in the file stays
         for t, v in [(0.0, keys[0][1])] + keys + [(SECONDS, keys[-1][1])]:
             getattr(pb, prop)[i] = v
             pb.keyframe_insert(prop, index=i, frame=1 + round(t * BASE_FPS), group=bone)
-        getattr(pb, prop)[i] = keys[0][1]
+        getattr(pb, prop)[i] = was
     act = arm.animation_data.action
     act.name = ACTION
     act.use_fake_user = True
     arm.animation_data.action = keep              # saved unassigned: the rig scene stays hand-posed
     return act
+
+
+def fcurves_of(act):
+    """Every F-curve of an action (Blender 5 keeps them in layers, strips and channel bags)."""
+    out = []
+    for layer in getattr(act, "layers", []):
+        for strip in layer.strips:
+            for bag in strip.channelbags:
+                out += list(bag.fcurves)
+    return out or list(getattr(act, "fcurves", []))
 
 
 def build_scene(D):
