@@ -8336,6 +8336,7 @@
         "global parameters": [
             "[Boolean Math.001] Boolean -> Switch [Switch.001]",
             "[Boolean Math.003] Boolean -> Switch [Switch.006]",
+            "[Boolean Math] Boolean -> Boolean[1] [Boolean Math.003]",
             "[Combine Bundle] Bundle -> Bundle [Group Output]",
             "[Group Input.001] case bake -> case bake [Combine Bundle]",
             "[Group Input.001] subdivision level -> Menu [Menu Switch.006 (SUBD LEVEL)]",
@@ -8378,7 +8379,6 @@
             "[Menu Switch] lattice -> Boolean[1] [Boolean Math.001]",
             "[Menu Switch] lattice -> lattice [Combine Bundle]",
             "[Menu Switch] standard -> Boolean[0] [Boolean Math]",
-            "[Menu Switch] standard -> Boolean[1] [Boolean Math.003]",
             "[Menu Switch] standard -> Input [Reroute.003]",
             "[Reroute.001] Output -> hollow [Combine Bundle]",
             "[Reroute.003] Output -> solid [Combine Bundle]",
@@ -8440,13 +8440,22 @@
             "[cut basemesh] Intersecting Edges -> Intersecting Edges [Group Output]"
         ],
         "hollow": [
-            "[SDF Grid Boolean] Grid -> Grid [Group Output]",
+            "[Math.001] Value -> True [Switch.003]",
+            "[Math.002] Value -> Value[1] [Math.001]",
+            "[Math] Value -> Value[0] [Math.002]",
+            "[SDF Grid Boolean] Grid -> False [Switch.003]",
             "[SDF Grid Offset.005] Grid -> Grid 2 [SDF Grid Boolean]",
             "[SDF Grid Offset.006] Grid -> Grid 1 [SDF Grid Boolean]",
+            "[Switch.003] Output -> Grid [Group Output]",
             "[basemesh variant] variant  -> Mesh [part to grid]",
+            "[global outputs] indent -> Switch [Switch.003]",
+            "[global outputs] lattice -> Switch [Switch.002]",
+            "[indent.001] Value -> Value[0] [Math.001]",
+            "[indent.001] Value -> Value[0] [Math]",
             "[invert] Value -> Distance [SDF Grid Offset.005]",
             "[part to grid] SDF Grid -> Grid [SDF Grid Offset.005]",
             "[part to grid] SDF Grid -> Grid [SDF Grid Offset.006]",
+            "[shell outputs.001] shell thickness -> Value[1] [Math]",
             "[shell outputs] shell thickness -> Value [invert]"
         ],
         "hollow lattice parameters": [
@@ -8586,6 +8595,7 @@
             "[Group] smooth meshed voxels -> Iterations [smooth meshed voxels (smooth meshed voxels)]",
             "[Math.001] Value -> Value[1] [Math]",
             "[Math] Value -> Grid [Grid to Mesh.002]",
+            "[Math] Value -> Value [Group Output]",
             "[Sample Grid] Value -> Value[0] [Math.001]",
             "[Sample Grid] Value -> Value[0] [sdf shrink (fill depth)]",
             "[basemesh to sdf] basemesh sdf -> Grid [Sample Grid]",
@@ -8639,6 +8649,7 @@
             "[half basemesh variants] half basemesh -> Mesh [Mesh Boolean]"
         ],
         "inner rim": [
+            "[Boolean Math] Boolean -> Switch [Switch]",
             "[Grid to Mesh.001] Mesh -> Mesh [Mesh Boolean.004]",
             "[Grid to Mesh] Mesh -> Mesh [Mesh Boolean.002]",
             "[Group Input.001] extrude -> extrude [extrude and offset.002]",
@@ -8667,7 +8678,8 @@
             "[extrude and offset.003] Geometry -> Mesh 2 [Mesh Boolean.003]",
             "[extrude and offset] Geometry -> Geometry [extrude and offset.001]",
             "[extrude and offset] Top -> Selection [extrude and offset.002]",
-            "[global outputs] solid -> Switch [Switch]",
+            "[global outputs] indent -> Boolean[1] [Boolean Math]",
+            "[global outputs] solid -> Boolean[0] [Boolean Math]",
             "[inner supports] Geometry -> Mesh [Mesh Boolean.004]",
             "[middle plate outputs.001] inset width -> Value [offset basemesh and slice.001]",
             "[middle plate outputs.001] rim slant height -> Value [plate from curve]",
@@ -11623,7 +11635,6 @@
             "[screw.001] reinforcer -> Geometry [Join Geometry.002]",
             "[screw] main -> Geometry [Join Geometry]",
             "[screw] nut secure -> True [Switch.001]",
-            "[screw] nut secure -> nut secure [Viewer]",
             "[screw] reinforcer -> Geometry [Join Geometry.002]",
             "[selector.001] selected bundle -> Bundle [screw outputs.001]",
             "[selector] selected bundle -> Bundle [screw outputs]"
@@ -11906,6 +11917,8 @@
         "shell structure": [
             "[Boolean Math.001] Boolean -> Switch [Switch.001]",
             "[Boolean Math.002] Boolean -> Switch [Switch.003]",
+            "[Boolean Math.003] Boolean -> Boolean[0] [Boolean Math.002]",
+            "[Boolean Math] Boolean -> Boolean[0] [Boolean Math.001]",
             "[Grid to Mesh.003] Mesh -> Mesh [Mesh Boolean.015]",
             "[Grid to Mesh] Mesh -> Mesh 2 [Mesh Boolean.016]",
             "[Group Input.002] bottom -> bottom [half basemesh variants]",
@@ -11925,7 +11938,6 @@
             "[MirrorX] Geometry -> Mesh [Mesh Boolean.010]",
             "[Reroute] Output -> False [Switch.004]",
             "[Reroute] Output -> Grid [ribs]",
-            "[SDF Grid Laplacian] Grid -> Grid [Grid to Mesh.003]",
             "[SDF Grid Offset.010] Grid -> Grid [Grid to Mesh]",
             "[Set Position.001] Geometry -> Input [MirrorX.001]",
             "[Set Position] Geometry -> Mesh [Mesh Boolean.014]",
@@ -11936,12 +11948,14 @@
             "[Switch.004] Output -> Value [battery face]",
             "[align pins] Mesh -> Input [MirrorX]",
             "[battery face] Value -> Value [button shafts sdf]",
-            "[button shafts sdf] Value -> Grid [SDF Grid Laplacian]",
+            "[button shafts sdf] Value -> Grid [Grid to Mesh.003]",
             "[global outputs.001] ribs -> Switch [Switch.004]",
             "[global outputs.002] GripV -> Boolean[1] [Boolean Math.001]",
-            "[global outputs.002] solid -> Boolean[0] [Boolean Math.001]",
+            "[global outputs.002] indent -> Boolean[1] [Boolean Math]",
+            "[global outputs.002] solid -> Boolean[0] [Boolean Math]",
             "[global outputs.003] GripV -> Boolean[1] [Boolean Math.002]",
-            "[global outputs.003] solid -> Boolean[0] [Boolean Math.002]",
+            "[global outputs.003] indent -> Boolean[1] [Boolean Math.003]",
+            "[global outputs.003] solid -> Boolean[0] [Boolean Math.003]",
             "[global outputs] lattice -> Switch [Switch.002]",
             "[half basemesh variants] half basemesh -> Mesh [Mesh Boolean.001]",
             "[hollow] Grid -> False [Switch.002]",
@@ -15519,7 +15533,7 @@
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,
-                            "body type": "standard",
+                            "body type": "indent",
                             "button logo": true,
                             "cable holder": true,
                             "cap tolerance": "default",
@@ -15539,7 +15553,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripV",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -17382,7 +17396,7 @@
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,
-                            "body type": "standard",
+                            "body type": "indent",
                             "button logo": true,
                             "cable holder": true,
                             "cap tolerance": "default",
@@ -17402,7 +17416,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripV",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
