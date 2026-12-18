@@ -18,6 +18,7 @@ This guide is for changing parts of the controller and printing them. Each page 
 | [3. Fit and tolerances](03-fit-and-tolerances.md) | how parts fit each other and the case, and how to tune that for your printer |
 | [4. Case and body types](04-case.md) | the case shape, solid versus shell versus patterned cases, the middle plate |
 | [5. Exporting](05-exporting.md) | the export presets, the files they write, known export problems |
+| [6. Case rig](06-case-rig.md) | reshaping the grip, triggers, sticks and bumpers by dragging handles |
 
 ### Parts
 

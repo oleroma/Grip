@@ -2,6 +2,31 @@
 
 Newest first.
 
+## Unreleased (since 0.1.0)
+
+### Case rig
+
+Reshape the grip by dragging handles in the viewport, no hand scan needed ([how to use it](docs/blender/customize/06-case-rig.md), [how it is wired](docs/blender/develop/08-case-rig.md)). Off by default: with the global `use rig` off, every part and export is exactly as before.
+
+- Three rigs, each in its own scene: `GripV rig`, `GripX dualsense rig`, `GripX xbox rig`. A rig scene shows the grip with its stick holes cut, all buttons, triggers, bumpers, sticks, D-pad stick and scroll wheel, and no heavy case parts.
+- GripV grip handles: palm swell, three finger fins, stand, thenar surface. GripX: handle tip (swing about a pivot on the handle's own axis), handle front (tilt) and handle width; the handle bends evenly instead of folding.
+- Trigger handles (R2/R4) on every rig: one ball at the press face, G moves it, R turns it, and the face always points where the handle points. Moving a trigger never bends the grip.
+- Stick handles (height arrow, top radius and hole radius circles to scale) and bumper handles (R1 button X, R1 button height) on every rig, each showing the value it sets as a Geometry Nodes text label.
+- Every handle works on its own, Alt+G / Alt+R / Alt+S give back the original exactly, and only native Blender features are used (bones, constraints, simple drivers, Geometry Nodes): no scripts needed.
+- The rigged parts read their own `(rig)` parameter groups (`GripV R2 parameters (rig)`, …), switched by `use rig: <part>` in the variant selector, so the manual parameter groups hold only your values.
+- The **Grip** tab has a **Case rig** panel (Grip Controls): use rig, back to original, save/load shape, press angle read-out, mock-up export. No sliders: numbers stay in the parameter nodes. The text-block panel script is gone.
+- Scripts and checks in [`tools/case_rig/`](tools/case_rig/README.md).
+
+### Fill (indent)
+
+- GripX gyroid and voronoi indents use milwud's April fill values (commit 416d9b8), translated onto today's fill inputs by node logic; GripV gets Olex's last tuning before the fill refactor for all six patterns.
+- New in `indent`: seam protection (`protect seam`, a band of plain material where the case halves meet, set by `protect flat surface` / `smooth flat surface`), an internal `mirror along seam` switch (off), and *Smooth Geometry* on the meshed voxels (`smooth meshed voxels`). Voronoi `randomness` is now a parameter.
+
+### Grip Controls
+
+- Rig scenes keep `variant` and `style` in step like the normal scenes, and the Parts sections ignore the rig's copies.
+- The add-on is developed in [oleroma/grip_controls](https://github.com/oleroma/grip_controls) and synced into `extensions/`.
+
 ## 0.1.0 beta (2026-12-11)
 
 First pre-releases: [gripv-v0.1.0](https://github.com/oleroma/Grip/releases/tag/gripv-v0.1.0) and [gripx-v0.1.0](https://github.com/oleroma/Grip/releases/tag/gripx-v0.1.0), one zip per variant.

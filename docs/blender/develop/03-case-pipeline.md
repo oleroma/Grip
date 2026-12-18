@@ -80,11 +80,15 @@ Generated cutters use the part's own generator with the part flag off, so they f
 
 The group `indent` builds a closed volume, and the half is intersected with it. The volume is everything deeper than `fill depth` below the surface, plus the near-surface regions where the pattern is solid, plus protected zones. Pockets up to `fill depth` deep are therefore removed wherever the pattern is empty.
 
-1. **Pattern field** (`pattern field`): `fill type` picks one of eight fields with an *Index Switch* (Gyroid, FischerKoch S, FischerKoch CY, Voronoi, Diamond, Primitive, cubic, manual). Before sampling, the position is stretched by `scale axis` and folded about the centre line (|X| − 6) and the split plane (|Z − 40|). That makes the pattern symmetric left/right and continuous across the split. It is then bent by the droop warp, moved, rotated and scaled. The value used is |field| − `thickness`.
+1. **Pattern field** (`pattern field`): `fill type` picks one of eight fields with an *Index Switch* (Gyroid, FischerKoch S, FischerKoch CY, Voronoi, Diamond, Primitive, cubic, manual). Before sampling, the position is stretched by `scale axis` and folded about the centre line (|X| − 6), so the pattern is symmetric left/right. An internal switch `mirror along seam` (not exposed, off) can also fold it about the split plane (|Z − 40|); off, the pattern runs on through the split unmirrored. It is then bent by the droop warp, moved, rotated and scaled. The value used is |field| − `thickness`. Voronoi also reads `randomness` from the bundle (through `fill outputs.001`).
+   - **Seam protection** (`protect seam`): smooth minimum of the pattern and |Z − 40| − `protect flat surface`, blended over `smooth flat surface`. It keeps a band of plain material where the case halves meet.
 2. **Grid** (`mesh to grid topology`): the field is written into a voxel grid around the basemesh. The cell size comes from the **lattice** slot's `voxel size`, because the same group serves the lattice.
 3. **Protected zones** (`protect parts`): the pattern is kept away from the bumper, USB, screw, R2 and R4 openings, so they always cut through plain material. The distances are constants.
 4. **Fill limit** (`fill limit`): smooth union with the SDF of `gripx fill limit`, which marks where the pattern stops. The same object is used for every variant.
 5. **Depth**: smooth union with the basemesh shrunk by `fill depth`, then smooth intersection with the basemesh grown by `boundary offset`.
+6. **Mesh**: the grid is meshed (*Grid to Mesh*) and smoothed with *Smooth Geometry* for `smooth meshed voxels` iterations (0 = off), then its faces are flipped (*Flip Faces*).
+
+Where the values come from: GripX gyroid and voronoi use milwud's April fill (Grip commit 416d9b8, `gripr1.blend`), translated by node logic onto these inputs; GripV uses Olex's last tuning before the fill refactor (commit 3d86469). The current numbers are in `tracking.json` (`… indent parameters`).
 
 `manual` reads the curves of the empty collection `manual indent` through a muted *Curve to Mesh* and has no preset. It is unfinished.
 

@@ -1,6 +1,6 @@
 # 5. Add-ons
 
-Three extensions in [`extensions/`](../../../extensions/README.md) work with the file. `combi_export` and `blender_tracking` are developed in their own repositories and synced into Grip automatically, so do not edit the copies here. `grip_controls` lives in the Grip repository and is edited here.
+Three extensions in [`extensions/`](../../../extensions/README.md) work with the file. `combi_export` and `blender_tracking` are developed in their own repositories and synced into Grip automatically, so do not edit the copies here. `grip_controls` is developed in [oleroma/grip_controls](https://github.com/oleroma/grip_controls) too and synced into Grip on every push to its main branch, so edit it there.
 
 ## `combi_export`: export presets and sweeps
 
@@ -35,7 +35,7 @@ Source: [oleroma/blender-tracking](https://github.com/oleroma/blender-tracking).
 
 ## `grip_controls`: the Grip tab
 
-Source: [`extensions/grip_controls`](../../../extensions/grip_controls/README.md), in this repository. It adds a **Grip** tab to the 3D Viewport sidebar with the settings people change most (variant, preview quality, the three tolerance menus, the feature switches and the main sizes of triggers, bumpers, sticks, buttons and the battery), and it keeps `variant` in step with the scene (next section).
+Source: [oleroma/grip_controls](https://github.com/oleroma/grip_controls), copied to [`extensions/grip_controls`](../../../extensions/grip_controls/README.md). It adds a **Grip** tab to the 3D Viewport sidebar with the settings people change most (variant, preview quality, the three tolerance menus, the feature switches and the main sizes of triggers, bumpers, sticks, buttons and the battery), and it keeps `variant` in step with the scene (next section). Its **Case rig** panel drives the [case rig](08-case-rig.md#the-grip-controls-panel). In the rig scenes (`GripV rig`, `GripX dualsense rig`, `GripX xbox rig`) it sets `variant` and, for GripX, `style` too, and its lookups skip the rig's copies, so the Parts sections always edit the manual nodes.
 
 *Why:* each controls panel holds hundreds of inputs, and a common edit means finding the right preset group, style node and constructor first. The tab is a shortcut, not a copy: every field is the real node input, so undo, `tracking.json` and the export presets see no difference.
 
