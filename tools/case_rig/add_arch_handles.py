@@ -10,7 +10,9 @@ What it adds, per rig (GripV 'case rig', GripX 'case rig X dualsense' / 'case ri
     (radius rho), drawn about 35 mm each way. S scales it about the press face, so the drawn arc keeps passing
     through the face and its radius becomes rho x s: that is the arch you get, because
         arch radius = manual trigger radius + rho * (s - 1)
-    (the solve keeps the press face where the 'button top' handle puts it). Location and rotation are locked;
+    (the solve keeps the press face where the 'button top' handle puts it). The solve also keeps the switch contact,
+    so the arch axis swings round the press face as the radius changes: a driver turns the drawn arc the same way
+    (custom shape rotation about the arch axis, closed-form circle intersection). Location and rotation are locked;
     Alt+S puts it back. Range = the old property's range (R2 15 .. 80 mm, R4 40 .. 200 / GripX 15 .. 200 mm),
     as a Limit Scale constraint and clamped in the driver.
   * the 'move<style>: arch radius' drivers in the '(rig)' groups read the new bone's scale instead of the
@@ -38,6 +40,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 import build_case_rig as bcr  # noqa: E402
 import build_case_rig_parts as parts  # noqa: E402
 import add_stopper_handles as stop  # noqa: E402
+import trigger_model as tm  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(HERE))
 PROP = "arch radius"
@@ -59,8 +62,34 @@ def arch_frame(man, smd, top):
     a = Vector((rz @ np.array([1.0, 0.0, 0.0])).tolist())
     d = top - C
     radial = d - a * d.dot(a)
-    return dict(C=C + a * d.dot(a), a=a, rho=radial.length, out=radial.normalized(), R0=float(p["R"]),
-                width=float(v["width"]))
+    f = dict(C=C + a * d.dot(a), a=a, rho=radial.length, out=radial.normalized(), R0=float(p["R"]),
+             width=float(v["width"]))
+    # The solve keeps the press face and the switch contact: the new axis is R' from the contact point P and
+    # R' - h/2 from the (bevel-corrected) top Tc, so it swings round the top as R changes. In the arch plane:
+    #   cos(beta) = (rc^2 + D^2 - R'^2) / (2 rc D),  rc = R' - h/2,  D = |Tc - P|
+    # (beta = angle at Tc between P and the axis); the arc turns by beta(R') - beta(R0) about the face.
+    q = dict(p, o=float(v["tip angle offset"]), sh=float(v["tip shear"]))
+    _, n0, _ = tm.forward(q, smd)
+    P = base + rz @ np.array([p["xoff"], -p["bro"], 0.0])
+    Tc = np.array(top) - p["tb"] * np.asarray(n0)
+    an = np.array(a)
+    dv = Tc - P
+    D = float(np.linalg.norm(dv - an * dv.dot(an)))
+    h = float(p["h"])
+    f.update(D=D, h=h, beta0=beta(f["R0"], D, h))
+    # sign: which way the axis really turns (trigger_model's solve, a little bigger arch), about +a
+    sol = tm.inverse(np.array(top), f["R0"] + 2.0, smd, q)
+    C1 = base + np.array(Matrix.Rotation(sol["rot"], 3, "Z")) @ np.array(
+        [p["xoff"], math.sqrt((f["R0"] + 2.0) ** 2 - sol["z"] ** 2) - p["bro"], sol["z"]])
+    v0, v1 = np.array(C) - np.array(top), C1 - np.array(top)
+    turn = math.atan2(float(np.cross(v0, v1) @ an), float(v0 @ v1))
+    f["sign"] = 1.0 if turn * (beta(f["R0"] + 2.0, D, h) - f["beta0"]) > 0 else -1.0
+    return f
+
+
+def beta(R, D, h):
+    rc = R - h / 2
+    return math.acos(max(-1.0, min(1.0, (rc * rc + D * D - R * R) / (2 * rc * D))))
 
 
 def arc_widget(name, rest, f, coll):
@@ -92,8 +121,9 @@ def add_bone(rig, part, f, rng, widget_coll):
     if name in eb:
         eb.remove(eb[name])
     b = eb.new(name)
-    b.head, b.tail = eb[top].head, eb[top].tail
-    b.roll = eb[top].roll
+    b.head = eb[top].head
+    b.tail = b.head + 6.0 * f["out"]                      # bone Y: out of the arch, bone Z: the arch axis
+    b.align_roll(f["a"])
     b.parent = eb[top]
     b.use_deform = False
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -102,6 +132,7 @@ def add_bone(rig, part, f, rng, widget_coll):
     pb.custom_shape = arc_widget(f"WGT {rig.name}: {name}", rest, f, widget_coll)
     pb.use_custom_shape_bone_size = False
     pb.custom_shape_wire_width = 2.5
+    assert (pb.bone.matrix_local.to_3x3().col[2] - f["a"]).length < 1e-4
     pb.rotation_mode = "XYZ"
     pb.lock_location = pb.lock_rotation = (True, True, True)
     pb.lock_scale = (False, False, False)
@@ -116,7 +147,32 @@ def add_bone(rig, part, f, rng, widget_coll):
     c.owner_space = "LOCAL"
     c.use_transform_limit = True
     pb["ui"] = json.dumps({"scale": "arch radius (S)"})
+    swing_driver(rig, pb, f, rng)
     return pb
+
+
+def swing_expr(f, rng):
+    """beta(R') - beta(R0) with R' = R0 + rho (x - 1), x = the clamped scale; written as
+    acos((n0 - n1 x) / (d0 + d1 x)) (cos beta = (c^2 + D^2 - 2 c R') / (2 D (R' - c)), c = h / 2)."""
+    lo, hi = scale_range(f, rng)
+    k = lambda v: format(v, ".9g")  # noqa: E731
+    c, D, A, B = f["h"] / 2, f["D"], f["R0"] - f["rho"], f["rho"]
+    n0, n1 = c * c + D * D - 2 * c * A, 2 * c * B
+    d0, d1 = 2 * D * (A - c), 2 * D * B
+    x = f"min(max(s,{k(lo)}),{k(hi)})"
+    e = f"{k(f['sign'])}*(acos(({k(n0)}-{k(n1)}*{x})/({k(d0)}+{k(d1)}*{x}))-{k(f['beta0'])})"
+    assert len(e) < 256, (len(e), e)
+    return e
+
+
+def swing_driver(rig, pb, f, rng):
+    """The drawn arc turns about the press face (bone Z = arch axis) the way the real arch axis swings."""
+    pb.custom_shape_rotation_euler = (0.0, 0.0, 0.0)
+
+    def tgt(t):
+        t.id, t.data_path = rig, f'pose.bones["{pb.name}"].scale[0]'
+    d = bcr._driver(pb, "custom_shape_rotation_euler", 2, swing_expr(f, rng), [("s", "SINGLE_PROP", tgt)])
+    assert d.is_simple_expression, d.expression
 
 
 def scale_range(f, rng):
