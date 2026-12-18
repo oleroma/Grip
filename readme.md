@@ -108,8 +108,8 @@ Shallow pockets pressed into the case surface for extra grip. Pick the pattern (
 </p>
 
 <p align="center">
-  <img src="media/readme/fill_gripx_side.webp" alt="GripX with fill pattern, side" width="49%">
-  <img src="media/readme/fill_gripv_side.webp" alt="GripV with fill pattern, side" width="49%">
+  <img src="media/readme/fill_gripx_below.webp" alt="GripX with fill pattern, from below" width="49%">
+  <img src="media/readme/fill_gripv_below.webp" alt="GripV with fill pattern, from below" width="49%">
 </p>
 
 ### BLENDER PROJECT WITH GEOMETRY NODES
