@@ -10,8 +10,10 @@ So the arch bone's shape is a Geometry Nodes widget built from the same values t
     ('SMD button' object, base = switch - (0, 0, 1.6 + button pressed height)), outer arch radius R, 35 mm each way from
     the press face (the same arc as before). Edges only, moved into 'grip root' bone space.
   * the bone draws it with custom_shape_transform = 'grip root', so the shape sits exactly on the real arch
-    and turns with the trigger round the switch when 'button top' moves (also after a manual edit). S on it
-    still sets the arch radius, as before.
+    and turns with the trigger round the switch when 'button top' moves (also after a manual edit).
+  * G, not S (Olex): drag the arch handle along its arrow (out of the arch at the press face): out = bigger arch,
+    arch radius = manual + the drag (mm), clamped to the old range. Its scale is locked; the drivers that read
+    its scale read its location instead.
   * the earlier separate red '<rig>: R2/R4 arch line' objects and the swing driver are removed.
 
 Run on Grip main's Grip.blend (after add_arch_handles.py):
@@ -19,6 +21,7 @@ Run on Grip main's Grip.blend (after add_arch_handles.py):
     python tools/case_rig/add_arch_follow.py [--blend blender/Grip.blend]
 """
 import argparse
+import json
 import math
 import os
 import sys
@@ -178,6 +181,46 @@ def arch_handle(rig, part, variant, smd):
     return ob
 
 
+def drag_handle(rig, part, r0, rng):
+    """G, not S (Olex): drag the arch handle out along its arrow (bone Y, out of the arch at the press face) for a
+    bigger arch, in for a smaller one. arch radius = manual + clamp(y), 1 mm per mm; rest (y = 0) is exact."""
+    pb = rig.pose.bones[f"{part} arch"]
+    lo, hi = rng[0] - r0, rng[1] - r0
+    for c in [c for c in pb.constraints if c.type in ("LIMIT_SCALE", "LIMIT_LOCATION")]:
+        pb.constraints.remove(c)
+    c = pb.constraints.new("LIMIT_LOCATION")
+    c.name = "stay in range"
+    c.use_min_x = c.use_max_x = c.use_min_z = c.use_max_z = True
+    c.use_min_y = c.use_max_y = True
+    c.min_y, c.max_y = lo, hi
+    c.owner_space = "LOCAL"
+    c.use_transform_limit = True
+    pb.lock_location = (True, False, True)
+    pb.lock_rotation = (True, True, True)
+    pb.lock_scale = (True, True, True)
+    pb.scale = (1.0, 1.0, 1.0)
+    pb["ui"] = json.dumps({"1": "arch radius (drag along the arrow)"})
+    move = f"min(max(y, {lo!r}), {hi!r})"
+    old = f'pose.bones["{pb.name}"].scale[0]'
+    done = 0
+    for ng in bpy.data.node_groups:
+        if not ng.animation_data:
+            continue
+        for fc in ng.animation_data.drivers:
+            d = fc.driver
+            vs = [v for v in d.variables if v.targets[0].id == rig and v.targets[0].data_path == old]
+            if not vs:
+                continue
+            vs[0].name = "y"
+            vs[0].targets[0].data_path = f'pose.bones["{pb.name}"].location[1]'
+            d.expression = ("m + " + move) if d.expression.startswith("m + ") else move
+            assert d.is_simple_expression, d.expression
+            done += 1
+    if done == 0:
+        raise RuntimeError(f"{rig.name}: nothing read {old}")
+    return done
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     ap = argparse.ArgumentParser()
@@ -190,13 +233,16 @@ def main():
     for mod in ("combi_export", "blender_tracking", "grip_controls", "orca_3mf"):
         addon_utils.enable("bl_ext.grip_repo." + mod, default_set=True)
     bpy.ops.wm.open_mainfile(filepath=a.blend)
-    for rig_name, (variant, tag, style, _coll, _rng) in ah.RIGS.items():
+    for rig_name, (variant, tag, style, _coll, ranges) in ah.RIGS.items():
         rig = bpy.data.objects[rig_name]
         for part in ah.TRIGGERS:
+            rng = ranges[part]
             smd = stop.control_node(variant, tag, part).inputs["SMD button"].default_value
             drop_old(rig, part)
             arch_handle(rig, part, variant, smd)
-            print(rig_name, part, "arch handle on", smd.name)
+            r0 = float(stop.manual_node(variant, style, part).inputs["trigger radius"].default_value)
+            n = drag_handle(rig, part, r0, rng)
+            print(rig_name, part, "arch handle on", smd.name, "drivers", n)
     m = bpy.data.materials.get("case rig arch line")
     if m is not None and m.users == 0:
         bpy.data.materials.remove(m)
