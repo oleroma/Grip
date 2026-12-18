@@ -230,6 +230,13 @@ def make_mp4(out, fps):
                      "-filter_complex", f"color=c=0x282a2e:s=16x16:r={fps}[bg];[bg][0:v]scale2ref[bg][v];[bg][v]overlay=shortest=1,setsar=1,format=yuv420p",
                      "-r", str(fps), "-c:v", "libx264", "-crf", "23", "-preset", "slow", os.path.join(out, "animation.mp4")])
     print("MP4", os.path.join(out, "animation.mp4"), flush=True)
+    # animation.webp: the same clip as an endlessly looping animated WebP (transparent, plays in the README).
+    # Every clip ends on its first pose and the last rendered frame is one step before the end, so it loops
+    # without a jump.
+    subprocess.call([ffmpeg, "-loglevel", "error", "-y", "-framerate", str(fps), "-i", os.path.join(out, "frame_%04d.png"),
+                     "-c:v", "libwebp_anim", "-loop", "0", "-quality", "80", "-lossless", "0",
+                     os.path.join(out, "animation.webp")])
+    print("WEBP", os.path.join(out, "animation.webp"), flush=True)
 
 
 if __name__ == "__main__":

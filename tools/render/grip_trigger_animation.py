@@ -40,14 +40,14 @@ S.RIG_ACTION = "trigger animation rig"
 S.VALUES_ACTION = "trigger animation values"       # none: only the handle moves
 S.SECONDS, S.STRETCH = 5.0, 1.0
 S.LEAVES = S.LEAVES + [("triggers", 1), ("bumpers", 1)]
-S.CAMERA_DIR = Vector((-0.75, -1.0, -0.95))         # the 3/4 view of the README, from below instead of above
+S.CAMERA_DIR = Vector((0.75, 1.0, -0.95))           # 3/4 from below, from the front (trigger side)
 S.FRAME_MM = 230.0                                  # the whole controller
 S.NUMBER_KEYS, S.MENU_KEYS = {}, {}
-# R2 and R4 button top: location moves the press face (mm, bone axes); a small turn about X follows the
-# move, so the face keeps close to its press angle. R4 starts a little later.
+# R2 and R4 button top: location moves the press face (mm, bone axes: -X = inward and back); a small turn
+# about X follows the move, so the face keeps close to its press angle. R4 starts a little later.
 def _trigger(name, dt):
     return {
-        (name, "location", 0): [(0.4 + dt, 0), (1.3 + dt, 5), (2.4 + dt, 5), (3.2 + dt, -3), (3.8 + dt, -3), (4.5, 0)],
+        (name, "location", 0): [(0.4 + dt, 0), (1.3 + dt, -7), (2.4 + dt, -7), (3.2 + dt, 3), (3.8 + dt, 3), (4.5, 0)],
         (name, "location", 2): [(0.4 + dt, 0), (1.3 + dt, -4), (2.4 + dt, -4), (3.2 + dt, 2), (3.8 + dt, 2), (4.5, 0)],
         (name, "rotation_euler", 0): [(0.4 + dt, 0), (1.3 + dt, 0.08), (2.4 + dt, 0.08), (3.2 + dt, -0.05), (3.8 + dt, -0.05), (4.5, 0)],
     }
