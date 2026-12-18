@@ -1,12 +1,12 @@
-r"""Short animation of the GripV right trigger, seen from 3/4 below: the R2 handle moves its press face and
-turns it (press angle), then goes back so the clip loops. L2 follows (it mirrors).
+r"""Short animation of the GripV right trigger, the whole controller seen from 3/4 below: the R2 and R4 handles move
+their press faces (turning them only a little), then go back so the clip loops. L2 / L4 mirror.
 
   python tools/render/grip_trigger_animation.py [-setup] [-fps 12] [-quality low|high] [-frames 1-60]
       Same options as grip_animation.py. Writes build/render/animation/trigger-<date-time>/.
 
 It is grip_stick_animation.py with its own scene ("trigger animation"), camera and keys: the same light
 parts (grip with stick holes, caps, buttons, sticks, scroll wheel) plus triggers and bumpers, and only the
-GripV rig's "R2 button top" handle moves (action "trigger animation rig", saved unassigned).
+GripV rig's "R2 button top" and "R4 button top" handles move (action "trigger animation rig", saved unassigned).
 """
 import os
 import sys
@@ -40,20 +40,26 @@ S.RIG_ACTION = "trigger animation rig"
 S.VALUES_ACTION = "trigger animation values"       # none: only the handle moves
 S.SECONDS, S.STRETCH = 5.0, 1.0
 S.LEAVES = S.LEAVES + [("triggers", 1), ("bumpers", 1)]
-S.CAMERA_DIR = Vector((0.8, 0.7, -0.6))             # from the triggers to the camera: right, back, below
-S.FRAME_MM = 110.0
+S.CAMERA_DIR = Vector((-0.75, -1.0, -0.95))         # the 3/4 view of the README, from below instead of above
+S.FRAME_MM = 230.0                                  # the whole controller
 S.NUMBER_KEYS, S.MENU_KEYS = {}, {}
-# R2 button top: location moves the press face (mm, bone axes), rotation X / Z turn it (press angle).
-S.BONE_KEYS = {
-    ("R2 button top", "location", 0): [(0.4, 0), (1.3, 6), (2.6, 6), (3.4, -3), (4.0, -3), (4.6, 0)],
-    ("R2 button top", "location", 2): [(0.4, 0), (1.3, -5), (2.6, -5), (3.4, 3), (4.0, 3), (4.6, 0)],
-    ("R2 button top", "rotation_euler", 0): [(1.2, 0), (2.0, 0.35), (2.8, 0.35), (3.5, -0.25), (4.1, -0.25), (4.7, 0)],
-}
+# R2 and R4 button top: location moves the press face (mm, bone axes); a small turn about X follows the
+# move, so the face keeps close to its press angle. R4 starts a little later.
+def _trigger(name, dt):
+    return {
+        (name, "location", 0): [(0.4 + dt, 0), (1.3 + dt, 5), (2.4 + dt, 5), (3.2 + dt, -3), (3.8 + dt, -3), (4.5, 0)],
+        (name, "location", 2): [(0.4 + dt, 0), (1.3 + dt, -4), (2.4 + dt, -4), (3.2 + dt, 2), (3.8 + dt, 2), (4.5, 0)],
+        (name, "rotation_euler", 0): [(0.4 + dt, 0), (1.3 + dt, 0.08), (2.4 + dt, 0.08), (3.2 + dt, -0.05), (3.8 + dt, -0.05), (4.5, 0)],
+    }
+
+
+S.BONE_KEYS = {**_trigger("R2 button top", 0.0), **_trigger("R4 button top", 0.3)}
 
 
 def camera_target(D):
-    b = D.objects[S.RIG].data.bones
-    return (b["R2 button top"].head_local + b["R4 button top"].head_local) / 2
+    o = D.objects["basemesh GripV"]
+    pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
+    return Vector([(min(p[i] for p in pts) + max(p[i] for p in pts)) / 2 for i in range(3)])
 
 
 S.camera_target = camera_target
