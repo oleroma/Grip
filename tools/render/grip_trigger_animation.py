@@ -44,16 +44,22 @@ S.CAMERA_DIR = Vector((0.75, 1.0, -0.95))           # 3/4 from below, from the f
 S.FRAME_MM = 230.0                                  # the whole controller
 S.NUMBER_KEYS, S.MENU_KEYS = {}, {}
 # R2 and R4 button top: location moves the press face (mm, bone axes: -X = inward and back); a small turn
-# about X follows the move, so the face keeps close to its press angle. R4 starts a little later.
-def _trigger(name, dt):
+# about X tilts the press angle. The turn about Z (it tilts the face normal sideways, see the rig's
+# "face normal" drivers) keeps the face, seen from the top, turned to the line from its SMD switch
+# (R2_pcb_button / R4_pcb_button) to the trigger top as it was at rest; the values were solved for each
+# pose from those drivers. R4 starts a little later.
+def _trigger(name, dt, turn_in, turn_out):
+    def keys(a, b):
+        return [(0.4 + dt, 0), (1.3 + dt, a), (2.4 + dt, a), (3.2 + dt, b), (3.8 + dt, b), (4.5, 0)]
     return {
-        (name, "location", 0): [(0.4 + dt, 0), (1.3 + dt, -7), (2.4 + dt, -7), (3.2 + dt, 3), (3.8 + dt, 3), (4.5, 0)],
-        (name, "location", 2): [(0.4 + dt, 0), (1.3 + dt, -4), (2.4 + dt, -4), (3.2 + dt, 2), (3.8 + dt, 2), (4.5, 0)],
-        (name, "rotation_euler", 0): [(0.4 + dt, 0), (1.3 + dt, 0.08), (2.4 + dt, 0.08), (3.2 + dt, -0.05), (3.8 + dt, -0.05), (4.5, 0)],
+        (name, "location", 0): keys(-7, 3),
+        (name, "location", 2): keys(-4, 2),
+        (name, "rotation_euler", 0): keys(0.08, -0.05),
+        (name, "rotation_euler", 2): keys(turn_in, turn_out),
     }
 
 
-S.BONE_KEYS = {**_trigger("R2 button top", 0.0), **_trigger("R4 button top", 0.3)}
+S.BONE_KEYS = {**_trigger("R2 button top", 0.0, 0.41, -0.19), **_trigger("R4 button top", 0.3, 0.314, -0.107)}
 
 
 def camera_target(D):
