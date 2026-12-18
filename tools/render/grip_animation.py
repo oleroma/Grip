@@ -1,7 +1,7 @@
 r"""Short turntable-free animation of GripX (DualSense style) being reshaped with the case rig handles.
 
-Shows that Grip is customizable: the case gets wider, the handles swing, get longer and wider, the
-sticks grow, then everything eases back to the original, so the clip loops. Standard body, no fill.
+Shows that Grip is customizable: the case gets wider, the handle ends go round a circle while they get longer,
+the handles get wider and their fronts tilt, then everything eases back to the original, so the clip loops. Standard body, no fill.
 
   python tools/render/grip_animation.py [-setup] [-fps 12] [-quality low|high] [-frames 1-60]
       -setup    builds the scene "animation" in blender/Grip.blend and saves the file (UI kept).
@@ -58,26 +58,32 @@ CAMERA_PULL_BACK = 1.15     # the 3/4 camera, this much further away, so the wid
 
 # Keys per handle: (time in s, value). Bone local axes: case width X = world -X (negative = wider);
 # handle tip X = out, Y = along the handle (longer), Z = down; handle width Z = out; handle front
-# rotation X = tilt; stick top Y = up; radius circles scale X and Z.
+# rotation X = tilt.
 REST = 0.0
 KEYS = {
     ("case width", "location", 0): [(0.3, 0), (1.2, -8), (3.9, -8), (4.6, 0)],
-    ("handle tip", "location", 0): [(0.9, 0), (1.9, 5), (3.9, 5), (4.6, 0)],
-    ("handle tip", "location", 1): [(0.9, 0), (1.9, 10), (3.9, 10), (4.6, 0)],
-    ("handle tip", "location", 2): [(0.9, 0), (1.9, 7), (3.9, 7), (4.6, 0)],
     ("handle width", "location", 2): [(1.6, 0), (2.5, 7), (3.9, 7), (4.6, 0)],
     ("handle front", "rotation_euler", 0): [(1.8, 0), (2.7, 0.25), (3.9, 0.25), (4.6, 0)],
-    ("StickR top", "location", 1): [(2.3, 0), (3.2, 5), (3.9, 5), (4.6, 0)],
-    ("StickL top", "location", 1): [(2.3, 0), (3.2, 5), (3.9, 5), (4.6, 0)],
-    ("StickR top radius", "scale", 0): [(2.3, 1), (3.2, 1.35), (3.9, 1.35), (4.6, 1)],
-    ("StickR top radius", "scale", 2): [(2.3, 1), (3.2, 1.35), (3.9, 1.35), (4.6, 1)],
-    ("StickL top radius", "scale", 0): [(2.3, 1), (3.2, 1.35), (3.9, 1.35), (4.6, 1)],
-    ("StickL top radius", "scale", 2): [(2.3, 1), (3.2, 1.35), (3.9, 1.35), (4.6, 1)],
-    ("StickR hole radius", "scale", 0): [(2.3, 1), (3.2, 1.2), (3.9, 1.2), (4.6, 1)],
-    ("StickR hole radius", "scale", 2): [(2.3, 1), (3.2, 1.2), (3.9, 1.2), (4.6, 1)],
-    ("StickL hole radius", "scale", 0): [(2.3, 1), (3.2, 1.2), (3.9, 1.2), (4.6, 1)],
-    ("StickL hole radius", "scale", 2): [(2.3, 1), (3.2, 1.2), (3.9, 1.2), (4.6, 1)],
 }
+
+
+def tip_circle():
+    """handle tip: longer, and its end goes once round a circle (out, down, in, up), easing in and out."""
+    import math
+    t0, t1, radius, longer = 0.8, 4.5, 7.0, 8.0
+    keys = {0: [], 1: [], 2: []}
+    n = 16
+    for k in range(n + 1):
+        t = t0 + (t1 - t0) * k / n
+        env = math.sin(math.pi * k / n) ** 0.5             # 0 at both ends, full in the middle
+        a = 2 * math.pi * k / n
+        keys[0].append((t, round(env * radius * math.sin(a), 3)))         # out / in
+        keys[2].append((t, round(env * radius * (1 - math.cos(a)) / 2 + env * 3.0, 3)))   # down
+        keys[1].append((t, round(env * longer, 3)))                       # longer
+    return {("handle tip", "location", i): v for i, v in keys.items()}
+
+
+KEYS.update(tip_circle())
 BASE_FPS = 24               # keys are stored at this rate; other fps render every n-th frame
 
 
@@ -200,6 +206,20 @@ def main():
         bpy.ops.render.render(write_still=True, scene=sc.name)
         print("RENDERED", n, f"{time.time() - start:.0f} s", flush=True)
     print("DONE", len(picked), "frames in", f"{time.time() - start:.0f} s", "->", out, flush=True)
+    make_mp4(out, opt["fps"])
+
+
+def make_mp4(out, fps):
+    """animation.mp4 next to the frames, on a dark background, when ffmpeg is on PATH."""
+    import shutil, subprocess
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        print("no ffmpeg on PATH: frames only", flush=True)
+        return
+    subprocess.call([ffmpeg, "-loglevel", "error", "-y", "-framerate", str(fps), "-i", os.path.join(out, "frame_%04d.png"),
+                     "-filter_complex", "color=c=0x282a2e:s=16x16[bg];[bg][0:v]scale2ref[bg][v];[bg][v]overlay=shortest=1,format=yuv420p",
+                     "-c:v", "libx264", "-crf", "18", os.path.join(out, "animation.mp4")])
+    print("MP4", os.path.join(out, "animation.mp4"), flush=True)
 
 
 if __name__ == "__main__":
