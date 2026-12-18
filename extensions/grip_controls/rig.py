@@ -1,10 +1,15 @@
 """Case rig: the 'Case rig' panel of the Grip tab, for the rig scenes of Grip.blend ('GripV rig',
-'GripX dualsense rig', 'GripX xbox rig').
+'GripX dualsense rig', 'GripX xbox rig'), and the rig workspaces of the same names.
 
 The handles in the viewport are the controls: drag (G), turn (R) or scale (S) them, and Alt+G / Alt+R / Alt+S put
 one back. This panel only adds what handles can't do: the 'use rig' switch, putting every handle back, shape
 presets (.json), the R2/R4 press angle read-out and the GripV mock-up export. No sliders: the numbers are in the
 parameter nodes. Drawing never writes.
+
+Each rig scene has a workspace of the same name (pinned to it, mode Pose). Grip.blend makes the rig the active
+object of its scene, so the tab opens it in Pose Mode; if another object was made active there, pick_rig (run by
+sync.py after a workspace switch) picks the rig again. The Controller panel has buttons to go to the rig
+workspaces and back.
 """
 import json
 import math
@@ -21,11 +26,65 @@ SHAPE_TAG = "case rig shape"
 
 def rig_obj(context):
     """The case rig armature of the scene shown (it carries the rest pose), or None."""
-    scene = context.scene
+    return scene_rig(context.scene)
+
+
+def scene_rig(scene):
+    """The case rig armature of a scene, or None."""
     for ob in (scene.objects if scene is not None else []):
         if ob.type == 'ARMATURE' and "rest_pose" in ob:
             return ob
     return None
+
+
+# ---------------------------------------------------------------- rig workspaces
+def is_rig_workspace(name):
+    """A rig workspace is named after its rig scene: '<variant> ... rig' ('GripV rig', 'GripX xbox rig')."""
+    variant = resolve.variant_for_scene(name)
+    return variant is not None and name != variant
+
+
+def rig_workspaces(variant):
+    """The rig workspaces of a variant that are in the file, sorted by name."""
+    return sorted((ws for ws in bpy.data.workspaces
+                   if is_rig_workspace(ws.name) and resolve.variant_for_scene(ws.name) == variant),
+                  key=lambda ws: ws.name)
+
+
+def rig_workspace_label(ws):
+    """'GripX xbox rig' -> 'xbox rig', 'GripV rig' -> 'GripV rig': short enough for a row of buttons."""
+    words = ws.name.split(" ")
+    return " ".join(words[1:]) if len(words) > 2 else ws.name
+
+
+def pick_rig(window):
+    """In a rig workspace with mode Pose, makes the scene's rig the active object and puts it in Pose Mode, when
+    another object was left active (Blender then can't enter the workspace's mode). Returns True when it changed
+    something. Never raises."""
+    try:
+        ws, scene, vl = window.workspace, window.scene, window.view_layer
+        if ws is None or ws.object_mode != 'POSE' or not is_rig_workspace(ws.name) or not resolve.is_grip_file():
+            return False
+        rig = scene_rig(scene)
+        if rig is None or vl is None or rig.name not in vl.objects or not rig.visible_get(view_layer=vl):
+            return False
+        active = vl.objects.active
+        if active == rig and rig.mode == 'POSE':
+            return False
+        override = {"scene": scene, "view_layer": vl}
+        if isinstance(window, bpy.types.Window):
+            override["window"] = window
+        if active is not None and active != rig and active.mode != 'OBJECT':
+            with bpy.context.temp_override(**override, active_object=active, object=active):
+                bpy.ops.object.mode_set(mode='OBJECT')
+        rig.select_set(True, view_layer=vl)
+        vl.objects.active = rig
+        with bpy.context.temp_override(**override, active_object=rig, object=rig):
+            bpy.ops.object.mode_set(mode='POSE')
+        return True
+    except Exception as e:
+        print(f"Grip Controls: could not pick the case rig: {e}")
+        return False
 
 
 def rest_pose(rig):
@@ -152,6 +211,28 @@ def press_angle(rig, part):
 
 
 # ---------------------------------------------------------------- operators
+class GRIP_OT_open_workspace(bpy.types.Operator):
+    bl_idname = "grip.open_workspace"
+    bl_label = "Open workspace"
+    bl_description = "Switch to this workspace (a rig workspace opens its rig scene in Pose Mode)"
+    bl_options = {'INTERNAL'}
+    workspace: bpy.props.StringProperty()
+
+    @classmethod
+    def description(cls, context, properties):
+        if is_rig_workspace(properties.workspace):
+            return f"Open the {properties.workspace} workspace: its rig scene in Pose Mode, ready to drag handles"
+        return f"Back to the {properties.workspace} workspace"
+
+    def execute(self, context):
+        ws = bpy.data.workspaces.get(self.workspace)
+        if ws is None or context.window is None:
+            self.report({'WARNING'}, f"No workspace '{self.workspace}' in this file")
+            return {'CANCELLED'}
+        context.window.workspace = ws
+        return {'FINISHED'}
+
+
 class GRIP_OT_rig_reset_all(bpy.types.Operator):
     bl_idname = "grip.rig_reset_all"
     bl_label = "Back to original"
@@ -319,5 +400,27 @@ class VIEW3D_PT_grip_case_rig(bpy.types.Panel):
             layout.label(text=f"Could not draw: {e}", icon='ERROR')
 
 
-classes = (GRIP_OT_rig_reset_all, GRIP_OT_rig_save_shape, GRIP_OT_rig_load_shape, GRIP_OT_rig_export_mockup,
+def draw_workspace_buttons(layout, context):
+    """Controller panel: buttons to the variant's rig workspaces, or back from one. Draws nothing when the file
+    has no rig workspaces."""
+    ws = getattr(context, "workspace", None)
+    if ws is None or context.scene is None:
+        return
+    if is_rig_workspace(ws.name):
+        variant = resolve.variant_for_scene(ws.name)
+        if variant in bpy.data.workspaces:
+            op = layout.operator(GRIP_OT_open_workspace.bl_idname, text=f"Back to {variant}", icon='BACK')
+            op.workspace = variant
+        return
+    variant = resolve.variant_for_scene(context.scene.name)
+    rigs = rig_workspaces(variant) if variant else []
+    if not rigs:
+        return
+    row = layout.row(align=True)
+    for rws in rigs:
+        op = row.operator(GRIP_OT_open_workspace.bl_idname, text=rig_workspace_label(rws), icon='ARMATURE_DATA')
+        op.workspace = rws.name
+
+
+classes = (GRIP_OT_open_workspace, GRIP_OT_rig_reset_all, GRIP_OT_rig_save_shape, GRIP_OT_rig_load_shape, GRIP_OT_rig_export_mockup,
            VIEW3D_PT_grip_case_rig)

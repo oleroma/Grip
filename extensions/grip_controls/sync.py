@@ -6,7 +6,7 @@ in a window (never on every depsgraph update and never from a draw call), and on
 import bpy
 from bpy.app.handlers import persistent
 
-from . import resolve
+from . import resolve, rig
 
 _OWNER = object()  # message bus owner of the subscriptions
 
@@ -15,6 +15,22 @@ def addon_prefs(context):
     """The add-on preferences, or None when the add-on is not enabled through Preferences."""
     addon = context.preferences.addons.get(__package__) if context.preferences else None
     return addon.preferences if addon is not None else None
+
+
+def pick_rig_enabled(context):
+    prefs = addon_prefs(context)
+    return bool(prefs and prefs.pick_rig)
+
+
+def pick_rigs():
+    """After a switch to a rig workspace: pick the rig in Pose Mode in every window that shows one."""
+    wm = bpy.context.window_manager
+    if wm is None or not pick_rig_enabled(bpy.context):
+        return False
+    picked = False
+    for window in wm.windows:
+        picked = rig.pick_rig(window) or picked
+    return picked
 
 
 def sync_enabled(context):
@@ -54,6 +70,17 @@ def _on_window_change():
         sync_from_windows(bpy.context)
     except Exception as e:  # a callback must not raise into Blender's event loop
         print(f"Grip Controls: variant sync failed: {e}")
+    # Pick the rig once Blender has finished the switch (it sets the workspace's mode itself first)
+    if not bpy.app.timers.is_registered(_pick_later):
+        bpy.app.timers.register(_pick_later, first_interval=0.05)
+
+
+def _pick_later():
+    try:
+        pick_rigs()
+    except Exception as e:
+        print(f"Grip Controls: could not pick the case rig: {e}")
+    return None  # run once
 
 
 def _sync_later():
@@ -93,5 +120,6 @@ def unregister():
     bpy.msgbus.clear_by_owner(_OWNER)
     if _on_load in bpy.app.handlers.load_post:
         bpy.app.handlers.load_post.remove(_on_load)
-    if bpy.app.timers.is_registered(_sync_later):
-        bpy.app.timers.unregister(_sync_later)
+    for timer in (_sync_later, _pick_later):
+        if bpy.app.timers.is_registered(timer):
+            bpy.app.timers.unregister(timer)

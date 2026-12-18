@@ -7,7 +7,7 @@ import functools
 
 import bpy
 
-from . import release, resolve, sync
+from . import release, resolve, rig, sync
 from .resolve import Field, Selector
 
 HINT_PREVIEW = "Keep both low while editing; the export presets raise them."
@@ -151,6 +151,7 @@ class VIEW3D_PT_grip_controller(GripPanel, bpy.types.Panel):
         prefs = sync.addon_prefs(context)
         if prefs is not None:
             layout.prop(prefs, "sync_variant")
+        rig.draw_workspace_buttons(layout, context)
 
 
 class VIEW3D_PT_grip_preview(GripFilePanel, bpy.types.Panel):
@@ -319,8 +320,16 @@ class GripControlsPreferences(bpy.types.AddonPreferences):
         update=sync_toggled,
     )
 
+    pick_rig: bpy.props.BoolProperty(
+        name="Pick the rig in rig workspaces",
+        description="When you switch to a rig workspace (GripV rig, GripX dualsense rig, GripX xbox rig) and another "
+                    "object is active there, make the case rig active in Pose Mode, so the handles can be dragged",
+        default=True,
+    )
+
     def draw(self, context):
         self.layout.prop(self, "sync_variant")
+        self.layout.prop(self, "pick_rig")
 
 
 classes = (
