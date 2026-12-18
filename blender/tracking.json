@@ -5515,7 +5515,27 @@
             "[Value to String] String -> Strings [Join Strings]",
             "[value (value)] Value -> Value [Value to String]"
         ],
+        "case rig X dualsense: R2 arch label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
         "case rig X dualsense: R2 stopper label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X dualsense: R4 arch label": [
             "[Fill Curve] Mesh -> Geometry [Group Output]",
             "[Join Strings] String -> String [String to Curves]",
             "[Realize Instances] Geometry -> Curve [Fill Curve]",
@@ -5625,7 +5645,27 @@
             "[Value to String] String -> Strings [Join Strings]",
             "[value (value)] Value -> Value [Value to String]"
         ],
+        "case rig X xbox: R2 arch label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
         "case rig X xbox: R2 stopper label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X xbox: R4 arch label": [
             "[Fill Curve] Mesh -> Geometry [Group Output]",
             "[Join Strings] String -> String [String to Curves]",
             "[Realize Instances] Geometry -> Curve [Fill Curve]",
@@ -5816,7 +5856,27 @@
             "[Value to String] String -> Strings [Join Strings]",
             "[value (value)] Value -> Value [Value to String]"
         ],
+        "case rig: R2 arch label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
         "case rig: R2 stopper label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig: R4 arch label": [
             "[Fill Curve] Mesh -> Geometry [Group Output]",
             "[Join Strings] String -> String [String to Curves]",
             "[Realize Instances] Geometry -> Curve [Fill Curve]",

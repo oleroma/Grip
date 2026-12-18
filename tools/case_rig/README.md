@@ -12,7 +12,7 @@ Full docs: [Case rig, customize guide](../../docs/blender/customize/06-case-rig.
 3. Tick **Use rig**. Off = GripV exactly as modelled, whatever the handles say.
 4. Drag a handle with **G**, turn it with **R** (R2/R4) or scale it with **S** (radius circles). **Alt+G** /
    **Alt+R** / **Alt+S** put a handle back to the original (R2/R4: the ball is the handle; the square with the
-   arrow only shows the press face). Arch radius is a custom property of the R2/R4 handle (N panel > Bone).
+   arrow only shows the press face). The R2/R4 arch radius is the `R2/R4 arch` handle (S).
    **Back to original** puts every handle back. **Save shape / Load shape** writes or reads the handle
    positions as a `.json` preset. No sliders: the numbers are in the parameter nodes. Each stick and bumper
    handle shows the value it sets next to it (a Geometry Nodes text label, no script).
@@ -24,7 +24,8 @@ Full docs: [Case rig, customize guide](../../docs/blender/customize/06-case-rig.
 | `fin middle handle`, `fin ring handle`, `fin pinky handle` | the lobe that finger curls round |
 | `stand handle` | the low end of the handle (it stands on this and the pinky fins) |
 | `thenar surface` | the surface under the thumb base |
-| `R2 button top`, `R4 button top` | centre of the trigger's press face (G), its direction (R), `arch radius` |
+| `R2 button top`, `R4 button top` | centre of the trigger's press face (G), its direction (R) |
+| `R2 arch`, `R4 arch` | S: arch radius (the arc drawn through the press face is the new arch); all rigs |
 | `R2 stopper`, `R4 stopper` | G along the arch: `stopper length` (end of the ridge on the inside of the trigger); all rigs |
 | `case width` | G along X: both sides of the shell move straight out (stretch only in the crease beside the battery section), parts stay; all rigs |
 
@@ -120,7 +121,8 @@ Then `python tools/case_rig/split_rig_groups.py` moves the rig nodes into their 
 `python tools/case_rig/live_rig_groups.py` makes those groups read the manual groups live, and
 `python tools/case_rig/add_case_width.py` adds the `case width` handle, and
 `python tools/case_rig/add_stopper_handles.py` adds the trigger stopper handles and puts each rig's value labels in
-one `handle labels` collection (hide it to hide them all).
+one `handle labels` collection (hide it to hide them all), and `python tools/case_rig/add_arch_handles.py` adds the
+`R2/R4 arch` handles in place of the old `arch radius` custom property.
 `check_case_rig.py ... --use-rig on --pose test` moves and scales a few handles (on every rig) to compare posed
 results; `--edit manual` changes a few manual values first (rig on and off must then agree).
 
@@ -132,6 +134,6 @@ python tools/case_rig/check_case_rig.py blender/Grip.blend build/b.json --scene 
 python tools/case_rig/check_case_rig.py --compare build/a.json build/b.json
 ```
 
-Files: `build_case_rig.py` (builder), `build_case_rig_x.py` (GripX rigs), `build_case_rig_parts.py` (stick and bumper handles, value labels), `split_rig_groups.py` ((rig) groups), `live_rig_groups.py` (live (rig) groups), `add_case_width.py` (case width handle), `add_stopper_handles.py` (stopper handles, labels collection), `check_case_rig.py` (checks), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
+Files: `build_case_rig.py` (builder), `build_case_rig_x.py` (GripX rigs), `build_case_rig_parts.py` (stick and bumper handles, value labels), `split_rig_groups.py` ((rig) groups), `live_rig_groups.py` (live (rig) groups), `add_case_width.py` (case width handle), `add_stopper_handles.py` (stopper handles, labels collection), `add_arch_handles.py` (arch handles), `check_case_rig.py` (checks), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
 (trigger node groups), `trigger_model.py` (same trigger math in numpy), 
 `gripv_rig_points.json` (bone end points on GripV), `exception_zone.stl` (the part of GripV that never moves).
