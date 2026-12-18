@@ -45,6 +45,7 @@ import grip_animation as A        # options, mp4
 from mathutils import Vector
 
 SCENE = "stick animation"
+OUT_PREFIX = "stick-"
 PARTS = "stick animation parts"
 CAMERA = "stick animation cam"
 RIG = "case rig"                               # the GripV rig
@@ -112,6 +113,8 @@ def build_actions(D):
     ra.name, ra.use_fake_user = RIG_ACTION, True
     arm.animation_data.action = keep
 
+    if not (NUMBER_KEYS or MENU_KEYS):
+        return ra, None
     tree = D.node_groups[VALUES]
     tkeep = tree.animation_data.action if tree.animation_data else None
     tree.animation_data_create()
@@ -147,6 +150,11 @@ def stick_bounds(D):
     lo = Vector([min(p[i] for p in pts) for i in range(3)])
     hi = Vector([max(p[i] for p in pts) for i in range(3)])
     return lo, hi
+
+
+def camera_target(D):
+    lo, hi = stick_bounds(D)
+    return (lo + hi) / 2 + Vector((0, 0, 2.0))
 
 
 def build_scene(D):
@@ -186,8 +194,7 @@ def build_scene(D):
     rigc.objects.link(cam)
     sc.camera = cam
     bpy.context.window.scene = sc
-    lo, hi = stick_bounds(D)
-    target = (lo + hi) / 2 + Vector((0, 0, 2.0))
+    target = camera_target(D)
     d = CAMERA_DIR.normalized()
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     cam.location = target + d * (FRAME_MM * cd.lens / cd.sensor_width)
@@ -222,7 +229,9 @@ def main():
     sc.frame_end = round(SECONDS * BASE_FPS)
     gp.inputs["use rig"].default_value = True
     arm, tree = D.objects[RIG], D.node_groups[VALUES]
-    for owner, act in ((arm, D.actions[RIG_ACTION]), (tree, D.actions[VALUES_ACTION])):
+    for owner, act in ((arm, D.actions.get(RIG_ACTION)), (tree, D.actions.get(VALUES_ACTION))):
+        if act is None:
+            continue
         owner.animation_data_create()
         owner.animation_data.action = act
         if owner.animation_data.action_slot is None and act.slots:
@@ -241,7 +250,7 @@ def main():
     if opt["frames"]:
         a, b = (int(x) for x in opt["frames"].split("-"))
         picked = range(a, b + 1)
-    out = os.path.join(R.REPO, "build", "render", "animation", "stick-" + time.strftime("%Y%m%d-%H%M"))
+    out = os.path.join(R.REPO, "build", "render", "animation", OUT_PREFIX + time.strftime("%Y%m%d-%H%M"))
     os.makedirs(out, exist_ok=True)
     start = time.time()
     print(f"PLAN: {len(picked)} frames at {opt['fps']} fps, quality {opt['quality']} -> {out}", flush=True)
