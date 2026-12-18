@@ -1,10 +1,12 @@
-# GripV case rig
+# Case rig (scripts)
 
-Reshape the GripV handle by dragging handles, no hand scan needed. Grip does not change unless you turn the rig on.
+Reshape the grip (GripV, GripX dualsense, GripX xbox) by dragging handles, no hand scan needed. Grip does not change unless you turn the rig on.
+
+Full docs: [Case rig, customize guide](../../docs/blender/customize/06-case-rig.md) (using it) and [Case rig, contributor guide](../../docs/blender/develop/08-case-rig.md) (how it is wired). This page is the short version plus the scripts.
 
 ## Using it
 
-1. Open `blender/Grip.blend` and switch to the scene **GripV rig**.
+1. Open `blender/Grip.blend` and switch to the scene **GripV rig** (or `GripX dualsense rig` / `GripX xbox rig`).
 2. 3D view sidebar (**N**) > **Grip** tab > **Case rig** (the Grip Controls add-on in `extensions/`). Without
    the add-on the handles still work, only the panel is missing.
 3. Tick **Use rig**. Off = GripV exactly as modelled, whatever the handles say.
@@ -46,9 +48,7 @@ stays within 15 mm (triggers 10 mm) of its rest position. The panel shows the R2
   (Made by `split_rig_groups.py`, 2026-12-18.)
   The copy took your values when the rig was built: after changing the manual node, rebuild the rig.
 * Scene **GripV rig** (a linked copy of GripV, heavy case parts excluded) with the collection `case rig`:
-  armature, handle shapes, exception zone, mock-up.
-
-GripX reads none of it.
+  armature, handle shapes, exception zone, mock-up. GripX: see below.
 
 ## Every handle works the same way
 
@@ -63,9 +63,9 @@ A hand rig (grip_scan) can plug in later from outside: it only moves these handl
 
 ## GripV sticks and bumpers
 
-Built by `build_case_rig_parts.py` (part of `build_case_rig.py`). Same pattern as the triggers: each parameters
-node a part reads gets a copy, `<node> (rig)`, driven by the handles, and a switch `use rig: <node>` on the
-global `use rig` picks it. The part groups themselves are untouched.
+Built by `build_case_rig_parts.py` (part of `build_case_rig.py`). Same pattern as the triggers: the rig copy of
+the parameters node (`<node> (rig)`, driven by the handles) lives in the part's `(rig)` group, and
+`use rig: <part>` in the variant selector picks it.
 
 | handle | moves | parameter |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ One rig per style, built by `build_case_rig_x.py` (run as part of `build_case_ri
 Set the global `style` to the one you are shaping: each rig drives only its own style. Both have the
 handles below plus the same stick and bumper handles as GripV. The sticks' parameters nodes (the ones the
 stick type menu picks) are shared by both styles, so each style has its own copy, `<node> (rig dualsense)` /
-`<node> (rig xbox)`, and a switch on `gripD`, `style: <node>`, picks the one in use. The bumper and trigger
+`<node> (rig xbox)`, and a switch on `gripD`, `style: <node>`, picks the one in use (inside the `(rig)` group). The bumper and trigger
 parameters are per style already (Xbox trigger nodes are tagged `(xbox)`).
 
 | handle | what it does |
@@ -107,7 +107,7 @@ Each rig scene has `<variant> grip with stick holes`: the rigged basemesh minus 
 
 ## Building it
 
-The rig is built by a script, so it can be rebuilt on any later Grip.blend:
+Grip main's `Grip.blend` already has the rig, so changes to it are scripts that edit that file. To build it on a Grip.blend without a rig:
 
 ```
 python tools/case_rig/build_case_rig.py -- --in-place          # bpy 5.3 as a module, or:
@@ -128,6 +128,6 @@ python tools/case_rig/check_case_rig.py blender/Grip.blend build/b.json --scene 
 python tools/case_rig/check_case_rig.py --compare build/a.json build/b.json
 ```
 
-Files: `build_case_rig.py` (builder), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
+Files: `build_case_rig.py` (builder), `build_case_rig_x.py` (GripX rigs), `build_case_rig_parts.py` (stick and bumper handles, value labels), `split_rig_groups.py` ((rig) groups), `check_case_rig.py` (checks), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
 (trigger node groups), `trigger_model.py` (same trigger math in numpy), 
 `gripv_rig_points.json` (bone end points on GripV), `exception_zone.stl` (the part of GripV that never moves).

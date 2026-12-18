@@ -1,0 +1,86 @@
+# 6. Case rig: shape the grip with handles
+
+The case rig lets you reshape the grip by dragging handles in the viewport instead of typing numbers. It changes the handle shape of the case, the triggers (R2/R4), the sticks and the bumpers. You don't need a hand scan.
+
+The rig is **off by default**. With **use rig** off, every part and every export is exactly the controller as modelled, whatever the handles say.
+
+## Where it is
+
+Each controller has its own rig scene with its own armature:
+
+| Scene | Controller | Armature | Basemesh it bends |
+|---|---|---|---|
+| `GripV rig` | GripV | `case rig` | `basemesh GripV` |
+| `GripX dualsense rig` | GripX, dualsense style | `case rig X dualsense` | `basemesh_D_style` |
+| `GripX xbox rig` | GripX, xbox style | `case rig X xbox` | `basemesh_X_style` |
+
+A rig scene shows the grip with its stick holes cut (`… grip with stick holes`, so you can see what the stick hole handles do), the buttons, triggers, bumpers, sticks, D-pad stick and scroll wheel, and the rig. The heavy case parts are left out, so it stays fast. The parts are the same objects as in `GripV` / `GripX`, not copies.
+
+## Using it
+
+1. Switch to a rig scene. With the Grip Controls add-on on, `variant` (and for GripX `style`) follow the scene, like in the normal scenes.
+2. Open the **Grip** tab in the sidebar (**N**) › **Case rig** and tick **Use rig**.
+3. Select a handle and drag it with **G**, turn it with **R** (triggers) or scale it with **S** (radius circles). Each handle only moves the way it is meant to. The other directions are locked.
+4. **Alt+G**, **Alt+R** or **Alt+S** puts the selected handle back to the original. **Back to original** in the panel puts every handle back.
+5. To move several handles together, select them all (Shift+click or **B**) and drag.
+6. **Save shape** / **Load shape** write and read every handle's position as a `.json` file. **Export mock-up STLs** (GripV rig) writes `mockup_top.stl` and `mockup_bottom.stl`: the grip with all its buttons as one solid, split like the case, to print and test in your hand.
+7. To print the reshaped grip, leave **Use rig** on and export from the `GripV` or `GripX` scene as usual.
+
+The panel has no sliders on purpose: the handles are for shaping, and exact numbers belong in the parameter nodes. It does show the R2/R4 press angle and warns when it gets steeper than `max press angle`.
+
+Every stick and bumper handle shows the value it sets next to it (for example `stick height 9.00 mm`). These labels are made with Geometry Nodes, so they work without scripts.
+
+## The handles
+
+### Grip shape (GripV)
+
+| Handle | What it moves |
+|---|---|
+| `palm swell` | the palm swell on its own (the fins stretch from it to their handles) |
+| `fin middle handle`, `fin ring handle`, `fin pinky handle` | the lobe each finger curls round |
+| `stand handle` | the low end of the handle, which it stands on together with the pinky fin |
+| `thenar surface` | the surface under the thumb base |
+
+The arrows point along the grip surface's normal at each handle. The flat top, the area around the buttons (the hidden `exception zone (never changes)`), the battery box and the mirror seam never move. Each handle can move at most 15 mm from its rest position (triggers 10 mm).
+
+### Grip shape (GripX)
+
+| Handle | What it moves |
+|---|---|
+| `handle tip` | the ball where the handle's axis leaves the handle end. The handle swings about a pivot on that axis, level with the right stick: left/right splays it, up/down swings it, along the axis makes it longer or shorter. The left handle mirrors. |
+| `handle front` | the front face under the triggers. **R** tilts it forward or back about its top. |
+| `handle width` | the ball on the outer side. Drag it out or in to make the handle wider or narrower. |
+
+The handle bends evenly along its axis, so swinging it up doesn't fold it under the top shell. The flat top and the middle of the body (the battery) never move.
+
+### Triggers (all rigs)
+
+| Handle | What it does |
+|---|---|
+| `R2 button top`, `R4 button top` | the ball is the centre of the trigger's press face. **G** moves it, **R** turns the face. `arch radius` is a custom property of the handle (sidebar › Bone). The trigger's face always points where the handle points. L2/L4 mirror. |
+
+Moving a trigger handle never bends the grip.
+
+### Sticks and bumpers (all rigs)
+
+| Handle | Shape | What it sets |
+|---|---|---|
+| `StickR top`, `StickL top` | arrow pointing up | **G** up/down: `stick height` |
+| `StickR top radius`, `StickL top radius` | circle on the stick top's edge, moves up and down with the height handle | **S**: `stick top radius` |
+| `StickR hole radius`, `StickL hole radius` | circle on the edge of the stick hole in the case | **S**: `hole radius` |
+| `R1 button X` | two-sided arrow on the middle of the bumper's face | **G** left/right: `button front shift X` |
+| `R1 button height` | arrow up, same place | **G** up/down: `button height` |
+
+L1 mirrors R1.
+
+## What the rig changes in the file
+
+When **use rig** is on, the controller reads the rig's own parameter groups instead of yours. Your manual values stay where they always were:
+
+- `GripV R2 parameters`, `GripV stick R parameters`, `GripV lever R1L1` and the others hold **only your manual values**. Edit them as before.
+- `GripV R2 parameters (rig)` and the other `(rig)` groups hold the values the handles set.
+- In `GripV parameters` / `GripX parameters`, a switch `use rig: <part>` picks the manual group or the `(rig)` one.
+
+Values a handle doesn't set (say a trigger's `width`) are copies of the manual values from when the rig was built. If you change such a value in the manual group, change it in the `(rig)` group too, or it only applies with the rig off.
+
+How it is built: [Case rig in the contributor guide](../develop/08-case-rig.md).

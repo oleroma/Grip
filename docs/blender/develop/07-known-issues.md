@@ -48,6 +48,7 @@ Everything found while documenting the file that is wrong, fragile, misleading o
 | [ ] | C9 | `subdivision level` is saved as `low ` with a trailing space. | Trips scripts that compare menu names. |  |
 | [ ] | C10 | `pillars` and the pin holes are applied with `lattice` because the exclusion is `lattice AND False`. | Probably a temporary switch-off; decide which is wanted. |  |
 | [ ] | C11 | The press and cap tolerance conversion nodes in `global parameters` are named the wrong way round. | Only confusing when reading the group. |  |
+| [ ] | C12 | The `(rig)` part groups (`GripV R2 parameters (rig)`, …) hold copies of the manual constructors. Inputs no handle drives keep the values they had when the rig was built. | A change to such an input in the manual group only applies with `use rig` off. Change it in both groups. See [Case rig](08-case-rig.md#part-parameters-rig-groups-and-switches-in-the-selector). |  |
 
 ## D. Leftovers and naming
 
@@ -62,6 +63,8 @@ Everything found while documenting the file that is wrong, fragile, misleading o
 | [ ] | D7 | `test` / `tests` and `Tool.001` are unused. |  |
 | [ ] | D8 | `GripR1 controls` is not tracked by `tracking.json`. |  |
 | [ ] | D9 | The battery compartment logic exists twice: `battery bool and cover` and `cover base`. |  |
+| [ ] | D10 | `smooth sdf` is still an output of `indent outputs`, but the SDF smoothing step it drove was removed from `indent` (commit 03d873f). It does nothing. |  |
+| [ ] | D11 | `tools/case_rig/build_case_rig.py` still builds the older rig layout (rig copies and switches inside the part groups); `split_rig_groups.py` has to run after it. |  |
 
 ## Fixing the names (D5)
 

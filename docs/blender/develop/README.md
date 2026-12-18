@@ -27,6 +27,7 @@ Five design decisions explain most of the structure. Knowing them makes the node
 | [5. Add-ons](05-add-ons.md) | `combi_export`, `blender_tracking`, the workspace sync |
 | [6. Extending the file](06-extending.md) | adding a parameter, a preset, a part or a variant; checking a change; pitfalls |
 | [7. Known issues](07-known-issues.md) | what is broken, fragile, unused or misnamed, with suggested fixes |
+| [8. Case rig](08-case-rig.md) | the handles that reshape the grip and drive part parameters: modifiers, `(rig)` groups and `use rig` switches, drivers, labels, scripts and checks |
 
 ## Reading the node trees
 

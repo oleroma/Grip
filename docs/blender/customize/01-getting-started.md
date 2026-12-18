@@ -9,13 +9,15 @@
 
 ## The scenes
 
-The file has three scenes, each with a workspace of the same name. You only need the first two:
+The file has three main scenes, each with a workspace of the same name. You only need the first two:
 
 | Scene | What it is for |
 |---|---|
 | `GripV` | everything that is printed for the GripV controller |
 | `GripX` | the same for GripX. It holds both style basemeshes. |
 | `source` | the workshop: cutter shapes, hand-modelled pieces, placement markers, reference models and old experiments. You do not need it to customise or export. |
+
+Three more scenes, `GripV rig`, `GripX dualsense rig` and `GripX xbox rig`, hold the [case rig](06-case-rig.md): handles you drag to reshape the grip. They are optional, and with the global `use rig` off (the default) they change nothing.
 
 The scenes share their parts. There is one `abxy button` object, not one per scene, so a change made while looking at the GripV scene is a change to the same part in GripX.
 

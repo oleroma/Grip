@@ -110,6 +110,8 @@ Fit parts come in `tight`, `default` and `loose`. Zips hold `default`; the rest 
 
 Most used settings: the **Grip** tab in the sidebar ([Grip Controls](https://github.com/oleroma/grip_controls)). Docs: [docs/blender](docs/blender/README.md).
 
+Shape the grip by hand: the [case rig](docs/blender/customize/06-case-rig.md) lets you drag handles to reshape the handle, triggers, sticks and bumpers (off by default).
+
 ---
 
 ## **PRINTED**

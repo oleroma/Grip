@@ -66,6 +66,10 @@ Z = 40 is a constant in `cut basemesh`, `plate`, `offset basemesh and slice`, `i
 
 To check the numbers, save and run `python tools/tracking_diff/tracking_diff.py blender/tracking.json`. It lists every value that changed since your last commit, by controller, preset group and node, and names edited basemeshes and rewired node groups. That shows whether only the values you meant to change moved, and whether a rename came through as a rename and not as a lost value. Pull requests that change `tracking.json` get the same list on the summary page of the *Parameter changes* workflow run. See [Tracking diff](../../../tools/tracking_diff/README.md).
 
+## Add a handle to the case rig
+
+Follow the rules in [Case rig](08-case-rig.md#rules-every-handle-follows): one bone with only its axes unlocked, a range limit, "original + move" drivers, and the driven constructor in the part's `(rig)` group (make one with the same layout as `split_rig_groups.py` if the part has none yet, with a `use rig: <part>` switch in the variant selector). Then compare every part with `check_case_rig.py` at rest (must be identical) and posed.
+
 ## Pitfalls
 
 - **Linked inputs ignore typed values.** Edit the node at the other end. The GripV bumper `stem radius` is the classic case.
