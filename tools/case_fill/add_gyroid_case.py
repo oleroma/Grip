@@ -6,10 +6,9 @@ Run once, headless, from the repo root (pip install bpy==5.3.1):
 
 What it changes, nothing else:
 
-1. Combi Export: a preset "Case gyroid" right after "Case standard" in the GripV and GripX scenes. It is a copy of
-   "Case standard" with `body type` = indent, `fill type` = Gyroid (file tag "gyroid") and `hollow top` off, writing
-   into a gyroid/ folder next to the standard case files. The reinforcers are not exported again: the gyroid plates
-   use the standard ones.
+1. Combi Export: in "Case standard" (GripV and GripX), case_top and case_bottom get a second body: `body type`
+   standard or indent, with `fill type` Gyroid. The indent value has file tag and folder "gyroid", so every
+   standard file gets a gyroid twin in a gyroid/ folder next to it. The reinforcers keep their one file.
      GripV: case_standard/gyroid/case_top_gyroid[_stock_bumpers][_dpad_stick]_cap_knob.stl, case_bottom_gyroid[...].stl
      GripX: <style>_style/case/gyroid/case_bottom_<style>_gyroid.stl,
             <style>_style/case/gyroid/<holes>/case_top_<style>_gyroid[_dpad_stick]_cap_knob_<holes>.stl
@@ -31,8 +30,7 @@ import addon_utils
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-NAME = "Case gyroid"
-SOURCE = "Case standard"
+PRESET = "Case standard"
 TAG = "gyroid"
 GLOBAL = "global"
 GLOBAL_NODE = "global parameters [global parameters]"
@@ -48,26 +46,14 @@ def enable_addons():
     return sys.modules["bl_ext.grip_repo.combi_export.data"], sys.modules["bl_ext.grip_repo.orca_3mf.props"]
 
 
-def value(menu, tag=None):
+def value(menu, tag=None, folder=None):
     return {"value_string": "", "value_menu": menu, "use_tag": tag is not None, "tag": tag or "",
-            "use_dir": False, "dir_tag": "", "use_sweep": False, "sweep_range": "", "sweep_start": "0",
-            "sweep_step": "1", "sweep_count": "2"}
-
-
-def set_input(node, name, kind, values):
-    """Sets (or adds) the override `name` of a node dict to exactly these values."""
-    for inp in node["inputs"]:
-        if inp["name"] == name:
-            inp["values"] = values
-            return
-    node["inputs"].append({"name": name, "override_type": kind, "values": values})
-
-
-def drop_input(node, name):
-    node["inputs"] = [i for i in node["inputs"] if i["name"] != name]
+            "use_dir": folder is not None, "dir_tag": folder or "", "use_sweep": False, "sweep_range": "",
+            "sweep_start": "0", "sweep_step": "1", "sweep_count": "2"}
 
 
 def global_node(nodegroups):
+    """The override node of the global parameters in a nodegroups list, added first when missing."""
     for ng in nodegroups:
         if ng["group"] == GLOBAL:
             for node in ng["nodes"]:
@@ -78,42 +64,39 @@ def global_node(nodegroups):
     return node
 
 
-def gyroid_preset(data, src, scene):
-    """A dict of the gyroid preset, made from the standard one."""
-    d = data.copy_preset_to_dict(src)
-    d["name"] = NAME
-    glob = global_node(d["nodegroups"])
-    set_input(glob, "body type", "MENU", [value("indent")])   # no tag: the file says gyroid, not indent
-    set_input(glob, "fill type", "MENU", [value("Gyroid", TAG)])  # after style, so GripX reads _dualsense_gyroid
-    set_input(glob, "hollow top", "BOOLEAN", [value("False")])
-    d["collections"] = [c for c in d["collections"] if c["collection_name"] == "case"]
-    for c in d["collections"]:
-        for o in c["objects"]:
-            for ng in o["nodegroups"]:
-                for node in ng["nodes"]:
-                    if node["name"] == GLOBAL_NODE:
-                        drop_input(node, "hollow top")  # set once, on the preset
-    if scene.name == "GripV":
-        d["preset_prefix"] = "case_standard/gyroid"
-    else:
-        for c in d["collections"]:
-            c["sub_path"] = "case/gyroid"
-    return d
-
-
-def add_preset(data, scene):
+def add_gyroid_values(data, scene):
+    """Gives case_top and case_bottom of "Case standard" a second body: body type indent with fill type Gyroid,
+    file tag and folder "gyroid". Set on the objects, so the reinforcers keep the preset's body and name."""
     presets = scene.batch_stl_presets
-    names = [p.name for p in presets]
-    if NAME in names:
-        print(scene.name, ": preset", NAME, "is already there")
-        return
-    src = presets[names.index(SOURCE)]
-    d = gyroid_preset(data, src, scene)
-    new = presets.add()
-    data.paste_preset_from_dict(new, d)
-    presets.move(len(presets) - 1, names.index(SOURCE) + 1)
-    data.ensure_preset_uids(scene)
-    print(scene.name, ": added preset", NAME)
+    index = [p.name for p in presets].index(PRESET)
+    d = data.copy_preset_to_dict(presets[index])
+    body = None
+    for inp in global_node(d["nodegroups"])["inputs"]:
+        if inp["name"] == "body type":
+            body = inp["values"][0]
+    standard = dict(body, value_menu="standard")  # GripV: tag * (case_top_standard_...); GripX: no tag
+    for c in d["collections"]:
+        if c["collection_name"] != "case":
+            continue
+        for o in c["objects"]:
+            node = global_node(o["nodegroups"])
+            if any(i["name"] == "body type" for i in node["inputs"]):
+                print(scene.name, ": gyroid values are already there")
+                return
+            node["inputs"][:0] = [  # first, so gyroid comes right after the preset's tags in the name
+                {"name": "body type", "override_type": "MENU",
+                 "values": [standard, value("indent", TAG, TAG)]},
+                {"name": "fill type", "override_type": "MENU", "values": [value("Gyroid")]},
+            ]
+    live = presets[index]
+    for c_data, c in zip(d["collections"], live.collections):  # same order: only the case objects' overrides change
+        if c.collection_name != "case":
+            continue
+        for o_data, o in zip(c_data["objects"], c.objects):
+            o.nodegroups.clear()
+            for ng in o_data["nodegroups"]:
+                data.paste_ng_from_dict(o.nodegroups, ng)
+    print(scene.name, ": added the gyroid body to", PRESET)
 
 
 def gyroid_name(scene, path):
@@ -194,7 +177,7 @@ def main():
     bpy.ops.wm.open_mainfile(filepath=os.path.abspath(a.blend), load_ui=True)  # keep the workspaces
     for name in ("GripV", "GripX"):
         scene = bpy.data.scenes[name]
-        add_preset(data, scene)
+        add_gyroid_values(data, scene)
         add_plates(props, scene)
     bpy.ops.wm.save_mainfile()
 

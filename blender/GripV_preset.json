@@ -67,6 +67,57 @@
                                             "tag": "",
                                             "inputs": [
                                                 {
+                                                    "name": "body type",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "standard",
+                                                            "use_tag": true,
+                                                            "tag": "*",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "indent",
+                                                            "use_tag": true,
+                                                            "tag": "gyroid",
+                                                            "use_dir": true,
+                                                            "dir_tag": "gyroid",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "fill type",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "Gyroid",
+                                                            "use_tag": false,
+                                                            "tag": "",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
                                                     "name": "hollow top",
                                                     "override_type": "BOOLEAN",
                                                     "values": [
@@ -233,6 +284,57 @@
                                             "tag": "",
                                             "inputs": [
                                                 {
+                                                    "name": "body type",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "standard",
+                                                            "use_tag": true,
+                                                            "tag": "*",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "indent",
+                                                            "use_tag": true,
+                                                            "tag": "gyroid",
+                                                            "use_dir": true,
+                                                            "dir_tag": "gyroid",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "fill type",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "Gyroid",
+                                                            "use_tag": false,
+                                                            "tag": "",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
                                                     "name": "stock bumpers",
                                                     "override_type": "BOOLEAN",
                                                     "values": [
@@ -348,336 +450,6 @@
                                         {
                                             "value_string": "",
                                             "value_menu": "high",
-                                            "use_tag": false,
-                                            "tag": "",
-                                            "use_dir": false,
-                                            "dir_tag": "",
-                                            "use_sweep": false,
-                                            "sweep_range": "",
-                                            "sweep_start": "0",
-                                            "sweep_step": "1",
-                                            "sweep_count": "2"
-                                        }
-                                    ]
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Case gyroid",
-            "data_version": 4,
-            "preset_prefix": "case_standard/gyroid",
-            "collections": [
-                {
-                    "collection_name": "case",
-                    "export": true,
-                    "use_tag": false,
-                    "tag": "",
-                    "sub_path": "",
-                    "objects": [
-                        {
-                            "name": "case_top",
-                            "name_override": "",
-                            "export": true,
-                            "tag": "",
-                            "sub_path": "",
-                            "nodegroups": [
-                                {
-                                    "group": "global",
-                                    "sub_path": "",
-                                    "tag": "",
-                                    "nodes": [
-                                        {
-                                            "name": "global parameters [global parameters]",
-                                            "sub_path": "",
-                                            "tag": "",
-                                            "inputs": [
-                                                {
-                                                    "name": "stock bumpers",
-                                                    "override_type": "BOOLEAN",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "False",
-                                                            "use_tag": false,
-                                                            "tag": "*",
-                                                            "use_dir": false,
-                                                            "dir_tag": "",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "True",
-                                                            "use_tag": true,
-                                                            "tag": "stock_bumpers",
-                                                            "use_dir": false,
-                                                            "dir_tag": "",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                },
-                                {
-                                    "group": "dpad stick parameters",
-                                    "sub_path": "",
-                                    "tag": "",
-                                    "nodes": [
-                                        {
-                                            "name": "Combine Bundle [NodeCombineBundle]",
-                                            "sub_path": "",
-                                            "tag": "",
-                                            "inputs": [
-                                                {
-                                                    "name": "dpad stick",
-                                                    "override_type": "BOOLEAN",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "True",
-                                                            "use_tag": true,
-                                                            "tag": "dpad_stick",
-                                                            "use_dir": false,
-                                                            "dir_tag": "dpad_stick",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "False",
-                                                            "use_tag": false,
-                                                            "tag": "*",
-                                                            "use_dir": false,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                },
-                                {
-                                    "group": "capacitive plate parameters",
-                                    "sub_path": "",
-                                    "tag": "",
-                                    "nodes": [
-                                        {
-                                            "name": "Menu Switch [MENU_SWITCH]",
-                                            "sub_path": "",
-                                            "tag": "",
-                                            "inputs": [
-                                                {
-                                                    "name": "Menu",
-                                                    "override_type": "MENU",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "plate",
-                                                            "use_tag": true,
-                                                            "tag": "cap_*",
-                                                            "use_dir": false,
-                                                            "dir_tag": "cap_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "knob",
-                                                            "use_tag": true,
-                                                            "tag": "cap_*",
-                                                            "use_dir": false,
-                                                            "dir_tag": "",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            "name": "case_bottom",
-                            "name_override": "",
-                            "export": true,
-                            "tag": "",
-                            "sub_path": "",
-                            "nodegroups": [
-                                {
-                                    "group": "global",
-                                    "sub_path": "",
-                                    "tag": "",
-                                    "nodes": [
-                                        {
-                                            "name": "global parameters [global parameters]",
-                                            "sub_path": "",
-                                            "tag": "",
-                                            "inputs": [
-                                                {
-                                                    "name": "stock bumpers",
-                                                    "override_type": "BOOLEAN",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "False",
-                                                            "use_tag": false,
-                                                            "tag": "*",
-                                                            "use_dir": false,
-                                                            "dir_tag": "",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "True",
-                                                            "use_tag": true,
-                                                            "tag": "stock_bumpers",
-                                                            "use_dir": false,
-                                                            "dir_tag": "",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                }
-                            ]
-                        }
-                    ],
-                    "nodegroups": []
-                }
-            ],
-            "nodegroups": [
-                {
-                    "group": "global",
-                    "sub_path": "",
-                    "tag": "",
-                    "nodes": [
-                        {
-                            "name": "global parameters [global parameters]",
-                            "sub_path": "",
-                            "tag": "",
-                            "inputs": [
-                                {
-                                    "name": "body type",
-                                    "override_type": "MENU",
-                                    "values": [
-                                        {
-                                            "value_string": "",
-                                            "value_menu": "indent",
-                                            "use_tag": false,
-                                            "tag": "",
-                                            "use_dir": false,
-                                            "dir_tag": "",
-                                            "use_sweep": false,
-                                            "sweep_range": "",
-                                            "sweep_start": "0",
-                                            "sweep_step": "1",
-                                            "sweep_count": "2"
-                                        }
-                                    ]
-                                },
-                                {
-                                    "name": "subdivision level",
-                                    "override_type": "MENU",
-                                    "values": [
-                                        {
-                                            "value_string": "",
-                                            "value_menu": "very high",
-                                            "use_tag": false,
-                                            "tag": "",
-                                            "use_dir": false,
-                                            "dir_tag": "",
-                                            "use_sweep": false,
-                                            "sweep_range": "",
-                                            "sweep_start": "0",
-                                            "sweep_step": "1",
-                                            "sweep_count": "2"
-                                        }
-                                    ]
-                                },
-                                {
-                                    "name": "voxel resolution",
-                                    "override_type": "MENU",
-                                    "values": [
-                                        {
-                                            "value_string": "",
-                                            "value_menu": "high",
-                                            "use_tag": false,
-                                            "tag": "",
-                                            "use_dir": false,
-                                            "dir_tag": "",
-                                            "use_sweep": false,
-                                            "sweep_range": "",
-                                            "sweep_start": "0",
-                                            "sweep_step": "1",
-                                            "sweep_count": "2"
-                                        }
-                                    ]
-                                },
-                                {
-                                    "name": "fill type",
-                                    "override_type": "MENU",
-                                    "values": [
-                                        {
-                                            "value_string": "",
-                                            "value_menu": "Gyroid",
-                                            "use_tag": true,
-                                            "tag": "gyroid",
-                                            "use_dir": false,
-                                            "dir_tag": "",
-                                            "use_sweep": false,
-                                            "sweep_range": "",
-                                            "sweep_start": "0",
-                                            "sweep_step": "1",
-                                            "sweep_count": "2"
-                                        }
-                                    ]
-                                },
-                                {
-                                    "name": "hollow top",
-                                    "override_type": "BOOLEAN",
-                                    "values": [
-                                        {
-                                            "value_string": "",
-                                            "value_menu": "False",
                                             "use_tag": false,
                                             "tag": "",
                                             "use_dir": false,
@@ -1988,12 +1760,6 @@
                     "case_standard/case_top_standard_stock_bumpers_cap_plate.stl",
                     "case_standard/case_top_standard_stock_bumpers_dpad_stick_cap_knob.stl",
                     "case_standard/case_top_standard_stock_bumpers_dpad_stick_cap_plate.stl",
-                    "case_standard/reinforcers_standard.stl"
-                ]
-            },
-            {
-                "name": "Case gyroid",
-                "files": [
                     "case_standard/gyroid/case_bottom_gyroid.stl",
                     "case_standard/gyroid/case_bottom_gyroid_stock_bumpers.stl",
                     "case_standard/gyroid/case_top_gyroid_cap_knob.stl",
@@ -2003,7 +1769,8 @@
                     "case_standard/gyroid/case_top_gyroid_stock_bumpers_cap_knob.stl",
                     "case_standard/gyroid/case_top_gyroid_stock_bumpers_cap_plate.stl",
                     "case_standard/gyroid/case_top_gyroid_stock_bumpers_dpad_stick_cap_knob.stl",
-                    "case_standard/gyroid/case_top_gyroid_stock_bumpers_dpad_stick_cap_plate.stl"
+                    "case_standard/gyroid/case_top_gyroid_stock_bumpers_dpad_stick_cap_plate.stl",
+                    "case_standard/reinforcers_standard.stl"
                 ]
             },
             {
