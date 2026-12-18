@@ -5551,6 +5551,16 @@
             "[Value to String] String -> Strings [Join Strings]",
             "[value (value)] Value -> Value [Value to String]"
         ],
+        "case rig X dualsense: case width label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
         "case rig X xbox: R1 button X label": [
             "[Fill Curve] Mesh -> Geometry [Group Output]",
             "[Join Strings] String -> String [String to Curves]",
@@ -5622,6 +5632,16 @@
             "[value (value)] Value -> Value [Value to String]"
         ],
         "case rig X xbox: StickR top radius label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig X xbox: case width label": [
             "[Fill Curve] Mesh -> Geometry [Group Output]",
             "[Join Strings] String -> String [String to Curves]",
             "[Realize Instances] Geometry -> Curve [Fill Curve]",
@@ -5791,6 +5811,73 @@
             "[String] String -> Strings [Join Strings]",
             "[Value to String] String -> Strings [Join Strings]",
             "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case rig: case width label": [
+            "[Fill Curve] Mesh -> Geometry [Group Output]",
+            "[Join Strings] String -> String [String to Curves]",
+            "[Realize Instances] Geometry -> Curve [Fill Curve]",
+            "[String to Curves] Curve Instances -> Geometry [Realize Instances]",
+            "[String.001] String -> Strings [Join Strings]",
+            "[String] String -> Strings [Join Strings]",
+            "[Value to String] String -> Strings [Join Strings]",
+            "[value (value)] Value -> Value [Value to String]"
+        ],
+        "case width (case rig X dualsense)": [
+            "[Combine XYZ] Vector -> Offset [Set Position]",
+            "[Group Input] Geometry -> Geometry [Set Position]",
+            "[Group] use rig -> Switch [use rig (use rig)]",
+            "[Map Range] Result -> Value[1] [Math.003]",
+            "[Math.001] Value -> From Min[0] [Map Range]",
+            "[Math.002] Value -> From Max[0] [Map Range]",
+            "[Math.003] Value -> X [Combine XYZ]",
+            "[Math] Value -> Value[1] [Math.001]",
+            "[Math] Value -> Value[1] [Math.002]",
+            "[Position] Position -> Vector [Separate XYZ]",
+            "[Separate XYZ] X -> Value [Map Range]",
+            "[Set Position] Geometry -> Geometry [Group Output]",
+            "[side move (side move)] Value -> True [use rig (use rig)]",
+            "[stretch at X (stretch at X)] Value -> Value[0] [Math.001]",
+            "[stretch at X (stretch at X)] Value -> Value[0] [Math.002]",
+            "[stretch zone (stretch zone)] Value -> Value[0] [Math]",
+            "[use rig (use rig)] Output -> Value[0] [Math.003]"
+        ],
+        "case width (case rig X xbox)": [
+            "[Combine XYZ] Vector -> Offset [Set Position]",
+            "[Group Input] Geometry -> Geometry [Set Position]",
+            "[Group] use rig -> Switch [use rig (use rig)]",
+            "[Map Range] Result -> Value[1] [Math.003]",
+            "[Math.001] Value -> From Min[0] [Map Range]",
+            "[Math.002] Value -> From Max[0] [Map Range]",
+            "[Math.003] Value -> X [Combine XYZ]",
+            "[Math] Value -> Value[1] [Math.001]",
+            "[Math] Value -> Value[1] [Math.002]",
+            "[Position] Position -> Vector [Separate XYZ]",
+            "[Separate XYZ] X -> Value [Map Range]",
+            "[Set Position] Geometry -> Geometry [Group Output]",
+            "[side move (side move)] Value -> True [use rig (use rig)]",
+            "[stretch at X (stretch at X)] Value -> Value[0] [Math.001]",
+            "[stretch at X (stretch at X)] Value -> Value[0] [Math.002]",
+            "[stretch zone (stretch zone)] Value -> Value[0] [Math]",
+            "[use rig (use rig)] Output -> Value[0] [Math.003]"
+        ],
+        "case width (case rig)": [
+            "[Combine XYZ] Vector -> Offset [Set Position]",
+            "[Group Input] Geometry -> Geometry [Set Position]",
+            "[Group] use rig -> Switch [use rig (use rig)]",
+            "[Map Range] Result -> Value[1] [Math.003]",
+            "[Math.001] Value -> From Min[0] [Map Range]",
+            "[Math.002] Value -> From Max[0] [Map Range]",
+            "[Math.003] Value -> X [Combine XYZ]",
+            "[Math] Value -> Value[1] [Math.001]",
+            "[Math] Value -> Value[1] [Math.002]",
+            "[Position] Position -> Vector [Separate XYZ]",
+            "[Separate XYZ] X -> Value [Map Range]",
+            "[Set Position] Geometry -> Geometry [Group Output]",
+            "[side move (side move)] Value -> True [use rig (use rig)]",
+            "[stretch at X (stretch at X)] Value -> Value[0] [Math.001]",
+            "[stretch at X (stretch at X)] Value -> Value[0] [Math.002]",
+            "[stretch zone (stretch zone)] Value -> Value[0] [Math]",
+            "[use rig (use rig)] Output -> Value[0] [Math.003]"
         ],
         "circle": [
             "[Curve Circle.001] Curve -> Geometry [Join Geometry]",
