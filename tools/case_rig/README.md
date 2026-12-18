@@ -25,7 +25,7 @@ Full docs: [Case rig, customize guide](../../docs/blender/customize/06-case-rig.
 | `stand handle` | the low end of the handle (it stands on this and the pinky fins) |
 | `thenar surface` | the surface under the thumb base |
 | `R2 button top`, `R4 button top` | centre of the trigger's press face (G), its direction (R), `arch radius` |
-| `case width` | G along X: both sides of the shell move straight out (stretch in the crease beside the battery, X = ±25 mm), parts stay; all rigs |
+| `case width` | G along X: both sides of the shell move straight out (stretch only in the crease beside the battery section), parts stay; all rigs |
 
 Every handle moves on its own: to move several together (say the whole palm area), select them
 (Shift+click or B) and press G.

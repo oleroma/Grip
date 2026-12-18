@@ -2,7 +2,8 @@
 evenly, shell only.
 
 Olex's pictures (2026-12-18): two vertical lines through the controller, moved in to the crease beside the
-battery section (X = +-25 mm, stretch over X 22 .. 28) so the handles keep their shape. The middle between the lines stays as it is, everything outside them moves straight out
+battery section so the handles keep their shape: GripV X 21 .. 27, GripX X 24.6 .. 28.2 (after the battery
+section's slope, so the slope keeps its shape too). The middle between the lines stays as it is, everything outside them moves straight out
 sideways, and the shell stretches at the lines. The case top and bottom simply get wider (they are cut from
 the basemesh), the handles move out whole.
 
@@ -46,23 +47,24 @@ import build_case_rig_parts as parts  # noqa: E402
 REPO = os.path.dirname(os.path.dirname(HERE))
 BONE = "case width"
 MOD = "case width"
-STRETCH_AT_X = 25.0          # the crease beside the battery section (its flat bottom ends at X 21.5, the handle starts at 28)
-STRETCH_ZONE = 6.0           # the stretch sits in that crease only (X 22 .. 28), so the handles keep their shape
+# The stretch band lies between two columns of cage vertices: the last one of the battery section (moves 0) and
+# the first one of the handle (moves fully), so only the crease faces between them stretch.
 RANGE = (-5.0, 15.0)         # side move limits (mm): shell only, so narrowing soon runs into the parts
-RIGS = {"case rig": "basemesh GripV",
-        "case rig X dualsense": "basemesh_D_style",
-        "case rig X xbox": "basemesh_X_style"}
+# rig: (basemesh, stretch at X, stretch zone)
+RIGS = {"case rig": ("basemesh GripV", 24.0, 6.0),                # X 21 .. 27: battery column 20.8, handle 27.0
+        "case rig X dualsense": ("basemesh_D_style", 26.4, 3.6),  # X 24.6 .. 28.2: battery slope top 24.2, crease
+        "case rig X xbox": ("basemesh_X_style", 26.4, 3.6)}       # end 28.5 (the slope itself never stretches)
 # handles on the moving part whose drawing follows the move (bones a rig doesn't have are skipped)
 FOLLOW = ("palm swell", "fin middle handle", "fin ring handle", "fin pinky handle", "stand handle",
           "thenar surface", "handle tip", "handle width", "handle front")
 
 
-def smoothstep(x, at=STRETCH_AT_X, zone=STRETCH_ZONE):
+def smoothstep(x, at, zone):
     t = min(max((x - (at - zone / 2)) / zone, 0.0), 1.0)
     return t * t * (3 - 2 * t)
 
 
-def width_group(rig_name):
+def width_group(rig_name, at_x, zone_w):
     """'case width (<rig>)': offset X = use rig ? side move x smoothstep(X) : 0."""
     name = f"case width ({rig_name})"
     old = bpy.data.node_groups.get(name)
@@ -79,10 +81,10 @@ def width_group(rig_name):
     L.new(pos.outputs[0], sep.inputs[0])
     at = bcr._node(ng, "ShaderNodeValue", (-1000, -250))
     at.name = at.label = "stretch at X"
-    at.outputs[0].default_value = STRETCH_AT_X
+    at.outputs[0].default_value = at_x
     zone = bcr._node(ng, "ShaderNodeValue", (-1000, -400))
     zone.name = zone.label = "stretch zone"
-    zone.outputs[0].default_value = STRETCH_ZONE
+    zone.outputs[0].default_value = zone_w
     half = bcr._node(ng, "ShaderNodeMath", (-800, -400), operation="MULTIPLY")
     half.inputs[1].default_value = 0.5
     L.new(zone.outputs[0], half.inputs[0])
@@ -181,7 +183,7 @@ def drive_move(ng, rig, i, sign):
     bcr._driver(ng.nodes["side move"].inputs[0], "default_value", None, f"{s}d", [("d", "SINGLE_PROP", tgt)])
 
 
-def follow_shapes(rig, i, sign):
+def follow_shapes(rig, i, sign, at_x, zone_w):
     """Draw the handles on the moving part shifted by the same move (custom shape offset, bone space)."""
     done = []
     for n in FOLLOW:
@@ -189,7 +191,7 @@ def follow_shapes(rig, i, sign):
         if pb is None or pb.custom_shape is None:
             continue
         head = rig.matrix_world @ pb.bone.head_local
-        f = smoothstep(head.x)
+        f = smoothstep(head.x, at_x, zone_w)
         if f <= 0.0:
             continue
         local = pb.bone.matrix_local.to_3x3().inverted() @ Vector((f, 0.0, 0.0))
@@ -270,14 +272,14 @@ def main():
     bpy.ops.wm.open_mainfile(filepath=a.blend)
     start = bpy.context.window.scene
     w = widget_x()
-    for rig_name, cage_name in RIGS.items():
+    for rig_name, (cage_name, at_x, zone_w) in RIGS.items():
         rig, cage = bpy.data.objects[rig_name], bpy.data.objects[cage_name]
         bpy.context.window.scene = rig.users_scene[0]
-        ng = width_group(rig_name)
+        ng = width_group(rig_name, at_x, zone_w)
         stack = install(cage, ng)
         pb, i, sign = add_bone(rig, handle_spot(cage), w)
         drive_move(ng, rig, i, sign)
-        moved = follow_shapes(rig, i, sign)
+        moved = follow_shapes(rig, i, sign, at_x, zone_w)
         label(rig, rig.users_collection[0], i, sign)
         bone_collection(rig)
         add_rest(rig)
