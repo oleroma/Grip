@@ -96,6 +96,20 @@ Arch-shaped L2/R2 and L4/R4 triggers, no screws, adjustable to your fingers.
 
 Fit parts come in `tight`, `default` and `loose`. Zips hold `default`; the rest are in [`orca_slicer/`](orca_slicer/README.md).
 
+### FILL PATTERN
+
+Shallow pockets pressed into the case surface for extra grip. Pick the pattern (gyroid, Voronoi, diamond and more) and its depth in Grip.blend. The filled case files come in every standard zip, next to the plain ones.
+
+<p align="center">
+  <img src="media/readme/fill_gripx.webp" alt="GripX with fill pattern" width="49%">
+  <img src="media/readme/fill_gripv.webp" alt="GripV with fill pattern" width="49%">
+</p>
+
+<p align="center">
+  <img src="media/readme/fill_gripx_side.webp" alt="GripX with fill pattern, side" width="49%">
+  <img src="media/readme/fill_gripv_side.webp" alt="GripV with fill pattern, side" width="49%">
+</p>
+
 ### BLENDER PROJECT WITH GEOMETRY NODES
 
 [`blender/Grip.blend`](blender/) generates:
