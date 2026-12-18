@@ -18,7 +18,7 @@ A rig scene shows the grip with its stick holes cut (`… grip with stick holes`
 
 ## Using it
 
-1. Switch to a rig scene. With the Grip Controls add-on on, `variant` (and for GripX `style`) follow the scene, like in the normal scenes.
+1. Click the rig's workspace tab: **GripV rig**, **GripX dualsense rig** or **GripX xbox rig** (each sits after its controller's tab). It opens that rig scene in Pose Mode with the rig picked, the sidebar open and the node editors on that controller's `global` and R2 parameters. With the Grip Controls add-on on, `variant` (and for GripX `style`) follow, like in the normal scenes, and the add-on picks the rig again if you clicked another object in the rig scene.
 2. Open the **Grip** tab in the sidebar (**N**) › **Case rig** and tick **Use rig**.
 3. Select a handle and drag it with **G**, turn it with **R** (triggers) or scale it with **S** (radius circles). Each handle only moves the way it is meant to. The other directions are locked.
 4. **Alt+G**, **Alt+R** or **Alt+S** puts the selected handle back to the original. **Back to original** in the panel puts every handle back.

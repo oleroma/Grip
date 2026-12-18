@@ -6,7 +6,8 @@ Full docs: [Case rig, customize guide](../../docs/blender/customize/06-case-rig.
 
 ## Using it
 
-1. Open `blender/Grip.blend` and switch to the scene **GripV rig** (or `GripX dualsense rig` / `GripX xbox rig`).
+1. Open `blender/Grip.blend` and click the workspace tab **GripV rig** (or `GripX dualsense rig` / `GripX xbox rig`).
+   It opens that rig scene in Pose Mode with the rig picked, so you can drag handles straight away.
 2. 3D view sidebar (**N**) > **Grip** tab > **Case rig** (the Grip Controls add-on in `extensions/`). Without
    the add-on the handles still work, only the panel is missing.
 3. Tick **Use rig**. Off = GripV exactly as modelled, whatever the handles say.
@@ -122,7 +123,9 @@ Then `python tools/case_rig/split_rig_groups.py` moves the rig nodes into their 
 `python tools/case_rig/add_case_width.py` adds the `case width` handle, and
 `python tools/case_rig/add_stopper_handles.py` adds the trigger stopper handles and puts each rig's value labels in
 one `handle labels` collection (hide it to hide them all), and `python tools/case_rig/add_arch_handles.py` adds the
-`R2/R4 arch` handles in place of the old `arch radius` custom property.
+`R2/R4 arch` handles in place of the old `arch radius` custom property, and
+`python tools/case_rig/add_rig_workspaces.py` adds the three rig workspaces (save Grip.blend with the GripX workspace
+open first).
 `check_case_rig.py ... --use-rig on --pose test` moves and scales a few handles (on every rig) to compare posed
 results; `--edit manual` changes a few manual values first (rig on and off must then agree).
 
@@ -134,6 +137,6 @@ python tools/case_rig/check_case_rig.py blender/Grip.blend build/b.json --scene 
 python tools/case_rig/check_case_rig.py --compare build/a.json build/b.json
 ```
 
-Files: `build_case_rig.py` (builder), `build_case_rig_x.py` (GripX rigs), `build_case_rig_parts.py` (stick and bumper handles, value labels), `split_rig_groups.py` ((rig) groups), `live_rig_groups.py` (live (rig) groups), `add_case_width.py` (case width handle), `add_stopper_handles.py` (stopper handles, labels collection), `add_arch_handles.py` (arch handles), `add_arch_follow.py` (arch handle shape follows the trigger), `add_arch_floor.py` (arch centre never below the switch), `check_case_rig.py` (checks), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
+Files: `build_case_rig.py` (builder), `build_case_rig_x.py` (GripX rigs), `build_case_rig_parts.py` (stick and bumper handles, value labels), `split_rig_groups.py` ((rig) groups), `live_rig_groups.py` (live (rig) groups), `add_case_width.py` (case width handle), `add_stopper_handles.py` (stopper handles, labels collection), `add_arch_handles.py` (arch handles), `add_arch_follow.py` (arch handle shape follows the trigger), `add_arch_floor.py` (arch centre never below the switch), `add_rig_workspaces.py` (rig workspaces), `check_case_rig.py` (checks), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
 (trigger node groups), `trigger_model.py` (same trigger math in numpy), 
 `gripv_rig_points.json` (bone end points on GripV), `exception_zone.stl` (the part of GripV that never moves).
