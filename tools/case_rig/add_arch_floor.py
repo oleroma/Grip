@@ -3,7 +3,7 @@
 Olex, 2026-12-18: "make sure that when we change it, center of it never goes lower than button". The arch axis
 of every rigged trigger now stays at or above the switch contact (shift z >= 0), whatever the 'button top' and
 'arch' handles do: where they would put it lower, the solve uses the smallest radius that keeps it level with
-the contact instead (trigger_nodes.build_solve, 'arch floor'). The arch line shows the radius really used.
+the contact instead (trigger_nodes.build_solve, 'arch floor'). The arch handle shows the radius really used.
 
 This rebuilds the node groups 'trigger top solve' and 'trigger top control' from trigger_nodes.py and swaps them
 in for the old ones everywhere (every 'button top control' node keeps its values, links and drivers). Where

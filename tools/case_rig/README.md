@@ -134,6 +134,6 @@ python tools/case_rig/check_case_rig.py blender/Grip.blend build/b.json --scene 
 python tools/case_rig/check_case_rig.py --compare build/a.json build/b.json
 ```
 
-Files: `build_case_rig.py` (builder), `build_case_rig_x.py` (GripX rigs), `build_case_rig_parts.py` (stick and bumper handles, value labels), `split_rig_groups.py` ((rig) groups), `live_rig_groups.py` (live (rig) groups), `add_case_width.py` (case width handle), `add_stopper_handles.py` (stopper handles, labels collection), `add_arch_handles.py` (arch handles), `add_arch_lines.py` (the real arch drawn as a line), `add_arch_floor.py` (arch centre never below the switch), `check_case_rig.py` (checks), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
+Files: `build_case_rig.py` (builder), `build_case_rig_x.py` (GripX rigs), `build_case_rig_parts.py` (stick and bumper handles, value labels), `split_rig_groups.py` ((rig) groups), `live_rig_groups.py` (live (rig) groups), `add_case_width.py` (case width handle), `add_stopper_handles.py` (stopper handles, labels collection), `add_arch_handles.py` (arch handles), `add_arch_follow.py` (arch handle shape follows the trigger), `add_arch_floor.py` (arch centre never below the switch), `check_case_rig.py` (checks), `case_rig_core.py` (pins and weights, numpy), `trigger_nodes.py`
 (trigger node groups), `trigger_model.py` (same trigger math in numpy), 
 `gripv_rig_points.json` (bone end points on GripV), `exception_zone.stl` (the part of GripV that never moves).
