@@ -227,7 +227,7 @@ def make_mp4(out, fps):
         print("no ffmpeg on PATH: frames only", flush=True)
         return
     subprocess.call([ffmpeg, "-loglevel", "error", "-y", "-framerate", str(fps), "-i", os.path.join(out, "frame_%04d.png"),
-                     "-filter_complex", f"color=c=0x282a2e:s=16x16:r={fps}[bg];[bg][0:v]scale2ref[bg][v];[bg][v]overlay=shortest=1,format=yuv420p",
+                     "-filter_complex", f"color=c=0x282a2e:s=16x16:r={fps}[bg];[bg][0:v]scale2ref[bg][v];[bg][v]overlay=shortest=1,setsar=1,format=yuv420p",
                      "-r", str(fps), "-c:v", "libx264", "-crf", "23", "-preset", "slow", os.path.join(out, "animation.mp4")])
     print("MP4", os.path.join(out, "animation.mp4"), flush=True)
 
