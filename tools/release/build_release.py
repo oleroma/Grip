@@ -728,7 +728,7 @@ def next_version(scene, spec, tags):
 # The release page text. Fixed text lives here, not in a config file.
 RENDERS = "media/renders"   # <scene>/<variant>/<view>.webp, from tools/render/grip_render.py
 RENDER_VIEW = "top.webp"
-TABLE_IMG_WIDTH = 560     # GitHub ignores table widths; wide pictures make the table fill the page
+TABLE_IMG_WIDTH = "100%"  # GitHub sizes tables to their content; full-size pictures at 100% make it fill the page
 GROUP_TITLES = {"body": "Case", "style": "Style", "dpad": "D-pad", "cap": "Capacitive part", "bumpers": "Bumpers"}
 WORD_LABELS = {"standard": "standard", "hollow": "hollow", "xbox_style": "Xbox style",
                "dualsense_style": "DualSense style", "dpad_stick": "D-pad stick", "cap_knob": "knob",
@@ -770,7 +770,7 @@ def render_img(release, repo=None):
     rid = release.id
     if repo and not os.path.isfile(os.path.join(repo, RENDERS, release.scene.folder, rid, RENDER_VIEW)):
         return ""
-    return '<img src="%s/raw/%s/%s/%s/%s/%s" alt="%s" width="%d">' % (
+    return '<img src="%s/raw/%s/%s/%s/%s/%s" alt="%s" width="%s">' % (
         REPO_URL, BRANCH, RENDERS, release.scene.folder, rid, RENDER_VIEW, rid, TABLE_IMG_WIDTH)
 
 
