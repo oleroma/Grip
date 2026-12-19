@@ -31,7 +31,8 @@ also works: blender -b --python tools/render/grip_render.py -- <options>.
 
   Variants come from variants/<controller>.json (see variants/README.md), the same files the release
   builder reads: every combination of one word per group, named GripV-standard-dpad_stick-cap_knob.
-  SKIP below leaves some out of renders and bakes (stock bumpers) unless they are named. After
+  SKIP below leaves some out of renders and bakes (stock bumpers) unless they are named. COSMETIC
+  below adds looks that are not variants (indent): add the word to a name, GripV-standard-cap_knob-indent. After
   changing the variants, run -setup: it adds Bake nodes for new variants and removes those of gone ones.
 
   python tools/render/grip_render.py [-render] [GripV|GripX] [variant ...] [view ...] [-live] [-resume]
@@ -182,7 +183,10 @@ VIEWS = {
     "side": Vector((-1.0, 0.0, 0.0)),    # straight along X+, from the left
     "detail": None,                       # close-up of the top face, left half
     "exploded": Vector((-0.75, -1.0, 0.75)),
+    "front_above": Vector((0.75, 1.0, 0.95)),    # 3/4 from the front (trigger side), above; only when named
+    "front_below": Vector((0.75, 1.0, -0.95)),   # 3/4 from the front (trigger side), below; only when named
 }
+ON_REQUEST = {"front_above", "front_below"}   # views a full run leaves out: render them by naming them (-below)
 # Studio lighting: (name, direction from the controller to the light, distance mm, width, height,
 # radiance, colour). Warm key, cool fill and rims; all soft area lights, unseen by the camera.
 LIGHTS = [
@@ -206,6 +210,12 @@ IMAGE_TURN = {"top"}   # images turned 180 degrees after rendering (the camera s
 # a variant holding all words of one entry is left out unless it is named on the command line.
 VARIANTS_DIR = os.path.join(REPO, "variants")
 SKIP = [["stock_bumpers"]]
+# Cosmetic looks of a variant, for renders only (not in variants/, so releases do not see them): name a
+# variant with the word added, GripV-standard-cap_knob-indent, to render it that way. Never in a plain
+# run, never baked: always rendered with the case live.
+COSMETIC = {
+    "indent": {"global / global parameters / body type": "indent"},
+}
 
 
 def load_variants():
@@ -239,12 +249,21 @@ GROUPS = {}    # controller -> (base overrides, [[(word, overrides)] per group])
 VARIANTS = load_variants()
 
 
+def with_cosmetic(controller):
+    """The variants of a controller plus each one's cosmetic looks (named, live, never baked)."""
+    out = list(VARIANTS[controller])
+    for word, sets in COSMETIC.items():
+        out += [dict(v, name=f"{v['name']}-{word}", words=v["words"] + [word],
+                     overrides={**v["overrides"], **sets}, cosmetic=True) for v in VARIANTS[controller]]
+    return out
+
+
 def variant_name(controller, v):
     return v["name"]
 
 
 def skipped(v):
-    return any(set(e) <= set(v["words"]) for e in SKIP)
+    return v.get("cosmetic") or any(set(e) <= set(v["words"]) for e in SKIP)
 
 
 # ---------------------------------------------------------------- setup
@@ -1513,10 +1532,11 @@ def info():
     left = [variant_name(c, v) for c in VARIANTS for v in VARIANTS[c] if skipped(v)]
     if left:
         print(f"  skipped (SKIP {SKIP}, render them by name): " + ", ".join(left))
-    print(f"Views: {len(VIEWS)}: " + ", ".join(VIEWS))
-    print(f"Pictures in a full render: {len(names) * len(VIEWS)}")
-    have = sum(os.path.isfile(os.path.join(OUT, n.split("-")[0], n, f"{w}.png")) for n in names for w in VIEWS)
-    print(f"Gallery: {have} of {len(names) * len(VIEWS)} pictures in {OUT}")
+    full = [w for w in VIEWS if w not in ON_REQUEST]
+    print(f"Views: {len(full)}: " + ", ".join(full) + "; only when named: " + ", ".join(sorted(ON_REQUEST)))
+    print(f"Pictures in a full render: {len(names) * len(full)}")
+    have = sum(os.path.isfile(os.path.join(OUT, n.split("-")[0], n, f"{w}.png")) for n in names for w in full)
+    print(f"Gallery: {have} of {len(names) * len(full)} pictures in {OUT}")
     last = read_json(os.path.join(OUT, RENDER_RECORD))
     if last:
         live = sum(i["case"] == "live" for i in last["images"])
@@ -1547,13 +1567,13 @@ def views_for(controller, v, picks):
     empty view list means every view. No picks: every variant, every view."""
     name = variant_name(controller, v)
     if not picks:
-        return None if skipped(v) else list(VIEWS)
+        return None if skipped(v) else [w for w in VIEWS if w not in ON_REQUEST]
     chosen = None
     for who, views in picks:
         if who in ("*", controller) and skipped(v):
             continue                                          # SKIP: only when named
         if who in ("*", controller, name, name[len(controller) + 1:]):
-            chosen = (chosen or []) + [w for w in (views or VIEWS) if w not in (chosen or [])]
+            chosen = (chosen or []) + [w for w in (views or [w for w in VIEWS if w not in ON_REQUEST]) if w not in (chosen or [])]
     return chosen and [w for w in VIEWS if w in chosen]      # in the usual view order
 
 
@@ -1561,7 +1581,7 @@ def parse_picks(words):
     """Names in order. A variant or controller takes the plain views that follow it (none: all views).
     A view in brackets, [detail], goes to every variant named after it, up to the next bracketed view;
     with no variant after it, to every variant. Views before any variant apply to every variant."""
-    known = {variant_name(c, v) for c in VARIANTS for v in VARIANTS[c]}
+    known = {variant_name(c, v) for c in VARIANTS for v in with_cosmetic(c)}
     picks, shared, shared_used = [], [], True
     def close_shared():
         if shared and not shared_used:           # [view] with no variant after it: every variant
@@ -1613,7 +1633,7 @@ def render(picks=None, resume=False, live=False, out=None):
     base = out or OUT
     start, images = time.time(), []
     for controller in VARIANTS:
-        for v in VARIANTS[controller]:
+        for v in with_cosmetic(controller):
             name = variant_name(controller, v)
             views = views_for(controller, v, picks)
             if not views:
@@ -1624,7 +1644,7 @@ def render(picks=None, resume=False, live=False, out=None):
                 continue
             apply_variant(controller, v)
             led_lights(D)
-            baked = not live and case_baked(D, controller, v)   # rendering never bakes: no bake, live case
+            baked = not live and not v.get("cosmetic") and case_baked(D, controller, v)   # rendering never bakes: no bake, live case
             gp.inputs[CASE_BAKE].default_value = baked
             print("CASE", name, "baked" if baked else "live", flush=True)
             set_trigger_dirs(D)
@@ -1637,7 +1657,7 @@ def render(picks=None, resume=False, live=False, out=None):
                     make_camera(D, s, view, *leaf_bounds(D, [l[0] for l in LEAVES if not l[0].startswith("render")]))
                 s.camera = D.objects[f"render cam {view}"]
                 # dim the under light instead of hiding it: visibility changes rebuild the scene
-                under.data.energy = 3.0 if view == "bottom" else 0.0
+                under.data.energy = 3.0 if view in ("bottom", "front_below") else 0.0
                 s.render.filepath = os.path.join(folder, f"{view}.png")
                 t_img = time.time()
                 bpy.ops.render.render(write_still=True, scene=s.name)
@@ -1680,7 +1700,7 @@ bg.onclick=()=>{document.body.classList.toggle('clear');bg.textContent=document.
 let tx,ty;lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
 lb.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.max(Math.abs(dx),Math.abs(dy))<40)return;Math.abs(dx)>Math.abs(dy)?view(dx<0?1:-1):vari(dy<0?1:-1);});"""
 
-VIEW_LABELS = {"exploded": "Exploded", "three_quarter": "3/4", "top": "Top", "bottom": "Bottom", "front": "Front", "back": "Back", "side": "Side", "detail": "Close-up"}
+VIEW_LABELS = {"exploded": "Exploded", "three_quarter": "3/4", "top": "Top", "bottom": "Bottom", "front": "Front", "back": "Back", "side": "Side", "detail": "Close-up", "front_above": "3/4 front", "front_below": "3/4 front below"}
 
 
 def write_gallery(views):
@@ -1751,7 +1771,7 @@ if __name__ == "__main__":
     elif command == "bake":
         bake(picks, missing_only="-missing" in args)
     else:
-        plan = [(variant_name(c, v), views_for(c, v, picks)) for c in VARIANTS for v in VARIANTS[c]]
+        plan = [(variant_name(c, v), views_for(c, v, picks)) for c in VARIANTS for v in with_cosmetic(c)]
         plan = [(n, w) for n, w in plan if w]
         print(f"PLAN: {sum(len(w) for _, w in plan)} pictures", flush=True)
         for n, w in plan:

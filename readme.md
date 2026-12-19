@@ -80,6 +80,22 @@ One zip per combination.
 
 ## **FEATURES**
 
+### PROCEDURAL PARTS
+
+Every part is procedurally generated in Blender: change a value or drag a handle, and the case, buttons, sticks and triggers follow. Shape it to your hand and export.
+
+Case rig to control its shape.
+
+<p align="center"><img src="media/readme/customize.webp" alt="GripX case handles changing the shape" width="100%"></p>
+
+Stick settings.
+
+<p align="center"><img src="media/readme/stick.webp" alt="GripV left stick changing its settings" width="100%"></p>
+
+Trigger rig to control their position and angle.
+
+<p align="center"><img src="media/readme/trigger.webp" alt="GripV triggers moving" width="100%"></p>
+
 ### HORIZONTALLY PRINTED BUTTONS
 
 Printed lying down, with snap-on caps: better feel, less squeak, tighter tolerances.
@@ -95,6 +111,18 @@ Arch-shaped L2/R2 and L4/R4 triggers, no screws, adjustable to your fingers.
 ### TOLERANCE FOLDERS
 
 Fit parts come in `tight`, `default` and `loose`. Zips hold `default`; the rest are in [`orca_slicer/`](orca_slicer/README.md).
+
+### FILL PATTERN
+
+Shallow pockets pressed into the case surface for extra grip. Pick the pattern (gyroid, Voronoi, diamond and more) and its depth in Grip.blend. The filled case files come in every standard zip, next to the plain ones.
+
+<p align="center">
+  <img src="media/readme/fill_gripx_above.webp" alt="GripX with fill pattern, from the front" width="49%">
+  <img src="media/readme/fill_gripv_above.webp" alt="GripV with fill pattern, from the front" width="49%">
+  <br>
+  <img src="media/readme/fill_gripx_below.webp" alt="GripX with fill pattern, from the front below" width="49%">
+  <img src="media/readme/fill_gripv_below.webp" alt="GripV with fill pattern, from the front below" width="49%">
+</p>
 
 ### BLENDER PROJECT WITH GEOMETRY NODES
 
