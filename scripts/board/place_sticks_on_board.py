@@ -249,9 +249,12 @@ def place_objects(place_stick):
         x, y, rot = board_part(part)
         if any(abs(a) > 1e-6 for a in o.rotation_euler) or abs(o.location.z - BOARD_TOP_Z - PIVOT_HEIGHT) > 1e-4:
             raise SystemExit(f"{oname}: unexpected transform {tuple(o.location)} {tuple(o.rotation_euler)}")
-        # the stick frame keeps its old orientation (footprint + rotation = 0), so the
-        # offset from the footprint is the old origin minus the footprint
-        off = (round(o.location.x - x, 4), round(o.location.y - y, 4), 0.0)
+        # parts sit exactly on the KiCad footprint; `offset` stays 0 and is only for
+        # fixing a soldering or print discrepancy
+        off = (0.0, 0.0, 0.0)
+        moved = math.hypot(o.location.x - x, o.location.y - y)
+        if moved > 1e-4:
+            print(f"  {oname}: was {moved:.3f} mm off its footprint, now on it")
         o.location = (0, 0, 0)
         mod = o.modifiers.new("place on board", "NODES"); mod.node_group = place_stick
         set_input(mod, "stick", stick)
