@@ -10,6 +10,21 @@ modifier group on the object (flags: part / cutter, left / right, which piece)
 
 This page goes through the generators one by one. For each it gives the steps and what they achieve. The meaning of individual parameters is in the [customize guide](../customize/README.md#parts).
 
+## Placement on the board
+
+Parts are built in their own frame: the origin is the board top at the part's centre. The last modifier, `place on board`, moves the finished part onto its spot. So far the buttons, caps and their cutters work this way; their objects sit at 0,0,0.
+
+| Group | Role |
+|---|---|
+| `board spot` | constructor: X, Y and rotation on the board, gives one transform |
+| `board alpakka` | board record: `board top Z` (40), `thickness` (1.6) and one `board spot` per place (ABXY, D-pad, select, home) |
+| `board` | picks the board record (only Alpakka so far) |
+| `board outputs` | unpacks the board bundle |
+| `place on board` | modifier: `spot` menu picks the place, `rotation` is the part's own turn (for example the D-pad arrows), applied before the spot transform |
+| `case top height` | case top Z above the board top; the button groups (`cutoff`, `caps`, `button base`, `dpad`) build heights from it |
+
+A part and its cutter use the same spot, so they cannot drift apart. To move a button, change its spot in the board record, not the object.
+
 ## Buttons and caps
 
 **Groups:** `abxy button` / `dpad button` / `select button` / `home button` → `abxy` / `dpad` / … → `button and caps`.
