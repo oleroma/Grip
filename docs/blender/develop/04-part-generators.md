@@ -37,7 +37,7 @@ Parts are built in their own frame: the origin is the board top at the part's ce
 
 **Triggers.** The trigger groups build each trigger in its own frame (origin = its switch on the board top); there are no SMD reference objects. R2, R2 tip and R2 bool use `right_trigger`, R4, R4 tip and R4 bool `right_paddle1`, L2 / L4 and the L2 bool / L4 bool cutters the left rows. The `left` flag mirrors the shape in the part's own frame, so the left side follows the board's own left switch, not a mirror of the right one. The case rig (`trigger top control`, arch widgets) reads the switch position from `board part`.
 
-A part and its cutter use the same board part, so they cannot drift apart. To move a button, change the board file, not the object.
+A part and its cutter use the same board part, so they cannot drift apart. `board part` also gives `present` (the board file's column); `place on board` outputs nothing for a part the board lacks, so the part and its cutters drop out of every boolean (OSUMGP: no scroll wheel). Fixed cutters that belong to one board get the `only on board` modifier (board menu): SMD, SMD.001 and JST-2P (B) are Alpakka-only. LED is not tagged yet: `top face` builds one SDF from LED with the select and home cutouts, and that SDF breaks without it. To move a button, change the board file, not the object.
 
 ## Buttons and caps
 

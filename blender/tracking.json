@@ -4803,6 +4803,8 @@
         "board part": [
             "[Compare.001] Result -> Switch [Switch.001 (part or centre)]",
             "[Compare.001] Result -> Switch [Switch.002 (centres: no rotation)]",
+            "[Compare.001] Result -> Switch [Switch.003 (centres are always present)]",
+            "[Compare.002] Result -> False [Switch.003 (centres are always present)]",
             "[Compare] Result -> Switch [Switch (which centre)]",
             "[Group Input] part -> Menu [Menu Switch (row)]",
             "[Group.001] parts -> Geometry [Sample Index.001]",
@@ -4814,13 +4816,16 @@
             "[Group.001] parts -> Geometry [Sample Index.007]",
             "[Group.001] parts -> Geometry [Sample Index.008]",
             "[Group.001] parts -> Geometry [Sample Index.009]",
+            "[Group.001] parts -> Geometry [Sample Index.010]",
             "[Group.001] parts -> Geometry [Sample Index]",
             "[Group] Bundle -> Bundle [Group.001]",
             "[Math] Value -> False [Switch.002 (centres: no rotation)]",
             "[Menu Switch (row)] Output -> A [Compare.001]",
             "[Menu Switch (row)] Output -> A [Compare]",
             "[Menu Switch (row)] Output -> Index [Sample Index.001]",
+            "[Menu Switch (row)] Output -> Index [Sample Index.010]",
             "[Menu Switch (row)] Output -> Index [Sample Index]",
+            "[Named Attribute.001] Attribute -> Value [Sample Index.010]",
             "[Named Attribute] Attribute -> Value [Sample Index.001]",
             "[Position] Position -> Value [Sample Index.002]",
             "[Position] Position -> Value [Sample Index.003]",
@@ -4840,10 +4845,12 @@
             "[Sample Index.007] Value -> Vector[1] [Vector Math.004]",
             "[Sample Index.008] Value -> Vector[1] [Vector Math.005]",
             "[Sample Index.009] Value -> Vector[1] [Vector Math.006]",
+            "[Sample Index.010] Value -> A [Compare.002]",
             "[Sample Index] Value -> False [Switch.001 (part or centre)]",
             "[Switch (which centre)] Output -> True [Switch.001 (part or centre)]",
             "[Switch.001 (part or centre)] Output -> position [Group Output]",
             "[Switch.002 (centres: no rotation)] Output -> rotation [Group Output]",
+            "[Switch.003 (centres are always present)] Output -> present [Group Output]",
             "[Vector Math.001] Vector -> Vector[0] [Vector Math.002]",
             "[Vector Math.002] Vector -> Vector[0] [Vector Math.003 (dpad_center)]",
             "[Vector Math.003 (dpad_center)] Vector -> False [Switch (which centre)]",
@@ -10582,6 +10589,14 @@
             "[neighbour direction] Vector -> Input [Reroute.010]",
             "[neighbour direction] Vector -> Vector[1] [Vector Math.023]"
         ],
+        "only on board": [
+            "[Compare] Result -> Switch [Switch]",
+            "[Group Input] Geometry -> True [Switch]",
+            "[Group Input] board -> Menu [Menu Switch]",
+            "[Group] board index -> B [Compare]",
+            "[Menu Switch] Output -> A [Compare]",
+            "[Switch] Output -> Geometry [Group Output]"
+        ],
         "only x": [
             "[Combine XYZ.002] Vector -> Vector [Group Output]",
             "[Group Input] Vector -> Vector [Separate XYZ.001]",
@@ -11025,11 +11040,13 @@
             "[Group Input] rotation -> Value[1] [Math.001 (board + own rotation)]",
             "[Group Input] use board rotation -> Switch [Switch (use board rotation)]",
             "[Group.002 (board part)] position -> Translation [Transform Geometry]",
+            "[Group.002 (board part)] present -> Switch [Switch.001 (board has the part)]",
             "[Group.002 (board part)] rotation -> True [Switch (use board rotation)]",
             "[Math.001 (board + own rotation)] Value -> Z [Combine XYZ]",
             "[Switch (use board rotation)] Output -> Value[0] [Math.001 (board + own rotation)]",
+            "[Switch.001 (board has the part)] Output -> Geometry [Group Output]",
             "[Transform Geometry.001 (offset)] Geometry -> Geometry [Transform Geometry]",
-            "[Transform Geometry] Geometry -> Geometry [Group Output]"
+            "[Transform Geometry] Geometry -> True [Switch.001 (board has the part)]"
         ],
         "place on curve": [
             "[Align Rotation to Vector.001] Rotation -> Rotation [Instance on Points]",
