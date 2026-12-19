@@ -728,7 +728,7 @@ def next_version(scene, spec, tags):
 # The release page text. Fixed text lives here, not in a config file.
 RENDERS = "media/renders"   # <scene>/<variant>/<view>.webp, from tools/render/grip_render.py
 RENDER_VIEW = "top.webp"
-TABLE_IMG_WIDTH = 560     # GitHub ignores table widths; wide pictures make the table fill the page
+TABLE_IMG_WIDTH = 800     # GitHub ignores table widths; pictures wider than the page shrink to fit, so the table spans it
 GROUP_TITLES = {"body": "Case", "style": "Style", "dpad": "D-pad", "cap": "Capacitive part", "bumpers": "Bumpers"}
 WORD_LABELS = {"standard": "standard", "hollow": "hollow", "xbox_style": "Xbox style",
                "dualsense_style": "DualSense style", "dpad_stick": "D-pad stick", "cap_knob": "knob",
