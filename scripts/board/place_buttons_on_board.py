@@ -33,7 +33,7 @@ NAMES = [
     "south", "east", "west", "north", "back", "guide", "start", "left_stick", "right_stick",
     "left_shoulder", "right_shoulder", "dpad_up", "dpad_down", "dpad_left", "dpad_right", "misc1",
     "right_paddle1", "left_paddle1", "right_paddle2", "left_paddle2", "touchpad",
-    "misc2", "misc3", "misc4", "misc5", "misc6", "left_trigger", "right_trigger", "usb",
+    "misc2", "misc3", "misc4", "misc5", "misc6", "left_trigger", "right_trigger",
 ]
 BOARD_FILE = "//boards/alpakka.csv"   # python tools/board/kicad_board.py alpakka alpakka.kicad_pcb
 BOARD_TOP_EDGE_Y = -12.0              # where the board's top edge sits in Grip (Y)

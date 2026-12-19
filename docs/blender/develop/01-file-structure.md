@@ -52,7 +52,7 @@ Each printable object carries one Geometry Nodes modifier with its generator gro
 | `nut lock`, `reinforcers` | `screws` | `nut lock` / `reinforcer` flag | `screw bools` (`screws`, no flag) |
 | basemeshes | `MirrorX` → `subdivision surface` (GripV) or `subd` (GripX) | — | — |
 
-Fixed cutters, meshes that follow no parameter, also live in `source`: the GripV stick cutouts, the USB openings, wire channels, the `LED` light cutter, `battery wire space`, `jst2p pass`, the stock bumper cutouts and the pillars. They are listed per case half in [Case pipeline](03-case-pipeline.md#what-is-cut-from-each-half).
+Fixed cutters, meshes that follow no parameter, also live in `source`: the GripV stick cutouts, the USB openings, wire channels, clearances for board components (`LED`, `SMD`, `JST-2P (B)`), `battery wire space`, `jst2p pass`, the stock bumper cutouts and the pillars. They are listed per case half in [Case pipeline](03-case-pipeline.md#what-is-cut-from-each-half).
 
 **Placement.** Buttons, caps, sticks, triggers, the D-pad stick, the capacitive plate / knob, the scroll wheel and their cutters sit at 0,0,0 and are placed by nodes (see [Placement on the board](04-part-generators.md#placement-on-the-board)), so a part and its cutter always land on the same spot. The other generated cutters are still placed by their object transforms, like their parts, so moving one of those parts means moving its cutter too.
 
