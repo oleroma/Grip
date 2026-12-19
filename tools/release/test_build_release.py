@@ -91,6 +91,13 @@ class ReleaseTest(unittest.TestCase):
             "GripV-standard-dpad_buttons-cap_knob", "GripV-standard-dpad_stick-cap_knob",
             "GripV-hollow-dpad_buttons-cap_knob", "GripV-hollow-dpad_stick-cap_knob"]))
 
+    def test_grid_folder(self):
+        self.assertEqual(br.zip_path("3mf_builds/GripX_xbox_style_triggers_short_tol_grid.3mf"),
+                         "tolerance_grids/GripX_xbox_style_triggers_short_tol_grid.3mf")
+        self.assertEqual(br.zip_path("3mf_builds/GripV_bumpers_tol.3mf"), "tolerance_grids/GripV_bumpers_tol.3mf")
+        self.assertEqual(br.zip_path("3mf_builds/GripV_parts_cap_knob.3mf"), "GripV_parts_cap_knob.3mf")
+        self.assertEqual(br.zip_path("parts/buttons/default/button_D.stl"), "parts/buttons/default/button_D.stl")
+
     def test_files_by_name(self):
         paths = br.layout(self.rels()["GripV-hollow-dpad_stick-cap_knob"])
         self.assertEqual(sorted(paths.values()), sorted([
@@ -98,8 +105,11 @@ class ReleaseTest(unittest.TestCase):
             "case_hollow/case_middle_plate.stl",
             "case_hollow/case_top_hollow_dpad_stick_cap_knob.stl",
             "parts/buttons/default/button_D.stl",
+            "parts/buttons/loose/button_L.stl",
             "parts/buttons/default/cap_default/circle_D_CD.stl",
+            "parts/buttons/default/cap_loose/circle_D_CL.stl",
             "parts/bumpers/press_default/L1_PD.stl",
+            "parts/bumpers/press_tight/L1_PT.stl",
             "parts/dpad_stick/rocker.stl",
             "parts/cap_knob/cap_knob.stl",
             "parts/sticks/a/stick_a.stl",

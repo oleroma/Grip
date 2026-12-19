@@ -15563,7 +15563,7 @@
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,
-                            "body type": "indent",
+                            "body type": "standard",
                             "button logo": true,
                             "cable holder": true,
                             "cap tolerance": "default",
@@ -17426,7 +17426,7 @@
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,
-                            "body type": "indent",
+                            "body type": "standard",
                             "button logo": true,
                             "cable holder": true,
                             "cap tolerance": "default",
