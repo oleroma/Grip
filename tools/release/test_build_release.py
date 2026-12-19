@@ -248,8 +248,8 @@ class ReleaseTest(unittest.TestCase):
         text = br.release_notes(scene, (0, 1, 0), mine, names)
         self.assertIn("**Beta: not a final release.**", text)
         for n in names:
-            self.assertIn("`%s`" % n, text)
-        self.assertIn("| --- | --- |", text)
+            self.assertIn("<code>%s</code>" % n, text)
+        self.assertIn('<th width="33%">Variant</th>', text)
         self.assertIn("fit-report.yml", text)
         self.assertNotIn("**Beta: not a final release.**", br.release_notes(scene, (0, 1, 0), mine, names, pre=False))
 
