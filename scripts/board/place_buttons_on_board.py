@@ -6,8 +6,12 @@ or with the bpy module:
     python scripts/board/place_buttons_on_board.py blender/Grip.blend
 
 What it builds:
-- `board spot`: constructor, X / Y / rotation on the board -> one transform.
-- `board alpakka`: the Alpakka board record (board top Z, thickness, one spot per button).
+- `kicad footprint`: finds a footprint by reference in a KiCad position file
+  (blender/boards/alpakka.pos.csv, exported with
+  `kicad-cli pcb export pos --format csv --units mm --side both`).
+- `board spot`: one place on the board (KiCad reference) -> one transform.
+- `board alpakka`: the Alpakka board record (board top Z, thickness, where the
+  position file's origin is, one spot per button).
 - `board`: picks the board record (only Alpakka for now).
 - `board outputs`: unpacks the board bundle.
 - `place on board`: last modifier of a part: moves the part from its own frame
@@ -26,21 +30,24 @@ import sys
 import bpy
 
 SPOTS = [
-    # name, X, Y   (Grip coordinates, mm; Y = -(KiCad y from the board's top edge + 12))
-    ("abxy up", 49.0, -19.0),
-    ("abxy down", 49.0, -43.0),
-    ("abxy left", 37.0, -31.0),
-    ("abxy right", 61.0, -31.0),
-    ("dpad up", -49.0, -22.0),
-    ("dpad down", -49.0, -40.0),
-    ("dpad left", -58.0, -31.0),
-    ("dpad right", -40.0, -31.0),
-    ("select top left", -20.0, -19.0),
-    ("select top right", 20.0, -19.0),
-    ("select down left", -20.0, -31.0),
-    ("select down right", 20.0, -31.0),
-    ("home", 0.0, -52.0),
+    # spot name, KiCad reference on the Alpakka 1.0 board
+    ("abxy up", "S8"),
+    ("abxy down", "S5"),
+    ("abxy left", "S7"),
+    ("abxy right", "S6"),
+    ("dpad up", "S4"),
+    ("dpad down", "S1"),
+    ("dpad left", "S3"),
+    ("dpad right", "S2"),
+    ("select top left", "S9"),
+    ("select top right", "S10"),
+    ("select down left", "S11"),
+    ("select down right", "S12"),
+    ("home", "S14"),
 ]
+POS_FILE = "//boards/alpakka.pos.csv"   # KiCad: kicad-cli pcb export pos --format csv --units mm --side both
+KICAD_ORIGIN = (100.0, -35.0)           # middle of the board's top edge, in the .pos file's coordinates
+BOARD_TOP_EDGE_Y = -12.0                # where the board's top edge sits in Grip (Y)
 BOARD_TOP_Z = 40.0
 BOARD_THICKNESS = 1.6
 
@@ -64,56 +71,128 @@ def sock(ng, name, in_out, stype, subtype=None, default=None):
     return s
 
 
-def build_board_spot():
+def build_kicad_footprint():
+    ng = new_group("kicad footprint")
+    ng.description = ("Finds one footprint in a KiCad position file (CSV: Ref,Val,Package,PosX,PosY,Rot,Side) "
+                      "by its reference and gives its X, Y, rotation and side.")
+    sock(ng, "file", "INPUT", "NodeSocketString")
+    sock(ng, "ref", "INPUT", "NodeSocketString")
+    sock(ng, "X", "OUTPUT", "NodeSocketFloat")
+    sock(ng, "Y", "OUTPUT", "NodeSocketFloat")
+    sock(ng, "rotation", "OUTPUT", "NodeSocketFloat")
+    sock(ng, "bottom", "OUTPUT", "NodeSocketBool")
+    sock(ng, "found", "OUTPUT", "NodeSocketBool")
+    N, L = ng.nodes, ng.links
+    gi = N.new("NodeGroupInput"); gi.location = (-1100, 0)
+    go = N.new("NodeGroupOutput"); go.location = (700, 0)
+    key = N.new("FunctionNodeReplaceString"); key.location = (-900, -100); key.label = "\"ref\","
+    key.inputs["String"].default_value = '"REF",'; key.inputs["Find"].default_value = "REF"
+    L.new(gi.outputs["ref"], key.inputs["Replace"])
+    find = N.new("FunctionNodeFindInString"); find.location = (-700, 0)
+    L.new(gi.outputs["file"], find.inputs["String"]); L.new(key.outputs[0], find.inputs["Search"])
+    cut = N.new("FunctionNodeSliceString"); cut.location = (-500, 0); cut.label = "from the reference on"
+    cut.inputs["Length"].default_value = 300
+    L.new(gi.outputs["file"], cut.inputs["String"]); L.new(find.outputs["First Found"], cut.inputs["Position"])
+    lines = N.new("FunctionNodeSplitString"); lines.location = (-320, 0); lines.inputs["Separator"].default_value = "\n"
+    L.new(cut.outputs[0], lines.inputs["String"])
+    line = N.new("GeometryNodeListGetItem"); line.socket_type = "STRING"; line.location = (-140, 0); line.label = "its line"
+    line.inputs["Index"].default_value = 0
+    L.new(lines.outputs[0], line.inputs["List"])
+    cols = N.new("FunctionNodeSplitString"); cols.location = (40, 0); cols.inputs["Separator"].default_value = ","
+    L.new(line.outputs[0], cols.inputs["String"])
+    def col(i, label, y):
+        g = N.new("GeometryNodeListGetItem"); g.socket_type = "STRING"; g.location = (220, y); g.label = label
+        g.inputs["Index"].default_value = i
+        L.new(cols.outputs[0], g.inputs["List"])
+        return g
+    for i, name, y in ((3, "X", 200), (4, "Y", 60), (5, "rotation", -80)):
+        g = col(i, "Pos" + name if name != "rotation" else "Rot", y)
+        v = N.new("FunctionNodeStringToValue"); v.location = (400, y)
+        L.new(g.outputs[0], v.inputs["String"])
+        if name == "rotation":
+            r = N.new("ShaderNodeMath"); r.operation = "RADIANS"; r.location = (560, y)
+            L.new(v.outputs["Value"], r.inputs[0]); L.new(r.outputs[0], go.inputs["rotation"])
+        else:
+            L.new(v.outputs["Value"], go.inputs[name])
+    side = col(6, "Side", -220)
+    bot = N.new("FunctionNodeMatchString"); bot.location = (400, -220)
+    bot.inputs["Operation"].default_value = "Starts With"; bot.inputs["Key"].default_value = "bottom"
+    L.new(side.outputs[0], bot.inputs["String"]); L.new(bot.outputs[0], go.inputs["bottom"])
+    found = N.new("FunctionNodeCompare"); found.data_type = "INT"; found.operation = "GREATER_THAN"; found.location = (-500, -250)
+    found.inputs[1].default_value = 0
+    L.new(find.outputs["Count"], found.inputs[0]); L.new(found.outputs[0], go.inputs["found"])
+    return ng
+
+
+def build_board_spot(fp_ng):
     ng = new_group("board spot")
-    ng.description = "One place on the board: X, Y and rotation on the board top. Gives the transform a part is placed with."
-    sock(ng, "X", "INPUT", "NodeSocketFloat", "DISTANCE", 0.0)
-    sock(ng, "Y", "INPUT", "NodeSocketFloat", "DISTANCE", 0.0)
-    sock(ng, "rotation", "INPUT", "NodeSocketFloat", "ANGLE", 0.0)
+    ng.description = ("One place on the board, read from the board's KiCad position file by reference. "
+                      "Gives the transform a part is placed with. 'use rotation' turns the part with the footprint "
+                      "(for modules whose orientation matters); off, only the position is used.")
+    sock(ng, "file", "INPUT", "NodeSocketString")
+    sock(ng, "ref", "INPUT", "NodeSocketString")
+    sock(ng, "use rotation", "INPUT", "NodeSocketBool", default=False)
+    sock(ng, "KiCad origin X", "INPUT", "NodeSocketFloat", "DISTANCE", KICAD_ORIGIN[0])
+    sock(ng, "KiCad origin Y", "INPUT", "NodeSocketFloat", "DISTANCE", KICAD_ORIGIN[1])
+    sock(ng, "board top edge Y", "INPUT", "NodeSocketFloat", "DISTANCE", BOARD_TOP_EDGE_Y)
     sock(ng, "board top Z", "INPUT", "NodeSocketFloat", "DISTANCE", BOARD_TOP_Z)
     sock(ng, "Transform", "OUTPUT", "NodeSocketMatrix")
     N, L = ng.nodes, ng.links
-    gi = N.new("NodeGroupInput"); gi.location = (-500, 0)
-    go = N.new("NodeGroupOutput"); go.location = (300, 0)
-    pos = N.new("ShaderNodeCombineXYZ"); pos.location = (-250, 100)
-    eul = N.new("ShaderNodeCombineXYZ"); eul.location = (-250, -100)
-    rot = N.new("FunctionNodeEulerToRotation"); rot.location = (-80, -100)
-    ct = N.new("FunctionNodeCombineTransform"); ct.location = (100, 0)
-    L.new(gi.outputs["X"], pos.inputs["X"])
-    L.new(gi.outputs["Y"], pos.inputs["Y"])
-    L.new(gi.outputs["board top Z"], pos.inputs["Z"])
-    L.new(gi.outputs["rotation"], eul.inputs["Z"])
+    gi = N.new("NodeGroupInput"); gi.location = (-700, 0)
+    go = N.new("NodeGroupOutput"); go.location = (500, 0)
+    fp = N.new("GeometryNodeGroup"); fp.node_tree = fp_ng; fp.location = (-480, 150)
+    L.new(gi.outputs["file"], fp.inputs["file"]); L.new(gi.outputs["ref"], fp.inputs["ref"])
+    x = N.new("ShaderNodeMath"); x.operation = "SUBTRACT"; x.location = (-250, 250); x.label = "X from board centre"
+    L.new(fp.outputs["X"], x.inputs[0]); L.new(gi.outputs["KiCad origin X"], x.inputs[1])
+    y0 = N.new("ShaderNodeMath"); y0.operation = "SUBTRACT"; y0.location = (-250, 100); y0.label = "Y from top edge"
+    L.new(fp.outputs["Y"], y0.inputs[0]); L.new(gi.outputs["KiCad origin Y"], y0.inputs[1])
+    y = N.new("ShaderNodeMath"); y.operation = "ADD"; y.location = (-80, 100)
+    L.new(y0.outputs[0], y.inputs[0]); L.new(gi.outputs["board top edge Y"], y.inputs[1])
+    rz = N.new("GeometryNodeSwitch"); rz.input_type = "FLOAT"; rz.location = (-250, -80); rz.label = "use rotation"
+    L.new(gi.outputs["use rotation"], rz.inputs["Switch"]); L.new(fp.outputs["rotation"], rz.inputs["True"])
+    pos = N.new("ShaderNodeCombineXYZ"); pos.location = (100, 150)
+    L.new(x.outputs[0], pos.inputs["X"]); L.new(y.outputs[0], pos.inputs["Y"]); L.new(gi.outputs["board top Z"], pos.inputs["Z"])
+    eul = N.new("ShaderNodeCombineXYZ"); eul.location = (-60, -80)
+    L.new(rz.outputs[0], eul.inputs["Z"])
+    rot = N.new("FunctionNodeEulerToRotation"); rot.location = (100, -80)
     L.new(eul.outputs[0], rot.inputs[0])
-    L.new(pos.outputs[0], ct.inputs["Translation"])
-    L.new(rot.outputs[0], ct.inputs["Rotation"])
+    ct = N.new("FunctionNodeCombineTransform"); ct.location = (300, 0)
+    L.new(pos.outputs[0], ct.inputs["Translation"]); L.new(rot.outputs[0], ct.inputs["Rotation"])
     L.new(ct.outputs[0], go.inputs["Transform"])
     return ng
 
 
 def build_board_alpakka(spot_ng):
     ng = new_group("board alpakka")
-    ng.description = "Alpakka PCB: board top height, thickness and where each part sits on it."
+    ng.description = ("Alpakka 1.0 PCB: board top height, thickness, and where each part sits, read from "
+                      "the board's KiCad position file by reference.")
     sock(ng, "Bundle", "OUTPUT", "NodeSocketBundle")
     N, L = ng.nodes, ng.links
-    go = N.new("NodeGroupOutput"); go.location = (900, 0)
-    cb = N.new("NodeCombineBundle"); cb.location = (600, 0)
-    top = N.new("ShaderNodeValue"); top.name = top.label = "board top Z"; top.outputs[0].default_value = BOARD_TOP_Z
-    top.location = (-400, 200)
-    th = N.new("ShaderNodeValue"); th.name = th.label = "thickness"; th.outputs[0].default_value = BOARD_THICKNESS
-    th.location = (-400, 100)
+    go = N.new("NodeGroupOutput"); go.location = (1000, 0)
+    cb = N.new("NodeCombineBundle"); cb.location = (700, 0)
+    txt = N.new("GeometryNodeImportText"); txt.name = txt.label = "KiCad position file"; txt.location = (-500, 300)
+    txt.inputs["Path"].default_value = POS_FILE
+    vals = {}
+    for i, (name, v) in enumerate((("board top Z", BOARD_TOP_Z), ("thickness", BOARD_THICKNESS),
+                                   ("KiCad origin X", KICAD_ORIGIN[0]), ("KiCad origin Y", KICAD_ORIGIN[1]),
+                                   ("board top edge Y", BOARD_TOP_EDGE_Y))):
+        n = N.new("ShaderNodeValue"); n.name = n.label = name; n.outputs[0].default_value = v
+        n.location = (-500, 150 - i * 90)
+        vals[name] = n
     frame = N.new("NodeFrame"); frame.label = "BUTTONS"; frame.name = "BUTTONS"
     cb.bundle_items.new("FLOAT", "board top Z")
     cb.bundle_items.new("FLOAT", "thickness")
-    L.new(top.outputs[0], cb.inputs["board top Z"])
-    L.new(th.outputs[0], cb.inputs["thickness"])
-    for i, (name, x, y) in enumerate(SPOTS):
+    L.new(vals["board top Z"].outputs[0], cb.inputs["board top Z"])
+    L.new(vals["thickness"].outputs[0], cb.inputs["thickness"])
+    for i, (name, ref) in enumerate(SPOTS):
         n = N.new("GeometryNodeGroup"); n.node_tree = spot_ng
         n.name = n.label = name
-        n.location = (100 + (i % 2) * 220, -i * 90)
+        n.location = (100 + (i % 2) * 260, -i * 110)
         n.parent = frame
-        n.inputs["X"].default_value = x
-        n.inputs["Y"].default_value = y
-        L.new(top.outputs[0], n.inputs["board top Z"])
+        n.inputs["ref"].default_value = ref
+        L.new(txt.outputs[0], n.inputs["file"])
+        for k in ("KiCad origin X", "KiCad origin Y", "board top edge Y", "board top Z"):
+            L.new(vals[k].outputs[0], n.inputs[k])
         cb.bundle_items.new("MATRIX", name)
         L.new(n.outputs[0], cb.inputs[name])
     L.new(cb.outputs[0], go.inputs["Bundle"])
@@ -137,7 +216,7 @@ def build_board_outputs():
     sock(ng, "Bundle", "INPUT", "NodeSocketBundle")
     sock(ng, "board top Z", "OUTPUT", "NodeSocketFloat")
     sock(ng, "thickness", "OUTPUT", "NodeSocketFloat")
-    for name, _, _ in SPOTS:
+    for name, _ in SPOTS:
         sock(ng, name, "OUTPUT", "NodeSocketMatrix")
     N, L = ng.nodes, ng.links
     gi = N.new("NodeGroupInput"); gi.location = (-400, 0)
@@ -145,10 +224,10 @@ def build_board_outputs():
     sb = N.new("NodeSeparateBundle"); sb.location = (0, 0)
     sb.bundle_items.new("FLOAT", "board top Z")
     sb.bundle_items.new("FLOAT", "thickness")
-    for name, _, _ in SPOTS:
+    for name, _ in SPOTS:
         sb.bundle_items.new("MATRIX", name)
     L.new(gi.outputs["Bundle"], sb.inputs[0])
-    for s in ("board top Z", "thickness", *[n for n, _, _ in SPOTS]):
+    for s in ("board top Z", "thickness", *[n for n, _ in SPOTS]):
         L.new(sb.outputs[s], go.inputs[s])
     return ng
 
@@ -170,9 +249,9 @@ def build_place_on_board(board_ng, outputs_ng):
     L.new(b.outputs[0], bo.inputs[0])
     ms = N.new("GeometryNodeMenuSwitch"); ms.location = (-250, 250); ms.data_type = "MATRIX"
     ms.enum_items.clear()
-    for name, _, _ in SPOTS:
+    for name, _ in SPOTS:
         ms.enum_items.new(name)
-    for name, _, _ in SPOTS:
+    for name, _ in SPOTS:
         L.new(bo.outputs[name], ms.inputs[name])
     L.new(gi.outputs["spot"], ms.inputs["Menu"])
     eul = N.new("ShaderNodeCombineXYZ"); eul.location = (-450, -100)
@@ -225,8 +304,20 @@ def swap_top_face(case_top_ng):
             print(f"  {gname}: basemesh top face position -> case top height ({len(targets)} links)")
 
 
+def spot_positions():
+    """Spot XY in Grip coordinates, read from the position file (only to match the old objects to spots)."""
+    import csv
+    rows = {r["Ref"]: r for r in csv.DictReader(open(bpy.path.abspath(POS_FILE), newline=""))}
+    out = []
+    for name, ref in SPOTS:
+        r = rows[ref]
+        out.append((name, float(r["PosX"]) - KICAD_ORIGIN[0], float(r["PosY"]) - KICAD_ORIGIN[1] + BOARD_TOP_EDGE_Y))
+    return out
+
+
 def nearest_spot(x, y):
-    best = min(SPOTS, key=lambda s: (s[1] - x) ** 2 + (s[2] - y) ** 2)
+    spots = spot_positions()
+    best = min(spots, key=lambda s: (s[1] - x) ** 2 + (s[2] - y) ** 2)
     d = math.hypot(best[1] - x, best[2] - y)
     if d > 0.01:
         raise SystemExit(f"no spot near {x:.3f}, {y:.3f} (nearest {best[0]} at {d:.3f} mm)")
@@ -261,7 +352,8 @@ def place_objects(place_ng):
 def main(path=None):
     if path:
         bpy.ops.wm.open_mainfile(filepath=path, load_ui=True)
-    spot = build_board_spot()
+    fp = build_kicad_footprint()
+    spot = build_board_spot(fp)
     alp = build_board_alpakka(spot)
     board = build_board(alp)
     outs = build_board_outputs()
