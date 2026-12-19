@@ -12,7 +12,7 @@ This page goes through the generators one by one. For each it gives the steps an
 
 ## Placement on the board
 
-Parts are built in their own frame: the origin is the board top at the part's centre. The last modifier, `place on board`, moves the finished part onto its spot. So far the buttons, caps, sticks, triggers and their cutters work this way; their objects sit at 0,0,0.
+Parts are built in their own frame: the origin is the board top at the part's centre. The last modifier, `place on board`, moves the finished part onto its spot. So far the buttons, caps, sticks, triggers, D-pad stick, capacitive plate / knob, scroll wheel and their cutters work this way; their objects sit at 0,0,0.
 
 | Group | Role |
 |---|---|
@@ -20,14 +20,18 @@ Parts are built in their own frame: the origin is the board top at the part's ce
 | `board` | picks the board record (only Alpakka so far) |
 | `board outputs` | unpacks the board bundle: `parts` points, `board top Z`, `thickness` |
 | `place on board` | modifier: `part` menu (SDL name) picks the row, Sample Index gives position and footprint rotation; `rotation` is the part's own turn (for example the D-pad arrows); `use board rotation` adds the footprint's (off for buttons); `offset` moves the part from its footprint, in its own frame |
-| `place stick on board` | modifier for stick parts: `place on board` lifted by the stick's `pivot height` (`stick` menu picks the stick parameters) |
-| `board part` | `part` menu (SDL name) -> position on the board and footprint rotation; used by `place on board` and anything else that needs a part's spot (the trigger rig solve and arch widgets) |
+| `place stick on board` | modifier for stick parts: `place on board` lifted by the part's `pivot height` (`stick` menu picks the parameters: stick L, stick R or dpad stick) |
+| `place capacitive on board` | modifier for the capacitive plate / knob and its cutter: on `abxy_center`, turned by `plate rotation` |
+| `place scrollwheel on board` | modifier for the scroll wheel parts: on `misc3` (the encoder), the wheel axis at `axis offset` from it |
+| `board part` | `part` menu (SDL name, plus `dpad_center` and `abxy_center`, the middle of the four D-pad / ABXY switches, rotation 0) -> position on the board and footprint rotation; used by `place on board` and anything else that needs a part's spot (the trigger rig solve and arch widgets) |
 | `case top height` | case top Z above the board top; the button groups (`cutoff`, `caps`, `button base`, `dpad`) build heights from it |
 | `case top above pivot` | case top Z in a stick's own frame: `case top height` minus the stick's `pivot height` |
 
 **Board files.** `tools/board/kicad_board.py <board> <file.kicad_pcb>` reads a KiCad board and writes `blender/boards/<board>.csv`. Parts are named with SDL's gamepad button names (`south`, `east`, `west`, `north`, `back`, `guide`, `start`, `left_stick`, `right_stick`, `left_shoulder`, `right_shoulder`, `dpad_up/down/left/right`, `misc1`..`misc6`, `left/right_paddle1/2`, `touchpad`) plus `left_trigger` and `right_trigger`. The file has one row per name, always in that order, so row N is always the same part (rows 0-25 are SDL3's button numbers). A part gets its name from a `Gamepad` field on its KiCad footprint, or from the board's translation in the tool (reference -> name) when the board has no such fields. Alpakka (inputlabs/alpakka_pcb 1.0.0) uses the translation: select_2 / start_2 are `misc1` / `misc2`, the scroll wheel `misc3`, the touch contact `misc4`, L4 / R4 the paddles.
 
 **Sticks.** Stick parts are built around the stick module's tilt pivot, `pivot height` (5.2) above the board top, an advanced stick parameter. The stick groups (`stick hole`, `stick base`, `stick_math`, `convex top`, `top`, `stick top Z`, the cutout adjustments) take the case top from `case top above pivot`. StickL, StickR, their holes and fixed cutouts use `left_stick` / `right_stick` with `use board rotation` on, so a module turned on another board turns its stick parts too; their `rotation` (-180 left, -90 right) is how the stick frame sits from Alpakka's footprint. Parts sit exactly where the KiCad footprint is; `offset` stays 0 and is only for fixing a soldering or print discrepancy.
+
+**D-pad stick, capacitive plate, scroll wheel.** The D-pad stick is built around its ball pivot (`pivot height` 3.5 in `dpad stick parameters`) and placed on `dpad_center`; `dpad stick`, `cap` and `stem base` take the case top from `case top above pivot`. The capacitive plate / knob is built around the ABXY centre and turned by `plate rotation` (45); `plate base` moves the ABXY cutters into the plate's frame before it subtracts them. The scroll wheel meshes are modelled around the wheel axis; `axis offset` in `scroll parameters` is where that axis sits from the encoder footprint.
 
 **Triggers.** The trigger groups build each trigger in its own frame (origin = its switch on the board top); there are no SMD reference objects. R2, R2 tip and R2 bool use `right_trigger`, R4, R4 tip and R4 bool `right_paddle1`, L2 / L4 and the L2 bool / L4 bool cutters the left rows. The `left` flag mirrors the shape in the part's own frame, so the left side follows the board's own left switch, not a mirror of the right one. The case rig (`trigger top control`, arch widgets) reads the switch position from `board part`.
 
@@ -76,7 +80,7 @@ The stick's height is taken from the top face of the basemesh (`basemesh top fac
 
 **Group:** `dpad stick` (`Menu` = which piece, `bool` = cutter).
 
-One group builds all six pieces from one preset, with subgroups `rocker`, `ball`, `ball support`, `rocker support`, `stem base` (the stick and its hook) and `cap`. The `Menu` input picks which piece the object shows. Because the pieces share the numbers, the stick, rocker, ball and cap always fit. The stick reaches up to the basemesh top face. The `dpad stick` switch lives in the shared constructor `dpad stick parameters`, which is why the export presets can switch it for both variants at once.
+One group builds all six pieces from one preset, with subgroups `rocker`, `ball`, `ball support`, `rocker support`, `stem base` (the stick and its hook) and `cap`. The `Menu` input picks which piece the object shows. Because the pieces share the numbers, the stick, rocker, ball and cap always fit. The stick reaches up to the case top (`case top above pivot`). The `dpad stick` switch lives in the shared constructor `dpad stick parameters`, which is why the export presets can switch it for both variants at once.
 
 ## Triggers
 

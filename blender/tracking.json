@@ -4745,17 +4745,57 @@
             "[Separate Bundle] thickness -> thickness [Group Output]"
         ],
         "board part": [
+            "[Compare.001] Result -> Switch [Switch.001 (part or centre)]",
+            "[Compare.001] Result -> Switch [Switch.002 (centres: no rotation)]",
+            "[Compare] Result -> Switch [Switch (which centre)]",
             "[Group Input] part -> Menu [Menu Switch (row)]",
             "[Group.001] parts -> Geometry [Sample Index.001]",
+            "[Group.001] parts -> Geometry [Sample Index.002]",
+            "[Group.001] parts -> Geometry [Sample Index.003]",
+            "[Group.001] parts -> Geometry [Sample Index.004]",
+            "[Group.001] parts -> Geometry [Sample Index.005]",
+            "[Group.001] parts -> Geometry [Sample Index.006]",
+            "[Group.001] parts -> Geometry [Sample Index.007]",
+            "[Group.001] parts -> Geometry [Sample Index.008]",
+            "[Group.001] parts -> Geometry [Sample Index.009]",
             "[Group.001] parts -> Geometry [Sample Index]",
             "[Group] Bundle -> Bundle [Group.001]",
-            "[Math] Value -> rotation [Group Output]",
+            "[Math] Value -> False [Switch.002 (centres: no rotation)]",
+            "[Menu Switch (row)] Output -> A [Compare.001]",
+            "[Menu Switch (row)] Output -> A [Compare]",
             "[Menu Switch (row)] Output -> Index [Sample Index.001]",
             "[Menu Switch (row)] Output -> Index [Sample Index]",
             "[Named Attribute] Attribute -> Value [Sample Index.001]",
+            "[Position] Position -> Value [Sample Index.002]",
+            "[Position] Position -> Value [Sample Index.003]",
+            "[Position] Position -> Value [Sample Index.004]",
+            "[Position] Position -> Value [Sample Index.005]",
+            "[Position] Position -> Value [Sample Index.006]",
+            "[Position] Position -> Value [Sample Index.007]",
+            "[Position] Position -> Value [Sample Index.008]",
+            "[Position] Position -> Value [Sample Index.009]",
             "[Position] Position -> Value [Sample Index]",
             "[Sample Index.001] Value -> Value[0] [Math]",
-            "[Sample Index] Value -> position [Group Output]"
+            "[Sample Index.002] Value -> Vector[0] [Vector Math]",
+            "[Sample Index.003] Value -> Vector[1] [Vector Math]",
+            "[Sample Index.004] Value -> Vector[1] [Vector Math.001]",
+            "[Sample Index.005] Value -> Vector[1] [Vector Math.002]",
+            "[Sample Index.006] Value -> Vector[0] [Vector Math.004]",
+            "[Sample Index.007] Value -> Vector[1] [Vector Math.004]",
+            "[Sample Index.008] Value -> Vector[1] [Vector Math.005]",
+            "[Sample Index.009] Value -> Vector[1] [Vector Math.006]",
+            "[Sample Index] Value -> False [Switch.001 (part or centre)]",
+            "[Switch (which centre)] Output -> True [Switch.001 (part or centre)]",
+            "[Switch.001 (part or centre)] Output -> position [Group Output]",
+            "[Switch.002 (centres: no rotation)] Output -> rotation [Group Output]",
+            "[Vector Math.001] Vector -> Vector[0] [Vector Math.002]",
+            "[Vector Math.002] Vector -> Vector[0] [Vector Math.003 (dpad_center)]",
+            "[Vector Math.003 (dpad_center)] Vector -> False [Switch (which centre)]",
+            "[Vector Math.004] Vector -> Vector[0] [Vector Math.005]",
+            "[Vector Math.005] Vector -> Vector[0] [Vector Math.006]",
+            "[Vector Math.006] Vector -> Vector[0] [Vector Math.007 (abxy_center)]",
+            "[Vector Math.007 (abxy_center)] Vector -> True [Switch (which centre)]",
+            "[Vector Math] Vector -> Vector[0] [Vector Math.001]"
         ],
         "bool": [
             "[Combine XYZ.010] Vector -> Vector[0] [Vector Math.002]",
@@ -5555,6 +5595,7 @@
             "[Extrude Mesh] Top -> Selection [Scale Elements]",
             "[Fill Curve] Mesh -> Mesh [Flip Faces]",
             "[Flip Faces] Mesh -> Geometry [Capture Attribute]",
+            "[Group (case top above pivot)] Z -> Value[0] [Math]",
             "[Group Input.001] stick cutout -> Mesh 2 [Mesh Boolean]",
             "[Group Input.001] stick cutout -> stick cutout [Viewer]",
             "[Ico Sphere] Mesh -> Geometry [Delete Geometry]",
@@ -5567,12 +5608,12 @@
             "[Scale Elements] Geometry -> Geometry [Join Geometry]",
             "[Separate XYZ] Z -> A [Compare]",
             "[Set Position] Geometry -> Mesh 1 [Mesh Boolean]",
-            "[basemesh top face position] Mean -> Value[0] [Math]",
             "[dpad stick outputs] cap radius -> Radius [Ico Sphere]",
             "[dpad stick outputs] cap subdivisions -> Subdivisions [Ico Sphere]",
             "[dpad stick outputs] stiick height -> Value[1] [Math]",
             "[dpad stick outputs] texture height -> Offset Scale [Extrude Mesh]",
             "[dpad stick outputs] texture sharpness -> Scale [Scale Elements]",
+            "[selector] selected bundle -> Bundle [Group (case top above pivot)]",
             "[selector] selected bundle -> Bundle [dpad stick outputs]"
         ],
         "cap plate cutouts": [
@@ -5625,6 +5666,7 @@
             "[Fillet Curve] Curve -> Curve [Fill Curve]",
             "[Flip Faces.001] Mesh -> Geometry [Set Position]",
             "[Flip Faces] Mesh -> Geometry [Join Geometry]",
+            "[Group (case top height)] height -> Z [Combine XYZ]",
             "[Group Input] Input -> Input [Reroute.001]",
             "[Group Input] caps and plate depth -> Offset Scale [Extrude Mesh]",
             "[Join Geometry] Geometry -> Geometry [Merge by Distance]",
@@ -5640,8 +5682,7 @@
             "[Reroute.001] Output -> Value[1] [Math.003]",
             "[Set Position] Geometry -> Mesh [Extrude Mesh]",
             "[Set Position] Geometry -> Mesh [Flip Faces]",
-            "[Value (abxy center offset)] Value -> Value[0] [Math.002]",
-            "[basemesh top face position (distance to top surface)] Mean -> Z [Combine XYZ]"
+            "[Value (abxy center offset)] Value -> Value[0] [Math.002]"
         ],
         "capacitive plate parameters": [
             "[Combine Bundle] Bundle -> Bundle [Group Output]",
@@ -5649,6 +5690,7 @@
             "[Group Input] capacitive plate stem tolerance -> capacitive plate stem tolerance [Combine Bundle]",
             "[Group Input] capacitive plate tolerance -> capacitive plate tolerance [Combine Bundle]",
             "[Group Input] plate button offset -> plate button offset [Combine Bundle]",
+            "[Group Input] plate rotation -> plate rotation [Combine Bundle]",
             "[Group Input] screw hole -> screw hole [Combine Bundle]",
             "[Menu Switch] Output -> capacitive [Combine Bundle]",
             "[Menu Switch] knob -> knob [Combine Bundle]"
@@ -6429,10 +6471,10 @@
             "[value (value)] Value -> Value [Value to String]"
         ],
         "case top above pivot": [
-            "[Group Input] Bundle -> Bundle [Group.001]",
-            "[Group.001] pivot height -> Value[1] [Math]",
+            "[Group Input] Bundle -> Bundle [Separate Bundle (pivot height)]",
             "[Group] height -> Value[0] [Math]",
-            "[Math] Value -> Z [Group Output]"
+            "[Math] Value -> Z [Group Output]",
+            "[Separate Bundle (pivot height)] pivot height -> Value[1] [Math]"
         ],
         "case top height": [
             "[Group.001] Bundle -> Bundle [Group.002]",
@@ -7764,8 +7806,12 @@
             "[Extrude Mesh] Mesh -> Geometry [Join Geometry.001]",
             "[Flip Faces.001] Mesh -> Geometry [Join Geometry.001]",
             "[Flip Faces] Mesh -> Mesh [Extrude Mesh.007]",
+            "[Group (case top above pivot)] Z -> Value[0] [Math.006]",
             "[Group Input.001] bool -> Switch [Switch]",
             "[Group Input] Menu -> Menu [Menu Switch]",
+            "[Group.001 (case top above pivot)] Z -> case top above pivot [stem base]",
+            "[Group.002 (case top above pivot)] Z -> case top above pivot [stem base.001]",
+            "[Group.003 (case top above pivot)] Z -> case top above pivot [stem base.002]",
             "[Join Geometry.001] Geometry -> Geometry [Merge by Distance]",
             "[Join Geometry.001] Geometry -> Mesh [Viewer]",
             "[Join Geometry.003] Geometry -> Input [Reroute.005]",
@@ -7847,7 +7893,6 @@
             "[ball support] bool for insert -> Mesh [bool]",
             "[ball] Mesh[0] -> Geometry [action]",
             "[ball] Mesh[1] -> Mesh [ball support]",
-            "[basemesh top face position] Mean -> Value[0] [Math.006]",
             "[bool] Geometry -> Geometry[1] [Group Output]",
             "[bool] Mesh -> True [Switch]",
             "[cap] Geometry -> False [Switch.002]",
@@ -7914,6 +7959,10 @@
             "[selector.002] selected bundle -> Bundle [dpad stick outputs.002]",
             "[selector.003] selected bundle -> Bundle [dpad stick outputs.003]",
             "[selector.004] selected bundle -> Bundle [dpad stick outputs.004]",
+            "[selector] selected bundle -> Bundle [Group (case top above pivot)]",
+            "[selector] selected bundle -> Bundle [Group.001 (case top above pivot)]",
+            "[selector] selected bundle -> Bundle [Group.002 (case top above pivot)]",
+            "[selector] selected bundle -> Bundle [Group.003 (case top above pivot)]",
             "[selector] selected bundle -> Bundle [dpad stick outputs]",
             "[stem base.001] Output -> Input [Reroute]",
             "[stem base.002] Output -> Geometry [action.002]",
@@ -7997,7 +8046,8 @@
             "[Group Input.001] stick thickness -> stick thickness [Combine Bundle]",
             "[Group Input.001] stick tolerance -> stick tolerance [Combine Bundle]",
             "[Group Input.001] texture height -> texture height [Combine Bundle]",
-            "[Group Input.001] texture sharpness -> texture sharpness [Combine Bundle]"
+            "[Group Input.001] texture sharpness -> texture sharpness [Combine Bundle]",
+            "[Group Input] pivot height -> pivot height [Combine Bundle]"
         ],
         "euclidean distance": [
             "[Group Input.001] position -> Vector[0] [Vector Math.002]",
@@ -10899,6 +10949,12 @@
             "[Group Input] Y -> Y [Combine Bundle]",
             "[Group Input] Z -> Z [Combine Bundle]"
         ],
+        "place capacitive on board": [
+            "[Group Input] Geometry -> Geometry [Group.001]",
+            "[Group.001] Geometry -> Geometry [Group Output]",
+            "[Group] selected bundle -> Bundle [Separate Bundle (plate rotation)]",
+            "[Separate Bundle (plate rotation)] plate rotation -> rotation [Group.001]"
+        ],
         "place on board": [
             "[Combine XYZ] Vector -> Rotation [Transform Geometry]",
             "[Group Input] Geometry -> Geometry [Transform Geometry.001 (offset)]",
@@ -10930,6 +10986,12 @@
             "[Sample Nearest] Index -> Index [Sample Index (curves)]",
             "[Set Position.002] Geometry -> Instances [Instances to Points]"
         ],
+        "place scrollwheel on board": [
+            "[Group Input] Geometry -> Geometry [Group.001]",
+            "[Group.001] Geometry -> Geometry [Group Output]",
+            "[Group] selected bundle -> Bundle [Separate Bundle (axis offset)]",
+            "[Separate Bundle (axis offset)] axis offset -> offset [Group.001]"
+        ],
         "place stick on board": [
             "[Combine XYZ (pivot)] Vector -> Vector[1] [Vector Math]",
             "[Group Input] Geometry -> Geometry [Group.002]",
@@ -10938,9 +11000,9 @@
             "[Group Input] rotation -> rotation [Group.002]",
             "[Group Input] stick -> part [Group]",
             "[Group Input] use board rotation -> use board rotation [Group.002]",
-            "[Group.001] pivot height -> Z [Combine XYZ (pivot)]",
             "[Group.002] Geometry -> Geometry [Group Output]",
-            "[Group] selected bundle -> Bundle [Group.001]",
+            "[Group] selected bundle -> Bundle [Separate Bundle (pivot height)]",
+            "[Separate Bundle (pivot height)] pivot height -> Z [Combine XYZ (pivot)]",
             "[Vector Math] Vector -> offset [Group.002]"
         ],
         "plate": [
@@ -11003,7 +11065,9 @@
             "[Capture Attribute.001] Geometry -> Geometry [Join Geometry]",
             "[Capture Attribute.001] Selection -> Selection [Set Position.001]",
             "[Collection Info] Instances -> Geometry [Realize Instances]",
+            "[Combine Transform] Transform -> Matrix [Invert Matrix]",
             "[Combine XYZ.001] Vector -> Offset [Set Position.003]",
+            "[Combine XYZ.002] Vector -> Rotation [Combine Transform]",
             "[Combine XYZ] Vector -> Offset [Set Position.001]",
             "[Extrude Mesh.001] Mesh -> Mesh [Mesh Bevel]",
             "[Extrude Mesh.001] Top -> Selection [Mesh Bevel]",
@@ -11019,6 +11083,7 @@
             "[Extrude Mesh] Top -> Selection [Extrude Mesh.003]",
             "[Flip Faces.001] Mesh -> Geometry [Join Geometry.001]",
             "[Flip Faces] Mesh -> Geometry [Capture Attribute.001]",
+            "[Group (case top height)] height -> Value[0] [Math.005]",
             "[Group Input.001] Input -> Bundle [base curve outputs]",
             "[Group Input.001] Input -> Bundle [cap plate outputs]",
             "[Group Input.002] Input -> Bundle [caps outputs]",
@@ -11029,9 +11094,12 @@
             "[Group Input.007] plate -> Switch [Switch.001]",
             "[Group Input.008] plate -> Boolean[0] [Boolean Math]",
             "[Group Input.009] plate -> Switch [Switch.007]",
+            "[Group Input] Input -> Bundle [Separate Bundle (plate rotation)]",
             "[Group Input] plate -> Switch [Switch.004]",
             "[Group Input] plate -> Switch [Switch.005]",
+            "[Group.001 (board part)] position -> Translation [Combine Transform]",
             "[Integer Math] Value -> curve subdivisions [capacitive plate geometry]",
+            "[Invert Matrix] Matrix -> Transform [Transform Geometry (into the plate frame)]",
             "[Join Geometry.001] Geometry -> Geometry [Merge by Distance.001]",
             "[Join Geometry] Geometry -> Geometry [Merge by Distance]",
             "[Math.001] Value -> Value[0] [Math.002]",
@@ -11062,12 +11130,13 @@
             "[Mesh Circle.001] Mesh -> Geometry [Set Position.003]",
             "[Mesh Circle] Mesh -> Input [Reroute.002]",
             "[Position] Position -> Vector[0] [Vector Math]",
-            "[Realize Instances] Geometry -> Geometry [Set Position]",
+            "[Realize Instances] Geometry -> Geometry [Transform Geometry (into the plate frame)]",
             "[Reroute.002] Output -> Mesh [Extrude Mesh]",
             "[Reroute.002] Output -> Mesh [Flip Faces]",
             "[Reroute.003] Output -> Geometry [extrude and offset.001]",
             "[Reroute] Output -> capacitive plate tolerance [stem.001]",
             "[Reroute] Output -> capacitive plate tolerance [stem]",
+            "[Separate Bundle (plate rotation)] plate rotation -> Z [Combine XYZ.002]",
             "[Set Position.001] Geometry -> True [Switch.002]",
             "[Set Position.002] Geometry -> Mesh [Extrude Mesh.004]",
             "[Set Position.003] Geometry -> Mesh [Extrude Mesh.006]",
@@ -11082,6 +11151,7 @@
             "[Switch.006] Output -> Mesh 1 [Mesh Boolean.003]",
             "[Switch.007] Output -> Offset Scale [Extrude Mesh.001]",
             "[Switch] Output -> Radius [Mesh Circle]",
+            "[Transform Geometry (into the plate frame)] Geometry -> Geometry [Set Position]",
             "[Value.001] Value -> False [Switch.001]",
             "[Value.001] Value -> Value[0] [Math]",
             "[Value.001] Value -> Value[1] [Math.005]",
@@ -11113,7 +11183,6 @@
             "[Vector Math] Vector -> Vector[0] [Vector Math.002]",
             "[base curve outputs] base width -> Value[0] [Math.001]",
             "[base curve outputs] fillet subdiv -> Value[0] [Integer Math]",
-            "[basemesh top face position] Mean -> Value[0] [Math.005]",
             "[cap plate outputs.001] knob -> Switch [Switch.006]",
             "[cap plate outputs.002] screw hole -> Boolean[1] [Boolean Math]",
             "[cap plate outputs] capacitive plate tolerance -> Input [Reroute]",
@@ -11774,6 +11843,7 @@
         ],
         "scroll parameters": [
             "[Combine Bundle] Bundle -> Bundle [Group Output (radius offset)]",
+            "[Group Input] axis offset -> axis offset [Combine Bundle]",
             "[Group Input] scroll radius offset -> scroll radius offset [Combine Bundle]",
             "[Group Input] scroll wheel shift X -> scroll wheel shift X [Combine Bundle]",
             "[Group Input] scroll wheel tolerance -> scroll wheel tolerance [Combine Bundle]",
@@ -12450,6 +12520,7 @@
             "[Extrude Mesh] Side -> Selection [Extrude Mesh.002]",
             "[Flip Faces] Mesh -> Geometry [Join Geometry]",
             "[Grid.001] Mesh -> Geometry [Set Position]",
+            "[Group (case top height)] height -> Value[0] [Math]",
             "[Group Input] stem -> Switch [Switch.001]",
             "[Group Input] stem -> Switch [Switch.002]",
             "[Group Input] stem -> Switch [Switch.003]",
@@ -12499,8 +12570,7 @@
             "[Vector Math.003] Value -> Value[0] [Math.003]",
             "[Vector Math.004] Vector -> Vector[0] [Vector Math.005]",
             "[Vector Math.005] Vector -> Offset [Set Position.002]",
-            "[Vector Math] Vector -> Vector[0] [Vector Math.002]",
-            "[basemesh top face position (distance to top surface)] Mean -> Value[0] [Math]"
+            "[Vector Math] Vector -> Vector[0] [Vector Math.002]"
         ],
         "stem base": [
             "[Boolean Math.001] Boolean -> Boolean[1] [Boolean Math.002]",
@@ -12526,6 +12596,7 @@
             "[Extrude Mesh] Mesh -> Mesh [Extrude Mesh.001]",
             "[Extrude Mesh] Side -> Boolean[0] [Boolean Math.002]",
             "[Extrude Mesh] Top -> Selection [Extrude Mesh.001]",
+            "[Group Input.001] case top above pivot -> Value[0] [Math]",
             "[Group Input] ball stopper height -> Input [Reroute.033]",
             "[Group Input] ball stopper position -> Input [Reroute]",
             "[Group Input] ball stopper position -> Value[1] [Math.004]",
@@ -12569,7 +12640,6 @@
             "[Vector Math.002] Vector -> Offset [Extrude Mesh.002]",
             "[Vector Math.002] Vector -> Offset [Extrude Mesh.004]",
             "[Vector Math] Vector -> Vector[0] [Vector Math.002]",
-            "[basemesh top face position] Mean -> Value[0] [Math]",
             "[select at.001] Result -> Boolean[0] [Boolean Math]",
             "[select at.002] Result -> Boolean[1] [Boolean Math.010]",
             "[select at.003] Result -> Boolean[0] [Boolean Math.010]",
@@ -14821,6 +14891,7 @@
                             "capacitive plate stem tolerance": -0.1,
                             "capacitive plate tolerance": 0.4,
                             "plate button offset": 1.4,
+                            "plate rotation": 0.7854,
                             "screw hole": true
                         }
                     },
@@ -15054,6 +15125,7 @@
                             "hook extrude": 1.6,
                             "hook z tolerance": 0.32,
                             "inner hook tolerance": 0.6,
+                            "pivot height": 3.5,
                             "rocker base thickness": 0.6,
                             "rocker size": 14.0,
                             "rocker support height": 4.7,
@@ -15384,6 +15456,11 @@
                 "nodes": {
                     "scroll parameters (scroll)": {
                         "inputs": {
+                            "axis offset": [
+                                8.125,
+                                0.0,
+                                11.0
+                            ],
                             "scroll radius offset": -1.15,
                             "scroll wheel shift X": -3.6,
                             "scroll wheel tolerance": 0.7,
@@ -15925,6 +16002,7 @@
                             "capacitive plate stem tolerance": -0.1,
                             "capacitive plate tolerance": 0.4,
                             "plate button offset": 1.0,
+                            "plate rotation": 0.7854,
                             "screw hole": false
                         }
                     },
@@ -16186,6 +16264,7 @@
                             "hook extrude": 1.6,
                             "hook z tolerance": 0.24,
                             "inner hook tolerance": 0.6,
+                            "pivot height": 3.5,
                             "rocker base thickness": 0.6,
                             "rocker size": 14.0,
                             "rocker support height": 4.7,
@@ -16554,6 +16633,11 @@
                 "nodes": {
                     "scroll parameters (scroll)": {
                         "inputs": {
+                            "axis offset": [
+                                8.125,
+                                0.0,
+                                11.0
+                            ],
                             "scroll radius offset": -1.15,
                             "scroll wheel shift X": -3.6,
                             "scroll wheel tolerance": 0.7,
