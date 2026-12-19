@@ -4,10 +4,21 @@
 
 Each part the controller needs is named by SDL's gamepad button names
 (south, east, west, north, back, guide, start, left_stick, ..., misc1..misc6),
-plus left_trigger and right_trigger. A part gets its name from:
+plus left_trigger, right_trigger and usb. A part gets its name from:
 
 1. its `Gamepad` field in KiCad, if the board maker added one, or
 2. the board's translation below (KiCad reference -> name).
+
+Parts that need room in the case top (SMDs that stick up) are marked `cutout`
+the same way, optionally with a height and a margin in mm:
+`cutout`, `cutout 2.6` or `cutout 2.6 0.5`. A part that is both a button and
+a cutout gets both, split by `;` (e.g. `misc3; cutout`). Those go to a second
+file, blender/boards/<board>_smds.csv, one row per part:
+x, y (middle of the part's footprint, same frame as above), rot,
+width, length (the footprint's size along its own x and y: the courtyard, or
+the pads and body outline when it has none), height (from the tag, else the
+top of its STEP model when the file is there, else -1 = Blender's
+`smd height`), margin (from the tag, else -1 = Blender's `smd margin`).
 
 The CSV has one row per name, always in the order of NAMES, so row N is
 always the same part (rows 0-25 follow SDL3's button numbers). Columns:
@@ -38,6 +49,7 @@ NAMES = [
     "touchpad",
     "misc2", "misc3", "misc4", "misc5", "misc6",
     "left_trigger", "right_trigger",
+    "usb",
 ]
 
 # Boards whose KiCad files carry no Gamepad fields: KiCad reference -> name.
@@ -55,7 +67,18 @@ TRANSLATIONS = {
         "S19": "left_paddle1", "S20": "right_paddle1",               # L4 R4
         "U3": "misc3",                                                # scroll wheel (EC10E)
         "P4": "misc4",                                                # capacitive touch contact
+        # SMDs that need room in the case top (heights keep the old hand-made cutters)
+        "R6": "cutout",                                               # 0402 next to start_2
+        "P6": "cutout 3.35",                                          # battery JST pins (part on the back)
+        "C1": "cutout 2.62", "C2": "cutout 2.62", "U6": "cutout 2.62", "U10": "cutout 2.62",   # left corner
+        "C3": "cutout 2.62", "C4": "cutout 2.62", "U8": "cutout 2.62", "U12": "cutout 2.62",   # right corner
     },
+}
+
+# Parts that are not on the board itself (on a module plugged into it): name -> (x, y, rot, bottom),
+# in the same frame as the CSV (mm from the middle of the top edge, y up).
+OFF_BOARD = {
+    "alpakka": {"usb": (0.0, 0.0, 0.0, 1)},   # USB-C on the Marmota module, in the top-edge notch
 }
 
 FIELD = "Gamepad"
@@ -127,17 +150,96 @@ def outline_pieces(pcb):
     return list(polygonize(unary_union([set_precision(l, 0.01) for l in lines])))
 
 
-def footprints(pcb):
+def footprint_box(fp, rot):
+    """Bounding box of a footprint in its own frame (KiCad, y down): courtyard, else pads + body outline."""
+    def shape_points(layers):
+        pts = []
+        for g in fp:
+            if not isinstance(g, list) or not g or g[0] not in ("fp_line", "fp_rect", "fp_poly", "fp_circle", "fp_arc"):
+                continue
+            if (kid(g, "layer") or [None, None])[1] not in layers:
+                continue
+            if g[0] == "fp_circle":
+                (cx, cy), (ex, ey) = nums(kid(g, "center")), nums(kid(g, "end"))
+                r = math.hypot(ex - cx, ey - cy)
+                pts += [(cx - r, cy - r), (cx + r, cy + r)]
+            elif g[0] == "fp_poly":
+                pts += [nums(q) for q in kids(kid(g, "pts"), "xy")]
+            else:
+                pts += [nums(kid(g, k)) for k in ("start", "mid", "end") if kid(g, k)]
+        return pts
+
+    pts = shape_points(("F.CrtYd", "B.CrtYd"))
+    if not pts:
+        for pad in kids(fp, "pad"):
+            at, size = nums(kid(pad, "at")), nums(kid(pad, "size"))
+            # a pad's angle in the file already includes the footprint's rotation
+            a = math.radians((at[2] if len(at) > 2 else 0.0) - rot)
+            hw, hh = size[0] / 2, size[1] / 2
+            ex, ey = abs(hw * math.cos(a)) + abs(hh * math.sin(a)), abs(hw * math.sin(a)) + abs(hh * math.cos(a))
+            pts += [(at[0] - ex, at[1] - ey), (at[0] + ex, at[1] + ey)]
+        pts += shape_points(("F.Fab", "B.Fab"))
+    if not pts:
+        return None
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+_step_tops = {}
+
+
+def step_top(fp, pcb_dir):
+    """Height of the footprint's STEP model above the board (mm), or None when the file or OCP is missing."""
+    for m in kids(fp, "model"):
+        path = m[1].replace("${KIPRJMOD}", pcb_dir)
+        if not path.lower().endswith((".step", ".stp")) or not os.path.isfile(path):
+            continue
+        if path not in _step_tops:
+            try:
+                from OCP.Bnd import Bnd_Box
+                from OCP.BRepBndLib import BRepBndLib
+                from OCP.STEPControl import STEPControl_Reader
+            except ImportError:
+                return None
+            r = STEPControl_Reader()
+            r.ReadFile(path)
+            r.TransferRoots()
+            box = Bnd_Box()
+            BRepBndLib.Add_s(r.OneShape(), box)
+            _step_tops[path] = box.Get()[5]
+        off = nums(kid(kid(m, "offset"), "xyz")) if kid(m, "offset") else [0, 0, 0]
+        scale = nums(kid(kid(m, "scale"), "xyz")) if kid(m, "scale") else [1, 1, 1]
+        return _step_tops[path] * scale[2] + off[2]
+    return None
+
+
+def footprints(pcb, pcb_dir):
     for fp in kids(pcb, "footprint"):
         at = nums(kid(fp, "at"))
+        rot = at[2] if len(at) > 2 else 0.0
         props = {p[1]: p[2] for p in kids(fp, "property") if len(p) > 2}
-        yield {
+        f = {
             "ref": props.get("Reference", ""),
             "value": props.get("Value", ""),
             "tag": props.get(FIELD, "").strip(),
-            "x": at[0], "y": at[1], "rot": at[2] if len(at) > 2 else 0.0,
+            "x": at[0], "y": at[1], "rot": rot,
             "bottom": kid(fp, "layer")[1] == "B.Cu",
         }
+        f["box"] = lambda fp=fp, rot=rot: footprint_box(fp, rot)
+        f["step_top"] = lambda fp=fp: step_top(fp, pcb_dir)
+        yield f
+
+
+def split_tag(tag):
+    """`name`, `cutout [height] [margin]` or both split by `;` -> (name, cutout values or None)."""
+    name, cut = "", None
+    for part in (p.strip() for p in tag.split(";")):
+        words = part.split()
+        if words and words[0] == "cutout":
+            cut = [float(w) for w in words[1:3]]
+        elif part:
+            name = part
+    return name, cut
 
 
 def main():
@@ -150,7 +252,7 @@ def main():
     pcb = parse(open(a.kicad_pcb, encoding="utf-8").read())
     g = kid(pcb, "general")
     thickness = float(kid(g, "thickness")[1]) if g is not None and kid(g, "thickness") else 1.6
-    fps = list(footprints(pcb))
+    fps = list(footprints(pcb, os.path.dirname(os.path.abspath(a.kicad_pcb))))
 
     # The board is the outline region holding the most footprints (panel rails hold none).
     regions = outline_pieces(pcb)
@@ -161,9 +263,13 @@ def main():
     ox, oy = (minx + maxx) / 2, miny  # middle of the top edge
 
     translation = TRANSLATIONS.get(a.board, {})
-    found, problems = {}, []
+    found, problems, cutouts = {}, [], []
     for f in fps:
-        name = f["tag"] or translation.get(f["ref"], "")
+        if not board.contains(Point(f["x"], f["y"])):
+            continue
+        name, cut = split_tag(f["tag"] or translation.get(f["ref"], ""))
+        if cut is not None:
+            cutouts.append((f, cut))
         if not name:
             continue
         if name not in NAMES:
@@ -176,6 +282,9 @@ def main():
     for ref in translation:
         if not any(f["ref"] == ref for f in fps):
             problems.append(f"translation names {ref}, which the board does not have")
+
+    for name, (x, y, rot, bottom) in OFF_BOARD.get(a.board, {}).items():
+        found[name] = {"ref": "-", "value": "off board", "x": x + ox, "y": oy - y, "rot": rot, "bottom": bottom}
 
     out = a.output or os.path.join(os.path.dirname(__file__), "..", "..", "blender", "boards", f"{a.board}.csv")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
@@ -195,6 +304,30 @@ def main():
     for p in problems:
         print("  WARNING", p)
     print("wrote", os.path.normpath(out))
+
+    smd_out = os.path.splitext(out)[0] + "_smds.csv"
+    with open(smd_out, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["x", "y", "rot", "width", "length", "height", "margin"])
+        print(f"cutouts ({len(cutouts)}):")
+        for f, cut in cutouts:
+            box = f["box"]()
+            if box is None:
+                print("  WARNING", f["ref"], "has no courtyard, pads or body outline: skipped")
+                continue
+            u0, v0, u1, v1 = box
+            cu, cv = (u0 + u1) / 2, (v0 + v1) / 2
+            th = math.radians(f["rot"])
+            cx = f["x"] + cu * math.cos(th) + cv * math.sin(th)   # footprint frame -> board (KiCad, y down)
+            cy = f["y"] - cu * math.sin(th) + cv * math.cos(th)
+            height = cut[0] if len(cut) > 0 else (f["step_top"]() if not f["bottom"] else None)
+            margin = cut[1] if len(cut) > 1 else -1
+            height = -1 if height is None else height
+            w.writerow([f"{cx - ox:.4f}", f"{oy - cy:.4f}", f"{f['rot']:.4f}", f"{u1 - u0:.4f}", f"{v1 - v0:.4f}",
+                        f"{height:.4f}", f"{margin:.4f}"])
+            print(f"  {f['ref']:5s} {f['value']:18s} x {cx - ox:8.3f}  y {oy - cy:8.3f}  rot {f['rot']:7.2f}"
+                  f"  {u1 - u0:5.2f} x {v1 - v0:5.2f}  height {height:5.2f}  margin {margin:5.2f}")
+    print("wrote", os.path.normpath(smd_out))
 
 
 if __name__ == "__main__":

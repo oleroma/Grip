@@ -41,7 +41,7 @@ Generated cutters use the part's own generator with the part flag off, so they f
 | bumper openings | `R1L1 cutouts` (`R1L1 bool`), or `R1L1 stock cutouts` | generated / fixed | `stock bumpers` |
 | screw holes and nut pockets | `screw bools` | generated | `screws` |
 | scroll wheel slot | `Wheel cutout (B)` | generated | — |
-| board component clearances | `LED`, `SMD`, `SMD.001`, `JST-2P (B)` | fixed | — |
+| board component clearances | boxes from the board's `_smds.csv` (`smd cutouts`), `LED` | generated / fixed | `smd height`, `smd margin`, `smd clearance` |
 | wire channels | `top wire cutouts`, `R4 wire cutouts` | fixed | `top wire cutouts`, `R4 wire cutouts` |
 
 `top bools` also holds an unconnected experiment (`cut basemesh and offset curve` → *Trim Curve* → `Curve to Tube`).

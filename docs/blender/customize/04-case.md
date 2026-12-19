@@ -20,7 +20,7 @@ Each basemesh is **half** of the controller. A `MirrorX` modifier mirrors it acr
 
 The case is split into top and bottom at the height **Z = 40 mm**. That height is fixed in the nodes, not a parameter, so keep the basemesh's parting line there.
 
-Openings that are fixed meshes do not follow the basemesh: the GripV stick cutouts, the USB opening, wire channels and the clearances for parts on the board. If you move the shape far, check that they still sit where they should.
+Openings that are fixed meshes do not follow the basemesh: the GripV stick cutouts, the USB opening, and wire channels. The clearances for parts on the board come from the board file (see `smd cutouts` in `top bools`: `smd height`, `smd margin`, `smd clearance`). If you move the shape far, check that they still sit where they should.
 
 ## Body types
 
