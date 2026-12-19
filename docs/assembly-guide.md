@@ -4,7 +4,7 @@
 
 ## Before you start
 
-- **Printed parts:** everything on the [print list](../orca_slicer/README.md) for your shape, from the `default` tolerance folders.
+- **Printed parts:** everything on the [print list](../orca_slicer/README.md) for your shape, from the `default` tolerance folders (the zip also has `tight` and `loose` versions and tolerance grids, for when a part does not fit).
 - **Hardware:** Alpakka electronics, four M2.5 DIN 912 screws and nuts, a 2 mm hex key. See the [bill of materials](bom.md).
 
 ### When a part is tight or loose

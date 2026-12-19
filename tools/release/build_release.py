@@ -20,9 +20,9 @@ of the zips with that word, unless the file carries the word itself
 by name alone:
 a file in a subfolder of the scene folder goes into a zip when every choice
 word in its path is one of that zip's words. A file with no choice word goes
-into every zip. Only `default` tolerance files are taken (tolerance folders
-default/, tight/, loose/, cap_default/, press_loose/ ...). Files keep their
-folders in the zip. Files right in the scene folder are never packed.
+into every zip, in every tolerance (tolerance folders default/, tight/,
+loose/, cap_default/, press_loose/ ...), so the tolerance grid projects can
+be re-sliced. Files keep their folders in the zip. Files right in the scene folder are never packed.
 The OrcaSlicer projects are not taken from the scene folder but from
 build/3mf_builds/ (gitignored): every .3mf there whose name starts with the
 scene name and _ (GripV_parts_cap_knob.3mf) is picked by the same name rules
@@ -361,11 +361,6 @@ def plain_files(files, groups, words):
     return out
 
 
-def is_default(rel):
-    """Whether all tolerance folders of a path say default."""
-    return all(m.group(2) == DEFAULT_LEVEL for m in (TOL_DIR.match(p) for p in rel.split("/")[:-1]) if m)
-
-
 class Release:
     """One zip: a scene and one word from each of its groups."""
 
@@ -376,8 +371,8 @@ class Release:
         self.title = " ".join([scene.folder] + [w for _, w in choice if w])
         picked = set(w.lower() for _, w in choice)
         plain = set(g for g, w in choice if w == "")
-        self.files = [rel for rel in scene.files if is_default(rel)
-                      and all(w.lower() in picked for w in words_in(rel, scene.words))
+        self.files = [rel for rel in scene.files
+                      if all(w.lower() in picked for w in words_in(rel, scene.words))
                       and scene.plain.get(rel, set()) <= plain and not self.dropped(rel)]
 
     def dropped(self, rel):
@@ -480,11 +475,13 @@ def file_lines(paths):
 def print_list(release, paths, section=None, source=None):
     out = ["# %s: print list" % release.title, ""]
     out.append("This zip holds %s." % ", ".join("%s `%s`" % (g, w) if w else "no %s" % g for g, w in release.choice))
-    out.append("Every fit part is the `%s` tolerance one." % DEFAULT_LEVEL)
+    out.append("Fit parts come in every tolerance; print the `%s` ones unless a tolerance grid "
+               "showed that another fits better." % DEFAULT_LEVEL)
     if source:
         out.append("Built from %s." % source)
-    out += ["", "If a part does not fit, take its `tight` or `loose` version from `%s/%s/` in the repository; "
-                "the case stays. See [tolerances](%s#tolerances)." % (ROOT, release.scene.folder, link(PRINT_LISTS))]
+    out += ["", "If a part does not fit, print its `tight` or `loose` version from this zip, or first print "
+                "the tolerance grid projects (`*_tol_grid.3mf`) to find the best fit; the case stays. "
+                "See [tolerances](%s#tolerances)." % link(PRINT_LISTS)]
     out += ["", "## Files in this zip", ""] + file_lines(paths.values())
     if section:
         out += ["", "## What to print", "",
@@ -535,7 +532,7 @@ def check(repo):
                 warn("%s: no file or folder name has the word `%s`" % (scene.folder, word))
         packed = set(rel for r in mine for rel in r.files)
         for rel in scene.files:
-            if is_default(rel) and rel not in packed:
+            if rel not in packed:
                 warn("%s/%s: in no zip (its words %s are never chosen together)"
                      % (scene.folder, rel, ", ".join(words_in(rel, scene.words))))
         for rel in scene.files:
@@ -765,8 +762,9 @@ def release_notes(scene, version, mine, zips, pre=True):
                 "printers, but they have not been tested on yours yet. Print one test part before the whole "
                 "controller, and please [send a fit report](%s), good or bad." % FIT_REPORT, ""]
     out += ["## Which zip to download", "",
-            "Download **one** zip. Each holds every part of one version, at the `%s` tolerance, with its "
-            "OrcaSlicer projects and a `%s`." % (DEFAULT_LEVEL, MARKER), ""]
+            "Download **one** zip. Each holds every part of one version in every tolerance, its "
+            "OrcaSlicer projects, the tolerance grids and a `%s`. Print the `%s` parts unless a "
+            "tolerance grid shows another fits better." % (MARKER, DEFAULT_LEVEL), ""]
     # Only the groups whose word differs between the zips of this release.
     groups = [g for g, _ in scene.groups
               if len(set(dict(r.choice).get(g) for r in mine)) > 1]
@@ -779,9 +777,8 @@ def release_notes(scene, version, mine, zips, pre=True):
     out.append("")
     explain = [t for t, w in zip(NOTES_EXPLAIN, ("cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
     out += ["- %s" % t for t in explain]
-    out += ["", "If a part does not fit, take its `tight` or `loose` version from [`%s/%s/`](%s) in the "
-                "repository and reprint only that part." % (ROOT, scene.folder, link("%s/%s" % (ROOT, scene.folder))),
-            "", "## What else you need", ""]
+    out += ["", "If a part does not fit, print its `tight` or `loose` version from the zip and reprint only "
+                "that part.", "", "## What else you need", ""]
     out += ["- %s" % t for t in NOTES_NEEDS]
     out += ["", "Full list in the [bill of materials](%s)." % link("docs/bom.md"), "", "## Guides", ""]
     out += ["- [%s](%s)" % (title, link(path)) for title, path in NOTES_GUIDES]
