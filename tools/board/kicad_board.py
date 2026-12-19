@@ -20,6 +20,11 @@ the pads and body outline when it has none), height (from the tag, else the
 top of its STEP model when the file is there, else -1 = Blender's
 `smd height`), margin (from the tag, else -1 = Blender's `smd margin`).
 
+The board's edge (Edge.Cuts) goes to blender/boards/<board>_outline.csv:
+x, y (same frame), loop (0 = the outer edge, counter-clockwise seen from the
+top; 1, 2, ... = cut-outs inside the board, clockwise). One row per corner, in
+order, arcs in short straight pieces; each loop closes back to its first row.
+
 The CSV has one row per name, always in the order of NAMES, so row N is
 always the same part (rows 0-25 follow SDL3's button numbers). Columns:
 x, y (mm, from the middle of the board's top edge; y up), rot (degrees),
@@ -34,7 +39,7 @@ import os
 import re
 import sys
 
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize, unary_union
 
 # SDL3 gamepad buttons in SDL's order (SDL_GAMEPAD_BUTTON_*), then the two triggers (SDL axes).
@@ -304,6 +309,21 @@ def main():
     for p in problems:
         print("  WARNING", p)
     print("wrote", os.path.normpath(out))
+
+    outline_out = os.path.splitext(out)[0] + "_outline.csv"
+    with open(outline_out, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["x", "y", "loop"])
+        # Grip's frame has y up, KiCad's y down: a ring that is clockwise in KiCad is counter-clockwise here.
+        rings = [(board.exterior, False)] + [(r, True) for r in board.interiors]
+        for loop, (ring, inner) in enumerate(rings):
+            pts = list(Polygon(ring).simplify(0.001).exterior.coords)[:-1]
+            if Polygon(pts).exterior.is_ccw != inner:   # outer ccw in Grip = cw in KiCad
+                pts.reverse()
+            for x, y in pts:
+                w.writerow([f"{x - ox:.4f}", f"{oy - y:.4f}", loop])
+        print(f"outline: {len(board.interiors) + 1} loops, {len(board.exterior.coords) - 1} corners on the edge")
+    print("wrote", os.path.normpath(outline_out))
 
     smd_out = os.path.splitext(out)[0] + "_smds.csv"
     with open(smd_out, "w", newline="") as fh:
