@@ -1144,8 +1144,7 @@ def part_empties(D):
 # reads the output as it is. Overrides with no reader (hollow top, top grid, show ...) are not matched.
 GLOBALS = "global / global parameters / "
 READERS = {
-    GLOBALS + "variant": {"GripV": [("globals", "GripV", True)], "GripX": [("globals", "gripx", True)],
-                          "GripR1": [("globals", "GripR1", True)]},
+    GLOBALS + "variant": {"GripV": [("globals", "GripV", True)], "GripX": [("globals", "gripx", True)]},
     GLOBALS + "body type": {"standard": [("globals", "solid", True)], "hollow": [("globals", "hollow", True)],
                             "indent": [("globals", "indent", True)], "lattice": [("globals", "lattice", True)]},
     GLOBALS + "style": {"xbox": [("globals", "gripD", False)], "dualsense": [("globals", "gripD", True)]},

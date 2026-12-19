@@ -5,7 +5,7 @@
 ```mermaid
 flowchart TB
   BM["basemesh object (half model)"] --> MX["MirrorX: mirror at X = 0, weld seam"] --> SD["subdivision: global 'subdivision level'"]
-  SD --> BV["'basemesh variant': picks GripV / GripX xbox / GripX dualsense / GripR1"]
+  SD --> BV["'basemesh variant': picks GripV / GripX xbox / GripX dualsense"]
   BV --> CUT["'cut basemesh': split at Z = 40"]
   CUT --> BODY{"body type"}
   BODY -->|standard| SOLID["solid half"]

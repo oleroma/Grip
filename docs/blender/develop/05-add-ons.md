@@ -31,7 +31,6 @@ Source: [oleroma/blender-tracking](https://github.com/oleroma/blender-tracking).
 
 *Why:* a `.blend` cannot be diffed. This file makes every value change and every relinking visible in git and in pull requests. Keys are names, so renames show up as removed and added keys. [`tools/tracking_diff`](../../../tools/tracking_diff/README.md) turns a change of the file into a readable list.
 
-`GripR1 controls` is not tracked.
 
 ## `grip_controls`: the Grip tab
 

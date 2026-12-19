@@ -81,4 +81,4 @@ Follow the rules in [Case rig](08-case-rig.md#rules-every-handle-follows): one b
 
 ## Cleanup conventions
 
-The node group and input names were cleaned of typos with `scripts/fix_names.py`. The file still carries typos in collections, labels, menu items and bundle items (`Xbox syle`, `roker`, `caps fit Z olerance`, …), automatic `.001` names on real alternatives, and leftovers of GripR1 and older designs. The list is in [Known issues](07-known-issues.md#d-leftovers-and-naming). When fixing a name, rename it in the `.blend`, the export presets and `tracking.json` in one change, so the diff shows a rename and not a lost value.
+The node group and input names were cleaned of typos with `scripts/fix_names.py`. The file still carries typos in collections, labels, menu items and bundle items (`Xbox syle`, `roker`, `caps fit Z olerance`, …), automatic `.001` names on real alternatives, and leftovers of older designs. The list is in [Known issues](07-known-issues.md#d-leftovers-and-naming). When fixing a name, rename it in the `.blend`, the export presets and `tracking.json` in one change, so the diff shows a rename and not a lost value.

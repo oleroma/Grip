@@ -12,13 +12,13 @@ flowchart LR
   GP -->|bundle| GO["'global outputs'<br/>unpacks the global values"]
   GO --> ANY["any group that needs a switch"]
 
-  subgraph V["'GripV parameters' (same shape for GripX, GripR1)"]
+  subgraph V["'GripV parameters' (same shape for GripX)"]
     P1["'GripV abxy'"]
     P2["'GripV R2 parameters'"]
     P3["… one preset group per slot"]
   end
   P1 & P2 & P3 --> PB["'parts bundle'<br/>22 named slots"]
-  PB --> SEL["'selector'<br/>1. variant index picks GripR1 / GripV / GripX<br/>2. 'part' menu picks the slot"]
+  PB --> SEL["'selector'<br/>1. variant index picks GripV / GripX<br/>2. 'part' menu picks the slot"]
   GO -. variant index .-> SEL
   SEL --> OUT["'… outputs' group<br/>unpacks named values"]
   OUT --> GEO["geometry group<br/>('button and caps', 'trigger base', …)"]
@@ -37,7 +37,7 @@ The group `global` contains one node, an instance of `global parameters`. Its in
 
 Some derived values are worth knowing:
 
-- `variant index`: GripR1 = 0, GripV = 1, GripX = 2. `selector`, `basemesh variant` and `part variant switching` switch on it.
+- `variant index`: GripV = 0, GripX = 1. `selector`, `basemesh variant` and `part variant switching` switch on it.
 - `gripD`: true when the variant is GripX and the style is dualsense. Inside `global parameters`, `style` is forced to dualsense for other variants, but nothing outside GripX reads it.
 - `solid`, `hollow`, `lattice`: from `body type`; they gate features in the case (see [Case pipeline](03-case-pipeline.md#how-the-body-type-gates-other-features)).
 - `fill type` is forced to `cubic` unless the body is `indent`.
@@ -60,11 +60,11 @@ GripV parameters                       (variant parameter group)
 └─ parts bundle                        (packs all slots into one bundle)
 ```
 
-- A **variant parameter group** (`GripV parameters`, `GripX parameters`, `GripR1 parameters`) holds one preset group per slot and packs them with `parts bundle`.
+- A **variant parameter group** (`GripV parameters`, `GripX parameters`) holds one preset group per slot and packs them with `parts bundle`.
 - A **preset group** (`GripV abxy`, `GripX lever R1L1`, …) holds instances of generic constructors and joins their bundles.
 - A **constructor** (`button parameters`, `trigger parameters`, …) is a small group that packs its inputs into a bundle. The values typed on its instance in a preset are the design values. Its own interface defaults are irrelevant except for new nodes.
 
-The 22 slots of `parts bundle` are `abxy`, `dpad`, `select`, `home`, `R2`, `R4`, `R1L1`, `R1`, `L1`, `screw`, `stick R`, `stick L`, `scrollwheel`, `pcb`, `cover`, `pin`, `dpad stick`, `indent`, `middle plate`, `hollow array`, `hollow` and `lattice`. `R1` and `L1` are only filled by GripR1. The `indent` slot holds seven presets per variant behind an *Index Switch* driven by `fill type`. The eighth menu entry, `manual`, has no preset.
+The 22 slots of `parts bundle` are `abxy`, `dpad`, `select`, `home`, `R2`, `R4`, `R1L1`, `R1`, `L1`, `screw`, `stick R`, `stick L`, `scrollwheel`, `pcb`, `cover`, `pin`, `dpad stick`, `indent`, `middle plate`, `hollow array`, `hollow` and `lattice`. `R1` and `L1` are empty (they were only filled by GripR1, which is removed). The `indent` slot holds seven presets per variant behind an *Index Switch* driven by `fill type`. The eighth menu entry, `manual`, has no preset.
 
 ## How a part reads its values
 
@@ -101,7 +101,7 @@ Inside `global parameters` the nodes that convert the press and cap menus are na
 
 ## The controls panels
 
-`GripV controls`, `GripX controls` and `GripR1 controls` are groups with no inputs or outputs. Each holds one instance of `global` and of every preset group of its variant, arranged in frames (BUTTONS, STICKS, R2R4, R1L1 LEVER, SCREWS, PINS, PCB AND BATTERY, SCROLLWHEEL, DPAD STICK, pattern/FILL, shell/SHELL). A group node shows the shared group data, so editing inside the panel edits the real preset. The group `controls` holds all three panels. It sits as a modifier on the hidden object `case_front.002` (collection `references` › `other`), probably so the panel has a modifier user and is easy to open. `blender_tracking` tracks the GripV and GripX panels.
+`GripV controls` and `GripX controls` are groups with no inputs or outputs. Each holds one instance of `global` and of every preset group of its variant, arranged in frames (BUTTONS, STICKS, R2R4, R1L1 LEVER, SCREWS, PINS, PCB AND BATTERY, SCROLLWHEEL, DPAD STICK, pattern/FILL, shell/SHELL). A group node shows the shared group data, so editing inside the panel edits the real preset. The group `controls` holds both panels. It sits as a modifier on the hidden object `case_front.002` (collection `references` › `other`), probably so the panel has a modifier user and is easy to open. `blender_tracking` tracks the GripV and GripX panels.
 
 ## Bundle keys
 
@@ -134,4 +134,4 @@ A key the bundle does not carry comes out of the *Separate Bundle* as the socket
 
 ## Legacy plumbing
 
-`part and variant`, `main switch`, `bundle variant switching base` and `GripR1  parameters` (two spaces) are an older version of the same selection, with a different slot list. They are reached only through `R4R2 parameters` → `topoff` → `trigger cap`, which is not connected to anything that is output. That makes the chain dead code. A further ten groups are not reachable from any modifier at all ([Known issues](07-known-issues.md)).
+`part and variant`, `main switch`, and `bundle variant switching base` are an older version of the same selection, with a different slot list. They are reached only through `R4R2 parameters` → `topoff` → `trigger cap`, which is not connected to anything that is output. That makes the chain dead code. A further ten groups are not reachable from any modifier at all ([Known issues](07-known-issues.md)).

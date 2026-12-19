@@ -157,12 +157,6 @@
             "[Transform Geometry] Geometry -> Geometry [Capture Attribute.001]",
             "[Vector Math] Vector -> Vector [Rotate Vector]"
         ],
-        "ABXY button outputs": [
-            "[Group Input] Bundle -> Bundle [Separate Bundle]",
-            "[Separate Bundle] abxy base radius -> abxy base radius [Group Output]",
-            "[Separate Bundle] abxy subdivisions -> abxy subdivisions [Group Output]",
-            "[Separate Bundle] fillet tolerance -> fillet tolerance [Group Output]"
-        ],
         "Array_1": [
             "[.axis_alignment_switch_1.001] Output -> True [Switch.012]",
             "[.axis_alignment_switch_1.002] Output -> Rotation [Rotate Rotation]",
@@ -657,7 +651,6 @@
         ],
         "Combine variants": [
             "[Combine Bundle] Bundle -> Bundle [Group Output]",
-            "[Group Input] GripR1 -> default [Combine Bundle]",
             "[Group Input] gripx -> gripx [Combine Bundle]",
             "[Group Input] var1 -> var1 [Combine Bundle]"
         ],
@@ -1480,311 +1473,6 @@
             "[Group Input] Geometry -> Mesh [Mesh to Curve]",
             "[Mesh to Curve] Curve -> Curve [Set Spline Type]",
             "[Set Spline Type] Curve -> Curve [Curve to Mesh]"
-        ],
-        "GripR1 FischerKoch CY hollow parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 FischerKoch CY indent parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 FischerKoch CY skeleton parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 FischerKoch S hollow parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 FischerKoch S indent parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 FischerKoch S skeleton parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 L1 parameters": [
-            "[L1 parameters] Bundle -> L1 [Group Output]"
-        ],
-        "GripR1 R1 parameters": [
-            "[R1 parameters] Bundle -> R1 [Group Output]"
-        ],
-        "GripR1 R1L1 parameters": [
-            "[Join Bundle] Bundle -> Bundle [Separate Bundle]",
-            "[Join Bundle] Bundle -> R1L1 [Group Output]",
-            "[advanced R1L1 parameters] Bundle -> Bundle [Join Bundle]",
-            "[basic R1L1 parameters] Bundle -> Bundle [Join Bundle]"
-        ],
-        "GripR1 R2 parameters": [
-            "[Join Bundle.001] Bundle -> R2 [Group Output]",
-            "[advanced trigger parameters] Bundle -> Bundle [Join Bundle.001]",
-            "[trigger parameters] Bundle -> Bundle [Join Bundle.001]"
-        ],
-        "GripR1 R4 parameters": [
-            "[Join Bundle] Bundle -> R4 [Group Output]",
-            "[advanced trigger parameters] Bundle -> Bundle [Join Bundle]",
-            "[trigger parameters] Bundle -> Bundle [Join Bundle]"
-        ],
-        "GripR1 abxy": [
-            "[Join Bundle.003] Bundle -> Bundle [Group Output]",
-            "[Join Bundle] Bundle -> Bundle [cap plate outputs]",
-            "[abxy advanced parameters] Bundle -> Bundle [ABXY button outputs]",
-            "[abxy advanced parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[advanced button parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[advanced caps parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[button parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[capacitive plate advanced parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[capacitive plate advanced parameters] Bundle -> Bundle [Join Bundle]",
-            "[capacitive plate parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[capacitive plate parameters] Bundle -> Bundle [Join Bundle]",
-            "[caps parameters] Bundle -> Bundle [Join Bundle.003]"
-        ],
-        "GripR1 controls": [],
-        "GripR1 cover parameters": [
-            "[Join Bundle] Bundle -> Bundle [Group Output]",
-            "[advanced cover parameters] Bundle -> Bundle [Join Bundle]",
-            "[basic cover parameters] Bundle -> Bundle [Join Bundle]"
-        ],
-        "GripR1 cubic hollow array parameters": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output]",
-            "[cubic fill array parameters.001] Bundle -> Y [Combine Bundle]",
-            "[cubic fill array parameters.002] Bundle -> Z [Combine Bundle]",
-            "[cubic fill array parameters] Bundle -> X [Combine Bundle]"
-        ],
-        "GripR1 cubic hollow parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 cubic indent parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 cubic skeleton parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 diamond hollow parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 diamond indent parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 diamond skeleton parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 dpad": [
-            "[Join Bundle.003] Bundle -> Bundle [Group Output]",
-            "[Join Bundle.003] Bundle -> Bundle [button outputs]",
-            "[Join Bundle] Bundle -> Bundle [caps outputs]",
-            "[advanced button parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[advanced caps parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[advanced caps parameters] Bundle -> Bundle [Join Bundle]",
-            "[button parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[caps parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[caps parameters] Bundle -> Bundle [Join Bundle]",
-            "[dpad advanced parameters] Bundle -> Bundle [Join Bundle.003]"
-        ],
-        "GripR1 dpad stick": [
-            "[dpad stick parameters] Bundle -> Bundle [Group Output]",
-            "[dpad stick parameters] Bundle -> Bundle [dpad stick outputs]"
-        ],
-        "GripR1 fill controls": [],
-        "GripR1 gyroid hollow parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 gyroid indent parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 gyroid skeleton parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 home": [
-            "[Join Bundle.003] Bundle -> Bundle [Group Output]",
-            "[advanced button parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[advanced caps parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[button parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[caps parameters] Bundle -> Bundle [Join Bundle.003]",
-            "[home advanced parameters] Bundle -> Bundle [Join Bundle.003]"
-        ],
-        "GripR1 middle plate parameters": [
-            "[middle plate parameters] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 parameters": [
-            "[GripR1 FischerKoch CY indent parameters] Bundle -> 2 [Index Switch.001]",
-            "[GripR1 FischerKoch S indent parameters] Bundle -> 1 [Index Switch.001]",
-            "[GripR1 L1 parameters] L1 -> L1 [parts bundle]",
-            "[GripR1 R1 parameters] R1 -> R1 [parts bundle]",
-            "[GripR1 R1L1 parameters] R1L1 -> R1L1 [parts bundle]",
-            "[GripR1 R2 parameters] R2 -> R2 [parts bundle]",
-            "[GripR1 R4 parameters] R4 -> R4 [parts bundle]",
-            "[GripR1 abxy] Bundle -> abxy [parts bundle]",
-            "[GripR1 cover parameters] Bundle -> cover [parts bundle]",
-            "[GripR1 cubic hollow array parameters] Bundle -> hollow array [parts bundle]",
-            "[GripR1 cubic hollow parameters] Bundle -> lattice [parts bundle]",
-            "[GripR1 cubic indent parameters] Bundle -> 6 [Index Switch.001]",
-            "[GripR1 diamond indent parameters] Bundle -> 4 [Index Switch.001]",
-            "[GripR1 dpad stick] Bundle -> dpad stick [parts bundle]",
-            "[GripR1 dpad] Bundle -> dpad [parts bundle]",
-            "[GripR1 gyroid indent parameters] Bundle -> 0 [Index Switch.001]",
-            "[GripR1 home] Bundle -> home [parts bundle]",
-            "[GripR1 middle plate parameters] Bundle -> middle plate [parts bundle]",
-            "[GripR1 pcb cutout parameters] Bundle -> pcb [parts bundle]",
-            "[GripR1 pins] pin -> pin [parts bundle]",
-            "[GripR1 primitive indent parameters] Bundle -> 5 [Index Switch.001]",
-            "[GripR1 screw parameters] screw -> screw [parts bundle]",
-            "[GripR1 scrollwheel] scrollwheel -> scrollwheel [parts bundle]",
-            "[GripR1 select] Bundle -> select [parts bundle]",
-            "[GripR1 stick L parameters] Bundle -> stick L [parts bundle]",
-            "[GripR1 stick R parameters] bundle -> stick R [parts bundle]",
-            "[GripR1 voronoi indent parameters] Bundle -> 3 [Index Switch.001]",
-            "[Group Input] Index -> Index [GripR1 screw parameters]",
-            "[Index Switch.001] Output -> indent [parts bundle]",
-            "[global outputs] fill type -> Index [Index Switch.001]",
-            "[parts bundle] Bundle -> GripR1 [Group Output]"
-        ],
-        "GripR1 pcb cutout parameters": [
-            "[pcb cutout parameters] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 pins": [
-            "[Join Bundle] Bundle -> pin [Group Output]",
-            "[pins params] Bundle -> Bundle [Join Bundle]",
-            "[pins position] Bundle -> Bundle [Join Bundle]"
-        ],
-        "GripR1 primitive hollow parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 primitive indent parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 primitive skeleton parameters": [
-            "[fill parameters.001] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 screw parameters": [
-            "[Group Input.001] Index -> Index [Index Switch]",
-            "[Index Switch] Output -> screw [Group Output]",
-            "[Join Bundle.001] Bundle -> 1 [Index Switch]",
-            "[Join Bundle] Bundle -> 0 [Index Switch]",
-            "[Join Bundle] Bundle -> Bundle [screw outputs]",
-            "[screw parameters (FRONT)] Bundle -> Bundle [Join Bundle]",
-            "[screw parameters.001 (BACK)] Bundle -> Bundle [Join Bundle.001]",
-            "[screw position (FRONT)] Bundle -> Bundle [Join Bundle]",
-            "[screw position.001 (BACK)] Bundle -> Bundle [Join Bundle.001]"
-        ],
-        "GripR1 screw positions": [
-            "[screw positions] Bundle -> screw position [Group Output]"
-        ],
-        "GripR1 scrollwheel": [
-            "[scroll parameters (scroll)] Bundle -> scrollwheel [Group Output]"
-        ],
-        "GripR1 select": [
-            "[Join Bundle.004] Bundle -> Bundle [Group Output]",
-            "[advanced button parameters] Bundle -> Bundle [Join Bundle.004]",
-            "[advanced caps parameters] Bundle -> Bundle [Join Bundle.004]",
-            "[button parameters] Bundle -> Bundle [Join Bundle.004]",
-            "[caps parameters] Bundle -> Bundle [Join Bundle.004]",
-            "[curve parameters] Bundle -> Bundle [Join Bundle.004]",
-            "[curve parameters] Bundle -> Bundle [base curve outputs]"
-        ],
-        "GripR1 shell middle plate parameters": [
-            "[middle plate parameters] Bundle -> Bundle [Group Output]"
-        ],
-        "GripR1 stick L parameters": [
-            "[Index Switch.001] Output -> top curvature [stick top parameters]",
-            "[Index Switch.002] Output -> texture type [stick top parameters]",
-            "[Index Switch] Output -> top shape [stick top parameters]",
-            "[Join Bundle.012] Bundle -> Input [Reroute.002 (connect here)]",
-            "[Reroute.001] Output -> Bundle [Group Output]",
-            "[Reroute.001] Output -> Bundle [stick outputs]",
-            "[Reroute.002 (connect here)] Output -> Input [Reroute.001]",
-            "[Stick L hole subdivision.001] Integer -> stick hole subdivision [advanced stick parameters.003]",
-            "[Stick L hole subdivision.002] Integer -> stick hole subdivision [advanced stick parameters.004]",
-            "[Stick L hole subdivision.003] Integer -> stick hole subdivision [advanced stick parameters.001]",
-            "[Stick L hole subdivision.004] Integer -> stick hole subdivision [advanced stick parameters.002]",
-            "[Stick L hole subdivision.005] Integer -> stick hole subdivision [advanced stick parameters.006]",
-            "[Stick L hole subdivision] Integer -> stick hole subdivision [advanced stick parameters.005]",
-            "[Stick hole subdivision.001] Integer -> stick hole subdivision [advanced stick parameters.007]",
-            "[advanced stick parameters.001] Bundle -> Bundle [Join Bundle.003]",
-            "[advanced stick parameters.002] Bundle -> Bundle [Join Bundle.004]",
-            "[advanced stick parameters.003] Bundle -> Bundle [Join Bundle.005]",
-            "[advanced stick parameters.004] Bundle -> Bundle [Join Bundle.006 (Xbox elite 2 stick base)]",
-            "[advanced stick parameters.005] Bundle -> Bundle [Join Bundle.007]",
-            "[advanced stick parameters.006] Bundle -> Bundle [Join Bundle.008]",
-            "[advanced stick parameters.007] Bundle -> Bundle [Join Bundle.013]",
-            "[advanced stick parameters] Bundle -> Bundle [Join Bundle.012]",
-            "[basic stick parameters.001] Bundle -> Bundle [Join Bundle.003]",
-            "[basic stick parameters.002] Bundle -> Bundle [Join Bundle.004]",
-            "[basic stick parameters.003] Bundle -> Bundle [Join Bundle.005]",
-            "[basic stick parameters.004] Bundle -> Bundle [Join Bundle.006 (Xbox elite 2 stick base)]",
-            "[basic stick parameters.005] Bundle -> Bundle [Join Bundle.007]",
-            "[basic stick parameters.006] Bundle -> Bundle [Join Bundle.008]",
-            "[basic stick parameters.007] Bundle -> Bundle [Join Bundle.013]",
-            "[basic stick parameters] Bundle -> Bundle [Join Bundle.012]",
-            "[grid texture parameters.001] Bundle -> Bundle [Join Bundle.013]",
-            "[grid texture parameters] Bundle -> Bundle [Join Bundle.012]",
-            "[icosahedron texture parameters.001] Bundle -> Bundle [Join Bundle.013]",
-            "[icosahedron texture parameters] Bundle -> Bundle [Join Bundle.012]",
-            "[shield parameters.001] Bundle -> Bundle [Join Bundle.013]",
-            "[shield parameters] Bundle -> Bundle [Join Bundle.012]",
-            "[stick top parameters.001] Bundle -> Bundle [Join Bundle.013]",
-            "[stick top parameters] Bundle -> Bundle [Join Bundle.012]"
-        ],
-        "GripR1 stick R parameters": [
-            "[Join Bundle.012] Bundle -> Input [Reroute.002 (connect here)]",
-            "[Reroute.002 (connect here)] Output -> Input [Reroute]",
-            "[Reroute] Output -> Bundle [stick outputs]",
-            "[Reroute] Output -> bundle [Group Output]",
-            "[Stick hole subdivision.001] Integer -> stick hole subdivision [advanced stick parameters.007]",
-            "[Stick hole subdivision.002] Integer -> stick hole subdivision [advanced stick parameters.004]",
-            "[Stick hole subdivision.003] Integer -> stick hole subdivision [advanced stick parameters.009]",
-            "[Stick hole subdivision.004] Integer -> stick hole subdivision [advanced stick parameters.005]",
-            "[Stick hole subdivision.005] Integer -> stick hole subdivision [advanced stick parameters.003]",
-            "[Stick hole subdivision.006] Integer -> stick hole subdivision [advanced stick parameters.008]",
-            "[Stick hole subdivision.007] Integer -> stick hole subdivision [advanced stick parameters.010]",
-            "[Stick hole subdivision.008] Integer -> stick hole subdivision [advanced stick parameters.001]",
-            "[Stick hole subdivision.009] Integer -> stick hole subdivision [advanced stick parameters.002]",
-            "[Stick hole subdivision.010] Integer -> stick hole subdivision [advanced stick parameters]",
-            "[Stick hole subdivision.011] Integer -> stick hole subdivision [advanced stick parameters.011]",
-            "[Stick hole subdivision] Integer -> stick hole subdivision [advanced stick parameters.006]",
-            "[advanced stick parameters.001] Bundle -> Bundle [Join Bundle.001]",
-            "[advanced stick parameters.002] Bundle -> Bundle [Join Bundle.002]",
-            "[advanced stick parameters.003] Bundle -> Bundle [Join Bundle.003]",
-            "[advanced stick parameters.004] Bundle -> Bundle [Join Bundle.004]",
-            "[advanced stick parameters.005] Bundle -> Bundle [Join Bundle.005]",
-            "[advanced stick parameters.006] Bundle -> Bundle [Join Bundle.006 (ANIMATION)]",
-            "[advanced stick parameters.007] Bundle -> Bundle [Join Bundle.007]",
-            "[advanced stick parameters.008] Bundle -> Bundle [Join Bundle.008]",
-            "[advanced stick parameters.009] Bundle -> Bundle [Join Bundle.009]",
-            "[advanced stick parameters.010] Bundle -> Bundle [Join Bundle.010]",
-            "[advanced stick parameters.011] Bundle -> Bundle [Join Bundle.013]",
-            "[advanced stick parameters] Bundle -> Bundle [Join Bundle.012]",
-            "[basic stick parameters.001] Bundle -> Bundle [Join Bundle.001]",
-            "[basic stick parameters.002] Bundle -> Bundle [Join Bundle.002]",
-            "[basic stick parameters.003] Bundle -> Bundle [Join Bundle.003]",
-            "[basic stick parameters.004] Bundle -> Bundle [Join Bundle.004]",
-            "[basic stick parameters.005] Bundle -> Bundle [Join Bundle.005]",
-            "[basic stick parameters.006] Bundle -> Bundle [Join Bundle.006 (ANIMATION)]",
-            "[basic stick parameters.007] Bundle -> Bundle [Join Bundle.007]",
-            "[basic stick parameters.008] Bundle -> Bundle [Join Bundle.008]",
-            "[basic stick parameters.009] Bundle -> Bundle [Join Bundle.009]",
-            "[basic stick parameters.010] Bundle -> Bundle [Join Bundle.010]",
-            "[basic stick parameters.011] Bundle -> Bundle [Join Bundle.013]",
-            "[basic stick parameters] Bundle -> Bundle [Join Bundle.012]",
-            "[grid texture parameters.001] Bundle -> Bundle [Join Bundle.013]",
-            "[grid texture parameters] Bundle -> Bundle [Join Bundle.012]",
-            "[icosahedron texture parameters.001] Bundle -> Bundle [Join Bundle.013]",
-            "[icosahedron texture parameters] Bundle -> Bundle [Join Bundle.012]",
-            "[shield parameters.001] Bundle -> Bundle [Join Bundle.013]",
-            "[shield parameters] Bundle -> Bundle [Join Bundle.012]",
-            "[stick top parameters.001] Bundle -> Bundle [Join Bundle.013]",
-            "[stick top parameters] Bundle -> Bundle [Join Bundle.012]"
-        ],
-        "GripR1 voronoi hollow parameters": [
-            "[Join Bundle] Bundle -> Bundle [Group Output]",
-            "[fill parameters.001] Bundle -> Bundle [Join Bundle]",
-            "[voronoi parameters] Bundle -> Bundle [Join Bundle]"
-        ],
-        "GripR1 voronoi indent parameters": [
-            "[Join Bundle] Bundle -> Bundle [Group Output]",
-            "[fill parameters.001] Bundle -> Bundle [Join Bundle]",
-            "[voronoi parameters] Bundle -> Bundle [Join Bundle]"
-        ],
-        "GripR1 voronoi skeleton parameters": [
-            "[Join Bundle] Bundle -> Bundle [Group Output]",
-            "[fill parameters.001] Bundle -> Bundle [Join Bundle]",
-            "[voronoi parameters] Bundle -> Bundle [Join Bundle]"
         ],
         "GripV FischerKoch CY hollow parameters": [
             "[fill parameters.001] Bundle -> Bundle [Group Output]"
@@ -2955,43 +2643,6 @@
             "[Edge Neighbors] Face Count -> A [Compare]",
             "[Evaluate on Domain] Value -> Is Edge Boundary [Group Output]"
         ],
-        "L1": [
-            "[Compare.001] Result -> Value [Evaluate on Domain.001]",
-            "[Evaluate on Domain.001] Value -> face selection [shear]",
-            "[Evaluate on Domain] Value -> A [Compare.001]",
-            "[Math.001] Value -> Height [R1 base geometry]",
-            "[Math.004] Value -> Z [Combine XYZ]",
-            "[Math] Value -> Width [R1 base geometry]",
-            "[Normal] Normal -> Value [Evaluate on Domain]",
-            "[R1 base geometry] Geometry -> Geometry [shear]",
-            "[Separate Bundle.002] X tolerance -> Value[1] [Math]",
-            "[Separate Bundle.002] Z tolerance -> Value[0] [Math.004]",
-            "[Separate Bundle.002] Z tolerance -> Value[1] [Math.001]",
-            "[Separate Bundle.002] bevel inner -> fillet [R1 base geometry]",
-            "[Separate Bundle.002] bevel inner sbdiv -> Count [R1 base geometry]",
-            "[Separate Bundle.002] bottom lip -> Z[1] [R1 base geometry]",
-            "[Separate Bundle.002] button height -> button height [R1 base geometry]",
-            "[Separate Bundle.002] button press tolerance -> Value [R1 base geometry]",
-            "[Separate Bundle.002] height -> Value[0] [Math.001]",
-            "[Separate Bundle.002] height offset -> Input [R1 base geometry]",
-            "[Separate Bundle.002] jump fix shear -> shear factor [shear]",
-            "[Separate Bundle.002] main Y offset -> first offset [R1 base geometry]",
-            "[Separate Bundle.002] side offset -> side offset [R1 base geometry]",
-            "[Separate Bundle.002] top bevel -> top bevel [R1 base geometry]",
-            "[Separate Bundle.002] top lip -> Z[0] [R1 base geometry]",
-            "[Separate Bundle.002] wdith -> Value[0] [Math]",
-            "[flex switch] Output -> Output [Group Output]",
-            "[selector] selected bundle -> Bundle [Separate Bundle.002]",
-            "[shear] Geometry -> Geometry [tol ofs]",
-            "[tol ofs] Geometry -> Geometry [Viewer]",
-            "[tol ofs] Geometry -> Input [flex switch]"
-        ],
-        "L1 parameters": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output]",
-            "[Group Input] front offset -> front offset [Combine Bundle]",
-            "[Group Input] front press tol -> front press tol [Combine Bundle]",
-            "[Group Input] offset -> offset [Combine Bundle]"
-        ],
         "MirrorX": [
             "[Combine XYZ.001] Vector -> B [Compare]",
             "[Compare.001] Result -> Selection [Delete Geometry]",
@@ -3076,200 +2727,6 @@
             "[Group Input] Z -> Z [Combine XYZ]",
             "[Set Position.002] Geometry -> Geometry [Group Output]"
         ],
-        "R1": [
-            "[Compare.001] Result -> Value [Evaluate on Domain.001]",
-            "[Evaluate on Domain.001] Value -> face selection [shear]",
-            "[Evaluate on Domain] Value -> A [Compare.001]",
-            "[Math.001] Value -> Height [R1 base geometry]",
-            "[Math] Value -> Width [R1 base geometry]",
-            "[Normal] Normal -> Value [Evaluate on Domain]",
-            "[R1 base geometry] Geometry -> Geometry [shear]",
-            "[cancel out transform] Geometry -> Output [Group Output]",
-            "[common R1L1] X tolerance -> Value[1] [Math]",
-            "[common R1L1] Z tolerance -> Value[1] [Math.001]",
-            "[common R1L1] bevel inner -> fillet [R1 base geometry]",
-            "[common R1L1] bevel inner sbdiv -> Count [R1 base geometry]",
-            "[common R1L1] bottom lip -> Z[1] [R1 base geometry]",
-            "[common R1L1] button height -> button height [R1 base geometry]",
-            "[common R1L1] button press tolerance -> Value [R1 base geometry]",
-            "[common R1L1] height -> Value[0] [Math.001]",
-            "[common R1L1] height offset -> Input [R1 base geometry]",
-            "[common R1L1] jump fix shear -> shear factor [shear]",
-            "[common R1L1] main Y offset -> first offset [R1 base geometry]",
-            "[common R1L1] side offset -> side offset [R1 base geometry]",
-            "[common R1L1] top bevel -> top bevel [R1 base geometry]",
-            "[common R1L1] top lip -> Z[0] [R1 base geometry]",
-            "[common R1L1] wdith -> Value[0] [Math]",
-            "[flex switch] Output -> Geometry [tol ofs]",
-            "[selector] selected bundle -> Bundle [common R1L1]",
-            "[shear] Geometry -> Input [flex switch]",
-            "[tol ofs] Geometry -> Geometry [cancel out transform]"
-        ],
-        "R1 base geometry": [
-            "[Attribute Statistic] Max -> Value[0] [Math.006]",
-            "[Boolean Math.001] Boolean -> Value [Evaluate on Domain.003]",
-            "[Boolean Math.002] Boolean -> Selection [Set Position.003]",
-            "[Boolean Math.012] Boolean -> Boolean[1] [Boolean Math.001]",
-            "[Boolean Math.013] Boolean -> Value [Evaluate on Domain.013]",
-            "[Capture Attribute.002] Geometry -> Geometry [Join Geometry.002]",
-            "[Capture Attribute.003] Geometry -> Mesh [Extrude Mesh.002]",
-            "[Collection Info] Instances -> Geometry [Realize Instances]",
-            "[Combine XYZ.001] Vector -> Position [Set Position.001]",
-            "[Combine XYZ.002] Vector -> Offset [Set Position.006]",
-            "[Combine XYZ.003] Vector -> Vector[0] [Vector Math]",
-            "[Combine XYZ.004] Vector -> Offset [Set Position.002]",
-            "[Combine XYZ.005 (old R1 switch (GripR1))] Vector -> Vector [Separate XYZ]",
-            "[Combine XYZ.006] Vector -> Offset [Set Position.004]",
-            "[Combine XYZ.007 (old R1 switch (GripR1))] Vector -> Vector [Separate XYZ.006]",
-            "[Combine XYZ] Vector -> Offset [Set Position.001]",
-            "[Compare.002] Result -> Boolean[1] [Boolean Math.002]",
-            "[Compare.003] Result -> Result [Capture Attribute.002]",
-            "[Compare.005] Result -> Selection [Extrude Mesh.004]",
-            "[Compare.006] Result -> Value [Evaluate on Domain.011]",
-            "[Compare.007] Result -> Value [Evaluate on Domain.014]",
-            "[Evaluate on Domain.003] Value -> Selection [Set Position.004]",
-            "[Evaluate on Domain.011] Value -> Boolean [Boolean Math.012]",
-            "[Evaluate on Domain.013] Value -> Selection [Set Position.006]",
-            "[Evaluate on Domain.014] Value -> Boolean[1] [Boolean Math.013]",
-            "[Extrude Mesh.001] Mesh -> Geometry [Store Named Attribute]",
-            "[Extrude Mesh.001] Side -> Side [Group Output]",
-            "[Extrude Mesh.001] Top -> Selection [Store Named Attribute]",
-            "[Extrude Mesh.001] Top -> Top [Group Output]",
-            "[Extrude Mesh.001] Top -> Top [Viewer]",
-            "[Extrude Mesh.002] Mesh -> Geometry [Join Geometry.002]",
-            "[Extrude Mesh.002] Top -> Input [Reroute.021]",
-            "[Extrude Mesh.003] Mesh -> Geometry [Set Position.004]",
-            "[Extrude Mesh.003] Mesh -> Mesh [Viewer]",
-            "[Extrude Mesh.003] Side -> Boolean[0] [Boolean Math.001]",
-            "[Extrude Mesh.003] Side -> Boolean[0] [Boolean Math.013]",
-            "[Extrude Mesh.003] Top -> Selection [Extrude Mesh.001]",
-            "[Extrude Mesh.004] Mesh -> Mesh [Extrude Mesh.005]",
-            "[Extrude Mesh.004] Top -> Selection [Extrude Mesh.005]",
-            "[Extrude Mesh.005] Mesh -> Mesh [Extrude Mesh.006]",
-            "[Extrude Mesh.005] Top -> Selection [Extrude Mesh.006]",
-            "[Extrude Mesh.006] Mesh -> Geometry [Set Position.003]",
-            "[Extrude Mesh.006] Side -> Boolean[0] [Boolean Math.002]",
-            "[Extrude Mesh] Mesh -> Geometry [Join Geometry.001]",
-            "[Fill Curve.001] Mesh -> Input [Reroute.009]",
-            "[Fillet Curve] Curve -> True [Switch]",
-            "[Flip Faces.002] Mesh -> Geometry [Capture Attribute.002]",
-            "[Flip Faces] Mesh -> Geometry [Join Geometry.001]",
-            "[Grid (cutoff rectangle)] Mesh -> Input [Reroute.002]",
-            "[Group Input.001] Count -> Input [Reroute.007]",
-            "[Group Input.001] Height -> Input [Reroute.006]",
-            "[Group Input.001] Height -> Size Y [Grid (cutoff rectangle)]",
-            "[Group Input.001] Width -> Value[0] [Math.008]",
-            "[Group Input.001] Z[0] -> Z [Combine XYZ.002]",
-            "[Group Input.001] bevel -> Switch [Switch]",
-            "[Group Input.001] fillet -> Input [Reroute.008]",
-            "[Group Input.001] side offset -> Value[1] [Math.008]",
-            "[Group Input.001] top bevel -> Input [Reroute.003]",
-            "[Group Input.002] Menu -> Menu [Menu Switch]",
-            "[Group Input.003] button height -> Input [Reroute.017]",
-            "[Group Input.003] first offset -> Value[1] [Math.006]",
-            "[Group Input.003] first offset -> Value[1] [Math.007]",
-            "[Group Input.003] first offset -> Y [Combine XYZ.004]",
-            "[Group Input.003] top bevel -> Value[1] [Math.010]",
-            "[Group Input] Height -> Value[0] [Math.002]",
-            "[Group Input] Value -> Value[1] [Math.003]",
-            "[Group Input] Z[1] -> Z [Combine XYZ.006]",
-            "[Group Input] side offset -> Value[0] [Math.012]",
-            "[Join Geometry.001] Geometry -> Geometry [Merge by Distance]",
-            "[Join Geometry.002] Geometry -> Geometry [Merge by Distance.002]",
-            "[Math (fillet cutoff divisor)] Value -> Value[1] [Math.004]",
-            "[Math.001] Value -> Z [Combine XYZ.001]",
-            "[Math.002] Value -> Value[1] [Math.001]",
-            "[Math.003] Value -> Offset Scale [Extrude Mesh.006]",
-            "[Math.004] Value -> Width [Quadrilateral]",
-            "[Math.005] Value -> X [Combine XYZ]",
-            "[Math.006] Value -> Value[0] [Math.010]",
-            "[Math.007] Value -> Offset Scale [Extrude Mesh.004]",
-            "[Math.008] Value -> Input [Reroute.005]",
-            "[Math.010] Value -> Input [Reroute.014]",
-            "[Math.012] Value -> Input [Reroute.025]",
-            "[Math.022] Value -> Value[0] [Math.003]",
-            "[Menu Switch] Output -> Geometry [Group Output]",
-            "[Merge by Distance.002] Geometry -> Mesh [Mesh Boolean.002 (intersect)]",
-            "[Merge by Distance] Geometry -> Mesh [Mesh Boolean.002 (intersect)]",
-            "[Mesh Boolean.002 (intersect)] Mesh -> Geometry [Set Position.001]",
-            "[Mesh Island] Island Index -> A [Compare.003]",
-            "[Normal.003] Normal -> A [Compare.005]",
-            "[Normal.004] Normal -> Vector [Separate XYZ.003]",
-            "[Position.001] Position -> Vector [Separate XYZ.002]",
-            "[Position.002] Position -> B [Compare.006]",
-            "[Position.004] Position -> B [Compare.007]",
-            "[Position.005] Position -> Vector [Separate XYZ.004]",
-            "[Position] Position -> Vector [Vector Rotate]",
-            "[Quadrilateral] Curve -> Curve [Fillet Curve]",
-            "[Quadrilateral] Curve -> False [Switch]",
-            "[Realize Instances] Geometry -> Geometry [Attribute Statistic]",
-            "[Reroute.001] Output -> Radius [Fillet Curve]",
-            "[Reroute.002] Output -> Mesh [Extrude Mesh]",
-            "[Reroute.002] Output -> Mesh [Flip Faces]",
-            "[Reroute.003] Output -> Input [Reroute]",
-            "[Reroute.004] Output -> Count [Fillet Curve]",
-            "[Reroute.005] Output -> Size X [Grid (cutoff rectangle)]",
-            "[Reroute.005] Output -> Value[0] [Math.004]",
-            "[Reroute.006] Output -> Height [Quadrilateral]",
-            "[Reroute.007] Output -> Input [Reroute.004]",
-            "[Reroute.008] Output -> Input [Reroute.010]",
-            "[Reroute.008] Output -> Value[0] [Math (fillet cutoff divisor)]",
-            "[Reroute.009] Output -> Geometry [Capture Attribute.003]",
-            "[Reroute.009] Output -> Mesh [Flip Faces.002]",
-            "[Reroute.010] Output -> Input [Reroute.001]",
-            "[Reroute.011] Output -> Input [Reroute.013]",
-            "[Reroute.013] Output -> Offset Scale [Extrude Mesh.001]",
-            "[Reroute.013] Output -> Value [Store Named Attribute]",
-            "[Reroute.014] Output -> Offset Scale [Extrude Mesh.002]",
-            "[Reroute.014] Output -> Offset Scale [Extrude Mesh]",
-            "[Reroute.015] Output -> Input [Reroute.018]",
-            "[Reroute.017] Output -> Offset Scale [Extrude Mesh.003]",
-            "[Reroute.018] Output -> Scale [Vector Math.001]",
-            "[Reroute.021] Output -> Input [Reroute.022]",
-            "[Reroute.022] Output -> Selection [Extrude Mesh.003]",
-            "[Reroute.024] Output -> Value[0] [Math.005]",
-            "[Reroute.025] Output -> Value[1] [Math.005]",
-            "[Reroute.026] Output -> Offset Scale [Extrude Mesh.005]",
-            "[Reroute.026] Output -> Value[1] [Math.022]",
-            "[Reroute.027] Output -> Geometry [flipX]",
-            "[Reroute.027] Output -> R [Menu Switch]",
-            "[Reroute] Output -> Input [Reroute.011]",
-            "[Separate Bundle.001] flex -> Switch [Switch.001]",
-            "[Separate Bundle.001] flex -> Switch [Switch.002]",
-            "[Separate Bundle.001] stopper height -> False [Switch.001]",
-            "[Separate Bundle.001] stopper position -> Value[0] [Math.022]",
-            "[Separate Bundle.001] stopper thickness -> False [Switch.002]",
-            "[Separate XYZ.001] X -> X [Combine XYZ.001]",
-            "[Separate XYZ.001] Y -> Y [Combine XYZ.001]",
-            "[Separate XYZ.001] Z -> Value[0] [Math.001]",
-            "[Separate XYZ.002] Y -> Attribute [Attribute Statistic]",
-            "[Separate XYZ.003] X -> X [Combine XYZ.003]",
-            "[Separate XYZ.004] X -> A [Compare.002]",
-            "[Separate XYZ.006] X -> B [Compare.002]",
-            "[Separate XYZ] X -> Input [Reroute.024]",
-            "[Set Position.001] Geometry -> Geometry [Set Position.002]",
-            "[Set Position.002] Geometry -> Mesh [Extrude Mesh.003]",
-            "[Set Position.003] Geometry -> Geometry [Set Position]",
-            "[Set Position.004] Geometry -> Geometry [Set Position.006]",
-            "[Set Position.006] Geometry -> Mesh [Extrude Mesh.001]",
-            "[Set Position] Geometry -> Input [Reroute.027]",
-            "[Store Named Attribute] Geometry -> Mesh [Extrude Mesh.004]",
-            "[Switch.001] Output -> Input [Reroute.026]",
-            "[Switch.002] Output -> Input [Reroute.015]",
-            "[Switch] Output -> Curve [Fill Curve.001]",
-            "[Value.001 (distance to button)] Value -> Value[0] [Math.007]",
-            "[Vector Math.001] Vector -> Offset [Set Position.003]",
-            "[Vector Math] Vector -> Vector[0] [Vector Math.001]",
-            "[Vector Rotate] Vector -> Vector [Separate XYZ.001]",
-            "[flipX] Geometry -> L [Menu Switch]",
-            "[selector] selected bundle -> Bundle [Separate Bundle.001]"
-        ],
-        "R1 parameters": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output]",
-            "[Group Input] front offset -> front offset [Combine Bundle]",
-            "[Group Input] front press tol -> front press tol [Combine Bundle]",
-            "[Group Input] offset -> offset [Combine Bundle]"
-        ],
         "R1 stem": [
             "[Capture Attribute] Geometry -> Mesh [Flip Faces.001]",
             "[Capture Attribute] Selection -> Selection [Viewer]",
@@ -3286,41 +2743,12 @@
             "[Merge by Distance.001] Geometry -> Geometry [Group Output]",
             "[Merge by Distance.001] Geometry -> Geometry [Viewer]"
         ],
-        "R1L1 bool": [
-            "[Join Geometry.001] Geometry -> Geometry [cancel out transform]",
-            "[Math.003] Value -> top bevel [R1 base geometry.001]",
-            "[Math.003] Value -> top bevel [R1 base geometry]",
-            "[R1 base geometry.001] Geometry -> Geometry [Join Geometry.001]",
-            "[R1 base geometry] Geometry -> Geometry [Join Geometry.001]",
-            "[Separate Bundle.001] bevel inner -> fillet [R1 base geometry.001]",
-            "[Separate Bundle.001] bevel inner -> fillet [R1 base geometry]",
-            "[Separate Bundle.001] bottom lip -> Z[1] [R1 base geometry.001]",
-            "[Separate Bundle.001] bottom lip -> Z[1] [R1 base geometry]",
-            "[Separate Bundle.001] button height -> button height [R1 base geometry.001]",
-            "[Separate Bundle.001] button height -> button height [R1 base geometry]",
-            "[Separate Bundle.001] height -> Height [R1 base geometry.001]",
-            "[Separate Bundle.001] height -> Height [R1 base geometry]",
-            "[Separate Bundle.001] height offset -> Input [R1 base geometry.001]",
-            "[Separate Bundle.001] height offset -> Input [R1 base geometry]",
-            "[Separate Bundle.001] side offset -> side offset [R1 base geometry.001]",
-            "[Separate Bundle.001] side offset -> side offset [R1 base geometry]",
-            "[Separate Bundle.001] top bevel -> Value[0] [Math.003]",
-            "[Separate Bundle.001] top lip -> Z[0] [R1 base geometry.001]",
-            "[Separate Bundle.001] top lip -> Z[0] [R1 base geometry]",
-            "[Separate Bundle.001] wdith -> Width [R1 base geometry.001]",
-            "[Separate Bundle.001] wdith -> Width [R1 base geometry]",
-            "[cancel out transform] Geometry -> Geometry [Group Output]",
-            "[selector] selected bundle -> Bundle [Separate Bundle.001]"
-        ],
         "R1L1 cutouts": [
             "[Collection Info.013] Instances -> Mesh [Mesh Boolean.001]",
             "[Collection Info.014] Instances -> Geometry [Realize Instances.008]",
-            "[Collection Info.015] Instances -> Mesh [Mesh Boolean]",
             "[Mesh Boolean.001] Mesh -> Geometry [Realize Instances.007]",
-            "[Mesh Boolean] Mesh -> Geometry [Realize Instances.009]",
             "[Realize Instances.007] Geometry -> True [Switch.004]",
             "[Realize Instances.008] Geometry -> False [Switch.004]",
-            "[Realize Instances.009] Geometry -> GripR1 [part variant switching]",
             "[Switch.004] Output -> GripV [part variant switching]",
             "[Switch.004] Output -> GripX [part variant switching]",
             "[global outputs] stock R1L1 -> Switch [Switch.004]",
@@ -3354,29 +2782,6 @@
             "[Group Input] top bevel -> bumper top bevel [Combine Bundle]",
             "[Group Input] width -> wdith [Combine Bundle]"
         ],
-        "R1L1 outputs": [
-            "[Separate Bundle.003] X tolerance -> X tolerance [Group Output]",
-            "[Separate Bundle.003] Z tolerance -> Z tolerance [Group Output]",
-            "[Separate Bundle.003] bevel inner -> bevel inner [Group Output]",
-            "[Separate Bundle.003] bevel inner sbdiv -> bevel inner sbdiv [Group Output]",
-            "[Separate Bundle.003] bottom lip -> bottom lip [Group Output]",
-            "[Separate Bundle.003] button height -> button height [Group Output]",
-            "[Separate Bundle.003] button press tolerance -> button press tolerance [Group Output]",
-            "[Separate Bundle.003] flex -> flex [Group Output]",
-            "[Separate Bundle.003] height -> height [Group Output]",
-            "[Separate Bundle.003] height offset -> height offset [Group Output]",
-            "[Separate Bundle.003] jump fix shear -> jump fix shear [Group Output]",
-            "[Separate Bundle.003] main Y offset -> main Y offset [Group Output]",
-            "[Separate Bundle.003] side offset -> side offset [Group Output]",
-            "[Separate Bundle.003] stopper height -> stopper height [Group Output]",
-            "[Separate Bundle.003] stopper position -> stopper position [Group Output]",
-            "[Separate Bundle.003] stopper thickness -> stopper thickness [Group Output]",
-            "[Separate Bundle.003] top bevel -> top bevel [Group Output]",
-            "[Separate Bundle.003] top lip -> top lip [Group Output]",
-            "[Separate Bundle.003] wdith -> wdith [Group Output]",
-            "[selector] selected bundle -> Bundle [Separate Bundle.003]"
-        ],
-        "R1L1 parameters": [],
         "R1L1 xgrip position": [
             "[Combine XYZ] Vector -> Offset [Set Position.001]",
             "[Group Input] Geometry -> Geometry [cancel out transform]",
@@ -3503,9 +2908,6 @@
             "[Is Shade Smooth] Smooth -> Boolean[0] [Boolean Math.002]",
             "[Set Shade Smooth.001] Mesh -> Mesh [Group Output]",
             "[Set Shade Smooth] Mesh -> Mesh [Set Shade Smooth.001]"
-        ],
-        "Stick L hole subdivision": [
-            "[Integer.001 (Stick hole subdivision)] Integer -> Integer [Group Output]"
         ],
         "Stick hole subdivision": [
             "[Integer.001 (Stick hole subdivision)] Integer -> Integer [Group Output]"
@@ -4004,12 +3406,6 @@
             "[invert] Value -> Z [offset position]",
             "[offset position] Geometry -> True [Switch]"
         ],
-        "abxy advanced parameters": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output]",
-            "[Group Input] abxy base radius -> abxy base radius [Combine Bundle]",
-            "[Group Input] abxy subdivisions -> abxy subdivisions [Combine Bundle]",
-            "[Group Input] fillet tolerance -> fillet tolerance [Combine Bundle]"
-        ],
         "abxy button": [
             "[Group Input.001] Collection -> Collection [abxy]",
             "[Group Input.001] button -> button [abxy]",
@@ -4043,28 +3439,6 @@
             "[Set Position.001] Geometry -> Geometry [Group Output]",
             "[selector] selected bundle -> Bundle [Separate Bundle.001]",
             "[selector] selected bundle -> Bundle [Separate Bundle]"
-        ],
-        "advanced R1L1 parameters": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output (R1L1 PARAMS)]",
-            "[Group Input] bottom lip -> bottom lip [Combine Bundle]",
-            "[Group Input] first offset -> main Y offset [Combine Bundle]",
-            "[Group Input] flex -> flex [Combine Bundle]",
-            "[Group Input] height -> height [Combine Bundle]",
-            "[Group Input] height offset -> height offset [Combine Bundle]",
-            "[Group Input] side offset -> side offset [Combine Bundle]",
-            "[Group Input] stopper height -> stopper height [Combine Bundle]",
-            "[Group Input] stopper position -> stopper position [Combine Bundle]",
-            "[Group Input] stopper thickness -> stopper thickness [Combine Bundle]",
-            "[Group Input] top lip -> top lip [Combine Bundle]",
-            "[Group Input] width -> wdith [Combine Bundle]"
-        ],
-        "advanced button parameters": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output]",
-            "[Group Input] case bool bevel -> case bool bevel [Combine Bundle]",
-            "[Group Input] case middle bevel -> case middle bevel [Combine Bundle]",
-            "[Group Input] stopper height -> stopper height [Combine Bundle]",
-            "[Group Input] stopper offset -> stopper offset [Combine Bundle]",
-            "[Group Input] stopper position -> stopper position [Combine Bundle]"
         ],
         "advanced caps parameters": [
             "[Combine Bundle] Bundle -> Bundle [Group Output]",
@@ -4256,7 +3630,6 @@
             "[Combine XYZ] Vector -> Offset [Set Position.001]",
             "[Group Input] Input -> Input [Reroute]",
             "[Reroute] Output -> Geometry [Set Position.001]",
-            "[Reroute] Output -> GripR1 [part variant switching]",
             "[Set Position.001] Geometry -> GripV [part variant switching]",
             "[part variant switching] variant  -> variant  [Group Output]"
         ],
@@ -4396,10 +3769,6 @@
             "[Group Input] height -> height [Combine Bundle]",
             "[Group Input] width -> width [Combine Bundle]"
         ],
-        "basemesh SDF variant": [
-            "[Mesh to SDF Grid.011] SDF Grid -> basemesh sdf [Group Output]",
-            "[basemesh variant] variant  -> Mesh [Mesh to SDF Grid.011]"
-        ],
         "basemesh to sdf": [
             "[Group Input] Band Width -> Band Width [Mesh to SDF Grid.011]",
             "[Group Input] Voxel Size -> Voxel Size [Mesh to SDF Grid.011]",
@@ -4416,25 +3785,12 @@
             "[Collection Info.001] Instances -> Geometry [Realize Instances.001]",
             "[Collection Info.002] Instances -> Geometry [Realize Instances.002]",
             "[Collection Info.004] Instances -> Geometry [Realize Instances.004]",
-            "[Collection Info] Instances -> Geometry [Realize Instances]",
             "[Realize Instances.001] Geometry -> GripV [part variant switching]",
             "[Realize Instances.002] Geometry -> False [Switch.001]",
             "[Realize Instances.004] Geometry -> True [Switch.001]",
-            "[Realize Instances] Geometry -> GripR1 [part variant switching]",
             "[Switch.001] Output -> GripX [part variant switching]",
             "[global outputs] gripD -> Switch [Switch.001]",
             "[part variant switching] variant  -> variant  [Group Output]"
-        ],
-        "basic R1L1 parameters": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output (R1L1 PARAMS)]",
-            "[Group Input] X tolerance -> X tolerance [Combine Bundle]",
-            "[Group Input] Z tolerance -> Z tolerance [Combine Bundle]",
-            "[Group Input] bevel inner -> bevel inner [Combine Bundle]",
-            "[Group Input] bevel inner subdiv -> bevel inner sbdiv [Combine Bundle]",
-            "[Group Input] button height -> button height [Combine Bundle]",
-            "[Group Input] button press tolerance -> button press tolerance [Combine Bundle]",
-            "[Group Input] jump fix shear -> jump fix shear [Combine Bundle]",
-            "[Group Input] top bevel -> top bevel [Combine Bundle]"
         ],
         "basic cover parameters": [
             "[Combine Bundle] Bundle -> Bundle [Group Output]",
@@ -5017,9 +4373,8 @@
             "[selector] selected bundle -> Input [cover base]"
         ],
         "bundle variant switching base": [
-            "[Group Input] GripR1 -> 0 [Index Switch]",
-            "[Group Input] variant1 -> 1 [Index Switch]",
-            "[Group Input] xgrip -> 2 [Index Switch]",
+            "[Group Input] variant1 -> 0 [Index Switch]",
+            "[Group Input] xgrip -> 1 [Index Switch]",
             "[Index Switch] Output -> variant  [Group Output]",
             "[global outputs] variant index -> Index [Index Switch]"
         ],
@@ -5701,7 +5056,6 @@
             "[Combine XYZ] Vector -> Offset [Set Position.001]",
             "[Group Input] Input -> Input [Reroute]",
             "[Reroute] Output -> Geometry [Set Position.001]",
-            "[Reroute] Output -> GripR1 [part variant switching]",
             "[Reroute] Output -> Input [Viewer]",
             "[Set Position.001] Geometry -> GripV [part variant switching]",
             "[Set Position.001] Geometry -> GripX [part variant switching]",
@@ -5716,11 +5070,6 @@
             "[plate base] Output -> Mesh [Set Shade Smooth]",
             "[selector] selected bundle -> Bundle [cap plate outputs]",
             "[selector] selected bundle -> Input [plate base]"
-        ],
-        "capacitive plate advanced parameters": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output]",
-            "[Group Input] capacitive plate -> capacitive plate [Combine Bundle]",
-            "[Group Input] plate button offset -> plate button offset [Combine Bundle]"
         ],
         "capacitive plate geometry": [
             "[Combine XYZ] Vector -> Offset [Set Position]",
@@ -6638,7 +5987,6 @@
         "clip": [
             "[Collection Info.001] Instances -> Geometry [Realize Instances.001]",
             "[Collection Info.002] Instances -> Geometry [Realize Instances.002]",
-            "[Collection Info] Instances -> Geometry [Realize Instances]",
             "[Group Input.001] back -> Switch [Switch.002]",
             "[Group Input] Geometry -> Geometry [Separate Geometry]",
             "[Mesh Boolean.001] Mesh -> True [Switch]",
@@ -6653,8 +6001,6 @@
             "[Object Info.006] Geometry -> Mesh 2 [Mesh Boolean.001]",
             "[Realize Instances.001] Geometry -> GripV [part variant switching]",
             "[Realize Instances.002] Geometry -> GripX [part variant switching]",
-            "[Realize Instances] Geometry -> GripR1 [part variant switching]",
-            "[Reroute] Output -> GripR1 [part variant switching.001]",
             "[Reroute] Output -> GripV [part variant switching.001]",
             "[Separate Geometry] Inverted -> Mesh [Mesh Boolean.002]",
             "[Separate Geometry] Selection -> Mesh [Mesh Boolean.002]",
@@ -6690,28 +6036,6 @@
             "[Store Named Attribute] Geometry -> Input [MirrorX]",
             "[Vector Math.001] Vector -> Offset [Set Position.001]",
             "[Vector Math] Vector -> Vector[0] [Vector Math.001]"
-        ],
-        "common R1L1": [
-            "[Group Input] Bundle -> Bundle [Separate Bundle]",
-            "[Separate Bundle] X tolerance -> X tolerance [Group Output]",
-            "[Separate Bundle] Z tolerance -> Z tolerance [Group Output]",
-            "[Separate Bundle] bevel inner -> bevel inner [Group Output]",
-            "[Separate Bundle] bevel inner sbdiv -> bevel inner sbdiv [Group Output]",
-            "[Separate Bundle] bottom lip -> bottom lip [Group Output]",
-            "[Separate Bundle] button height -> button height [Group Output]",
-            "[Separate Bundle] button press tolerance -> button press tolerance [Group Output]",
-            "[Separate Bundle] flex -> flex [Group Output]",
-            "[Separate Bundle] height -> height [Group Output]",
-            "[Separate Bundle] height offset -> height offset [Group Output]",
-            "[Separate Bundle] jump fix shear -> jump fix shear [Group Output]",
-            "[Separate Bundle] main Y offset -> main Y offset [Group Output]",
-            "[Separate Bundle] side offset -> side offset [Group Output]",
-            "[Separate Bundle] stopper height -> stopper height [Group Output]",
-            "[Separate Bundle] stopper position -> stopper position [Group Output]",
-            "[Separate Bundle] stopper thickness -> stopper thickness [Group Output]",
-            "[Separate Bundle] top bevel -> top bevel [Group Output]",
-            "[Separate Bundle] top lip -> top lip [Group Output]",
-            "[Separate Bundle] wdith -> wdith [Group Output]"
         ],
         "common bools": [
             "[Boolean Math.001] Boolean -> Boolean[0] [Boolean Math]",
@@ -7302,40 +6626,6 @@
             "[invert.001] Value -> Y [Combine XYZ.005]",
             "[invert] Value -> X [Combine XYZ.001]"
         ],
-        "cut at height": [
-            "[Attribute Statistic] Max -> Value[0] [Math.002]",
-            "[Combine XYZ.001] Vector -> Offset [Set Position]",
-            "[Combine XYZ] Vector -> Size [Cube]",
-            "[Cube] Mesh -> Geometry [Set Position]",
-            "[Group Input.001] Input -> Input [Reroute.002]",
-            "[Group Input.001] Mesh 1 -> Input [Reroute.001]",
-            "[Group Input.001] bottom -> Switch [Switch.001]",
-            "[Group Input] bottom -> Switch [Switch]",
-            "[Math.001] Value -> Z [Combine XYZ.001]",
-            "[Math.002] Value -> Value[0] [Math.003]",
-            "[Math.003] Value -> Value[0] [Math.004]",
-            "[Math.004] Value -> Input [Reroute]",
-            "[Math] Value -> Z [Combine XYZ]",
-            "[Mesh Boolean.001] Mesh -> False [Switch.001]",
-            "[Mesh Boolean] Intersecting Edges -> Intersecting Edges [Group Output]",
-            "[Mesh Boolean] Mesh -> True [Switch.001]",
-            "[Position] Position -> Vector [Separate XYZ]",
-            "[Reroute.001] Output -> Geometry [Attribute Statistic]",
-            "[Reroute.001] Output -> Mesh 1 [Mesh Boolean]",
-            "[Reroute.001] Output -> Mesh [Mesh Boolean.001]",
-            "[Reroute.002] Output -> Value[1] [Math.001]",
-            "[Reroute.002] Output -> Value[1] [Math.002]",
-            "[Reroute] Output -> Value[0] [Math.001]",
-            "[Reroute] Output -> Value[0] [Math]",
-            "[Separate XYZ] Z -> Attribute [Attribute Statistic]",
-            "[Set Position] Geometry -> Mesh 2 [Mesh Boolean]",
-            "[Set Position] Geometry -> Mesh [Mesh Boolean.001]",
-            "[Switch.001] Output -> Geometry [Group Output]",
-            "[Switch.001] Output -> Output [Viewer]",
-            "[Switch] Output -> Value[1] [Math.004]",
-            "[Value.002] Value -> False [Switch]",
-            "[Value.003] Value -> True [Switch]"
-        ],
         "cut basemesh": [
             "[Bounding Box] Max -> Vector [Separate XYZ]",
             "[Combine XYZ.001] Vector -> Offset [Set Position]",
@@ -7716,15 +7006,6 @@
             "[global outputs.001] horizontal buttons -> Switch [Switch]",
             "[global outputs.002] horizontal buttons -> Switch [Switch.003]",
             "[global outputs] horizontal buttons -> Boolean[1] [Boolean Math.001]"
-        ],
-        "dpad advanced parameters": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output]",
-            "[Group Input] base curve fillet -> base curve fillet [Combine Bundle]",
-            "[Group Input] dpad base button length -> dpad base button length [Combine Bundle]",
-            "[Group Input] dpad base button width -> dpad base button width [Combine Bundle]",
-            "[Group Input] dpad shift -> dpad shift [Combine Bundle]",
-            "[Group Input] fillet subdiv -> fillet subdiv [Combine Bundle]",
-            "[Group Input] fillet tolerance -> additional fillet [Combine Bundle]"
         ],
         "dpad base": [
             "[Boolean Math] Boolean -> Selection [Set Position.002]",
@@ -8305,8 +7586,8 @@
             "[Index Switch] Output -> False [Switch]",
             "[Mesh to SDF Grid] SDF Grid -> Grid [Sample Grid.001]",
             "[Object Info.001] Geometry -> True [Switch]",
-            "[Object Info.002] Geometry -> 1 [Index Switch]",
-            "[Object Info] Geometry -> 2 [Index Switch]",
+            "[Object Info.002] Geometry -> 0 [Index Switch]",
+            "[Object Info] Geometry -> 1 [Index Switch]",
             "[Sample Grid.001] Value -> Value[1] [sdf union]",
             "[Switch] Output -> Mesh [Mesh to SDF Grid]",
             "[global outputs] variant index -> Index [Index Switch]",
@@ -8447,17 +7728,6 @@
             "[Set Position.004] Geometry -> Geometry [Group Output]",
             "[Vector Math] Vector -> Position [Set Position.004]"
         ],
-        "flex switch": [
-            "[Combine XYZ] Vector -> Offset [Set Position]",
-            "[Group Input] Input -> Input [Reroute]",
-            "[Mesh Boolean] Mesh -> True [Switch]",
-            "[Object Info] Geometry -> Geometry [Set Position]",
-            "[R1L1 outputs] flex -> Switch [Switch]",
-            "[Reroute] Output -> False [Switch]",
-            "[Reroute] Output -> Mesh 1 [Mesh Boolean]",
-            "[Set Position] Geometry -> Mesh 2 [Mesh Boolean]",
-            "[Switch] Output -> Output [Group Output]"
-        ],
         "flex tol": [
             "[Group Input] Output -> Input [Reroute.027]",
             "[Group Input] bool -> Switch [Switch.022]",
@@ -8499,7 +7769,6 @@
             "[Math.005] Value -> Value[0] [Math.006]",
             "[Math.006] Value -> Value[0] [Math.002]",
             "[Separate Bundle.001] Button logo -> Button logo [Group Output]",
-            "[Separate Bundle.001] GripR1 -> GripR1 [Group Output]",
             "[Separate Bundle.001] GripV -> GripV [Group Output]",
             "[Separate Bundle.001] board index -> board index [Group Output]",
             "[Separate Bundle.001] bottom wire cutouts -> bottom wire cutouts [Group Output]",
@@ -8563,7 +7832,6 @@
             "[Menu Switch.002] dualsense -> gripD [Combine Bundle]",
             "[Menu Switch.004 (indent pattern)] Output -> fill type [Combine Bundle]",
             "[Menu Switch.006 (SUBD LEVEL)] Output -> subdivision level [Combine Bundle]",
-            "[Menu Switch.007] GripR1 -> Input [Reroute]",
             "[Menu Switch.007] GripV -> Boolean[0] [Boolean Math.003]",
             "[Menu Switch.007] GripV -> GripV [Combine Bundle]",
             "[Menu Switch.007] GripX -> Switch [Switch.004]",
@@ -8580,7 +7848,6 @@
             "[Menu Switch] standard -> Input [Reroute.003]",
             "[Reroute.001] Output -> hollow [Combine Bundle]",
             "[Reroute.003] Output -> solid [Combine Bundle]",
-            "[Reroute] Output -> GripR1 [Combine Bundle]",
             "[Switch.001] Output -> screws [Combine Bundle]",
             "[Switch.004] Output -> Menu [Menu Switch.002]",
             "[Switch.006] Output -> hollow top [Combine Bundle]",
@@ -8600,11 +7867,6 @@
             "[Group Input] texture sharpness -> square texture sharpness [Combine Bundle]",
             "[Group Input] texture subdivisions -> square texture subdivisions [Combine Bundle]",
             "[Group Input] z offset -> z offset [Combine Bundle]"
-        ],
-        "gripx R1L1 parameters": [
-            "[Join Bundle] Bundle -> Bundle [Group Output]",
-            "[advanced R1L1 parameters] Bundle -> Bundle [Join Bundle]",
-            "[basic R1L1 parameters] Bundle -> Bundle [Join Bundle]"
         ],
         "gripx middle plate R2 rim": [
             "[Flip Faces] Mesh -> Mesh 2 [Mesh Boolean]",
@@ -8765,14 +8027,6 @@
             "[caps outputs] caps fit Z olerance -> caps fit Z tolerance [button and caps]",
             "[caps outputs] caps offset -> caps offset [button and caps]"
         ],
-        "home advanced parameters": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output]",
-            "[Group Input] base curve fillet -> base curve fillet [Combine Bundle]",
-            "[Group Input] fillet subdiv -> fillet subdiv [Combine Bundle]",
-            "[Group Input] fillet tolerance -> fillet tolerance [Combine Bundle]",
-            "[Group Input] home base radius -> home base radius [Combine Bundle]",
-            "[Group Input] home number of sides -> home number of sides [Combine Bundle]"
-        ],
         "home button": [
             "[Group Input.001] Collection -> Collection [home]",
             "[Group Input.001] button -> button [home]",
@@ -8899,7 +8153,6 @@
         "inner supports": [
             "[Align Rotation to Vector] Rotation -> Rotation [Instance on Points]",
             "[Collection Info.001] Instances -> GripV [part variant switching]",
-            "[Collection Info.002] Instances -> GripR1 [part variant switching]",
             "[Collection Info.003] Instances -> True [Switch]",
             "[Collection Info] Instances -> False [Switch]",
             "[Combine XYZ.001] Vector -> Offset [Set Position.001]",
@@ -10610,13 +9863,10 @@
         "parameters": [
             "[Combine variants] Bundle -> Bundle [Group Output]",
             "[Join Bundle.001] Bundle -> var1 [Combine variants]",
-            "[Join Bundle.003] Bundle -> GripR1 [Combine variants]",
             "[Join Bundle] Bundle -> gripx [Combine variants]",
             "[advanced stick parameters.001] Bundle -> Bundle [Join Bundle]",
-            "[advanced stick parameters.002] Bundle -> Bundle [Join Bundle.003]",
             "[advanced stick parameters.003] Bundle -> Bundle [Join Bundle.001]",
             "[basic stick parameters.001] Bundle -> Bundle [Join Bundle]",
-            "[basic stick parameters.002] Bundle -> Bundle [Join Bundle.003]",
             "[basic stick parameters.003] Bundle -> Bundle [Join Bundle.001]"
         ],
         "part and variant": [
@@ -10631,9 +9881,8 @@
             "[shell outputs] voxel remesh size -> Voxel Size [Mesh to SDF Grid.001]"
         ],
         "part variant switching": [
-            "[Group Input] GripR1 -> 0 [Index Switch]",
-            "[Group Input] GripV -> 1 [Index Switch]",
-            "[Group Input] GripX -> 2 [Index Switch]",
+            "[Group Input] GripV -> 0 [Index Switch]",
+            "[Group Input] GripX -> 1 [Index Switch]",
             "[Index Switch] Output -> variant  [Group Output]",
             "[global outputs] variant index -> Index [Index Switch]"
         ],
@@ -11369,14 +10618,6 @@
             "[Switch] Output -> Geometry [Set Position.004]",
             "[invert] Value -> False [Switch.002]"
         ],
-        "preserve": [
-            "[Curve Circle] Curve -> Profile Curve [Curve to Mesh]",
-            "[Curve to Mesh] Mesh -> Geometry [Merge by Distance]",
-            "[Group Input] Geometry -> Mesh [Mesh to Curve]",
-            "[Merge by Distance] Geometry -> Geometry [Group Output]",
-            "[Mesh to Curve] Curve -> Curve [Set Spline Type]",
-            "[Set Spline Type] Curve -> Curve [Curve to Mesh]"
-        ],
         "primitive": [
             "[Group Input] Vector -> Vector [Separate XYZ]",
             "[Math.001] Value -> Value[1] [Math.003]",
@@ -11401,7 +10642,6 @@
         "protect parts": [
             "[Collection Info.001] Instances -> Geometry [Realize Instances.001]",
             "[Collection Info.002] Instances -> Geometry [Realize Instances.002]",
-            "[Collection Info.003] Instances -> Geometry [Realize Instances.003]",
             "[Collection Info.004] Instances -> Geometry [Realize Instances.004]",
             "[Collection Info.005] Instances -> Geometry [Realize Instances.005]",
             "[Group Input] Value -> Value[0] [protect mesh.004]",
@@ -11414,7 +10654,6 @@
             "[Object Info] Geometry -> Geometry [Join Geometry.001]",
             "[Realize Instances.001] Geometry -> GripV [part variant switching]",
             "[Realize Instances.002] Geometry -> GripX [part variant switching]",
-            "[Realize Instances.003] Geometry -> GripR1 [part variant switching]",
             "[Realize Instances.004] Geometry -> Mesh [protect mesh.004]",
             "[Realize Instances.005] Geometry -> Mesh [protect mesh.001]",
             "[Switch] Output -> Value[0] [protect mesh.002]",
@@ -11445,13 +10684,11 @@
         "ribs": [
             "[Collection Info.001] Instances -> Geometry [Realize Instances.002]",
             "[Collection Info.002] Instances -> Geometry [Realize Instances.003]",
-            "[Collection Info] Instances -> Geometry [Realize Instances.004]",
             "[Group Input.001] Grid -> Grid [SDF Grid Boolean.006]",
             "[Group Input.001] Grid -> True [Switch.004]",
             "[Group Input.002] bottom -> Switch [Switch.004]",
             "[Realize Instances.002] Geometry -> GripV [part variant switching]",
             "[Realize Instances.003] Geometry -> GripX [part variant switching]",
-            "[Realize Instances.004] Geometry -> GripR1 [part variant switching]",
             "[SDF Grid Boolean.006] Grid -> False [Switch.004]",
             "[SDF Grid Offset.004] Grid -> Grid [SDF Grid Boolean.006]",
             "[Switch.004] Output -> Grid [Group Output]",
@@ -11805,43 +11042,10 @@
             "[Group Input] screwdriver guide slant height -> screwdriver guide slant height [Combine Bundle]",
             "[Group Input] screwdriver hole diameter -> screwdriver hole diameter [Combine Bundle]"
         ],
-        "screw parameters.002": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output (screw parameters)]",
-            "[Group Input] nut height -> nut height [Combine Bundle]",
-            "[Group Input] nut pocket length -> nut pocket length [Combine Bundle]",
-            "[Group Input] nut slot depth tolerance offset -> nut slot depth tolerance offset [Combine Bundle]",
-            "[Group Input] nut slot hideout depth -> nut slot hideout depth [Combine Bundle]",
-            "[Group Input] nut width -> nut width [Combine Bundle]",
-            "[Group Input] screw end slot offset -> screw end slot offset [Combine Bundle]",
-            "[Group Input] screw front length -> screw front length [Combine Bundle]",
-            "[Group Input] screw head hole diameter -> screw head hole diameter [Combine Bundle]",
-            "[Group Input] screw head hole height -> screw head hole height [Combine Bundle]",
-            "[Group Input] screw hole diameter -> screw hole diameter [Combine Bundle]",
-            "[Group Input] screw rear length -> screw rear length [Combine Bundle]",
-            "[Group Input] screw side length -> screw side length [Combine Bundle]",
-            "[Group Input] screwdriver guide slant height -> screwdriver guide slant height [Combine Bundle]",
-            "[Group Input] screwdriver hole diameter -> screwdriver hole diameter [Combine Bundle]",
-            "[Group Input] screwdriver side hole diameter -> screwdriver side hole diameter [Combine Bundle]"
-        ],
         "screw position": [
             "[Combine Bundle] Bundle -> Bundle [Group Output]",
             "[Group Input] position -> position [Combine Bundle]",
             "[Group Input] rotation -> rotation [Combine Bundle]"
-        ],
-        "screw positions": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output]",
-            "[Group Input] screw back X -> screw back X [Combine Bundle]",
-            "[Group Input] screw back Y -> screw back Y [Combine Bundle]",
-            "[Group Input] screw back Z -> screw back Z [Combine Bundle]",
-            "[Group Input] screw back rotate -> screw back rotate [Combine Bundle]",
-            "[Group Input] screw front X -> screw front X [Combine Bundle]",
-            "[Group Input] screw front Y -> screw front Y [Combine Bundle]",
-            "[Group Input] screw front Z -> screw front Z [Combine Bundle]",
-            "[Group Input] screw front rotate -> screw front rotate [Combine Bundle]",
-            "[Group Input] screw side X -> screw side X [Combine Bundle]",
-            "[Group Input] screw side Y -> screw side Y [Combine Bundle]",
-            "[Group Input] screw side Z -> screw side Z [Combine Bundle]",
-            "[Group Input] screw side rotate -> screw side rotate [Combine Bundle]"
         ],
         "screws": [
             "[Group Input.001] nut lock -> Switch [Switch.001]",
@@ -12100,10 +11304,8 @@
             "[Math.010] Value -> Boolean[1] [Boolean Math.002]"
         ],
         "selector": [
-            "[GripR1 parameters] GripR1 -> 0 [Index Switch]",
-            "[GripV parameters] variant1 -> 1 [Index Switch]",
-            "[GripX parameters] gripx -> 2 [Index Switch]",
-            "[Group Input.001] part index -> Index [GripR1 parameters]",
+            "[GripV parameters] variant1 -> 0 [Index Switch]",
+            "[GripX parameters] gripx -> 1 [Index Switch]",
             "[Group Input.001] part index -> Index [GripV parameters]",
             "[Group Input.001] part index -> Index [GripX parameters]",
             "[Group Input] part -> Menu [Menu Switch.001]",
@@ -12151,20 +11353,6 @@
             "[Group Input] Selection -> Selection [Set Shade Smooth]",
             "[Group Input] Shade Smooth -> Shade Smooth [Set Shade Smooth]",
             "[Set Shade Smooth] Mesh -> Mesh [Group Output]"
-        ],
-        "shear": [
-            "[Attribute Statistic] Mean -> Value[1] [Math.004]",
-            "[Combine XYZ.001] Vector -> Offset [Set Position]",
-            "[Group Input] Geometry -> Geometry [Attribute Statistic]",
-            "[Group Input] Geometry -> Geometry [Set Position]",
-            "[Group Input] face selection -> Selection [Set Position]",
-            "[Group Input] shear factor -> Value[1] [Math.005]",
-            "[Math.004] Value -> Value[0] [Math.005]",
-            "[Math.005] Value -> Y [Combine XYZ.001]",
-            "[Position.001] Position -> Vector [Separate XYZ.001]",
-            "[Separate XYZ.001] Z -> Attribute [Attribute Statistic]",
-            "[Separate XYZ.001] Z -> Value[0] [Math.004]",
-            "[Set Position] Geometry -> Geometry [Group Output]"
         ],
         "shell outputs": [
             "[Separate Bundle] band remesh width -> band remesh width [Group Output]",
@@ -13107,7 +12295,6 @@
             "[Collection Info.018] Instances -> Mesh [Mesh Boolean.002]",
             "[Collection Info] Instances -> True [Switch]",
             "[Join Geometry.001] Geometry -> GripX [part variant switching]",
-            "[Join Geometry] Geometry -> GripR1 [part variant switching]",
             "[Join Geometry] Geometry -> GripV [part variant switching]",
             "[Mesh Boolean.002] Mesh -> Geometry [Realize Instances.010]",
             "[Mesh Boolean] Mesh -> Input [Reroute]",
@@ -13197,13 +12384,6 @@
             "[Subdivision Surface] Mesh -> Mesh [Viewer]",
             "[cancel out transform] Geometry -> Geometry [Group Output]",
             "[global outputs] subdivision level -> Level [Subdivision Surface]"
-        ],
-        "sw": [
-            "[Group Input] Geometry -> True [Switch]",
-            "[Separate Bundle.001] flex -> Switch [Switch]",
-            "[Switch] Output -> GripR1 [part variant switching]",
-            "[part variant switching] variant  -> Geometry [Group Output]",
-            "[selector] selected bundle -> Bundle [Separate Bundle.001]"
         ],
         "swap rotation": [
             "[Group Input] Geometry -> Geometry [Set Position.003]",
@@ -13538,13 +12718,6 @@
             "[Vector Math.004] Vector -> Vector[0] [Vector Math.005]",
             "[Vector Math.005] Vector -> Position [Set Position.005]"
         ],
-        "tol ofs": [
-            "[Combine XYZ.005] Vector -> Offset [Set Position]",
-            "[Group Input] Geometry -> Geometry [Set Position]",
-            "[Math.007] Value -> Z [Combine XYZ.005]",
-            "[R1L1 parameters] Z tolerance -> Value[0] [Math.007]",
-            "[Set Position] Geometry -> Geometry [Group Output]"
-        ],
         "tolerance set": [
             "[Group Input] default -> 1 [Index Switch]",
             "[Group Input] loose -> 2 [Index Switch]",
@@ -13704,41 +12877,6 @@
             "[sticks cutouts] Geometry -> Mesh 2 [Mesh Boolean.008]",
             "[top wire cutouts] Output -> Mesh 2 [Mesh Boolean.008]",
             "[wheel cutouts] Geometry -> Mesh 2 [Mesh Boolean.008]"
-        ],
-        "top case supports": [
-            "[Attribute Statistic] Max -> B [Compare]",
-            "[Combine XYZ.001] Vector -> Offset [Set Position]",
-            "[Combine XYZ] Vector -> Offset [Set Position.001]",
-            "[Compare] Result -> Selection [Set Position.001]",
-            "[Grid to Mesh] Mesh -> Mesh 1 [cut at height]",
-            "[Math.002] Value -> Value[0] [Math.004]",
-            "[Math.003] Value -> Value[0] [Math.005]",
-            "[Math.004] Value -> Z [Combine XYZ]",
-            "[Math.005] Value -> Input [cut at height.001]",
-            "[Math] Value -> Z [Combine XYZ.001]",
-            "[Mesh to SDF Grid] SDF Grid -> Grid [SDF Grid Offset]",
-            "[Object Info] Geometry -> Geometry [Attribute Statistic]",
-            "[Object Info] Geometry -> Geometry [Set Position.001]",
-            "[Position] Position -> Vector [Separate XYZ]",
-            "[SDF Grid Boolean] Grid -> Grid [Grid to Mesh]",
-            "[SDF Grid Offset.001] Grid -> Grid [SDF Grid Boolean]",
-            "[SDF Grid Offset] Grid -> Grid [SDF Grid Boolean]",
-            "[Separate Bundle] height -> Value[1] [Math.003]",
-            "[Separate XYZ] Z -> A [Compare]",
-            "[Separate XYZ] Z -> Attribute [Attribute Statistic]",
-            "[Set Position.001] Geometry -> Geometry [Set Position]",
-            "[Set Position] Geometry -> Geometry [Viewer]",
-            "[Set Position] Geometry -> Mesh [Mesh to SDF Grid]",
-            "[Value.001] Value -> Distance [SDF Grid Offset]",
-            "[Value.002] Value -> Value[1] [Math.002]",
-            "[Value.003] Value -> Input [cut at height]",
-            "[Value.003] Value -> Value[0] [Math.003]",
-            "[Value] Value -> Value[0] [Math.002]",
-            "[Value] Value -> Value[0] [Math]",
-            "[basemesh SDF variant] basemesh sdf -> Grid [SDF Grid Offset.001]",
-            "[cut at height.001] Geometry -> Geometry [Group Output]",
-            "[cut at height] Geometry -> Mesh 1 [cut at height.001]",
-            "[gripx R1L1 parameters] Bundle -> Bundle [Separate Bundle]"
         ],
         "top face": [
             "[Boolean Math.001] Boolean -> Selection [Delete Geometry]",
@@ -14623,7 +13761,6 @@
             "[Combine XYZ] Vector -> Offset [Set Position.001]",
             "[Group Input] Input -> Input [Reroute]",
             "[Reroute] Output -> Geometry [Set Position.001]",
-            "[Reroute] Output -> GripR1 [part variant switching]",
             "[Set Position.001] Geometry -> GripV [part variant switching]",
             "[part variant switching] variant  -> variant  [Group Output]",
             "[part variant switching] variant  -> variant  [Viewer]"
@@ -14741,7 +13878,6 @@
         ]
     },
     "meshes": {
-        "basemesh GripR1": "521bfe85259aba71cb7e2b465f3521f7",
         "basemesh GripS": "e02b6a0fcbb8d25f299d337699e29c48",
         "basemesh GripV": "5fb10a2b06e7f95508e5d7282365698a",
         "basemesh_D_style": "2b31763c91692fe4f7a54655a12c0531",
