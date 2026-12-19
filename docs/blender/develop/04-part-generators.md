@@ -23,7 +23,8 @@ Parts are built in their own frame: the origin is the board top at the part's ce
 | `place stick on board` | modifier for stick parts: `place on board` lifted by the part's `pivot height` (`stick` menu picks the parameters: stick L, stick R or dpad stick) |
 | `place capacitive on board` | modifier for the capacitive plate / knob and its cutter: on `abxy_center`, turned by `plate rotation` |
 | `place scrollwheel on board` | modifier for the scroll wheel parts: on `misc3` (the encoder), the wheel axis at `axis offset` from it |
-| `board part` | `part` menu (SDL name, plus `dpad_center` and `abxy_center`, the middle of the four D-pad / ABXY switches, rotation 0) -> position on the board and footprint rotation; used by `place on board` and anything else that needs a part's spot (the trigger rig solve and arch widgets) |
+| `cluster centre` | average position of 4 board rows; `board part` uses it twice (rows 11-14 for `dpad_center`, 0-3 for `abxy_center`) |
+| `board part` | `part` menu (SDL name, plus `dpad_center` and `abxy_center`, the middle of the four D-pad / ABXY switches, rotation 0, each worked out by a `cluster centre` node) -> position on the board and footprint rotation; used by `place on board` and anything else that needs a part's spot (the trigger rig solve and arch widgets) |
 | `case top height` | case top Z above the board top; the button groups (`cutoff`, `caps`, `button base`, `dpad`) build heights from it |
 | `case top above pivot` | case top Z in a stick's own frame: `case top height` minus the stick's `pivot height` |
 
