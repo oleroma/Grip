@@ -727,8 +727,7 @@ def next_version(scene, spec, tags):
 
 # The release page text. Fixed text lives here, not in a config file.
 RENDERS = "media/renders"   # <scene>/<variant>/<view>.webp, from tools/render/grip_render.py
-RENDER_VIEW = "three_quarter.webp"
-FILL_LOOK = "indent"        # the fill case render of a variant is <variant>-indent
+RENDER_VIEW = "top.webp"
 TABLE_IMG_WIDTH = 300
 GROUP_TITLES = {"body": "Case", "style": "Style", "dpad": "D-pad", "cap": "Capacitive part", "bumpers": "Bumpers"}
 WORD_LABELS = {"standard": "standard", "hollow": "hollow", "xbox_style": "Xbox style",
@@ -764,17 +763,17 @@ def word_label(group, word):
     return WORD_LABELS.get(word, word.replace("_", " "))
 
 
-def render_img(release, look=None):
-    """The 3/4 render of a zip's variant (media/renders/<scene>/<id>[-look]/three_quarter.webp,
+def render_img(release):
+    """The top render of a zip's variant (media/renders/<scene>/<id>/top.webp,
     written by tools/render/grip_render.py) as an image for the release table."""
-    rid = release.id + ("-" + look if look else "")
+    rid = release.id
     return '<img src="%s/raw/%s/%s/%s/%s/%s" alt="%s" width="%d">' % (
         REPO_URL, BRANCH, RENDERS, release.scene.folder, rid, RENDER_VIEW, rid, TABLE_IMG_WIDTH)
 
 
 def release_notes(scene, version, mine, zips, pre=True):
-    """The text of a GitHub release: which zip to pick (with 3/4 renders of the
-    case and the fill case), what else is
+    """The text of a GitHub release: which zip to pick (with a top render of
+    each variant), what else is
     needed, the guides, a beta note and the licence."""
     name = "%s v%d.%d.%d" % ((scene.folder,) + tuple(version))
     out = ["# %s" % name, ""]
@@ -790,11 +789,11 @@ def release_notes(scene, version, mine, zips, pre=True):
     groups = [g for g, _ in scene.groups
               if len(set(dict(r.choice).get(g) for r in mine)) > 1]
     used = set(w for r in mine for g, w in r.choice if g in groups)
-    out += ["| Zip | Case | Fill case |", "| --- | --- | --- |"]
+    out += ["| Zip | Variant |", "| --- | --- |"]
     for r, z in zip(mine, zips):
         choice = dict(r.choice)
         what = ", ".join("%s: %s" % (GROUP_TITLES.get(g, g.capitalize()), word_label(g, choice.get(g))) for g in groups)
-        out.append("| `%s`<br>%s | %s | %s |" % (z, what, render_img(r), render_img(r, FILL_LOOK)))
+        out.append("| `%s`<br>%s | %s |" % (z, what, render_img(r)))
     out.append("")
     explain = [t for t, w in zip(NOTES_EXPLAIN, ("cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
     out += ["- %s" % t for t in explain]
