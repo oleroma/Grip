@@ -727,8 +727,8 @@ def next_version(scene, spec, tags):
 
 # The release page text. Fixed text lives here, not in a config file.
 PICTURES = "media/release"  # <scene>/<variant>.webp: the top renders cropped to the controller
-SPACER = "media/release/spacer.png"  # transparent 2000x1 px: makes the zip column take the rest of the width
-TABLE_IMG_WIDTH = 390       # about 1/3 of the release page width (GitHub sizes tables to their content)
+# GitHub sizes a Markdown table to its content; HTML cell widths keep the picture column at a third.
+TABLE_COLS = ("67%", "33%")
 GROUP_TITLES = {"body": "Case", "style": "Style", "dpad": "D-pad", "cap": "Capacitive part", "bumpers": "Bumpers"}
 WORD_LABELS = {"standard": "standard", "hollow": "hollow", "xbox_style": "Xbox style",
                "dualsense_style": "DualSense style", "dpad_stick": "D-pad stick", "cap_knob": "knob",
@@ -773,7 +773,7 @@ def render_img(release, repo=None):
     path = "%s/%s/%s.webp" % (PICTURES, release.scene.folder, release.id)
     if repo and not os.path.isfile(os.path.join(repo, *path.split("/"))):
         return ""
-    return '<img src="%s" alt="%s" width="%d">' % (raw(path), release.id, TABLE_IMG_WIDTH)
+    return '<img src="%s" alt="%s" width="100%%">' % (raw(path), release.id)
 
 
 def release_notes(scene, version, mine, zips, pre=True, repo=None):
@@ -794,10 +794,12 @@ def release_notes(scene, version, mine, zips, pre=True, repo=None):
     groups = [g for g, _ in scene.groups
               if len(set(dict(r.choice).get(g) for r in mine)) > 1]
     used = set(w for r in mine for g, w in r.choice if g in groups)
-    out += ["| Zip | Variant |", "| --- | --- |"]
+    # An HTML table: a Markdown one cannot set column widths.
+    out += ['<table>', '<tr><th width="%s">Zip</th><th width="%s">Variant</th></tr>' % TABLE_COLS]
     for r, z in zip(mine, zips):
-        out.append('| `%s`<br><img src="%s" alt="" width="100%%" height="1"> | %s |' % (z, raw(SPACER), render_img(r, repo)))
-    out.append("")
+        out.append('<tr><td width="%s"><code>%s</code></td><td width="%s">%s</td></tr>'
+                   % (TABLE_COLS[0], z, TABLE_COLS[1], render_img(r, repo)))
+    out += ['</table>', ""]
     explain = [t for t, w in zip(NOTES_EXPLAIN, ("cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
     out += ["- %s" % t for t in explain]
     out += ["", "If a part does not fit, print its `tight` or `loose` version from the zip and reprint only "
