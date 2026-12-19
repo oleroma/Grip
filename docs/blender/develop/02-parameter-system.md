@@ -87,6 +87,22 @@ A preset group can hold several constructor nodes for the same thing and choose 
 | per fill type | the `indent` slot | an *Index Switch* on `fill type` |
 | leftovers | GripV trigger frame "SNES", GripX cover frame "battery", a sixth GripX StickL set, the GripX bumper `tolerance set` | not connected; kept as reference |
 
+## Override layers
+
+GripX does not keep a full copy of every preset. Each GripX preset group ends in
+
+```
+'GripX on GripV'  (Join Bundle)
+├─ 'GripX overrides'   only the keys GripX sets differently (Separate + Combine Bundle)
+└─ 'base: GripV …'     an instance of the GripV preset of the same slot
+```
+
+The override is linked last, so it comes first in the Join Bundle and wins. Every other key comes from GripV: change it in GripV and GripX follows. Inside presets that switch on the style, the dualsense branch is a layer on the xbox one in the same way (`dualsense overrides` joined on the xbox record by `dualsense on xbox`). Stick options (the GripX stick menus) stay full records, each filtered against GripV.
+
+On the GripX constructors, the inputs that no longer reach the record are hidden, so a GripX constructor shows only what it overrides. The Grip tab shows an inherited value with "(from GripV)" or "(from xbox)" and edits it where it lives. To make GripX differ in a value it inherits, unhide the input on the GripX constructor (or the dualsense one), set it, and run `scripts/overrides/variant_overrides.py` again on a file that still has full records, or add the key to the `GripX overrides` Separate/Combine pair by hand.
+
+The layers are made by `scripts/overrides/variant_overrides.py`: a key counts as the same when both sides make it the same way (equal typed value, or the same upstream nodes such as tolerance sets and global switches), checked for every choice of the switches it depends on.
+
 ## Tolerance sets
 
 `tolerance set` takes `tight`, `default` and `loose` values and an index, and returns one value. Preset groups wire the index to a global tolerance menu and feed the result into a constructor input. So each part decides what "tight" means for itself, and one global menu switches every part. It also lets the exporter sweep a menu and get three versions of every part.
