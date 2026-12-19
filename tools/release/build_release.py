@@ -26,7 +26,8 @@ be re-sliced. Files keep their folders in the zip. Files right in the scene fold
 The OrcaSlicer projects are not taken from the scene folder but from
 build/3mf_builds/ (gitignored): every .3mf there whose name starts with the
 scene name and _ (GripV_parts_cap_knob.3mf) is picked by the same name rules
-and goes to the top folder of the zip.
+and goes to the top folder of the zip; tolerance grids (names ending in
+_tol_grid.3mf or _tol.3mf) go to its tolerance_grids/ folder.
 
 Usage:
     python build_release.py --check
@@ -403,11 +404,23 @@ def find_release(rels, release_id):
     raise BuildError("unknown release %r; known: %s" % (release_id, ", ".join(r.id for r in rels)))
 
 
+GRIDS = "tolerance_grids"   # zip folder for the tolerance grid projects
+GRID_NAME = re.compile(r"(?<![a-z0-9])tol(?:_grid)?\.3mf$")
+
+
+def zip_path(rel):
+    """Where a file goes in the zip: OrcaSlicer projects (.3mf) to the top
+    folder, tolerance grids (..._tol_grid.3mf, ..._tol.3mf) to tolerance_grids/,
+    every other file to the same path as below orca_slicer/<scene>/."""
+    if not is_project(rel):
+        return rel
+    name = rel.rsplit("/", 1)[-1]
+    return GRIDS + "/" + name if GRID_NAME.search(name.lower()) else name
+
+
 def layout(release):
-    """{file below the scene folder: its path in the zip}: the same path, so
-    the zip keeps the folders of orca_slicer/<scene>/, except the OrcaSlicer
-    projects (.3mf), which go to the top folder of the zip."""
-    return {rel: rel.rsplit("/", 1)[-1] if is_project(rel) else rel for rel in release.files}
+    """{file below the scene folder: its path in the zip}, see zip_path."""
+    return {rel: zip_path(rel) for rel in release.files}
 
 
 def clashes(paths):
