@@ -80,7 +80,21 @@ One zip per combination.
 
 ## **FEATURES**
 
+### PROCEDURAL PARTS
+
 Every part is procedurally generated in Blender: change a value or drag a handle, and the case, buttons, sticks and triggers follow. Shape it to your hand and export.
+
+Case handles: drag them to change the case width and the grips' tips, width and front.
+
+<p align="center"><img src="media/readme/customize.webp" alt="GripX case handles changing the shape" width="70%"></p>
+
+Sticks: radius, height, top shape, texture, travel and hole size are values on the same rig.
+
+<p align="center"><img src="media/readme/stick.webp" alt="GripV left stick changing its settings" width="70%"></p>
+
+Triggers: move each trigger's top and tilt its face, and the arch follows.
+
+<p align="center"><img src="media/readme/trigger.webp" alt="GripV triggers moving" width="70%"></p>
 
 ### HORIZONTALLY PRINTED BUTTONS
 
@@ -105,9 +119,7 @@ Shallow pockets pressed into the case surface for extra grip. Pick the pattern (
 <p align="center">
   <img src="media/readme/fill_gripx_above.webp" alt="GripX with fill pattern, from the front" width="49%">
   <img src="media/readme/fill_gripv_above.webp" alt="GripV with fill pattern, from the front" width="49%">
-</p>
-
-<p align="center">
+  <br>
   <img src="media/readme/fill_gripx_below.webp" alt="GripX with fill pattern, from the front below" width="49%">
   <img src="media/readme/fill_gripv_below.webp" alt="GripV with fill pattern, from the front below" width="49%">
 </p>
