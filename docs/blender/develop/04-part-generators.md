@@ -12,17 +12,21 @@ This page goes through the generators one by one. For each it gives the steps an
 
 ## Placement on the board
 
-Parts are built in their own frame: the origin is the board top at the part's centre. The last modifier, `place on board`, moves the finished part onto its spot. So far the buttons, caps and their cutters work this way; their objects sit at 0,0,0.
+Parts are built in their own frame: the origin is the board top at the part's centre. The last modifier, `place on board`, moves the finished part onto its spot. So far the buttons, caps, sticks and their cutters work this way; their objects sit at 0,0,0.
 
 | Group | Role |
 |---|---|
 | `board alpakka` | board record: Import CSV of `blender/boards/alpakka.csv` (one point per part), each point moved to where the part sits in Grip (`board top edge Y` -12, `board top Z` 40); thickness from the file |
 | `board` | picks the board record (only Alpakka so far) |
 | `board outputs` | unpacks the board bundle: `parts` points, `board top Z`, `thickness` |
-| `place on board` | modifier: `part` menu (SDL name) picks the row, Sample Index gives position and footprint rotation; `rotation` is the part's own turn (for example the D-pad arrows); `use board rotation` adds the footprint's (off for buttons) |
+| `place on board` | modifier: `part` menu (SDL name) picks the row, Sample Index gives position and footprint rotation; `rotation` is the part's own turn (for example the D-pad arrows); `use board rotation` adds the footprint's (off for buttons); `offset` moves the part from its footprint, in its own frame |
+| `place stick on board` | modifier for stick parts: `place on board` lifted by the stick's `pivot height` (`stick` menu picks the stick parameters) |
 | `case top height` | case top Z above the board top; the button groups (`cutoff`, `caps`, `button base`, `dpad`) build heights from it |
+| `case top above pivot` | case top Z in a stick's own frame: `case top height` minus the stick's `pivot height` |
 
 **Board files.** `tools/board/kicad_board.py <board> <file.kicad_pcb>` reads a KiCad board and writes `blender/boards/<board>.csv`. Parts are named with SDL's gamepad button names (`south`, `east`, `west`, `north`, `back`, `guide`, `start`, `left_stick`, `right_stick`, `left_shoulder`, `right_shoulder`, `dpad_up/down/left/right`, `misc1`..`misc6`, `left/right_paddle1/2`, `touchpad`) plus `left_trigger` and `right_trigger`. The file has one row per name, always in that order, so row N is always the same part (rows 0-25 are SDL3's button numbers). A part gets its name from a `Gamepad` field on its KiCad footprint, or from the board's translation in the tool (reference -> name) when the board has no such fields. Alpakka (inputlabs/alpakka_pcb 1.0.0) uses the translation: select_2 / start_2 are `misc1` / `misc2`, the scroll wheel `misc3`, the touch contact `misc4`, L4 / R4 the paddles.
+
+**Sticks.** Stick parts are built around the stick module's tilt pivot, `pivot height` (5.2) above the board top, an advanced stick parameter. The stick groups (`stick hole`, `stick base`, `stick_math`, `convex top`, `top`, `stick top Z`, the cutout adjustments) take the case top from `case top above pivot`. StickL, StickR, their holes and fixed cutouts use `left_stick` / `right_stick` with `use board rotation` on, so a module turned on another board turns its stick parts too; their `rotation` (-180 left, -90 right) is how the stick frame sits from Alpakka's footprint. StickL keeps its old `offset` of -0.5 in Y from the footprint.
 
 A part and its cutter use the same board part, so they cannot drift apart. To move a button, change the board file, not the object.
 
