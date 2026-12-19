@@ -106,7 +106,7 @@ One group builds all six pieces from one preset, with subgroups `rocker`, `ball`
 - **Stem** (`R1 stem`): the pivot.
 - **Press face:** the insert at the front and the press fit.
 - **Curved option:** the outline comes from a curve per variant and style (`custom shape  gripV`, `custom shape gripD`, `custom shape gripX`), picked with `part variant switching`.
-- **Placement** (`R1L1 xgrip position`): moves the result to `X`, `Y`, `Z`.
+- **Placement** (`R1L1 xgrip position`): moves the result to the shaft: the right shoulder switch from the board (`board part` `right_shoulder`) plus `shaft offset`. The left bumper is the mirror of the right across the middle, because the cutters are built as one piece across the centre line.
 - **Shell outputs:** `for sdf top`, `for sdf bottom` and `middle plate` give the shapes that shell bodies keep solid or clear around the bumper, grown by the constant `sdf thickness` = 2.
 
 ## Battery cover

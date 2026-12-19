@@ -50,8 +50,7 @@ There are two designs:
 
 | Input | What it changes |
 |---|---|
-| `X`, `Z` | move both bumpers and their openings sideways or up |
-| `Y` | moves only the back of the bumper. The front stays at the case edge, so the bumper gets shorter or longer front to back. |
+| `shaft offset` | where the bumper shaft sits from the right shoulder switch on the board (X sideways, Y front to back, Z up); the left bumper mirrors it. X and Z move both bumpers and their openings; Y moves only the back of the bumper (the front stays at the case edge, so the bumper gets shorter or longer front to back). |
 
 ## Curved bumpers
 
