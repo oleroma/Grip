@@ -84,15 +84,15 @@ One zip per combination.
 
 Every part is procedurally generated in Blender: change a value or drag a handle, and the case, buttons, sticks and triggers follow. Shape it to your hand and export.
 
-Case handles: drag them to change the case width and the grips' tips, width and front.
+Case rig to control its shape.
 
 <p align="center"><img src="media/readme/customize.webp" alt="GripX case handles changing the shape" width="100%"></p>
 
-Sticks: radius, height, top shape, texture, travel and hole size are values on the same rig.
+Stick settings.
 
 <p align="center"><img src="media/readme/stick.webp" alt="GripV left stick changing its settings" width="100%"></p>
 
-Triggers: move each trigger's top and tilt its face, and the arch follows.
+Trigger rig to control their position and angle.
 
 <p align="center"><img src="media/readme/trigger.webp" alt="GripV triggers moving" width="100%"></p>
 
