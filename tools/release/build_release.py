@@ -728,7 +728,7 @@ def next_version(scene, spec, tags):
 # The release page text. Fixed text lives here, not in a config file.
 RENDERS = "media/renders"   # <scene>/<variant>/<view>.webp, from tools/render/grip_render.py
 RENDER_VIEW = "top.webp"
-TABLE_IMG_WIDTH = 300
+TABLE_IMG_WIDTH = 560     # GitHub ignores table widths; wide pictures make the table fill the page
 GROUP_TITLES = {"body": "Case", "style": "Style", "dpad": "D-pad", "cap": "Capacitive part", "bumpers": "Bumpers"}
 WORD_LABELS = {"standard": "standard", "hollow": "hollow", "xbox_style": "Xbox style",
                "dualsense_style": "DualSense style", "dpad_stick": "D-pad stick", "cap_knob": "knob",
@@ -794,9 +794,7 @@ def release_notes(scene, version, mine, zips, pre=True, repo=None):
     used = set(w for r in mine for g, w in r.choice if g in groups)
     out += ["| Zip | Variant |", "| --- | --- |"]
     for r, z in zip(mine, zips):
-        choice = dict(r.choice)
-        what = ", ".join("%s: %s" % (GROUP_TITLES.get(g, g.capitalize()), word_label(g, choice.get(g))) for g in groups)
-        out.append("| `%s`<br>%s | %s |" % (z, what, render_img(r, repo)))
+        out.append("| `%s` | %s |" % (z, render_img(r, repo)))
     out.append("")
     explain = [t for t, w in zip(NOTES_EXPLAIN, ("cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
     out += ["- %s" % t for t in explain]
