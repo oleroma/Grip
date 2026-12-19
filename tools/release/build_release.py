@@ -726,9 +726,9 @@ def next_version(scene, spec, tags):
 
 
 # The release page text. Fixed text lives here, not in a config file.
-RENDERS = "media/renders"   # <scene>/<variant>/<view>.webp, from tools/render/grip_render.py
-RENDER_VIEW = "top.webp"
-TABLE_IMG_WIDTH = "100%"  # GitHub sizes tables to their content; full-size pictures at 100% make it fill the page
+PICTURES = "media/release"  # <scene>/<variant>.webp: the top renders cropped to the controller
+SPACER = "media/release/spacer.png"  # transparent 2000x1 px: makes the zip column take the rest of the width
+TABLE_IMG_WIDTH = 390       # about 1/3 of the release page width (GitHub sizes tables to their content)
 GROUP_TITLES = {"body": "Case", "style": "Style", "dpad": "D-pad", "cap": "Capacitive part", "bumpers": "Bumpers"}
 WORD_LABELS = {"standard": "standard", "hollow": "hollow", "xbox_style": "Xbox style",
                "dualsense_style": "DualSense style", "dpad_stick": "D-pad stick", "cap_knob": "knob",
@@ -763,15 +763,17 @@ def word_label(group, word):
     return WORD_LABELS.get(word, word.replace("_", " "))
 
 
+def raw(path):
+    return "%s/raw/%s/%s" % (REPO_URL, BRANCH, path)
+
+
 def render_img(release, repo=None):
-    """The top render of a zip's variant (media/renders/<scene>/<id>/top.webp,
-    written by tools/render/grip_render.py) as an image for the release table;
-    empty when repo is given and the render is not there."""
-    rid = release.id
-    if repo and not os.path.isfile(os.path.join(repo, RENDERS, release.scene.folder, rid, RENDER_VIEW)):
+    """The cropped top render of a zip's variant (media/release/<scene>/<id>.webp)
+    as an image for the release table; empty when repo is given and it is not there."""
+    path = "%s/%s/%s.webp" % (PICTURES, release.scene.folder, release.id)
+    if repo and not os.path.isfile(os.path.join(repo, *path.split("/"))):
         return ""
-    return '<img src="%s/raw/%s/%s/%s/%s/%s" alt="%s" width="%s">' % (
-        REPO_URL, BRANCH, RENDERS, release.scene.folder, rid, RENDER_VIEW, rid, TABLE_IMG_WIDTH)
+    return '<img src="%s" alt="%s" width="%d">' % (raw(path), release.id, TABLE_IMG_WIDTH)
 
 
 def release_notes(scene, version, mine, zips, pre=True, repo=None):
@@ -794,7 +796,7 @@ def release_notes(scene, version, mine, zips, pre=True, repo=None):
     used = set(w for r in mine for g, w in r.choice if g in groups)
     out += ["| Zip | Variant |", "| --- | --- |"]
     for r, z in zip(mine, zips):
-        out.append("| `%s` | %s |" % (z, render_img(r, repo)))
+        out.append('| `%s`<br><img src="%s" alt="" width="100%%" height="1"> | %s |' % (z, raw(SPACER), render_img(r, repo)))
     out.append("")
     explain = [t for t, w in zip(NOTES_EXPLAIN, ("cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
     out += ["- %s" % t for t in explain]
