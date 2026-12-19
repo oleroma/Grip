@@ -1926,52 +1926,6 @@
                             "sub_path": "",
                             "nodegroups": [
                                 {
-                                    "group": "GripX R4 parameters",
-                                    "sub_path": "",
-                                    "tag": "",
-                                    "nodes": [
-                                        {
-                                            "name": "Menu Switch [MENU_SWITCH]",
-                                            "sub_path": "",
-                                            "tag": "",
-                                            "inputs": [
-                                                {
-                                                    "name": "Menu",
-                                                    "override_type": "MENU",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "short",
-                                                            "use_tag": true,
-                                                            "tag": "*",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "long",
-                                                            "use_tag": true,
-                                                            "tag": "*",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                },
-                                {
                                     "group": "global",
                                     "sub_path": "",
                                     "tag": "",
@@ -2063,6 +2017,52 @@
                                                             "tag": "PL",
                                                             "use_dir": true,
                                                             "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "group": "GripX R4 parameters",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "Menu",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "short",
+                                                            "use_tag": true,
+                                                            "tag": "*",
+                                                            "use_dir": true,
+                                                            "dir_tag": "L4R4_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "long",
+                                                            "use_tag": true,
+                                                            "tag": "*",
+                                                            "use_dir": true,
+                                                            "dir_tag": "L4R4_*",
                                                             "use_sweep": false,
                                                             "sweep_range": "",
                                                             "sweep_start": "0",
@@ -2085,52 +2085,6 @@
                             "sub_path": "",
                             "nodegroups": [
                                 {
-                                    "group": "GripX R4 parameters",
-                                    "sub_path": "",
-                                    "tag": "",
-                                    "nodes": [
-                                        {
-                                            "name": "Menu Switch [MENU_SWITCH]",
-                                            "sub_path": "",
-                                            "tag": "",
-                                            "inputs": [
-                                                {
-                                                    "name": "Menu",
-                                                    "override_type": "MENU",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "short",
-                                                            "use_tag": true,
-                                                            "tag": "*",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "long",
-                                                            "use_tag": true,
-                                                            "tag": "*",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                },
-                                {
                                     "group": "global",
                                     "sub_path": "",
                                     "tag": "",
@@ -2222,6 +2176,52 @@
                                                             "tag": "PL",
                                                             "use_dir": true,
                                                             "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "group": "GripX R4 parameters",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "Menu",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "short",
+                                                            "use_tag": true,
+                                                            "tag": "*",
+                                                            "use_dir": true,
+                                                            "dir_tag": "L4R4_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "long",
+                                                            "use_tag": true,
+                                                            "tag": "*",
+                                                            "use_dir": true,
+                                                            "dir_tag": "L4R4_*",
                                                             "use_sweep": false,
                                                             "sweep_range": "",
                                                             "sweep_start": "0",
@@ -2566,58 +2566,58 @@
                 "name": "Triggers DualSense",
                 "files": [
                     "dualsense_style/triggers/default/press_default/L2_dualsense_D_PD.stl",
+                    "dualsense_style/triggers/default/press_default/L4R4_long/L4_dualsense_D_PD_long.stl",
+                    "dualsense_style/triggers/default/press_default/L4R4_long/R4_dualsense_D_PD_long.stl",
+                    "dualsense_style/triggers/default/press_default/L4R4_short/L4_dualsense_D_PD_short.stl",
+                    "dualsense_style/triggers/default/press_default/L4R4_short/R4_dualsense_D_PD_short.stl",
                     "dualsense_style/triggers/default/press_default/R2_dualsense_D_PD.stl",
                     "dualsense_style/triggers/default/press_loose/L2_dualsense_D_PL.stl",
+                    "dualsense_style/triggers/default/press_loose/L4R4_long/L4_dualsense_D_PL_long.stl",
+                    "dualsense_style/triggers/default/press_loose/L4R4_long/R4_dualsense_D_PL_long.stl",
+                    "dualsense_style/triggers/default/press_loose/L4R4_short/L4_dualsense_D_PL_short.stl",
+                    "dualsense_style/triggers/default/press_loose/L4R4_short/R4_dualsense_D_PL_short.stl",
                     "dualsense_style/triggers/default/press_loose/R2_dualsense_D_PL.stl",
                     "dualsense_style/triggers/default/press_tight/L2_dualsense_D_PT.stl",
+                    "dualsense_style/triggers/default/press_tight/L4R4_long/L4_dualsense_D_PT_long.stl",
+                    "dualsense_style/triggers/default/press_tight/L4R4_long/R4_dualsense_D_PT_long.stl",
+                    "dualsense_style/triggers/default/press_tight/L4R4_short/L4_dualsense_D_PT_short.stl",
+                    "dualsense_style/triggers/default/press_tight/L4R4_short/R4_dualsense_D_PT_short.stl",
                     "dualsense_style/triggers/default/press_tight/R2_dualsense_D_PT.stl",
-                    "dualsense_style/triggers/long/default/press_default/L4_dualsense_long_D_PD.stl",
-                    "dualsense_style/triggers/long/default/press_default/R4_dualsense_long_D_PD.stl",
-                    "dualsense_style/triggers/long/default/press_loose/L4_dualsense_long_D_PL.stl",
-                    "dualsense_style/triggers/long/default/press_loose/R4_dualsense_long_D_PL.stl",
-                    "dualsense_style/triggers/long/default/press_tight/L4_dualsense_long_D_PT.stl",
-                    "dualsense_style/triggers/long/default/press_tight/R4_dualsense_long_D_PT.stl",
-                    "dualsense_style/triggers/long/loose/press_default/L4_dualsense_long_L_PD.stl",
-                    "dualsense_style/triggers/long/loose/press_default/R4_dualsense_long_L_PD.stl",
-                    "dualsense_style/triggers/long/loose/press_loose/L4_dualsense_long_L_PL.stl",
-                    "dualsense_style/triggers/long/loose/press_loose/R4_dualsense_long_L_PL.stl",
-                    "dualsense_style/triggers/long/loose/press_tight/L4_dualsense_long_L_PT.stl",
-                    "dualsense_style/triggers/long/loose/press_tight/R4_dualsense_long_L_PT.stl",
-                    "dualsense_style/triggers/long/tight/press_default/L4_dualsense_long_T_PD.stl",
-                    "dualsense_style/triggers/long/tight/press_default/R4_dualsense_long_T_PD.stl",
-                    "dualsense_style/triggers/long/tight/press_loose/L4_dualsense_long_T_PL.stl",
-                    "dualsense_style/triggers/long/tight/press_loose/R4_dualsense_long_T_PL.stl",
-                    "dualsense_style/triggers/long/tight/press_tight/L4_dualsense_long_T_PT.stl",
-                    "dualsense_style/triggers/long/tight/press_tight/R4_dualsense_long_T_PT.stl",
                     "dualsense_style/triggers/loose/press_default/L2_dualsense_L_PD.stl",
+                    "dualsense_style/triggers/loose/press_default/L4R4_long/L4_dualsense_L_PD_long.stl",
+                    "dualsense_style/triggers/loose/press_default/L4R4_long/R4_dualsense_L_PD_long.stl",
+                    "dualsense_style/triggers/loose/press_default/L4R4_short/L4_dualsense_L_PD_short.stl",
+                    "dualsense_style/triggers/loose/press_default/L4R4_short/R4_dualsense_L_PD_short.stl",
                     "dualsense_style/triggers/loose/press_default/R2_dualsense_L_PD.stl",
                     "dualsense_style/triggers/loose/press_loose/L2_dualsense_L_PL.stl",
+                    "dualsense_style/triggers/loose/press_loose/L4R4_long/L4_dualsense_L_PL_long.stl",
+                    "dualsense_style/triggers/loose/press_loose/L4R4_long/R4_dualsense_L_PL_long.stl",
+                    "dualsense_style/triggers/loose/press_loose/L4R4_short/L4_dualsense_L_PL_short.stl",
+                    "dualsense_style/triggers/loose/press_loose/L4R4_short/R4_dualsense_L_PL_short.stl",
                     "dualsense_style/triggers/loose/press_loose/R2_dualsense_L_PL.stl",
                     "dualsense_style/triggers/loose/press_tight/L2_dualsense_L_PT.stl",
+                    "dualsense_style/triggers/loose/press_tight/L4R4_long/L4_dualsense_L_PT_long.stl",
+                    "dualsense_style/triggers/loose/press_tight/L4R4_long/R4_dualsense_L_PT_long.stl",
+                    "dualsense_style/triggers/loose/press_tight/L4R4_short/L4_dualsense_L_PT_short.stl",
+                    "dualsense_style/triggers/loose/press_tight/L4R4_short/R4_dualsense_L_PT_short.stl",
                     "dualsense_style/triggers/loose/press_tight/R2_dualsense_L_PT.stl",
-                    "dualsense_style/triggers/short/default/press_default/L4_dualsense_short_D_PD.stl",
-                    "dualsense_style/triggers/short/default/press_default/R4_dualsense_short_D_PD.stl",
-                    "dualsense_style/triggers/short/default/press_loose/L4_dualsense_short_D_PL.stl",
-                    "dualsense_style/triggers/short/default/press_loose/R4_dualsense_short_D_PL.stl",
-                    "dualsense_style/triggers/short/default/press_tight/L4_dualsense_short_D_PT.stl",
-                    "dualsense_style/triggers/short/default/press_tight/R4_dualsense_short_D_PT.stl",
-                    "dualsense_style/triggers/short/loose/press_default/L4_dualsense_short_L_PD.stl",
-                    "dualsense_style/triggers/short/loose/press_default/R4_dualsense_short_L_PD.stl",
-                    "dualsense_style/triggers/short/loose/press_loose/L4_dualsense_short_L_PL.stl",
-                    "dualsense_style/triggers/short/loose/press_loose/R4_dualsense_short_L_PL.stl",
-                    "dualsense_style/triggers/short/loose/press_tight/L4_dualsense_short_L_PT.stl",
-                    "dualsense_style/triggers/short/loose/press_tight/R4_dualsense_short_L_PT.stl",
-                    "dualsense_style/triggers/short/tight/press_default/L4_dualsense_short_T_PD.stl",
-                    "dualsense_style/triggers/short/tight/press_default/R4_dualsense_short_T_PD.stl",
-                    "dualsense_style/triggers/short/tight/press_loose/L4_dualsense_short_T_PL.stl",
-                    "dualsense_style/triggers/short/tight/press_loose/R4_dualsense_short_T_PL.stl",
-                    "dualsense_style/triggers/short/tight/press_tight/L4_dualsense_short_T_PT.stl",
-                    "dualsense_style/triggers/short/tight/press_tight/R4_dualsense_short_T_PT.stl",
                     "dualsense_style/triggers/tight/press_default/L2_dualsense_T_PD.stl",
+                    "dualsense_style/triggers/tight/press_default/L4R4_long/L4_dualsense_T_PD_long.stl",
+                    "dualsense_style/triggers/tight/press_default/L4R4_long/R4_dualsense_T_PD_long.stl",
+                    "dualsense_style/triggers/tight/press_default/L4R4_short/L4_dualsense_T_PD_short.stl",
+                    "dualsense_style/triggers/tight/press_default/L4R4_short/R4_dualsense_T_PD_short.stl",
                     "dualsense_style/triggers/tight/press_default/R2_dualsense_T_PD.stl",
                     "dualsense_style/triggers/tight/press_loose/L2_dualsense_T_PL.stl",
+                    "dualsense_style/triggers/tight/press_loose/L4R4_long/L4_dualsense_T_PL_long.stl",
+                    "dualsense_style/triggers/tight/press_loose/L4R4_long/R4_dualsense_T_PL_long.stl",
+                    "dualsense_style/triggers/tight/press_loose/L4R4_short/L4_dualsense_T_PL_short.stl",
+                    "dualsense_style/triggers/tight/press_loose/L4R4_short/R4_dualsense_T_PL_short.stl",
                     "dualsense_style/triggers/tight/press_loose/R2_dualsense_T_PL.stl",
                     "dualsense_style/triggers/tight/press_tight/L2_dualsense_T_PT.stl",
+                    "dualsense_style/triggers/tight/press_tight/L4R4_long/L4_dualsense_T_PT_long.stl",
+                    "dualsense_style/triggers/tight/press_tight/L4R4_long/R4_dualsense_T_PT_long.stl",
+                    "dualsense_style/triggers/tight/press_tight/L4R4_short/L4_dualsense_T_PT_short.stl",
+                    "dualsense_style/triggers/tight/press_tight/L4R4_short/R4_dualsense_T_PT_short.stl",
                     "dualsense_style/triggers/tight/press_tight/R2_dualsense_T_PT.stl"
                 ]
             },

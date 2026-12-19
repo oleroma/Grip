@@ -8268,7 +8268,7 @@
                 "combi_preset_pick": "NONE",
                 "plates": [
                     {
-                        "name": "dualsense_style/triggers/short/loose/press_loose",
+                        "name": "dualsense_style/triggers/loose/press_loose/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "short/loose/press_loose",
@@ -8280,7 +8280,7 @@
                             {
                                 "name": "L2_dualsense_L_PL.stl",
                                 "use": true,
-                                "path": "../../../loose/press_loose/L2_dualsense_L_PL.stl",
+                                "path": "../L2_dualsense_L_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8314,7 +8314,7 @@
                             {
                                 "name": "R2_dualsense_L_PL.stl",
                                 "use": true,
-                                "path": "../../../loose/press_loose/R2_dualsense_L_PL.stl",
+                                "path": "../R2_dualsense_L_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8346,9 +8346,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_L_PL.stl",
+                                "name": "R4_dualsense_L_PL_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_L_PL.stl",
+                                "path": "R4_dualsense_L_PL_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8380,9 +8380,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_short_L_PL.stl",
+                                "name": "L4_dualsense_L_PL_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_L_PL.stl",
+                                "path": "L4_dualsense_L_PL_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8417,7 +8417,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/loose/press_default",
+                        "name": "dualsense_style/triggers/loose/press_default/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "short/loose/press_default",
@@ -8429,7 +8429,7 @@
                             {
                                 "name": "L2_dualsense_L_PD.stl",
                                 "use": true,
-                                "path": "../../../loose/press_default/L2_dualsense_L_PD.stl",
+                                "path": "../L2_dualsense_L_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8463,7 +8463,7 @@
                             {
                                 "name": "R2_dualsense_L_PD.stl",
                                 "use": true,
-                                "path": "../../../loose/press_default/R2_dualsense_L_PD.stl",
+                                "path": "../R2_dualsense_L_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8495,9 +8495,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_short_L_PD.stl",
+                                "name": "L4_dualsense_L_PD_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_L_PD.stl",
+                                "path": "L4_dualsense_L_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8529,9 +8529,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_L_PD.stl",
+                                "name": "R4_dualsense_L_PD_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_L_PD.stl",
+                                "path": "R4_dualsense_L_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8566,7 +8566,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/loose/press_tight",
+                        "name": "dualsense_style/triggers/loose/press_tight/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "short/loose/press_tight",
@@ -8579,7 +8579,7 @@
                             {
                                 "name": "R2_dualsense_L_PT.stl",
                                 "use": true,
-                                "path": "../../../loose/press_tight/R2_dualsense_L_PT.stl",
+                                "path": "../R2_dualsense_L_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8613,7 +8613,7 @@
                             {
                                 "name": "L2_dualsense_L_PT.stl",
                                 "use": true,
-                                "path": "../../../loose/press_tight/L2_dualsense_L_PT.stl",
+                                "path": "../L2_dualsense_L_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8645,9 +8645,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_short_L_PT.stl",
+                                "name": "L4_dualsense_L_PT_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_L_PT.stl",
+                                "path": "L4_dualsense_L_PT_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8679,9 +8679,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_L_PT.stl",
+                                "name": "R4_dualsense_L_PT_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_L_PT.stl",
+                                "path": "R4_dualsense_L_PT_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8716,7 +8716,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/default/press_loose",
+                        "name": "dualsense_style/triggers/default/press_loose/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "short/default/press_loose",
@@ -8728,7 +8728,7 @@
                             {
                                 "name": "L2_dualsense_D_PL.stl",
                                 "use": true,
-                                "path": "../../../default/press_loose/L2_dualsense_D_PL.stl",
+                                "path": "../L2_dualsense_D_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8762,7 +8762,7 @@
                             {
                                 "name": "R2_dualsense_D_PL.stl",
                                 "use": true,
-                                "path": "../../../default/press_loose/R2_dualsense_D_PL.stl",
+                                "path": "../R2_dualsense_D_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8794,9 +8794,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_D_PL.stl",
+                                "name": "R4_dualsense_D_PL_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_D_PL.stl",
+                                "path": "R4_dualsense_D_PL_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8828,9 +8828,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_short_D_PL.stl",
+                                "name": "L4_dualsense_D_PL_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_D_PL.stl",
+                                "path": "L4_dualsense_D_PL_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8865,7 +8865,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/default/press_default",
+                        "name": "dualsense_style/triggers/default/press_default/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "short/default/press_default",
@@ -8877,7 +8877,7 @@
                             {
                                 "name": "L2_dualsense_D_PD.stl",
                                 "use": true,
-                                "path": "../../../default/press_default/L2_dualsense_D_PD.stl",
+                                "path": "../L2_dualsense_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8911,7 +8911,7 @@
                             {
                                 "name": "R2_dualsense_D_PD.stl",
                                 "use": true,
-                                "path": "../../../default/press_default/R2_dualsense_D_PD.stl",
+                                "path": "../R2_dualsense_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8943,9 +8943,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_short_D_PD.stl",
+                                "name": "L4_dualsense_D_PD_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_D_PD.stl",
+                                "path": "L4_dualsense_D_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8977,9 +8977,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_D_PD.stl",
+                                "name": "R4_dualsense_D_PD_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_D_PD.stl",
+                                "path": "R4_dualsense_D_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9014,7 +9014,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/default/press_tight",
+                        "name": "dualsense_style/triggers/default/press_tight/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "short/default/press_tight",
@@ -9026,7 +9026,7 @@
                             {
                                 "name": "L2_dualsense_D_PT.stl",
                                 "use": true,
-                                "path": "../../../default/press_tight/L2_dualsense_D_PT.stl",
+                                "path": "../L2_dualsense_D_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9060,7 +9060,7 @@
                             {
                                 "name": "R2_dualsense_D_PT.stl",
                                 "use": true,
-                                "path": "../../../default/press_tight/R2_dualsense_D_PT.stl",
+                                "path": "../R2_dualsense_D_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9092,9 +9092,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_short_D_PT.stl",
+                                "name": "L4_dualsense_D_PT_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_D_PT.stl",
+                                "path": "L4_dualsense_D_PT_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9126,9 +9126,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_D_PT.stl",
+                                "name": "R4_dualsense_D_PT_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_D_PT.stl",
+                                "path": "R4_dualsense_D_PT_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9163,7 +9163,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/tight/press_loose",
+                        "name": "dualsense_style/triggers/tight/press_loose/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "short/tight/press_loose",
@@ -9175,7 +9175,7 @@
                             {
                                 "name": "L2_dualsense_T_PL.stl",
                                 "use": true,
-                                "path": "../../../tight/press_loose/L2_dualsense_T_PL.stl",
+                                "path": "../L2_dualsense_T_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9209,7 +9209,7 @@
                             {
                                 "name": "R2_dualsense_T_PL.stl",
                                 "use": true,
-                                "path": "../../../tight/press_loose/R2_dualsense_T_PL.stl",
+                                "path": "../R2_dualsense_T_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9241,9 +9241,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_T_PL.stl",
+                                "name": "R4_dualsense_T_PL_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_T_PL.stl",
+                                "path": "R4_dualsense_T_PL_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9275,9 +9275,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_short_T_PL.stl",
+                                "name": "L4_dualsense_T_PL_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_T_PL.stl",
+                                "path": "L4_dualsense_T_PL_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9312,7 +9312,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/tight/press_default",
+                        "name": "dualsense_style/triggers/tight/press_default/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "short/tight/press_default",
@@ -9324,7 +9324,7 @@
                             {
                                 "name": "L2_dualsense_T_PD.stl",
                                 "use": true,
-                                "path": "../../../tight/press_default/L2_dualsense_T_PD.stl",
+                                "path": "../L2_dualsense_T_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9358,7 +9358,7 @@
                             {
                                 "name": "R2_dualsense_T_PD.stl",
                                 "use": true,
-                                "path": "../../../tight/press_default/R2_dualsense_T_PD.stl",
+                                "path": "../R2_dualsense_T_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9390,9 +9390,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_T_PD.stl",
+                                "name": "R4_dualsense_T_PD_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_T_PD.stl",
+                                "path": "R4_dualsense_T_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9424,9 +9424,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_short_T_PD.stl",
+                                "name": "L4_dualsense_T_PD_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_T_PD.stl",
+                                "path": "L4_dualsense_T_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9461,7 +9461,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/tight/press_tight",
+                        "name": "dualsense_style/triggers/tight/press_tight/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "short/tight/press_tight",
@@ -9473,7 +9473,7 @@
                             {
                                 "name": "L2_dualsense_T_PT.stl",
                                 "use": true,
-                                "path": "../../../tight/press_tight/L2_dualsense_T_PT.stl",
+                                "path": "../L2_dualsense_T_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9507,7 +9507,7 @@
                             {
                                 "name": "R2_dualsense_T_PT.stl",
                                 "use": true,
-                                "path": "../../../tight/press_tight/R2_dualsense_T_PT.stl",
+                                "path": "../R2_dualsense_T_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9539,9 +9539,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_T_PT.stl",
+                                "name": "R4_dualsense_T_PT_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_T_PT.stl",
+                                "path": "R4_dualsense_T_PT_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9573,9 +9573,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_short_T_PT.stl",
+                                "name": "L4_dualsense_T_PT_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_T_PT.stl",
+                                "path": "L4_dualsense_T_PT_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9610,7 +9610,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/loose/press_loose",
+                        "name": "dualsense_style/triggers/loose/press_loose/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "long/loose/press_loose",
@@ -9620,9 +9620,9 @@
                         },
                         "parts": [
                             {
-                                "name": "L4_dualsense_long_L_PL.stl",
+                                "name": "L4_dualsense_L_PL_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_L_PL.stl",
+                                "path": "L4_dualsense_L_PL_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9654,9 +9654,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_long_L_PL.stl",
+                                "name": "R4_dualsense_L_PL_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_L_PL.stl",
+                                "path": "R4_dualsense_L_PL_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9691,7 +9691,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/loose/press_default",
+                        "name": "dualsense_style/triggers/loose/press_default/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "long/loose/press_default",
@@ -9701,9 +9701,9 @@
                         },
                         "parts": [
                             {
-                                "name": "L4_dualsense_long_L_PD.stl",
+                                "name": "L4_dualsense_L_PD_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_L_PD.stl",
+                                "path": "L4_dualsense_L_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9735,9 +9735,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_long_L_PD.stl",
+                                "name": "R4_dualsense_L_PD_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_L_PD.stl",
+                                "path": "R4_dualsense_L_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9772,7 +9772,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/loose/press_tight",
+                        "name": "dualsense_style/triggers/loose/press_tight/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "long/loose/press_tight",
@@ -9782,9 +9782,9 @@
                         },
                         "parts": [
                             {
-                                "name": "L4_dualsense_long_L_PT.stl",
+                                "name": "L4_dualsense_L_PT_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_L_PT.stl",
+                                "path": "L4_dualsense_L_PT_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9816,9 +9816,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_long_L_PT.stl",
+                                "name": "R4_dualsense_L_PT_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_L_PT.stl",
+                                "path": "R4_dualsense_L_PT_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9853,7 +9853,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/default/press_loose",
+                        "name": "dualsense_style/triggers/default/press_loose/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "long/default/press_loose",
@@ -9863,9 +9863,9 @@
                         },
                         "parts": [
                             {
-                                "name": "R4_dualsense_long_D_PL.stl",
+                                "name": "R4_dualsense_D_PL_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_D_PL.stl",
+                                "path": "R4_dualsense_D_PL_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9897,9 +9897,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_long_D_PL.stl",
+                                "name": "L4_dualsense_D_PL_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_D_PL.stl",
+                                "path": "L4_dualsense_D_PL_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9934,7 +9934,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/default/press_default",
+                        "name": "dualsense_style/triggers/default/press_default/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "long/default/press_default",
@@ -9944,9 +9944,9 @@
                         },
                         "parts": [
                             {
-                                "name": "R4_dualsense_long_D_PD.stl",
+                                "name": "R4_dualsense_D_PD_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_D_PD.stl",
+                                "path": "R4_dualsense_D_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9978,9 +9978,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_long_D_PD.stl",
+                                "name": "L4_dualsense_D_PD_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_D_PD.stl",
+                                "path": "L4_dualsense_D_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10015,7 +10015,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/default/press_tight",
+                        "name": "dualsense_style/triggers/default/press_tight/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "long/default/press_tight",
@@ -10025,9 +10025,9 @@
                         },
                         "parts": [
                             {
-                                "name": "R4_dualsense_long_D_PT.stl",
+                                "name": "R4_dualsense_D_PT_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_D_PT.stl",
+                                "path": "R4_dualsense_D_PT_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10059,9 +10059,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_long_D_PT.stl",
+                                "name": "L4_dualsense_D_PT_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_D_PT.stl",
+                                "path": "L4_dualsense_D_PT_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10096,7 +10096,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/tight/press_loose",
+                        "name": "dualsense_style/triggers/tight/press_loose/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "long/tight/press_loose",
@@ -10106,9 +10106,9 @@
                         },
                         "parts": [
                             {
-                                "name": "R4_dualsense_long_T_PL.stl",
+                                "name": "R4_dualsense_T_PL_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_T_PL.stl",
+                                "path": "R4_dualsense_T_PL_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10140,9 +10140,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_long_T_PL.stl",
+                                "name": "L4_dualsense_T_PL_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_T_PL.stl",
+                                "path": "L4_dualsense_T_PL_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10177,7 +10177,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/tight/press_default",
+                        "name": "dualsense_style/triggers/tight/press_default/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "long/tight/press_default",
@@ -10187,9 +10187,9 @@
                         },
                         "parts": [
                             {
-                                "name": "L4_dualsense_long_T_PD.stl",
+                                "name": "L4_dualsense_T_PD_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_T_PD.stl",
+                                "path": "L4_dualsense_T_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10221,9 +10221,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_long_T_PD.stl",
+                                "name": "R4_dualsense_T_PD_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_T_PD.stl",
+                                "path": "R4_dualsense_T_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10258,7 +10258,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/tight/press_tight",
+                        "name": "dualsense_style/triggers/tight/press_tight/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "long/tight/press_tight",
@@ -10268,9 +10268,9 @@
                         },
                         "parts": [
                             {
-                                "name": "R4_dualsense_long_T_PT.stl",
+                                "name": "R4_dualsense_T_PT_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_T_PT.stl",
+                                "path": "R4_dualsense_T_PT_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10302,9 +10302,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_dualsense_long_T_PT.stl",
+                                "name": "L4_dualsense_T_PT_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_T_PT.stl",
+                                "path": "L4_dualsense_T_PT_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -15856,16 +15856,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/default/press_default",
+                        "name": "dualsense_style/triggers/default/press_default/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_dualsense_short_D_PD.stl",
+                                "name": "L4_dualsense_D_PD_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_D_PD.stl",
+                                "path": "L4_dualsense_D_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -15897,9 +15897,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_D_PD.stl",
+                                "name": "R4_dualsense_D_PD_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_D_PD.stl",
+                                "path": "R4_dualsense_D_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -15934,16 +15934,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/default/press_default",
+                        "name": "dualsense_style/triggers/default/press_default/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_dualsense_long_D_PD.stl",
+                                "name": "L4_dualsense_D_PD_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_D_PD.stl",
+                                "path": "L4_dualsense_D_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -15975,9 +15975,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_long_D_PD.stl",
+                                "name": "R4_dualsense_D_PD_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_D_PD.stl",
+                                "path": "R4_dualsense_D_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -20176,16 +20176,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/default/press_default",
+                        "name": "dualsense_style/triggers/default/press_default/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_dualsense_short_D_PD.stl",
+                                "name": "L4_dualsense_D_PD_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_D_PD.stl",
+                                "path": "L4_dualsense_D_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -20217,9 +20217,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_D_PD.stl",
+                                "name": "R4_dualsense_D_PD_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_D_PD.stl",
+                                "path": "R4_dualsense_D_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -20254,16 +20254,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/default/press_default",
+                        "name": "dualsense_style/triggers/default/press_default/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_dualsense_long_D_PD.stl",
+                                "name": "L4_dualsense_D_PD_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_D_PD.stl",
+                                "path": "L4_dualsense_D_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -20295,9 +20295,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_long_D_PD.stl",
+                                "name": "R4_dualsense_D_PD_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_D_PD.stl",
+                                "path": "R4_dualsense_D_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -24544,16 +24544,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/default/press_default",
+                        "name": "dualsense_style/triggers/default/press_default/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_dualsense_short_D_PD.stl",
+                                "name": "L4_dualsense_D_PD_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_D_PD.stl",
+                                "path": "L4_dualsense_D_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -24585,9 +24585,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_D_PD.stl",
+                                "name": "R4_dualsense_D_PD_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_D_PD.stl",
+                                "path": "R4_dualsense_D_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -24622,16 +24622,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/default/press_default",
+                        "name": "dualsense_style/triggers/default/press_default/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_dualsense_long_D_PD.stl",
+                                "name": "L4_dualsense_D_PD_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_D_PD.stl",
+                                "path": "L4_dualsense_D_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -24663,9 +24663,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_long_D_PD.stl",
+                                "name": "R4_dualsense_D_PD_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_D_PD.stl",
+                                "path": "R4_dualsense_D_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -29071,16 +29071,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/short/default/press_default",
+                        "name": "dualsense_style/triggers/default/press_default/L4R4_short",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_dualsense_short_D_PD.stl",
+                                "name": "L4_dualsense_D_PD_short.stl",
                                 "use": true,
-                                "path": "L4_dualsense_short_D_PD.stl",
+                                "path": "L4_dualsense_D_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -29112,9 +29112,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_short_D_PD.stl",
+                                "name": "R4_dualsense_D_PD_short.stl",
                                 "use": true,
-                                "path": "R4_dualsense_short_D_PD.stl",
+                                "path": "R4_dualsense_D_PD_short.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -29149,16 +29149,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "dualsense_style/triggers/long/default/press_default",
+                        "name": "dualsense_style/triggers/default/press_default/L4R4_long",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_dualsense_long_D_PD.stl",
+                                "name": "L4_dualsense_D_PD_long.stl",
                                 "use": true,
-                                "path": "L4_dualsense_long_D_PD.stl",
+                                "path": "L4_dualsense_D_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -29190,9 +29190,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_dualsense_long_D_PD.stl",
+                                "name": "R4_dualsense_D_PD_long.stl",
                                 "use": true,
-                                "path": "R4_dualsense_long_D_PD.stl",
+                                "path": "R4_dualsense_D_PD_long.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
