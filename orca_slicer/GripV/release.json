@@ -3,7 +3,8 @@
     "stick_*": ["stick_circle_convex_icosahedron_18_deg.stl"]
   },
   "drop": {
-    "dpad_stick": ["dpad_*"]
+    "dpad_stick": ["dpad_*"],
+    "stock_bumpers": ["*bumpers_tol*"]
   },
   "skip": [["hollow"], ["stock_bumpers", "dpad_stick"], ["stock_bumpers", "cap_plate"]]
 }

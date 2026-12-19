@@ -1177,7 +1177,7 @@
             "nodegroups": []
         },
         {
-            "name": "Triggers",
+            "name": "Triggers Xbox",
             "data_version": 4,
             "preset_prefix": "",
             "collections": [
@@ -1189,28 +1189,117 @@
                     "sub_path": "triggers",
                     "objects": [
                         {
-                            "name": "R4",
-                            "name_override": "",
-                            "export": true,
-                            "tag": "",
-                            "sub_path": "",
-                            "nodegroups": []
-                        },
-                        {
-                            "name": "L4",
-                            "name_override": "",
-                            "export": true,
-                            "tag": "",
-                            "sub_path": "",
-                            "nodegroups": []
-                        },
-                        {
                             "name": "L2",
                             "name_override": "",
                             "export": true,
                             "tag": "",
                             "sub_path": "",
-                            "nodegroups": []
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
                         },
                         {
                             "name": "R2",
@@ -1218,49 +1307,106 @@
                             "export": true,
                             "tag": "",
                             "sub_path": "",
-                            "nodegroups": []
-                        }
-                    ],
-                    "nodegroups": [
-                        {
-                            "group": "GripX R4 parameters",
-                            "sub_path": "",
-                            "tag": "",
-                            "nodes": [
+                            "nodegroups": [
                                 {
-                                    "name": "Menu Switch [MENU_SWITCH]",
+                                    "group": "global",
                                     "sub_path": "",
                                     "tag": "",
-                                    "inputs": [
+                                    "nodes": [
                                         {
-                                            "name": "Menu",
-                                            "override_type": "MENU",
-                                            "values": [
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
                                                 {
-                                                    "value_string": "",
-                                                    "value_menu": "short",
-                                                    "use_tag": true,
-                                                    "tag": "*",
-                                                    "use_dir": true,
-                                                    "dir_tag": "*",
-                                                    "use_sweep": false,
-                                                    "sweep_range": "",
-                                                    "sweep_start": "0",
-                                                    "sweep_step": "1",
-                                                    "sweep_count": "2"
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
                                                 },
                                                 {
-                                                    "value_string": "",
-                                                    "value_menu": "long",
-                                                    "use_tag": true,
-                                                    "tag": "*",
-                                                    "use_dir": true,
-                                                    "dir_tag": "*",
-                                                    "use_sweep": false,
-                                                    "sweep_range": "",
-                                                    "sweep_start": "0",
-                                                    "sweep_step": "1",
-                                                    "sweep_count": "2"
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
                                                 }
                                             ]
                                         }
@@ -1269,102 +1415,224 @@
                             ]
                         },
                         {
-                            "group": "global",
-                            "sub_path": "",
+                            "name": "L4",
+                            "name_override": "",
+                            "export": true,
                             "tag": "",
-                            "nodes": [
+                            "sub_path": "",
+                            "nodegroups": [
                                 {
-                                    "name": "global parameters [global parameters]",
+                                    "group": "global",
                                     "sub_path": "",
                                     "tag": "",
-                                    "inputs": [
+                                    "nodes": [
                                         {
-                                            "name": "tolerance",
-                                            "override_type": "MENU",
-                                            "values": [
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
                                                 {
-                                                    "value_string": "",
-                                                    "value_menu": "tight",
-                                                    "use_tag": true,
-                                                    "tag": "T",
-                                                    "use_dir": true,
-                                                    "dir_tag": "*",
-                                                    "use_sweep": false,
-                                                    "sweep_range": "",
-                                                    "sweep_start": "0",
-                                                    "sweep_step": "1",
-                                                    "sweep_count": "2"
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
                                                 },
                                                 {
-                                                    "value_string": "",
-                                                    "value_menu": "default",
-                                                    "use_tag": true,
-                                                    "tag": "D",
-                                                    "use_dir": true,
-                                                    "dir_tag": "*",
-                                                    "use_sweep": false,
-                                                    "sweep_range": "",
-                                                    "sweep_start": "0",
-                                                    "sweep_step": "1",
-                                                    "sweep_count": "2"
-                                                },
-                                                {
-                                                    "value_string": "",
-                                                    "value_menu": "loose",
-                                                    "use_tag": true,
-                                                    "tag": "L",
-                                                    "use_dir": true,
-                                                    "dir_tag": "*",
-                                                    "use_sweep": false,
-                                                    "sweep_range": "",
-                                                    "sweep_start": "0",
-                                                    "sweep_step": "1",
-                                                    "sweep_count": "2"
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
                                                 }
                                             ]
-                                        },
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "R4",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
                                         {
-                                            "name": "press tolerance",
-                                            "override_type": "MENU",
-                                            "values": [
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
                                                 {
-                                                    "value_string": "",
-                                                    "value_menu": "tight",
-                                                    "use_tag": true,
-                                                    "tag": "PT",
-                                                    "use_dir": true,
-                                                    "dir_tag": "press_*",
-                                                    "use_sweep": false,
-                                                    "sweep_range": "",
-                                                    "sweep_start": "0",
-                                                    "sweep_step": "1",
-                                                    "sweep_count": "2"
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
                                                 },
                                                 {
-                                                    "value_string": "",
-                                                    "value_menu": "default",
-                                                    "use_tag": true,
-                                                    "tag": "PD",
-                                                    "use_dir": true,
-                                                    "dir_tag": "press_*",
-                                                    "use_sweep": false,
-                                                    "sweep_range": "",
-                                                    "sweep_start": "0",
-                                                    "sweep_step": "1",
-                                                    "sweep_count": "2"
-                                                },
-                                                {
-                                                    "value_string": "",
-                                                    "value_menu": "loose",
-                                                    "use_tag": true,
-                                                    "tag": "PL",
-                                                    "use_dir": true,
-                                                    "dir_tag": "press_*",
-                                                    "use_sweep": false,
-                                                    "sweep_range": "",
-                                                    "sweep_start": "0",
-                                                    "sweep_step": "1",
-                                                    "sweep_count": "2"
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
                                                 }
                                             ]
                                         }
@@ -1372,7 +1640,604 @@
                                 }
                             ]
                         }
+                    ],
+                    "nodegroups": []
+                }
+            ],
+            "nodegroups": [
+                {
+                    "group": "global",
+                    "sub_path": "",
+                    "tag": "",
+                    "nodes": [
+                        {
+                            "name": "global parameters [global parameters]",
+                            "sub_path": "",
+                            "tag": "",
+                            "inputs": [
+                                {
+                                    "name": "style",
+                                    "override_type": "MENU",
+                                    "values": [
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "xbox",
+                                            "use_tag": true,
+                                            "tag": "*",
+                                            "use_dir": true,
+                                            "dir_tag": "*_style",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
                     ]
+                }
+            ]
+        },
+        {
+            "name": "Triggers DualSense",
+            "data_version": 4,
+            "preset_prefix": "",
+            "collections": [
+                {
+                    "collection_name": "triggers",
+                    "export": true,
+                    "use_tag": false,
+                    "tag": "",
+                    "sub_path": "triggers",
+                    "objects": [
+                        {
+                            "name": "L2",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "R2",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "L4",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": [
+                                {
+                                    "group": "GripX R4 parameters",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "Menu",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "short",
+                                                            "use_tag": true,
+                                                            "tag": "*",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "long",
+                                                            "use_tag": true,
+                                                            "tag": "*",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "R4",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": [
+                                {
+                                    "group": "GripX R4 parameters",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "Menu",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "short",
+                                                            "use_tag": true,
+                                                            "tag": "*",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "long",
+                                                            "use_tag": true,
+                                                            "tag": "*",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "nodegroups": []
                 }
             ],
             "nodegroups": [
@@ -1393,19 +2258,6 @@
                                         {
                                             "value_string": "",
                                             "value_menu": "dualsense",
-                                            "use_tag": true,
-                                            "tag": "*",
-                                            "use_dir": true,
-                                            "dir_tag": "*_style",
-                                            "use_sweep": false,
-                                            "sweep_range": "",
-                                            "sweep_start": "0",
-                                            "sweep_step": "1",
-                                            "sweep_count": "2"
-                                        },
-                                        {
-                                            "value_string": "",
-                                            "value_menu": "xbox",
                                             "use_tag": true,
                                             "tag": "*",
                                             "use_dir": true,
@@ -1670,152 +2522,103 @@
                 ]
             },
             {
-                "name": "Triggers",
+                "name": "Triggers Xbox",
                 "files": [
-                    "dualsense_style/triggers/long/default/press_default/L2_dualsense_long_D_PD.stl",
+                    "xbox_style/triggers/default/press_default/L2_xbox_D_PD.stl",
+                    "xbox_style/triggers/default/press_default/L4_xbox_D_PD.stl",
+                    "xbox_style/triggers/default/press_default/R2_xbox_D_PD.stl",
+                    "xbox_style/triggers/default/press_default/R4_xbox_D_PD.stl",
+                    "xbox_style/triggers/default/press_loose/L2_xbox_D_PL.stl",
+                    "xbox_style/triggers/default/press_loose/L4_xbox_D_PL.stl",
+                    "xbox_style/triggers/default/press_loose/R2_xbox_D_PL.stl",
+                    "xbox_style/triggers/default/press_loose/R4_xbox_D_PL.stl",
+                    "xbox_style/triggers/default/press_tight/L2_xbox_D_PT.stl",
+                    "xbox_style/triggers/default/press_tight/L4_xbox_D_PT.stl",
+                    "xbox_style/triggers/default/press_tight/R2_xbox_D_PT.stl",
+                    "xbox_style/triggers/default/press_tight/R4_xbox_D_PT.stl",
+                    "xbox_style/triggers/loose/press_default/L2_xbox_L_PD.stl",
+                    "xbox_style/triggers/loose/press_default/L4_xbox_L_PD.stl",
+                    "xbox_style/triggers/loose/press_default/R2_xbox_L_PD.stl",
+                    "xbox_style/triggers/loose/press_default/R4_xbox_L_PD.stl",
+                    "xbox_style/triggers/loose/press_loose/L2_xbox_L_PL.stl",
+                    "xbox_style/triggers/loose/press_loose/L4_xbox_L_PL.stl",
+                    "xbox_style/triggers/loose/press_loose/R2_xbox_L_PL.stl",
+                    "xbox_style/triggers/loose/press_loose/R4_xbox_L_PL.stl",
+                    "xbox_style/triggers/loose/press_tight/L2_xbox_L_PT.stl",
+                    "xbox_style/triggers/loose/press_tight/L4_xbox_L_PT.stl",
+                    "xbox_style/triggers/loose/press_tight/R2_xbox_L_PT.stl",
+                    "xbox_style/triggers/loose/press_tight/R4_xbox_L_PT.stl",
+                    "xbox_style/triggers/tight/press_default/L2_xbox_T_PD.stl",
+                    "xbox_style/triggers/tight/press_default/L4_xbox_T_PD.stl",
+                    "xbox_style/triggers/tight/press_default/R2_xbox_T_PD.stl",
+                    "xbox_style/triggers/tight/press_default/R4_xbox_T_PD.stl",
+                    "xbox_style/triggers/tight/press_loose/L2_xbox_T_PL.stl",
+                    "xbox_style/triggers/tight/press_loose/L4_xbox_T_PL.stl",
+                    "xbox_style/triggers/tight/press_loose/R2_xbox_T_PL.stl",
+                    "xbox_style/triggers/tight/press_loose/R4_xbox_T_PL.stl",
+                    "xbox_style/triggers/tight/press_tight/L2_xbox_T_PT.stl",
+                    "xbox_style/triggers/tight/press_tight/L4_xbox_T_PT.stl",
+                    "xbox_style/triggers/tight/press_tight/R2_xbox_T_PT.stl",
+                    "xbox_style/triggers/tight/press_tight/R4_xbox_T_PT.stl"
+                ]
+            },
+            {
+                "name": "Triggers DualSense",
+                "files": [
+                    "dualsense_style/triggers/default/press_default/L2_dualsense_D_PD.stl",
+                    "dualsense_style/triggers/default/press_default/R2_dualsense_D_PD.stl",
+                    "dualsense_style/triggers/default/press_loose/L2_dualsense_D_PL.stl",
+                    "dualsense_style/triggers/default/press_loose/R2_dualsense_D_PL.stl",
+                    "dualsense_style/triggers/default/press_tight/L2_dualsense_D_PT.stl",
+                    "dualsense_style/triggers/default/press_tight/R2_dualsense_D_PT.stl",
                     "dualsense_style/triggers/long/default/press_default/L4_dualsense_long_D_PD.stl",
-                    "dualsense_style/triggers/long/default/press_default/R2_dualsense_long_D_PD.stl",
                     "dualsense_style/triggers/long/default/press_default/R4_dualsense_long_D_PD.stl",
-                    "dualsense_style/triggers/long/default/press_loose/L2_dualsense_long_D_PL.stl",
                     "dualsense_style/triggers/long/default/press_loose/L4_dualsense_long_D_PL.stl",
-                    "dualsense_style/triggers/long/default/press_loose/R2_dualsense_long_D_PL.stl",
                     "dualsense_style/triggers/long/default/press_loose/R4_dualsense_long_D_PL.stl",
-                    "dualsense_style/triggers/long/default/press_tight/L2_dualsense_long_D_PT.stl",
                     "dualsense_style/triggers/long/default/press_tight/L4_dualsense_long_D_PT.stl",
-                    "dualsense_style/triggers/long/default/press_tight/R2_dualsense_long_D_PT.stl",
                     "dualsense_style/triggers/long/default/press_tight/R4_dualsense_long_D_PT.stl",
-                    "dualsense_style/triggers/long/loose/press_default/L2_dualsense_long_L_PD.stl",
                     "dualsense_style/triggers/long/loose/press_default/L4_dualsense_long_L_PD.stl",
-                    "dualsense_style/triggers/long/loose/press_default/R2_dualsense_long_L_PD.stl",
                     "dualsense_style/triggers/long/loose/press_default/R4_dualsense_long_L_PD.stl",
-                    "dualsense_style/triggers/long/loose/press_loose/L2_dualsense_long_L_PL.stl",
                     "dualsense_style/triggers/long/loose/press_loose/L4_dualsense_long_L_PL.stl",
-                    "dualsense_style/triggers/long/loose/press_loose/R2_dualsense_long_L_PL.stl",
                     "dualsense_style/triggers/long/loose/press_loose/R4_dualsense_long_L_PL.stl",
-                    "dualsense_style/triggers/long/loose/press_tight/L2_dualsense_long_L_PT.stl",
                     "dualsense_style/triggers/long/loose/press_tight/L4_dualsense_long_L_PT.stl",
-                    "dualsense_style/triggers/long/loose/press_tight/R2_dualsense_long_L_PT.stl",
                     "dualsense_style/triggers/long/loose/press_tight/R4_dualsense_long_L_PT.stl",
-                    "dualsense_style/triggers/long/tight/press_default/L2_dualsense_long_T_PD.stl",
                     "dualsense_style/triggers/long/tight/press_default/L4_dualsense_long_T_PD.stl",
-                    "dualsense_style/triggers/long/tight/press_default/R2_dualsense_long_T_PD.stl",
                     "dualsense_style/triggers/long/tight/press_default/R4_dualsense_long_T_PD.stl",
-                    "dualsense_style/triggers/long/tight/press_loose/L2_dualsense_long_T_PL.stl",
                     "dualsense_style/triggers/long/tight/press_loose/L4_dualsense_long_T_PL.stl",
-                    "dualsense_style/triggers/long/tight/press_loose/R2_dualsense_long_T_PL.stl",
                     "dualsense_style/triggers/long/tight/press_loose/R4_dualsense_long_T_PL.stl",
-                    "dualsense_style/triggers/long/tight/press_tight/L2_dualsense_long_T_PT.stl",
                     "dualsense_style/triggers/long/tight/press_tight/L4_dualsense_long_T_PT.stl",
-                    "dualsense_style/triggers/long/tight/press_tight/R2_dualsense_long_T_PT.stl",
                     "dualsense_style/triggers/long/tight/press_tight/R4_dualsense_long_T_PT.stl",
-                    "dualsense_style/triggers/short/default/press_default/L2_dualsense_short_D_PD.stl",
+                    "dualsense_style/triggers/loose/press_default/L2_dualsense_L_PD.stl",
+                    "dualsense_style/triggers/loose/press_default/R2_dualsense_L_PD.stl",
+                    "dualsense_style/triggers/loose/press_loose/L2_dualsense_L_PL.stl",
+                    "dualsense_style/triggers/loose/press_loose/R2_dualsense_L_PL.stl",
+                    "dualsense_style/triggers/loose/press_tight/L2_dualsense_L_PT.stl",
+                    "dualsense_style/triggers/loose/press_tight/R2_dualsense_L_PT.stl",
                     "dualsense_style/triggers/short/default/press_default/L4_dualsense_short_D_PD.stl",
-                    "dualsense_style/triggers/short/default/press_default/R2_dualsense_short_D_PD.stl",
                     "dualsense_style/triggers/short/default/press_default/R4_dualsense_short_D_PD.stl",
-                    "dualsense_style/triggers/short/default/press_loose/L2_dualsense_short_D_PL.stl",
                     "dualsense_style/triggers/short/default/press_loose/L4_dualsense_short_D_PL.stl",
-                    "dualsense_style/triggers/short/default/press_loose/R2_dualsense_short_D_PL.stl",
                     "dualsense_style/triggers/short/default/press_loose/R4_dualsense_short_D_PL.stl",
-                    "dualsense_style/triggers/short/default/press_tight/L2_dualsense_short_D_PT.stl",
                     "dualsense_style/triggers/short/default/press_tight/L4_dualsense_short_D_PT.stl",
-                    "dualsense_style/triggers/short/default/press_tight/R2_dualsense_short_D_PT.stl",
                     "dualsense_style/triggers/short/default/press_tight/R4_dualsense_short_D_PT.stl",
-                    "dualsense_style/triggers/short/loose/press_default/L2_dualsense_short_L_PD.stl",
                     "dualsense_style/triggers/short/loose/press_default/L4_dualsense_short_L_PD.stl",
-                    "dualsense_style/triggers/short/loose/press_default/R2_dualsense_short_L_PD.stl",
                     "dualsense_style/triggers/short/loose/press_default/R4_dualsense_short_L_PD.stl",
-                    "dualsense_style/triggers/short/loose/press_loose/L2_dualsense_short_L_PL.stl",
                     "dualsense_style/triggers/short/loose/press_loose/L4_dualsense_short_L_PL.stl",
-                    "dualsense_style/triggers/short/loose/press_loose/R2_dualsense_short_L_PL.stl",
                     "dualsense_style/triggers/short/loose/press_loose/R4_dualsense_short_L_PL.stl",
-                    "dualsense_style/triggers/short/loose/press_tight/L2_dualsense_short_L_PT.stl",
                     "dualsense_style/triggers/short/loose/press_tight/L4_dualsense_short_L_PT.stl",
-                    "dualsense_style/triggers/short/loose/press_tight/R2_dualsense_short_L_PT.stl",
                     "dualsense_style/triggers/short/loose/press_tight/R4_dualsense_short_L_PT.stl",
-                    "dualsense_style/triggers/short/tight/press_default/L2_dualsense_short_T_PD.stl",
                     "dualsense_style/triggers/short/tight/press_default/L4_dualsense_short_T_PD.stl",
-                    "dualsense_style/triggers/short/tight/press_default/R2_dualsense_short_T_PD.stl",
                     "dualsense_style/triggers/short/tight/press_default/R4_dualsense_short_T_PD.stl",
-                    "dualsense_style/triggers/short/tight/press_loose/L2_dualsense_short_T_PL.stl",
                     "dualsense_style/triggers/short/tight/press_loose/L4_dualsense_short_T_PL.stl",
-                    "dualsense_style/triggers/short/tight/press_loose/R2_dualsense_short_T_PL.stl",
                     "dualsense_style/triggers/short/tight/press_loose/R4_dualsense_short_T_PL.stl",
-                    "dualsense_style/triggers/short/tight/press_tight/L2_dualsense_short_T_PT.stl",
                     "dualsense_style/triggers/short/tight/press_tight/L4_dualsense_short_T_PT.stl",
-                    "dualsense_style/triggers/short/tight/press_tight/R2_dualsense_short_T_PT.stl",
                     "dualsense_style/triggers/short/tight/press_tight/R4_dualsense_short_T_PT.stl",
-                    "xbox_style/triggers/long/default/press_default/L2_xbox_long_D_PD.stl",
-                    "xbox_style/triggers/long/default/press_default/L4_xbox_long_D_PD.stl",
-                    "xbox_style/triggers/long/default/press_default/R2_xbox_long_D_PD.stl",
-                    "xbox_style/triggers/long/default/press_default/R4_xbox_long_D_PD.stl",
-                    "xbox_style/triggers/long/default/press_loose/L2_xbox_long_D_PL.stl",
-                    "xbox_style/triggers/long/default/press_loose/L4_xbox_long_D_PL.stl",
-                    "xbox_style/triggers/long/default/press_loose/R2_xbox_long_D_PL.stl",
-                    "xbox_style/triggers/long/default/press_loose/R4_xbox_long_D_PL.stl",
-                    "xbox_style/triggers/long/default/press_tight/L2_xbox_long_D_PT.stl",
-                    "xbox_style/triggers/long/default/press_tight/L4_xbox_long_D_PT.stl",
-                    "xbox_style/triggers/long/default/press_tight/R2_xbox_long_D_PT.stl",
-                    "xbox_style/triggers/long/default/press_tight/R4_xbox_long_D_PT.stl",
-                    "xbox_style/triggers/long/loose/press_default/L2_xbox_long_L_PD.stl",
-                    "xbox_style/triggers/long/loose/press_default/L4_xbox_long_L_PD.stl",
-                    "xbox_style/triggers/long/loose/press_default/R2_xbox_long_L_PD.stl",
-                    "xbox_style/triggers/long/loose/press_default/R4_xbox_long_L_PD.stl",
-                    "xbox_style/triggers/long/loose/press_loose/L2_xbox_long_L_PL.stl",
-                    "xbox_style/triggers/long/loose/press_loose/L4_xbox_long_L_PL.stl",
-                    "xbox_style/triggers/long/loose/press_loose/R2_xbox_long_L_PL.stl",
-                    "xbox_style/triggers/long/loose/press_loose/R4_xbox_long_L_PL.stl",
-                    "xbox_style/triggers/long/loose/press_tight/L2_xbox_long_L_PT.stl",
-                    "xbox_style/triggers/long/loose/press_tight/L4_xbox_long_L_PT.stl",
-                    "xbox_style/triggers/long/loose/press_tight/R2_xbox_long_L_PT.stl",
-                    "xbox_style/triggers/long/loose/press_tight/R4_xbox_long_L_PT.stl",
-                    "xbox_style/triggers/long/tight/press_default/L2_xbox_long_T_PD.stl",
-                    "xbox_style/triggers/long/tight/press_default/L4_xbox_long_T_PD.stl",
-                    "xbox_style/triggers/long/tight/press_default/R2_xbox_long_T_PD.stl",
-                    "xbox_style/triggers/long/tight/press_default/R4_xbox_long_T_PD.stl",
-                    "xbox_style/triggers/long/tight/press_loose/L2_xbox_long_T_PL.stl",
-                    "xbox_style/triggers/long/tight/press_loose/L4_xbox_long_T_PL.stl",
-                    "xbox_style/triggers/long/tight/press_loose/R2_xbox_long_T_PL.stl",
-                    "xbox_style/triggers/long/tight/press_loose/R4_xbox_long_T_PL.stl",
-                    "xbox_style/triggers/long/tight/press_tight/L2_xbox_long_T_PT.stl",
-                    "xbox_style/triggers/long/tight/press_tight/L4_xbox_long_T_PT.stl",
-                    "xbox_style/triggers/long/tight/press_tight/R2_xbox_long_T_PT.stl",
-                    "xbox_style/triggers/long/tight/press_tight/R4_xbox_long_T_PT.stl",
-                    "xbox_style/triggers/short/default/press_default/L2_xbox_short_D_PD.stl",
-                    "xbox_style/triggers/short/default/press_default/L4_xbox_short_D_PD.stl",
-                    "xbox_style/triggers/short/default/press_default/R2_xbox_short_D_PD.stl",
-                    "xbox_style/triggers/short/default/press_default/R4_xbox_short_D_PD.stl",
-                    "xbox_style/triggers/short/default/press_loose/L2_xbox_short_D_PL.stl",
-                    "xbox_style/triggers/short/default/press_loose/L4_xbox_short_D_PL.stl",
-                    "xbox_style/triggers/short/default/press_loose/R2_xbox_short_D_PL.stl",
-                    "xbox_style/triggers/short/default/press_loose/R4_xbox_short_D_PL.stl",
-                    "xbox_style/triggers/short/default/press_tight/L2_xbox_short_D_PT.stl",
-                    "xbox_style/triggers/short/default/press_tight/L4_xbox_short_D_PT.stl",
-                    "xbox_style/triggers/short/default/press_tight/R2_xbox_short_D_PT.stl",
-                    "xbox_style/triggers/short/default/press_tight/R4_xbox_short_D_PT.stl",
-                    "xbox_style/triggers/short/loose/press_default/L2_xbox_short_L_PD.stl",
-                    "xbox_style/triggers/short/loose/press_default/L4_xbox_short_L_PD.stl",
-                    "xbox_style/triggers/short/loose/press_default/R2_xbox_short_L_PD.stl",
-                    "xbox_style/triggers/short/loose/press_default/R4_xbox_short_L_PD.stl",
-                    "xbox_style/triggers/short/loose/press_loose/L2_xbox_short_L_PL.stl",
-                    "xbox_style/triggers/short/loose/press_loose/L4_xbox_short_L_PL.stl",
-                    "xbox_style/triggers/short/loose/press_loose/R2_xbox_short_L_PL.stl",
-                    "xbox_style/triggers/short/loose/press_loose/R4_xbox_short_L_PL.stl",
-                    "xbox_style/triggers/short/loose/press_tight/L2_xbox_short_L_PT.stl",
-                    "xbox_style/triggers/short/loose/press_tight/L4_xbox_short_L_PT.stl",
-                    "xbox_style/triggers/short/loose/press_tight/R2_xbox_short_L_PT.stl",
-                    "xbox_style/triggers/short/loose/press_tight/R4_xbox_short_L_PT.stl",
-                    "xbox_style/triggers/short/tight/press_default/L2_xbox_short_T_PD.stl",
-                    "xbox_style/triggers/short/tight/press_default/L4_xbox_short_T_PD.stl",
-                    "xbox_style/triggers/short/tight/press_default/R2_xbox_short_T_PD.stl",
-                    "xbox_style/triggers/short/tight/press_default/R4_xbox_short_T_PD.stl",
-                    "xbox_style/triggers/short/tight/press_loose/L2_xbox_short_T_PL.stl",
-                    "xbox_style/triggers/short/tight/press_loose/L4_xbox_short_T_PL.stl",
-                    "xbox_style/triggers/short/tight/press_loose/R2_xbox_short_T_PL.stl",
-                    "xbox_style/triggers/short/tight/press_loose/R4_xbox_short_T_PL.stl",
-                    "xbox_style/triggers/short/tight/press_tight/L2_xbox_short_T_PT.stl",
-                    "xbox_style/triggers/short/tight/press_tight/L4_xbox_short_T_PT.stl",
-                    "xbox_style/triggers/short/tight/press_tight/R2_xbox_short_T_PT.stl",
-                    "xbox_style/triggers/short/tight/press_tight/R4_xbox_short_T_PT.stl"
+                    "dualsense_style/triggers/tight/press_default/L2_dualsense_T_PD.stl",
+                    "dualsense_style/triggers/tight/press_default/R2_dualsense_T_PD.stl",
+                    "dualsense_style/triggers/tight/press_loose/L2_dualsense_T_PL.stl",
+                    "dualsense_style/triggers/tight/press_loose/R2_dualsense_T_PL.stl",
+                    "dualsense_style/triggers/tight/press_tight/L2_dualsense_T_PT.stl",
+                    "dualsense_style/triggers/tight/press_tight/R2_dualsense_T_PT.stl"
                 ]
             },
             {

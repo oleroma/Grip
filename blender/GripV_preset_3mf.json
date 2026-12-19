@@ -6094,7 +6094,7 @@
             },
             {
                 "name": "GripV_triggers_tol_grid.3mf",
-                "use": false,
+                "use": true,
                 "folder": "",
                 "stl_folder": "parts/triggers",
                 "template": "",
@@ -7636,7 +7636,7 @@
             },
             {
                 "name": "GripV_bumpers_tol.3mf",
-                "use": false,
+                "use": true,
                 "folder": "",
                 "stl_folder": "parts/bumpers",
                 "template": "",
