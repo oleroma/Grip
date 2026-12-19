@@ -8051,7 +8051,7 @@
             },
             {
                 "name": "GripX_dualsense_style_triggers_tol_grid.3mf",
-                "use": true,
+                "use": false,
                 "folder": "dualsense_style",
                 "stl_folder": "",
                 "template": "../orca_slicer/GripX/dualsense_style/GripX_dualsense_style_triggers_short_tol_grid.3mf",
@@ -10343,7 +10343,7 @@
             },
             {
                 "name": "GripX_xbox_style_triggers_tol_grid.3mf",
-                "use": true,
+                "use": false,
                 "folder": "xbox_style",
                 "stl_folder": "",
                 "template": "../orca_slicer/GripX/xbox_style/GripX_xbox_style_triggers_short_tol_grid.3mf",
