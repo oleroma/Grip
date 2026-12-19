@@ -16,17 +16,15 @@ Parts are built in their own frame: the origin is the board top at the part's ce
 
 | Group | Role |
 |---|---|
-| `kicad footprint` | finds a footprint by its KiCad reference in a position file (CSV) and gives X, Y, rotation and side |
-| `board spot` | one place on the board: a KiCad reference, converted to Grip coordinates; `use rotation` turns the part with the footprint (off for buttons) |
-| `board alpakka` | board record: reads `blender/boards/alpakka.pos.csv` (Import Text), `board top Z` (40), `thickness` (1.6), where the file's origin is (`KiCad origin X/Y` = middle of the board's top edge) and where that edge sits in Grip (`board top edge Y` = -12), plus one `board spot` per place |
+| `board alpakka` | board record: Import CSV of `blender/boards/alpakka.csv` (one point per part), each point moved to where the part sits in Grip (`board top edge Y` -12, `board top Z` 40); thickness from the file |
 | `board` | picks the board record (only Alpakka so far) |
-| `board outputs` | unpacks the board bundle |
-| `place on board` | modifier: `spot` menu picks the place, `rotation` is the part's own turn (for example the D-pad arrows), applied before the spot transform |
+| `board outputs` | unpacks the board bundle: `parts` points, `board top Z`, `thickness` |
+| `place on board` | modifier: `part` menu (SDL name) picks the row, Sample Index gives position and footprint rotation; `rotation` is the part's own turn (for example the D-pad arrows); `use board rotation` adds the footprint's (off for buttons) |
 | `case top height` | case top Z above the board top; the button groups (`cutoff`, `caps`, `button base`, `dpad`) build heights from it |
 
-The position file is KiCad's own placement export: File → Fabrication Outputs → Component Placement, CSV, mm, both sides, or `kicad-cli pcb export pos --format csv --units mm --side both board.kicad_pcb`. `alpakka.pos.csv` comes from inputlabs/alpakka_pcb tag 1.0.0. After a board revision, export it again; the spots follow by reference.
+**Board files.** `tools/board/kicad_board.py <board> <file.kicad_pcb>` reads a KiCad board and writes `blender/boards/<board>.csv`. Parts are named with SDL's gamepad button names (`south`, `east`, `west`, `north`, `back`, `guide`, `start`, `left_stick`, `right_stick`, `left_shoulder`, `right_shoulder`, `dpad_up/down/left/right`, `misc1`..`misc6`, `left/right_paddle1/2`, `touchpad`) plus `left_trigger` and `right_trigger`. The file has one row per name, always in that order, so row N is always the same part (rows 0-25 are SDL3's button numbers). A part gets its name from a `Gamepad` field on its KiCad footprint, or from the board's translation in the tool (reference -> name) when the board has no such fields. Alpakka (inputlabs/alpakka_pcb 1.0.0) uses the translation: select_2 / start_2 are `misc1` / `misc2`, the scroll wheel `misc3`, the touch contact `misc4`, L4 / R4 the paddles.
 
-A part and its cutter use the same spot, so they cannot drift apart. To move a button, change its spot in the board record, not the object.
+A part and its cutter use the same board part, so they cannot drift apart. To move a button, change the board file, not the object.
 
 ## Buttons and caps
 
