@@ -12,7 +12,7 @@ This page goes through the generators one by one. For each it gives the steps an
 
 ## Placement on the board
 
-Parts are built in their own frame: the origin is the board top at the part's centre. The last modifier, `place on board`, moves the finished part onto its spot. So far the buttons, caps, sticks and their cutters work this way; their objects sit at 0,0,0.
+Parts are built in their own frame: the origin is the board top at the part's centre. The last modifier, `place on board`, moves the finished part onto its spot. So far the buttons, caps, sticks, triggers and their cutters work this way; their objects sit at 0,0,0.
 
 | Group | Role |
 |---|---|
@@ -21,12 +21,15 @@ Parts are built in their own frame: the origin is the board top at the part's ce
 | `board outputs` | unpacks the board bundle: `parts` points, `board top Z`, `thickness` |
 | `place on board` | modifier: `part` menu (SDL name) picks the row, Sample Index gives position and footprint rotation; `rotation` is the part's own turn (for example the D-pad arrows); `use board rotation` adds the footprint's (off for buttons); `offset` moves the part from its footprint, in its own frame |
 | `place stick on board` | modifier for stick parts: `place on board` lifted by the stick's `pivot height` (`stick` menu picks the stick parameters) |
+| `board part` | `part` menu (SDL name) -> position on the board and footprint rotation; used by `place on board` and anything else that needs a part's spot (the trigger rig solve and arch widgets) |
 | `case top height` | case top Z above the board top; the button groups (`cutoff`, `caps`, `button base`, `dpad`) build heights from it |
 | `case top above pivot` | case top Z in a stick's own frame: `case top height` minus the stick's `pivot height` |
 
 **Board files.** `tools/board/kicad_board.py <board> <file.kicad_pcb>` reads a KiCad board and writes `blender/boards/<board>.csv`. Parts are named with SDL's gamepad button names (`south`, `east`, `west`, `north`, `back`, `guide`, `start`, `left_stick`, `right_stick`, `left_shoulder`, `right_shoulder`, `dpad_up/down/left/right`, `misc1`..`misc6`, `left/right_paddle1/2`, `touchpad`) plus `left_trigger` and `right_trigger`. The file has one row per name, always in that order, so row N is always the same part (rows 0-25 are SDL3's button numbers). A part gets its name from a `Gamepad` field on its KiCad footprint, or from the board's translation in the tool (reference -> name) when the board has no such fields. Alpakka (inputlabs/alpakka_pcb 1.0.0) uses the translation: select_2 / start_2 are `misc1` / `misc2`, the scroll wheel `misc3`, the touch contact `misc4`, L4 / R4 the paddles.
 
 **Sticks.** Stick parts are built around the stick module's tilt pivot, `pivot height` (5.2) above the board top, an advanced stick parameter. The stick groups (`stick hole`, `stick base`, `stick_math`, `convex top`, `top`, `stick top Z`, the cutout adjustments) take the case top from `case top above pivot`. StickL, StickR, their holes and fixed cutouts use `left_stick` / `right_stick` with `use board rotation` on, so a module turned on another board turns its stick parts too; their `rotation` (-180 left, -90 right) is how the stick frame sits from Alpakka's footprint. Parts sit exactly where the KiCad footprint is; `offset` stays 0 and is only for fixing a soldering or print discrepancy.
+
+**Triggers.** The trigger groups build each trigger in its own frame (origin = its switch on the board top); there are no SMD reference objects. R2, R2 tip and R2 bool use `right_trigger`, R4, R4 tip and R4 bool `right_paddle1`, L2 / L4 and the L2 bool / L4 bool cutters the left rows. The `left` flag mirrors the shape in the part's own frame, so the left side follows the board's own left switch, not a mirror of the right one. The case rig (`trigger top control`, arch widgets) reads the switch position from `board part`.
 
 A part and its cutter use the same board part, so they cannot drift apart. To move a button, change the board file, not the object.
 
@@ -84,7 +87,7 @@ One group builds all six pieces from one preset, with subgroups `rocker`, `ball`
 3. **Press cut** (`final cut`): trims the part by `button press tolerance`.
 4. **Top face**: the front outline is filled and bevelled.
 5. **Marks.**
-6. **Placement** (`trigger align`): the part is built around the arc centre, then moved onto the board switch object given in the modifier (`SMD button`). It goes down by 1.6 + `button pressed height`, along the arc by `shift z`, away from the switch by `button radius offset`, sideways by `x offset`, and is turned by `button rotation`. With `action` on it is also rotated about the arc centre, which draws it pressed.
+6. **Placement** (`trigger align`): the part is built around the arc centre, in the switch's frame; `place on board` then moves it onto its board part. It goes down by 1.6 + `button pressed height`, along the arc by `shift z`, away from the switch by `button radius offset`, sideways by `x offset`, and is turned by `button rotation`. With `action` on it is also rotated about the arc centre, which draws it pressed.
 
 *Why this way:* the trigger is defined by where its switch is and by the path it moves along. The same definition then gives a part that presses the switch, and an opening that matches its motion. `left` mirrors the result for L2/L4.
 

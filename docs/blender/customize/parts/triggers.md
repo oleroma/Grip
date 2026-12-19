@@ -2,7 +2,7 @@
 
 R2 is the main trigger and R4 is the back paddle below it. L2 and L4 are mirror copies of them. All four use the same arch design: the trigger is a curved bar that runs along a circular arc and slides in a matching curved opening in the case bottom. When you pull it, it moves along the arc and presses a switch on the board. There is no hinge and no screw. So the arc decides how the trigger moves, and the length, width and tip decide how it feels.
 
-Each trigger is placed relative to its switch on the board (the objects `R2_pcb_button` and `R4_pcb_button`). Moving the trigger therefore means moving it along or away from the switch, and the case opening always follows.
+Each trigger is placed relative to its switch on the board (from the board file: `right_trigger` / `left_trigger` for R2 / L2, `right_paddle1` / `left_paddle1` for R4 / L4). Moving the trigger therefore means moving it along or away from the switch, and the case opening always follows.
 
 **Where:** controls panel › R2R4 › `… R2 parameters` and `… R4 parameters` › `trigger parameters`. On GripX each preset has two `trigger parameters` nodes, frame "GripX" for the xbox style and "GripD" for dualsense. Edit the one for the style you use. On GripV, the node in frame "SNES" is an unconnected alternative.
 
