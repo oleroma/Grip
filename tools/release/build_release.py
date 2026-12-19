@@ -726,7 +726,7 @@ def next_version(scene, spec, tags):
 
 
 # The release page text. Fixed text lives here, not in a config file.
-PICTURES = "media/release"  # <scene>/<variant>.webp: the top renders cropped to the controller
+PICTURES = "media/gallery"  # <variant>/top.webp: the gallery top views, already cropped to the controller
 # GitHub sizes a Markdown table to its content; HTML cell widths keep the picture column at a third.
 TABLE_COLS = ("67%", "33%")
 GROUP_TITLES = {"body": "Case", "style": "Style", "dpad": "D-pad", "cap": "Capacitive part", "bumpers": "Bumpers"}
@@ -768,9 +768,9 @@ def raw(path):
 
 
 def render_img(release, repo=None):
-    """The cropped top render of a zip's variant (media/release/<scene>/<id>.webp)
+    """The gallery top view of a zip's variant (media/gallery/<id>/top.webp)
     as an image for the release table; empty when repo is given and it is not there."""
-    path = "%s/%s/%s.webp" % (PICTURES, release.scene.folder, release.id)
+    path = "%s/%s/top.webp" % (PICTURES, release.id)
     if repo and not os.path.isfile(os.path.join(repo, *path.split("/"))):
         return ""
     return '<img src="%s" alt="%s" width="100%%">' % (raw(path), release.id)
