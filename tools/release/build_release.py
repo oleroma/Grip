@@ -763,15 +763,18 @@ def word_label(group, word):
     return WORD_LABELS.get(word, word.replace("_", " "))
 
 
-def render_img(release):
+def render_img(release, repo=None):
     """The top render of a zip's variant (media/renders/<scene>/<id>/top.webp,
-    written by tools/render/grip_render.py) as an image for the release table."""
+    written by tools/render/grip_render.py) as an image for the release table;
+    empty when repo is given and the render is not there."""
     rid = release.id
+    if repo and not os.path.isfile(os.path.join(repo, RENDERS, release.scene.folder, rid, RENDER_VIEW)):
+        return ""
     return '<img src="%s/raw/%s/%s/%s/%s/%s" alt="%s" width="%d">' % (
         REPO_URL, BRANCH, RENDERS, release.scene.folder, rid, RENDER_VIEW, rid, TABLE_IMG_WIDTH)
 
 
-def release_notes(scene, version, mine, zips, pre=True):
+def release_notes(scene, version, mine, zips, pre=True, repo=None):
     """The text of a GitHub release: which zip to pick (with a top render of
     each variant), what else is
     needed, the guides, a beta note and the licence."""
@@ -793,7 +796,7 @@ def release_notes(scene, version, mine, zips, pre=True):
     for r, z in zip(mine, zips):
         choice = dict(r.choice)
         what = ", ".join("%s: %s" % (GROUP_TITLES.get(g, g.capitalize()), word_label(g, choice.get(g))) for g in groups)
-        out.append("| `%s`<br>%s | %s |" % (z, what, render_img(r)))
+        out.append("| `%s`<br>%s | %s |" % (z, what, render_img(r, repo)))
     out.append("")
     explain = [t for t, w in zip(NOTES_EXPLAIN, ("cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
     out += ["- %s" % t for t in explain]
@@ -858,7 +861,7 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
                 f.write("%s  %s\n" % (sha256_file(os.path.join(out_dir, n)), n))
         notes = os.path.join(out_dir, "%s-notes.md" % tag)
         with open(notes, "w", encoding="utf-8", newline="\n") as f:
-            f.write(release_notes(scene, version, mine, names, pre=pre or replace))
+            f.write(release_notes(scene, version, mine, names, pre=pre or replace, repo=repo))
         files = [os.path.join(out_dir, n) for n in names] + [sums]
         if replace:
             is_pre, assets = release_assets(tag, run)
