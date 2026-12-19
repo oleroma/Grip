@@ -4732,9 +4732,40 @@
             "[invert] Value -> Z [Combine XYZ]"
         ],
         "board": [
-            "[board alpakka (board alpakka)] Bundle -> Bundle [Group Output]"
+            "[Group.001] Bundle -> 1 [Index Switch (board)]",
+            "[Group] board index -> Index [Index Switch (board)]",
+            "[Index Switch (board)] Output -> Bundle [Group Output]",
+            "[board alpakka (board alpakka)] Bundle -> 0 [Index Switch (board)]"
         ],
         "board alpakka": [
+            "[Combine Bundle] Bundle -> Bundle [Group Output]",
+            "[Combine XYZ.001] Vector -> Position [Set Position.001]",
+            "[Combine XYZ] Vector -> Position [Set Position]",
+            "[Index] Index -> Weight [Points to Curves (one curve per loop, in file order)]",
+            "[Math.001] Value -> Y [Combine XYZ.001]",
+            "[Math.002 (loop)] Value -> Curve Group ID [Points to Curves (one curve per loop, in file order)]",
+            "[Math] Value -> Y [Combine XYZ]",
+            "[Named Attribute.001] Attribute -> Value[0] [Math]",
+            "[Named Attribute.002] Attribute -> Value [Sample Index]",
+            "[Named Attribute.003] Attribute -> Value[0] [Math.001]",
+            "[Named Attribute.004] Attribute -> X [Combine XYZ.001]",
+            "[Named Attribute.005] Attribute -> Value[0] [Math.002 (loop)]",
+            "[Named Attribute] Attribute -> X [Combine XYZ]",
+            "[Points to Curves (one curve per loop, in file order)] Curves -> Curve [Set Spline Cyclic]",
+            "[Sample Index] Value -> thickness [Combine Bundle]",
+            "[Set Position.001] Geometry -> Points [Points to Curves (one curve per loop, in file order)]",
+            "[Set Position] Geometry -> parts [Combine Bundle]",
+            "[Set Spline Cyclic] Curve -> outline [Combine Bundle]",
+            "[board file (board file)] Point Cloud -> Geometry [Sample Index]",
+            "[board file (board file)] Point Cloud -> Geometry [Set Position]",
+            "[board top Z (board top Z)] Value -> Z [Combine XYZ.001]",
+            "[board top Z (board top Z)] Value -> Z [Combine XYZ]",
+            "[board top Z (board top Z)] Value -> board top Z [Combine Bundle]",
+            "[board top edge Y (board top edge Y)] Value -> Value[1] [Math.001]",
+            "[board top edge Y (board top edge Y)] Value -> Value[1] [Math]",
+            "[outline file (outline file)] Point Cloud -> Geometry [Set Position.001]"
+        ],
+        "board osumgp": [
             "[Combine Bundle] Bundle -> Bundle [Group Output]",
             "[Combine XYZ.001] Vector -> Position [Set Position.001]",
             "[Combine XYZ] Vector -> Position [Set Position]",
@@ -8463,6 +8494,7 @@
             "[Separate Bundle.001] Button logo -> Button logo [Group Output]",
             "[Separate Bundle.001] GripR1 -> GripR1 [Group Output]",
             "[Separate Bundle.001] GripV -> GripV [Group Output]",
+            "[Separate Bundle.001] board index -> board index [Group Output]",
             "[Separate Bundle.001] bottom wire cutouts -> bottom wire cutouts [Group Output]",
             "[Separate Bundle.001] button press tol -> button press tol [Group Output]",
             "[Separate Bundle.001] button tol -> button tol [Group Output]",
@@ -8511,6 +8543,7 @@
             "[Group Input.005] ribs -> ribs [Combine Bundle]",
             "[Group Input.005] stock bumpers -> stock R1L1 [Combine Bundle]",
             "[Group Input.005] top wire cutouts -> wire cutouts [Combine Bundle]",
+            "[Group Input.006] board -> Menu [board (board)]",
             "[Group Input.008] voxel resolution -> Menu [Menu Switch.001]",
             "[Group Input.011] style -> True [Switch.004]",
             "[Group Input.015] cap tolerance -> Menu [button press]",
@@ -8545,6 +8578,7 @@
             "[Switch.004] Output -> Menu [Menu Switch.002]",
             "[Switch.006] Output -> hollow top [Combine Bundle]",
             "[Switch] Output -> Menu [Menu Switch.004 (indent pattern)]",
+            "[board (board)] Output -> board index [Combine Bundle]",
             "[button press] Output -> cap tol [Combine Bundle]",
             "[button tolerance] Output -> button tol [Combine Bundle]",
             "[cap tolerance] Output -> button press tol [Combine Bundle]"
@@ -15756,6 +15790,7 @@
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,
+                            "board": "alpakka",
                             "body type": "standard",
                             "button logo": true,
                             "cable holder": true,
@@ -17641,6 +17676,7 @@
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,
+                            "board": "alpakka",
                             "body type": "standard",
                             "button logo": true,
                             "cable holder": true,

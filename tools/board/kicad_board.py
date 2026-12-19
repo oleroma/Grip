@@ -78,6 +78,22 @@ TRANSLATIONS = {
         "C1": "cutout 2.62", "C2": "cutout 2.62", "U6": "cutout 2.62", "U10": "cutout 2.62",   # left corner
         "C3": "cutout 2.62", "C4": "cutout 2.62", "U8": "cutout 2.62", "U12": "cutout 2.62",   # right corner
     },
+    # NickGuyver/OSUMGP-RP2040 (KiCad 10), osumgp-rp2040.kicad_pcb: Alpakka's switch refs, no scroll wheel or touch
+    "osumgp": {
+        "S8": "north", "S5": "south", "S7": "west", "S6": "east",
+        "S4": "dpad_up", "S1": "dpad_down", "S3": "dpad_left", "S2": "dpad_right",
+        "S9": "back", "S10": "start", "S11": "misc1", "S12": "misc2", "S14": "guide",
+        "SW3": "left_stick", "SW4": "right_stick",
+        "S15": "left_shoulder", "S16": "right_shoulder",
+        "S17": "left_trigger", "S18": "right_trigger",
+        "S19": "left_paddle1", "S20": "right_paddle1",
+        "J1": "usb",                                                  # USB-C, on the back
+        # top-side parts that stick up
+        "J3": "cutout 4.3", "J4": "cutout 4.3",                       # vertical JST-GH (USB, I2C)
+        "SW1": "cutout", "SW2": "cutout", "U8": "cutout", "D1": "cutout",
+        **{ref: "cutout" for ref in ("C1", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27",
+                                     "R2", "R14", "R15", "R16", "R17")},
+    },
 }
 
 # Parts that are not on the board itself (on a module plugged into it): name -> (x, y, rot, bottom),
