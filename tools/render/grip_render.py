@@ -1,4 +1,4 @@
-r"""Render every GripV and GripX variant with a 3D-printed plastic look.
+r"""Render every GripV, GripX and GripD variant with a 3D-printed plastic look.
 
 Three steps. Run it with plain Python: it starts Blender 5.3 headless by itself (BLENDER, else
 blender on PATH, else the newest one in C:\Program Files\Blender Foundation). Inside Blender it
@@ -17,7 +17,7 @@ also works: blender -b --python tools/render/grip_render.py -- <options>.
       in "render exploded". Running setup again rebuilds both scenes and throws those edits away
       (the case Bake nodes and their bakes are kept).
 
-  python tools/render/grip_render.py -bake [GripV|GripX] [variant ...] [-missing]
+  python tools/render/grip_render.py -bake [GripV|GripX|GripD] [variant ...] [-missing]
       Bakes the case top and bottom of every variant (the heavy part, at subdivision "very high") with the Bake nodes that setup
       puts in the node group "case bake", and saves Grip.blend (only the bake state changes; the variant
       switches are put back as they were). The bakes
@@ -35,11 +35,11 @@ also works: blender -b --python tools/render/grip_render.py -- <options>.
   below adds looks that are not variants (indent): add the word to a name, GripV-standard-cap_knob-indent. After
   changing the variants, run -setup: it adds Bake nodes for new variants and removes those of gone ones.
 
-  python tools/render/grip_render.py [-render] [GripV|GripX] [variant ...] [view ...] [-live] [-resume]
+  python tools/render/grip_render.py [-render] [GripV|GripX|GripD] [variant ...] [view ...] [-live] [-resume]
       e.g.  standard-cap_plate detail top hollow-cap_knob front      -detail GripX standard-cap_plate
             -top      -bake hollow-cap_knob
       render is the default: no command renders everything. Names pick what to
-      render: each variant (with or without GripV-/GripX-) or controller takes the views that follow it,
+      render: each variant (with or without GripV-/GripX-/GripD-) or controller takes the views that follow it,
       and all views when none follow. A view as an option, -detail, goes to every variant named after it
       (up to the next -view after a variant), or to every variant when none follows. The plan is printed first.
       -info shows the state (variants, views, gallery, last render time, bakes); -help prints this text.
@@ -57,6 +57,7 @@ import sys
 import math
 import itertools
 import json
+import re
 import time
 
 
@@ -209,6 +210,7 @@ IMAGE_TURN = {"top"}   # images turned 180 degrees after rendering (the camera s
 # release builder reads. SKIP leaves variants out of renders and bakes, like release.json's skip:
 # a variant holding all words of one entry is left out unless it is named on the command line.
 VARIANTS_DIR = os.path.join(REPO, "variants")
+SCENE_OF = {"GripD": "GripX"}   # a controller with no scene of its own is set up in this one
 SKIP = [["stock_bumpers"]]
 # Cosmetic looks of a variant, for renders only (not in variants/, so releases do not see them): name a
 # variant with the word added, GripV-standard-cap_knob-indent, to render it that way. Never in a plain
@@ -1140,18 +1142,21 @@ def part_empties(D):
 
 
 # How the case bake group reads an override in nodes, to show the bake of the variant the file is set to.
-# path (any controller for dpad/abxy) -> {value: [(reader, output, expected bool)]}; a bool override
-# reads the output as it is. Overrides with no reader (hollow top, top grid, show ...) are not matched.
+# path (any controller for dpad/abxy: the GripV / GripX / GripD in it is left out) -> {value: [(reader, output,
+# expected bool)]}; a bool override reads the output as it is. Overrides with no reader (hollow top, top grid,
+# show ...) are not matched.
 GLOBALS = "global / global parameters / "
 READERS = {
-    GLOBALS + "variant": {"GripV": [("globals", "GripV", True)], "GripX": [("globals", "gripx", True)]},
+    GLOBALS + "variant": {"GripV": [("globals", "GripX layer", False)],
+                          "GripX": [("globals", "GripX layer", True), ("globals", "GripD layer", False)],
+                          "GripD": [("globals", "GripD layer", True)]},
     GLOBALS + "body type": {"standard": [("globals", "solid", True)], "hollow": [("globals", "hollow", True)],
                             "indent": [("globals", "indent", True)], "lattice": [("globals", "lattice", True)]},
-    GLOBALS + "style": {"xbox": [("globals", "gripD", False)], "dualsense": [("globals", "gripD", True)]},
     GLOBALS + "stock bumpers": ("globals", "stock R1L1"),
-    "dpad stick / dpad stick parameters / dpad stick": ("dpad", "dpad stick"),
-    "abxy / capacitive plate parameters / capacitive": {"plate": [("cap", "knob", False)], "knob": [("cap", "knob", True)]},
+    "dpad stick parameters / dpad stick parameters / dpad stick": ("dpad", "dpad stick"),
+    "abxy parameters / abxy parameters / knob": ("cap", "knob"),
 }
+LAYER_WORD = re.compile(r"\bGrip[VXD] ")
 NOT_MATCHED = (GLOBALS + "hollow top", "hollow parameters / top grid", SHOW + " /")
 
 
@@ -1159,8 +1164,7 @@ def match_conditions(v):
     """[(reader, output, expected)] that pick this variant in nodes, and the override paths with no reader."""
     conds, unread = [], []
     for key, value in v["overrides"].items():
-        reader = READERS.get(key) or next((r for k, r in READERS.items() if not k.startswith(GLOBALS)
-                                           and key.split(" ", 1)[-1] == k), None)
+        reader = READERS.get(key) or READERS.get(LAYER_WORD.sub("", key))
         if isinstance(reader, tuple) and isinstance(value, bool):
             conds.append((*reader, value))
         elif isinstance(reader, dict) and value in reader:
@@ -1453,7 +1457,7 @@ def bake_case(D, controller, v):
     gp = D.node_groups["global"].nodes["global parameters"]
     gp.inputs["subdivision level"].default_value = CASE_SUBDIVISION
     gp.inputs[CASE_BAKE].default_value = True      # so the switch asks this variant's Bake node
-    bpy.context.window.scene = D.scenes[controller]
+    bpy.context.window.scene = D.scenes.get(controller) or D.scenes[SCENE_OF[controller]]
     name = "case bake " + variant_name(controller, v)
     for o, mod, b in case_bakes(D, name):
         b.bake_mode = "STILL"

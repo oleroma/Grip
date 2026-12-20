@@ -12,6 +12,7 @@ The stick top menus are Menu Switches in the stick part groups (variant_layers.s
 Saving the file writes blender/<scene>_preset.json again (combi_export's save handler).
 """
 import os
+import re
 import sys
 
 import bpy
@@ -65,6 +66,8 @@ def remap_input(scene, group, node, inp):
         if inp in ("top shape", "top curvature", "texture type"):
             return group, node_key(group, inp), "Menu", None
         return group, node_key(group, group), inp, None
+    if group == "stick outputs" and inp == "stick hole subdivision" and scene == "GripX":
+        return "GripX stick holes", node_key("GripX stick holes", "GripX stick holes"), inp, None
     if group == "global" and inp == "style":
         return None
     return False
@@ -145,6 +148,73 @@ def variant_folders(d):
                                 "values": [value(menu=v, dir="*") for v in variants]})
 
 
+STYLE = re.compile(r"_(dualsense|xbox)(?=[_.]|$)")
+PROJECT_NAMES = (("GripX_parts_dualsense_style_", "GripD_parts_"), ("GripX_parts_xbox_style_", "GripX_parts_"),
+                 ("GripX_case_dualsense_style_", "GripD_case_"), ("GripX_case_xbox_style_", "GripX_case_"),
+                 ("GripX_dualsense_style_", "GripD_"), ("GripX_xbox_style_", "GripX_"))
+
+
+def orca_projects(scene):
+    """GripX scene's OrcaSlicer projects (orca_3mf): roots move up to orca_slicer, each project into GripX/ or
+    GripD/, the style folders and the _xbox / _dualsense name parts go. The shared GripX_parts and
+    GripX_buttons_tol_grid projects get a GripD copy. The 3MFs themselves are rebuilt on the PC."""
+    from orca_3mf import props as oprops
+    st = scene.orca_reload
+    st.stl_root = st.project_root = "../orca_slicer"
+
+    def variant_of(name):
+        return "GripD" if "dualsense" in name else "GripX"
+
+    def path(text, v):
+        text = text.replace("../orca_slicer/GripX/dualsense_style/GripX_dualsense_style_", "../orca_slicer/GripD/GripD_")
+        text = text.replace("../orca_slicer/GripX/xbox_style/GripX_xbox_style_", "../orca_slicer/GripX/GripX_")
+        if v == "GripD":
+            text = text.replace("../orca_slicer/GripX/GripX_", "../orca_slicer/GripD/GripD_")
+        return text
+
+    def strip(text):
+        text = text.replace("\\", "/").strip("/")
+        for sty in ("dualsense_style", "xbox_style"):
+            if text == sty or text.startswith(sty + "/"):
+                text = text[len(sty):].strip("/")
+        return text
+
+    def folder(text, v):
+        text = strip(text)
+        return v + ("/" + text if text else "")
+
+    def fix(p, v):
+        name = p.name
+        for a, b in PROJECT_NAMES:
+            if name.startswith(a):
+                name = b + name[len(a):]
+                break
+        if v == "GripD" and name.startswith("GripX_"):
+            name = "GripD_" + name[len("GripX_"):]
+        p.name = name
+        p.folder = folder(p.folder, v)
+        p.stl_folder = folder(p.stl_folder, v)
+        p.template, p.profiles_from = path(p.template, v), path(p.profiles_from, v)
+        for pl in p.plates:
+            pl.name, pl.stl_folder = strip(pl.name), strip(pl.stl_folder)
+            for part in pl.parts:
+                part.name, part.path = STYLE.sub("", part.name), STYLE.sub("", part.path)
+                for m in part.modifiers:
+                    m.name, m.path = STYLE.sub("", m.name), STYLE.sub("", m.path)
+
+    shared = [p.name for p in st.projects if "style" not in p.name]
+    for p in st.projects:
+        fix(p, variant_of(p.name))
+    for name in shared:  # look up by name: adding to the list moves its items
+        data = oprops.to_dict(next(p for p in st.projects if p.name == name))
+        c = st.projects.add()
+        oprops.from_dict(c, data)
+        c.name = "GripD_" + name[len("GripX_"):]
+        c.folder, c.stl_folder = c.folder.replace("GripX", "GripD", 1), c.stl_folder.replace("GripX", "GripD", 1)
+        c.template, c.profiles_from = path(c.template, "GripD"), path(c.profiles_from, "GripD")
+    print("orca projects:", [p.name for p in st.projects])
+
+
 def main():
     path = sys.argv[sys.argv.index("--") + 1]
     bpy.ops.wm.open_mainfile(filepath=path, load_ui=True)
@@ -153,6 +223,9 @@ def main():
     from combi_export.common import raw_edits
     if not hasattr(bpy.types.Scene, "batch_stl_root_dir"):
         combi_export.register()
+    import orca_3mf
+    if not hasattr(bpy.types.Scene, "orca_reload"):
+        orca_3mf.register()
     for name in ("GripV", "GripX"):
         sc = bpy.data.scenes[name]
         d = data.copy_setup_to_dict(sc)
@@ -169,6 +242,8 @@ def main():
                 data.paste_preset_from_dict(sc.batch_stl_presets.add(), pd)
         data.ensure_preset_uids(sc)
         print(name, "presets:", [p.name for p in sc.batch_stl_presets])
+        if name == "GripX":
+            orca_projects(sc)
     bpy.ops.wm.save_mainfile(filepath=path)
     print("saved", path)
 

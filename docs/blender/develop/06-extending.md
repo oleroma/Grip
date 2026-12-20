@@ -28,9 +28,9 @@ GripX keeps several complete stick definitions in one preset group behind a *Men
 
 The same pattern works for any part, and it is the clean way to keep alternatives. Unconnected nodes in a frame look like settings but do nothing.
 
-## Add a style-specific value
+## Add a GripD-specific value
 
-Put two constructor nodes in frames "GripX" and "GripD" and switch between them on `gripD` from `global outputs`, as the trigger and bumper presets do.
+Add the value to the part's `GripD <part> parameters` group (a plain Combine): it wins over GripX's value when the variant is GripD. A new variant is a new item in the `variant` menu, its own layer group and a flag in `global parameters`.
 
 ## Add a new part
 

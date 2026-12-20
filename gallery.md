@@ -4,84 +4,84 @@ Every released version of Grip: an exploded view and a top view of each. Each he
 
 Back to the [README](readme.md).
 
-- [GripX: Xbox style](#gripx-xbox-style)
-- [GripX: DualSense style](#gripx-dualsense-style)
+- [GripX](#gripx)
+- [GripD](#gripd)
 - [GripV: Standard](#gripv-standard)
 
-## GripX: Xbox style
+## GripX
 
 ### D-pad buttons, capacitive plate
 
-`GripX-xbox_style-cap_plate`
+`GripX-cap_plate`
 
 <p align="center">
-  <img src="media/gallery/GripX-xbox_style-cap_plate/exploded.webp" alt="GripX-xbox_style-cap_plate exploded" width="49%">
-  <img src="media/gallery/GripX-xbox_style-cap_plate/top.webp" alt="GripX-xbox_style-cap_plate top" width="49%">
+  <img src="media/gallery/GripX-cap_plate/exploded.webp" alt="GripX-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripX-cap_plate/top.webp" alt="GripX-cap_plate top" width="49%">
 </p>
 
 ### D-pad buttons, capacitive knob
 
-`GripX-xbox_style-cap_knob`
+`GripX-cap_knob`
 
 <p align="center">
-  <img src="media/gallery/GripX-xbox_style-cap_knob/exploded.webp" alt="GripX-xbox_style-cap_knob exploded" width="49%">
-  <img src="media/gallery/GripX-xbox_style-cap_knob/top.webp" alt="GripX-xbox_style-cap_knob top" width="49%">
+  <img src="media/gallery/GripX-cap_knob/exploded.webp" alt="GripX-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripX-cap_knob/top.webp" alt="GripX-cap_knob top" width="49%">
 </p>
 
 ### D-pad stick, capacitive plate
 
-`GripX-xbox_style-dpad_stick-cap_plate`
+`GripX-dpad_stick-cap_plate`
 
 <p align="center">
-  <img src="media/gallery/GripX-xbox_style-dpad_stick-cap_plate/exploded.webp" alt="GripX-xbox_style-dpad_stick-cap_plate exploded" width="49%">
-  <img src="media/gallery/GripX-xbox_style-dpad_stick-cap_plate/top.webp" alt="GripX-xbox_style-dpad_stick-cap_plate top" width="49%">
+  <img src="media/gallery/GripX-dpad_stick-cap_plate/exploded.webp" alt="GripX-dpad_stick-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripX-dpad_stick-cap_plate/top.webp" alt="GripX-dpad_stick-cap_plate top" width="49%">
 </p>
 
 ### D-pad stick, capacitive knob
 
-`GripX-xbox_style-dpad_stick-cap_knob`
+`GripX-dpad_stick-cap_knob`
 
 <p align="center">
-  <img src="media/gallery/GripX-xbox_style-dpad_stick-cap_knob/exploded.webp" alt="GripX-xbox_style-dpad_stick-cap_knob exploded" width="49%">
-  <img src="media/gallery/GripX-xbox_style-dpad_stick-cap_knob/top.webp" alt="GripX-xbox_style-dpad_stick-cap_knob top" width="49%">
+  <img src="media/gallery/GripX-dpad_stick-cap_knob/exploded.webp" alt="GripX-dpad_stick-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripX-dpad_stick-cap_knob/top.webp" alt="GripX-dpad_stick-cap_knob top" width="49%">
 </p>
 
-## GripX: DualSense style
+## GripD
 
 ### D-pad buttons, capacitive plate
 
-`GripX-dualsense_style-cap_plate`
+`GripD-cap_plate`
 
 <p align="center">
-  <img src="media/gallery/GripX-dualsense_style-cap_plate/exploded.webp" alt="GripX-dualsense_style-cap_plate exploded" width="49%">
-  <img src="media/gallery/GripX-dualsense_style-cap_plate/top.webp" alt="GripX-dualsense_style-cap_plate top" width="49%">
+  <img src="media/gallery/GripD-cap_plate/exploded.webp" alt="GripD-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripD-cap_plate/top.webp" alt="GripD-cap_plate top" width="49%">
 </p>
 
 ### D-pad buttons, capacitive knob
 
-`GripX-dualsense_style-cap_knob`
+`GripD-cap_knob`
 
 <p align="center">
-  <img src="media/gallery/GripX-dualsense_style-cap_knob/exploded.webp" alt="GripX-dualsense_style-cap_knob exploded" width="49%">
-  <img src="media/gallery/GripX-dualsense_style-cap_knob/top.webp" alt="GripX-dualsense_style-cap_knob top" width="49%">
+  <img src="media/gallery/GripD-cap_knob/exploded.webp" alt="GripD-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripD-cap_knob/top.webp" alt="GripD-cap_knob top" width="49%">
 </p>
 
 ### D-pad stick, capacitive plate
 
-`GripX-dualsense_style-dpad_stick-cap_plate`
+`GripD-dpad_stick-cap_plate`
 
 <p align="center">
-  <img src="media/gallery/GripX-dualsense_style-dpad_stick-cap_plate/exploded.webp" alt="GripX-dualsense_style-dpad_stick-cap_plate exploded" width="49%">
-  <img src="media/gallery/GripX-dualsense_style-dpad_stick-cap_plate/top.webp" alt="GripX-dualsense_style-dpad_stick-cap_plate top" width="49%">
+  <img src="media/gallery/GripD-dpad_stick-cap_plate/exploded.webp" alt="GripD-dpad_stick-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripD-dpad_stick-cap_plate/top.webp" alt="GripD-dpad_stick-cap_plate top" width="49%">
 </p>
 
 ### D-pad stick, capacitive knob
 
-`GripX-dualsense_style-dpad_stick-cap_knob`
+`GripD-dpad_stick-cap_knob`
 
 <p align="center">
-  <img src="media/gallery/GripX-dualsense_style-dpad_stick-cap_knob/exploded.webp" alt="GripX-dualsense_style-dpad_stick-cap_knob exploded" width="49%">
-  <img src="media/gallery/GripX-dualsense_style-dpad_stick-cap_knob/top.webp" alt="GripX-dualsense_style-dpad_stick-cap_knob top" width="49%">
+  <img src="media/gallery/GripD-dpad_stick-cap_knob/exploded.webp" alt="GripD-dpad_stick-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripD-dpad_stick-cap_knob/top.webp" alt="GripD-dpad_stick-cap_knob top" width="49%">
 </p>
 
 ## GripV: Standard

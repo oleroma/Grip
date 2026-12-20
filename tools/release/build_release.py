@@ -729,9 +729,8 @@ def next_version(scene, spec, tags):
 PICTURES = "media/gallery"  # <variant>/top.webp: the gallery top views, already cropped to the controller
 # GitHub sizes a Markdown table to its content; HTML cell widths keep the picture column at a third.
 TABLE_COLS = ("67%", "33%")
-GROUP_TITLES = {"body": "Case", "style": "Style", "dpad": "D-pad", "cap": "Capacitive part", "bumpers": "Bumpers"}
-WORD_LABELS = {"standard": "standard", "hollow": "hollow", "xbox_style": "Xbox style",
-               "dualsense_style": "DualSense style", "dpad_stick": "D-pad stick", "cap_knob": "knob",
+GROUP_TITLES = {"body": "Case", "dpad": "D-pad", "cap": "Capacitive part", "bumpers": "Bumpers"}
+WORD_LABELS = {"standard": "standard", "hollow": "hollow", "dpad_stick": "D-pad stick", "cap_knob": "knob",
                "cap_plate": "plate", "stock_bumpers": "stock"}
 PLAIN_LABELS = {"dpad": "D-pad buttons", "bumpers": "generated"}
 NOTES_EXPLAIN = [

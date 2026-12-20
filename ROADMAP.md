@@ -7,7 +7,7 @@ This is a living plan. Items move as testing goes on.
 Release the parametric controller with its base case shapes, so everyone can tune the parts to their own preferences:
 
 - GripV, the custom ergonomic "pistol-like" shape
-- GripX, the classic Xbox and DualSense styles
+- GripX and GripD, the classic Xbox-like and DualSense-like shapes
 - Exported `.stl` and OrcaSlicer `.3mf` files for each shape, with a [print list](orca_slicer/README.md) per shape
 - The Blender project with adjustable triggers, bumpers, sticks, buttons, caps, tolerances and battery cover
 

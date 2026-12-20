@@ -10,8 +10,8 @@ Exported files live in `orca_slicer/`, each as `.stl` and, where available, as a
 | --- | --- |
 | `orca_slicer/GripV/case_standard/` | Case bottom and tops (capacitive `knob` or `plate`, with or without the D-pad stick) |
 | `orca_slicer/GripV/parts/` | Buttons and caps, sticks, triggers, bumpers, D-pad stick, battery cover, cable holder, pins, scroll wheel |
-| `orca_slicer/GripX/xbox_style/`, `dualsense_style/` | Case parts, bumpers and triggers for the two classic shapes |
-| `orca_slicer/GripX/parts/` | Buttons and caps, sticks, D-pad stick, battery cover, cable holder, pins |
+| `orca_slicer/GripX/`, `orca_slicer/GripD/` | The two classic shapes (Xbox-like, DualSense-like): case parts, bumpers and triggers |
+| `orca_slicer/GripX/parts/`, `orca_slicer/GripD/parts/` | Buttons and caps, sticks, D-pad stick, battery cover, cable holder, pins (the same in both) |
 
 Parts that depend on fit come in a tolerance set. The folders are named for the setting: `tight`, `default` and `loose`, for example `buttons/default/cap_tight` (default button tolerance, tight caps) and `triggers/loose/press_default`. Start with `default`. If a part is too tight or too loose, print the neighbouring variant of that part only; you do not need to reprint the case. The [print list](../orca_slicer/README.md#tolerances) has a table of which folder to try for each problem.
 

@@ -9,8 +9,8 @@ body:
       label: Shape
       options:
         - GripV
-        - GripX Xbox style
-        - GripX DualSense style
+        - GripX
+        - GripD
     validations:
       required: true
   - type: textarea

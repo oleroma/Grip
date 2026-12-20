@@ -4,6 +4,12 @@ Newest first.
 
 ## Unreleased (since 0.1.0)
 
+### GripD
+
+- GripX's DualSense style is now its own variant, **GripD**. The `variant` menu is GripV / GripX / GripD; the `style` menu is gone.
+- GripD exports to `orca_slicer/GripD/` and is released on its own (`gripd-v...`). GripX keeps `orca_slicer/GripX/`. File names no longer carry `_xbox` / `_dualsense`, and the `xbox_style/` / `dualsense_style/` folders are gone.
+- Part parameters are layers: `GripV`, `GripX` and `GripD <part> parameters`, each holding only what it changes.
+
 ### Case rig
 
 Reshape the grip by dragging handles in the viewport, no hand scan needed ([how to use it](docs/blender/customize/06-case-rig.md), [how it is wired](docs/blender/develop/08-case-rig.md)). Off by default: with the global `use rig` off, every part and export is exactly as before.

@@ -1,6 +1,6 @@
 # 5. Exporting
 
-Parts are exported with the `combi_export` extension, from presets stored in each scene. A preset knows which objects to export, which settings to override while exporting (variant, smoothness, tolerances, styles, options) and how to name the files. One click can write a whole family of variants, such as every button at every tolerance.
+Parts are exported with the `combi_export` extension, from presets stored in each scene. A preset knows which objects to export, which settings to override while exporting (variant, smoothness, tolerances, options) and how to name the files. One click can write a whole family of variants, such as every button at every tolerance.
 
 ## How to export
 
@@ -13,17 +13,17 @@ You do not need to set `variant`, the subdivision level or the voxel resolution 
 
 ## What each preset writes
 
-| Preset | GripV | GripX |
+| Preset | GripV | GripX and GripD (GripX scene) |
 |---|---|---|
-| **Case standard** | `case_top` and `case_bottom`, smooth (subdivision very high). The top comes with the D-pad stick opening or the D-pad caps, and with the capacitive plate or the knob opening (4 tops). The GripV top is a shell (`hollow top`). | the same for both styles, in `xbox_style/` and `dualsense_style/` |
+| **Case standard** | `case_top` and `case_bottom`, smooth (subdivision very high). The top comes with the D-pad stick opening or the D-pad caps, and with the capacitive plate or the knob opening (4 tops). The GripV top is a shell (`hollow top`). | the same for each variant, in `GripX/` and `GripD/` |
 | **Case hollow** | the shell case at high voxel resolution, tops as above | — |
 | **Parts** | capacitive (plate and knob), bumpers (at each press tolerance), the six D-pad stick pieces, battery cover, cable holder, pin | capacitive, D-pad stick, battery cover, cable holder, pin |
 | **Sticks** | the left stick in every combination of top shape, curvature, texture and tilt range (10 to 20°) | both sticks in their named presets |
 | **Buttons** | the ABXY shaft at each `tolerance`, and one cap of each shape at each `tolerance` × `cap tolerance` | the same |
-| **Triggers** | L2, R2, L4, R4 at each `tolerance` × `press tolerance` | the same, per style |
-| **Bumpers** | (in "Parts") | L1, R1 per style at each `press tolerance` |
+| **Triggers** | L2, R2, L4, R4 at each `tolerance` × `press tolerance` | "Triggers GripX" and "Triggers GripD": the same, GripD also with long and short L4/R4 |
+| **Bumpers** | (in "Parts") | L1, R1 per variant at each `press tolerance` |
 
-Folder and file names come from the preset. A tolerance gets a folder (`tight/`, `press_loose/`, `cap_default/`), and an option gets a tag in the file name (`_dpad_stick`, `_cap_plate`, `_14_deg`). Which of the exported files make up one controller is in the [print list](../../../orca_slicer/README.md).
+Each GripX scene preset exports every file into both `orca_slicer/GripX/` and `orca_slicer/GripD/` (a `variant` override at preset level), so each variant folder holds its own copy of the shared parts. Folder and file names come from the preset. A tolerance gets a folder (`tight/`, `press_loose/`, `cap_default/`), and an option gets a tag in the file name (`_dpad_stick`, `_cap_plate`, `_14_deg`). Which of the exported files make up one controller is in the [print list](../../../orca_slicer/README.md).
 
 ## Changing a preset
 

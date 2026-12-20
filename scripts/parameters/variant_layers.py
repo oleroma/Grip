@@ -1311,6 +1311,31 @@ def stick_menus():
     add(g, cb, *STICK_MENUS[1], cb.location.x - 300, cb.location.y)
 
 
+def stick_holes():
+    """The GripX case cuts both stick holes with one subdivision (circle 128 / hexagon 8): one Combine in a small
+    `GripX stick holes` group, read by GripX stick L and R, so one export override sets both."""
+    g = bpy.data.node_groups.new("GripX stick holes", "GeometryNodeTree")
+    g.interface.new_socket("Bundle", in_out="OUTPUT", socket_type="NodeSocketBundle")
+    cb = g.nodes.new("NodeCombineBundle")
+    cb.name = cb.label = "GripX stick holes"
+    cb.bundle_items.new("INT", "stick hole subdivision")
+    out = g.nodes.new("NodeGroupOutput")
+    out.location = (250, 0)
+    g.links.new(cb.outputs[0], out.inputs[0])
+    for side in ("L", "R"):
+        t = bpy.data.node_groups[f"GripX stick {side} parameters"]
+        tgt = t.nodes[t.name].inputs["stick hole subdivision"]
+        cb.inputs["stick hole subdivision"].default_value = tgt.default_value
+        inst = t.nodes.new("GeometryNodeGroup")
+        inst.node_tree = g
+        sep = t.nodes.new("NodeSeparateBundle")
+        sep.bundle_items.new("INT", "stick hole subdivision")
+        inst.location = (tgt.node.location.x - 500, tgt.node.location.y + 250)
+        sep.location = (tgt.node.location.x - 250, tgt.node.location.y + 250)
+        t.links.new(inst.outputs[0], sep.inputs[0])
+        t.links.new(sep.outputs["stick hole subdivision"], tgt)
+
+
 def main(path, parts):
     bpy.ops.wm.open_mainfile(filepath=path, load_ui=True)
     V, X = slot_sources("GripV parameters"), slot_sources("GripX parameters")
@@ -1332,6 +1357,7 @@ def main(path, parts):
             print("FAILED", part, e)
     variant_menu()
     stick_menus()
+    stick_holes()
     layer_groups = {l: layer_group(l, by_layer[l]) for l in LAYERS}
     RV, RX = rig_sources("GripV parameters"), rig_sources("GripX parameters")
     rigs, hands = {}, {}

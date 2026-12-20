@@ -37,8 +37,8 @@ The group `global` contains one node, an instance of `global parameters`. Its in
 
 Some derived values are worth knowing:
 
-- `variant index`: GripV = 0, GripX = 1. `selector`, `basemesh variant` and `part variant switching` switch on it.
-- `gripD`: true when the variant is GripX and the style is dualsense. Inside `global parameters`, `style` is forced to dualsense for other variants, but nothing outside GripX reads it.
+- `variant`: one menu, GripV / GripX / GripD. `variant index`: GripV = 0, GripX = 1, GripD = 2 (a new variant is a new menu item).
+- `GripX layer`: on for GripX and GripD (GripD is built on top of GripX). `GripD layer`: on for GripD only. These are the only variant flags; the geometry that used to read `gripx` / `gripD` reads them.
 - `solid`, `hollow`, `lattice`: from `body type`; they gate features in the case (see [Case pipeline](03-case-pipeline.md#how-the-body-type-gates-other-features)).
 - `fill type` is forced to `cubic` unless the body is `indent`.
 
@@ -82,7 +82,7 @@ A preset group can hold several constructor nodes for the same thing and choose 
 
 | Pattern | Where | How it switches |
 |---|---|---|
-| per style | GripX triggers, bumpers, back screws | a *Switch* on `gripD` between frame "GripX" (xbox) and frame "GripD" (dualsense) |
+| per variant | GripX and GripD triggers, bumpers, back screws | layers: the `GripD <part> parameters` group holds only what GripD changes on top of GripX |
 | named presets | GripX `stick L parameters`, `stick R parameters` | a *Menu Switch* between complete stick definitions, driven by a separate *Menu* node (`stick menu`). The export preset overrides the *Menu Switch* directly. |
 | per fill type | the `indent` slot | an *Index Switch* on `fill type` |
 | leftovers | GripV trigger frame "SNES", GripX cover frame "battery", a sixth GripX StickL set, the GripX bumper `tolerance set` | not connected; kept as reference |

@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="media/readme/hero_gripx.webp" alt="GripX, DualSense style" width="49%">
+  <img src="media/readme/hero_gripx.webp" alt="GripD" width="49%">
   <img src="media/readme/hero_gripv.webp" alt="GripV" width="49%">
 </p>
 
@@ -54,9 +54,10 @@ A printable case for the [Alpakka](https://inputlabs.io/alpakka). Every part is 
 
 ## **SHAPES AND VERSIONS**
 
-| Shape | Style | D-pad | Capacitive part |
+| Shape | Look | D-pad | Capacitive part |
 | --- | --- | --- | --- |
-| **GripX** | Xbox or DualSense | buttons or stick | knob or plate |
+| **GripX** | classic, Xbox-like | buttons or stick | knob or plate |
+| **GripD** | classic, DualSense-like | buttons or stick | knob or plate |
 | **GripV** | ergonomic "pistol-like" | buttons or stick | knob or plate |
 
 One zip per combination.

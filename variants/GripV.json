@@ -27,18 +27,18 @@
     },
     "dpad": {
       "": {
-        "GripV dpad stick / dpad stick parameters / dpad stick": false
+        "GripV dpad stick parameters / GripV dpad stick parameters / dpad stick": false
       },
       "dpad_stick": {
-        "GripV dpad stick / dpad stick parameters / dpad stick": true
+        "GripV dpad stick parameters / GripV dpad stick parameters / dpad stick": true
       }
     },
     "cap": {
       "cap_plate": {
-        "GripV abxy / capacitive plate parameters / capacitive": "plate"
+        "GripV abxy parameters / GripV abxy parameters / knob": false
       },
       "cap_knob": {
-        "GripV abxy / capacitive plate parameters / capacitive": "knob"
+        "GripV abxy parameters / GripV abxy parameters / knob": true
       }
     }
   }
