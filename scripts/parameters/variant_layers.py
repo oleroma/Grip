@@ -1,0 +1,667 @@
+"""Part parameters as layers: GripV holds every value, GripX / dualsense hold only what they change.
+
+For each part this makes plain groups:
+  GripV <part>      one Combine Bundle with every value (options such as R4 length or the stick
+                    type are a Menu Switch between small Combines that hold only what the option changes)
+  GripX <part>      one Combine with only the values GripX sets differently
+  dualsense <part>  one Combine with only what DualSense changes on top of GripX
+Layer groups `GripV layer`, `GripX layer`, `dualsense layer` gather their part groups in one Combine.
+`part layers` takes a part name, gets that part from each layer (GripX and dualsense behind a Switch on
+their flag from `global outputs`) and joins them; the top link wins.
+
+Values are folded: a value that only goes through switches set by constants, reroutes and group inputs
+is typed straight into the Combine. Only values that really depend on global settings (tolerance sets)
+keep their nodes.
+
+Run: python variant_layers.py -- Grip.blend "R4" "stick L"
+"""
+import sys
+
+import bpy
+
+SWITCHES = ("GeometryNodeSwitch", "GeometryNodeMenuSwitch", "GeometryNodeIndexSwitch")
+GRIPD = ("global", "gripD")
+KEEP_GROUPS = {"global outputs", "tolerance set", "Stick hole subdivision", "sticks xy correction"}
+LAYERS = ("GripV", "GripX", "dualsense")
+FLAGS = {"GripX": "GripX layer", "dualsense": "dualsense layer"}
+SKIP_PROPS = {"name", "label", "location", "location_absolute", "width", "height", "parent", "select", "hide",
+              "mute", "show_options", "show_preview", "show_texture", "use_custom_color", "color", "node_tree",
+              "warning_propagation", "color_tag", "active_index", "active_item", "define_signature"}
+CONST_NODES = {"FunctionNodeInputMenu": "value", "FunctionNodeInputBool": "boolean",
+               "FunctionNodeInputInt": "integer", "FunctionNodeInputString": "string",
+               "FunctionNodeInputVector": "vector"}
+
+
+# ---------------------------------------------------------------- reading the old presets
+def _from(s):
+    if s is None or not s.is_linked:
+        return None
+    links = [l for l in s.links if not l.is_muted]
+    return links[0].from_socket if links else None
+
+
+def _gout(t):
+    return next(n for n in t.nodes if n.bl_idname == "NodeGroupOutput" and n.is_active_output)
+
+
+def _outer(ctx, sock):
+    return next(x for x in ctx[-1].inputs if x.identifier == sock.identifier)
+
+
+def _inner_out(n, sock):
+    return next(x for x in _gout(n.node_tree).inputs if x.identifier == sock.identifier)
+
+
+def _val(v):
+    if isinstance(v, bpy.types.ID):
+        return ("ID", v.name)
+    if hasattr(v, "__len__") and not isinstance(v, str):
+        return tuple(round(x, 6) for x in v)
+    if isinstance(v, float):
+        return round(v, 6)
+    return v
+
+
+NOFOLD = object()
+
+
+def fold_in(s, ctx):
+    """The constant an input ends up with, or NOFOLD when it depends on something live."""
+    f = _from(s)
+    if f is None:
+        return s.default_value if hasattr(s, "default_value") else NOFOLD
+    return fold_out(f, ctx)
+
+
+def fold_out(sock, ctx):
+    n = sock.node
+    t = n.bl_idname
+    if t == "NodeReroute":
+        return fold_in(n.inputs[0], ctx)
+    if t == "NodeGroupInput":
+        return fold_in(_outer(ctx, sock), ctx[:-1]) if ctx else NOFOLD
+    if t in CONST_NODES:
+        return getattr(n, CONST_NODES[t])
+    if t == "ShaderNodeValue":
+        return n.outputs[0].default_value
+    if t in SWITCHES:
+        c = fold_in(n.inputs[0], ctx)
+        if c is NOFOLD:
+            return NOFOLD
+        if t == "GeometryNodeMenuSwitch" and sock.name != "Output":
+            return sock.name == c                      # the per-item boolean outputs
+        return fold_in(pick_by(n, c), ctx)
+    if t == "GeometryNodeGroup" and n.node_tree and n.node_tree.name not in KEEP_GROUPS:
+        return fold_in(_inner_out(n, sock), ctx + (n,))
+    return NOFOLD
+
+
+def pick_by(n, v):
+    if n.bl_idname == "GeometryNodeSwitch":
+        return n.inputs["True" if v else "False"]
+    if n.bl_idname == "GeometryNodeMenuSwitch":
+        return n.inputs[v]
+    return n.inputs[int(v) + 1]
+
+
+def sig_in(s, ctx=(), d=0):
+    f = _from(s)
+    if f is None:
+        return ("v", _val(getattr(s, "default_value", None)))
+    return sig_out(f, ctx, d)
+
+
+def sig_out(sock, ctx=(), d=0):
+    n = sock.node
+    if n.bl_idname == "NodeReroute":
+        return sig_in(n.inputs[0], ctx, d)
+    if n.bl_idname == "NodeGroupInput":
+        return sig_in(_outer(ctx, sock), ctx[:-1], d) if ctx else ("gi", sock.name)
+    if n.bl_idname == "GeometryNodeGroup" and n.node_tree and n.node_tree.name == "global outputs":
+        return ("global", sock.name)
+    if d > 60:
+        return ("deep", n.name)
+    return (n.bl_idname, getattr(getattr(n, "node_tree", None), "name", ""), sock.identifier,
+            tuple((i.identifier, sig_in(i, ctx, d + 1)) for i in n.inputs if i.enabled))
+
+
+def control_key(n, ctx):
+    """What a switch above the bundles is controlled by: ('global', name), ('gi', name) or, for a
+    constant, ('const', tree, node) so every switch keeps its own identity."""
+    f = _from(n.inputs[0])
+    if f is not None:
+        s = sig_out(f, ctx)
+        if s[0] in ("global", "gi"):
+            return s
+    return ("const", n.id_data.name, n.name, tuple(c.name for c in ctx))
+
+
+def _choices(n):
+    if n.bl_idname == "GeometryNodeSwitch":
+        return [False, True]
+    if n.bl_idname == "GeometryNodeMenuSwitch":
+        return [e.name for e in n.enum_items]
+    return list(range(len(n.index_switch_items)))
+
+
+class Control:
+    def __init__(self, key, node, ctx, nested):
+        self.key, self.node, self.ctx, self.nested = key, node, ctx, nested
+        self.choices = _choices(node)
+        self.const = fold_in(node.inputs[0], ctx)
+        f = _from(node.inputs[0])
+        src = f.node if f is not None else None
+        # name of the setting: the constructor input or menu node it comes from, else the switch
+        name = node.label or node.name
+        while src is not None and src.bl_idname in ("NodeGroupInput", "NodeReroute"):
+            if src.bl_idname == "NodeGroupInput" and ctx:
+                outer = _outer(ctx, f)
+                name = outer.name
+                f = _from(outer)
+                ctx = ctx[:-1]
+                src = f.node if f is not None else None
+            elif src.bl_idname == "NodeReroute":
+                f = _from(src.inputs[0])
+                src = f.node if f is not None else None
+            else:
+                break
+        if src is not None and src.bl_idname == "FunctionNodeInputMenu":
+            name = src.label or src.name
+        self.name = name
+
+    @property
+    def option(self):
+        """A constant menu at the top of a part: kept as a Menu Switch the user (and exports) can set."""
+        return self.key[0] == "const" and not self.nested and self.node.bl_idname == "GeometryNodeMenuSwitch"
+
+
+def controls(sock, ctx=(), out=None, seen=None, nested=False):
+    """Every switch the record of `sock` passes through, outer ones first."""
+    out = {} if out is None else out
+    seen = set() if seen is None else seen
+    if sock is None:
+        return out
+    n = sock.node
+    key = (n.as_pointer(), sock.identifier, tuple(c.as_pointer() for c in ctx))
+    if key in seen:
+        return out
+    seen.add(key)
+    t = n.bl_idname
+    if t in SWITCHES:
+        k = control_key(n, ctx)
+        if k not in out:
+            out[k] = Control(k, n, ctx, nested)
+        inner_nested = nested or (k[0] == "const" and n.bl_idname == "GeometryNodeMenuSwitch")
+        for i in n.inputs[1:]:
+            controls(_from(i), ctx, out, seen, inner_nested)
+    elif t == "GeometryNodeGroup" and n.node_tree:
+        controls(_from(_inner_out(n, sock)), ctx + (n,), out, seen, nested)
+    elif t == "NodeGroupInput" and ctx:
+        controls(_from(_outer(ctx, sock)), ctx[:-1], out, seen, nested)
+    elif t in ("NodeReroute", "NodeJoinBundle"):
+        for i in n.inputs:
+            for l in i.links:
+                if not l.is_muted:
+                    controls(l.from_socket, ctx, out, seen, nested)
+    elif t == "NodeCombineBundle":
+        for i in n.inputs:
+            if i.type == "BUNDLE":
+                controls(_from(i), ctx, out, seen, nested)
+    return out
+
+
+class Entry:
+    __slots__ = ("typ", "sock", "ctx", "value", "sig")
+
+    def __init__(self, typ, sock, ctx):
+        self.typ, self.sock, self.ctx = typ, sock, ctx
+        self.value = fold_in(sock, ctx)
+        self.sig = ("c", _val(self.value)) if self.value is not NOFOLD else ("s", sig_in(sock, ctx))
+
+
+def record(sock, assign, ctx=()):
+    """key -> Entry of the bundle `sock` makes when its switches are set as `assign` says
+    (constants pick their own branch). Join Bundle: first link wins."""
+    if sock is None:
+        return {}
+    n = sock.node
+    t = n.bl_idname
+    if t == "NodeReroute":
+        return record(_from(n.inputs[0]), assign, ctx)
+    if t in SWITCHES:
+        k = control_key(n, ctx)
+        v = assign[k] if k in assign else fold_in(n.inputs[0], ctx)
+        return record(_from(pick_by(n, v)), assign, ctx)
+    if t == "NodeJoinBundle":
+        rec = {}
+        for l in n.inputs[0].links:
+            if not l.is_muted:
+                for key, e in record(l.from_socket, assign, ctx).items():
+                    rec.setdefault(key, e)
+        return rec
+    if t == "NodeCombineBundle":
+        return {it.name: Entry(it.socket_type, n.inputs[i], ctx) for i, it in enumerate(n.bundle_items)}
+    if t == "GeometryNodeGroup" and n.node_tree:
+        return record(_from(_inner_out(n, sock)), assign, ctx + (n,))
+    if t == "NodeGroupInput" and ctx:
+        return record(_from(_outer(ctx, sock)), assign, ctx[:-1])
+    raise ValueError(f"can't read a record through {n.name} ({t}) in {n.id_data.name}")
+
+
+def menu_items(s, ctx):
+    """Items of the menu an input carries: from the Menu Switches its source also drives."""
+    f = _from(s)
+    while f is not None:
+        for l in f.links:
+            if l.to_node.bl_idname == "GeometryNodeMenuSwitch" and l.to_socket == l.to_node.inputs[0]:
+                return [e.name for e in l.to_node.enum_items]
+        n = f.node
+        if n.bl_idname == "NodeGroupInput" and ctx:
+            s, ctx = _outer(ctx, f), ctx[:-1]
+            f = _from(s)
+        elif n.bl_idname == "NodeReroute":
+            f = _from(n.inputs[0])
+        else:
+            break
+    raise ValueError(f"no menu items for {s.node.name}:{s.name}")
+
+
+# ---------------------------------------------------------------- writing
+class Builder:
+    """Writes records into a new tree: folded values typed in, live upstream nodes copied once."""
+
+    def __init__(self, tree):
+        self.t = tree
+        self.memo = {}
+        self.globals = None
+        self.menus = []
+
+    def node(self, idname, label=""):
+        n = self.t.nodes.new(idname)
+        n.label = label
+        return n
+
+    def set_value(self, dst, v):
+        try:
+            dst.default_value = v
+        except (TypeError, ValueError, AttributeError):
+            try:
+                dst.default_value = type(dst.default_value)(v)
+            except Exception:
+                print(f"  could not type {v!r} into {dst.node.name}:{dst.name}")
+
+    def set_input(self, dst, s, ctx):
+        v = fold_in(s, ctx)
+        if v is not NOFOLD:
+            self.set_value(dst, v)
+            return
+        f = _from(s)
+        while f.node.bl_idname in ("NodeReroute", "NodeGroupInput"):
+            if f.node.bl_idname == "NodeReroute":
+                s = f.node.inputs[0]
+            else:
+                s = _outer(ctx, f)
+                ctx = ctx[:-1]
+            f = _from(s)
+        self.t.links.new(self.copy_out(f, ctx), dst)
+
+    def copy_out(self, sock, ctx):
+        n = sock.node
+        key = (n.as_pointer(), sock.identifier, tuple(c.as_pointer() for c in ctx))
+        if key in self.memo:
+            return self.memo[key]
+        if n.bl_idname == "GeometryNodeGroup" and n.node_tree.name == "global outputs":
+            if self.globals is None:
+                self.globals = self.node("GeometryNodeGroup")
+                self.globals.node_tree = n.node_tree
+            out = self.globals.outputs[sock.name]
+        elif n.bl_idname in SWITCHES and fold_in(n.inputs[0], ctx) is not NOFOLD:
+            # a switch set by a constant: take its branch
+            br = pick_by(n, fold_in(n.inputs[0], ctx))
+            f = _from(br)
+            out = self.copy_out(f, ctx) if f is not None else None
+            if out is None:
+                raise ValueError(f"constant branch of {n.name} is not linked")
+        elif n.bl_idname == "GeometryNodeGroup" and n.node_tree.name not in KEEP_GROUPS:
+            # a helper group: inline what its output needs
+            inner = _from(_inner_out(n, sock))
+            out = self.copy_out(inner, ctx + (n,))
+        elif n.bl_idname == "NodeGroupInput":
+            return self.copy_out(_from(_outer(ctx, sock)), ctx[:-1])
+        else:
+            nkey = ("node", n.as_pointer(), tuple(c.as_pointer() for c in ctx))
+            m = self.memo.get(nkey)
+            if m is None:
+                m = self.memo[nkey] = self.copy_node(n)
+                for i, s in enumerate(n.inputs):
+                    if i < len(m.inputs) and s.enabled:
+                        self.set_input(m.inputs[i], s, ctx)
+            out = next((o for o in m.outputs if o.identifier == sock.identifier), None)
+            if out is None:
+                out = m.outputs[list(n.outputs).index(sock)]
+        self.memo[key] = out
+        return out
+
+    def copy_node(self, n):
+        m = self.node(n.bl_idname, n.label)
+        m.name = n.name
+        if n.bl_idname == "GeometryNodeGroup":
+            m.node_tree = n.node_tree
+        for p in n.bl_rna.properties:
+            if p.is_readonly or p.identifier in SKIP_PROPS or p.identifier.startswith("bl_") \
+                    or p.type not in ("ENUM", "BOOLEAN", "INT", "FLOAT", "STRING"):
+                continue
+            try:
+                setattr(m, p.identifier, getattr(n, p.identifier))
+            except (TypeError, AttributeError, ValueError):
+                pass
+        if n.bl_idname == "ShaderNodeValue":
+            m.outputs[0].default_value = n.outputs[0].default_value
+        if n.bl_idname == "GeometryNodeMenuSwitch":
+            m.enum_items.clear()
+            for e in n.enum_items:
+                m.enum_items.new(e.name)
+        if n.bl_idname == "GeometryNodeIndexSwitch":
+            while len(m.index_switch_items) < len(n.index_switch_items):
+                m.index_switch_items.new()
+        return m
+
+    def combine(self, items, label):
+        cb = self.node("NodeCombineBundle", label)
+        cb.name = label
+        cb.bundle_items.clear()
+        for k, e in items:
+            cb.bundle_items.new(e.typ, k)
+            dst = cb.inputs[len(cb.bundle_items) - 1]
+            if e.typ == "MENU" and e.value is not NOFOLD:
+                self.menu_value(dst, e)
+            else:
+                self.set_input(dst, e.sock, e.ctx)
+        return cb.outputs[0]
+
+    def menu_value(self, dst, e):
+        """A menu value needs its items defined: a Menu node driving a Menu Switch with the old items."""
+        items = menu_items(e.sock, e.ctx)
+        menu = self.node("FunctionNodeInputMenu", dst.name)
+        d = self.node("GeometryNodeMenuSwitch", f"{dst.name} items")
+        d.data_type = "BOOLEAN"
+        d.enum_items.clear()
+        for it in items:
+            d.enum_items.new(it)
+        self.t.links.new(menu.outputs[0], d.inputs[0])
+        self.t.links.new(menu.outputs[0], dst)
+        self.menus.append((menu, e.value))
+
+    def join(self, base, over):
+        """Join Bundle where `over` wins (link made last comes first; first link wins)."""
+        j = self.node("NodeJoinBundle")
+        self.t.links.new(base, j.inputs[0])
+        self.t.links.new(over, j.inputs[0])
+        return j.outputs[0]
+
+    def switch(self, ctl, branches):
+        n = ctl.node
+        m = self.node(n.bl_idname, ctl.name)
+        m.name = ctl.name
+        if n.bl_idname == "GeometryNodeSwitch":
+            m.input_type = "BUNDLE"
+            self.t.links.new(branches[0], m.inputs["False"])
+            self.t.links.new(branches[1], m.inputs["True"])
+        elif n.bl_idname == "GeometryNodeMenuSwitch":
+            m.data_type = "BUNDLE"
+            m.enum_items.clear()
+            for c in ctl.choices:
+                m.enum_items.new(c)
+            for c, b in zip(ctl.choices, branches):
+                self.t.links.new(b, m.inputs[c])
+        else:
+            m.data_type = "BUNDLE"
+            while len(m.index_switch_items) < len(ctl.choices):
+                m.index_switch_items.new()
+            for i, b in enumerate(branches):
+                self.t.links.new(b, m.inputs[i + 1])
+        if ctl.option:
+            m.inputs[0].default_value = ctl.const      # unlinked: set it here (or from an export preset)
+        else:
+            self.set_input(m.inputs[0], n.inputs[0], ctl.ctx)
+        return m.outputs[0]
+
+
+# ---------------------------------------------------------------- override trees
+def override_tree(ctls, fixed, diff):
+    """Options / live switches as a tree; values all branches share are hoisted above the switch."""
+    if not ctls:
+        d = diff(fixed)
+        return {"sig": tuple((k, e.sig) for k, e in d), "top": list(d), "kids": None}
+    c, rest = ctls[0], ctls[1:]
+    kids = [override_tree(rest, {**fixed, c.key: v}, diff) for v in c.choices]
+    if all(k["sig"] == kids[0]["sig"] for k in kids):
+        return kids[0]
+    common = [(k, e) for k, e in kids[0]["top"]
+              if all(any(k2 == k and e2.sig == e.sig for k2, e2 in kid["top"]) for kid in kids[1:])]
+    names = {k for k, _ in common}
+    for kid in kids:
+        kid["top"] = [(k, e) for k, e in kid["top"] if k not in names]
+    return {"sig": ("switch", c.key, tuple(k["sig"] for k in kids)), "top": common, "kids": kids, "ctl": c}
+
+
+def build_tree(b, node, label):
+    """Combine of the node's own values, joined under its switch of branches."""
+    own = b.combine(node["top"], label) if node["top"] or node["kids"] is None else None
+    if node["kids"] is None:
+        return own
+    kids = [build_tree(b, k, f"{label}: {c}") for k, c in zip(node["kids"], node["ctl"].choices)]
+    sw = b.switch(node["ctl"], kids)
+    return b.join(own, sw) if own is not None else sw
+
+
+def count(node):
+    return len(node["top"]) + sum(count(k) for k in node["kids"] or [])
+
+
+# ---------------------------------------------------------------- the build
+def slot_sources(group_name):
+    """slot -> output socket of its old preset (rig wrappers skipped)."""
+    g = bpy.data.node_groups[group_name]
+    out = {}
+    for s in g.nodes["parts bundle"].inputs:
+        f = _from(s)
+        if f is None:
+            continue
+        n = f.node
+        if n.bl_idname == "GeometryNodeGroup" and n.node_tree.name.endswith("(rig)"):
+            f = _from(n.inputs[0])
+        out[s.name] = f
+    return out
+
+
+def new_group(name):
+    old = bpy.data.node_groups.get(name)
+    if old is not None:
+        bpy.data.node_groups.remove(old)
+    g = bpy.data.node_groups.new(name, "GeometryNodeTree")
+    g.interface.new_socket("Bundle", in_out="OUTPUT", socket_type="NodeSocketBundle")
+    return g
+
+
+def layout(g):
+    nodes = [n for n in g.nodes if n.bl_idname not in ("NodeGroupOutput", "NodeFrame")]
+    combines = [n for n in nodes if n.bl_idname == "NodeCombineBundle"]
+    others = [n for n in nodes if n not in combines]
+    for i, n in enumerate(others):
+        n.location = (-500 - 220 * (i // 6), -160 * (i % 6))
+    for i, n in enumerate(combines):
+        n.location = (0, -60 - 420 * i) if len(combines) > 1 else (0, 0)
+        n.width = 200
+    o = next(n for n in g.nodes if n.bl_idname == "NodeGroupOutput")
+    o.location = (600, 0)
+
+
+def part_group(name, node, log):
+    g = new_group(name)
+    b = Builder(g)
+    out = build_tree(b, node, name)
+    o = g.nodes.new("NodeGroupOutput")
+    g.links.new(out, o.inputs[0])
+    for menu, v in b.menus:
+        menu.value = v
+    joins = [n for n in g.nodes if n.bl_idname in ("NodeJoinBundle",) or n.bl_idname in SWITCHES and n.outputs[0].type == "BUNDLE"]
+    layout(g)
+    for i, n in enumerate(joins):
+        n.location = (300, -200 * i)
+    log.append(f"  {name}: {count(node)} values")
+    return g
+
+
+def build_part(part, V, X):
+    log = []
+    vs, xs = V[part], X[part]
+    cv, cx = controls(vs), controls(xs)
+    # GripV: everything; options and live switches as a tree
+    vctl = [c for c in cv.values() if c.option or c.key[0] in ("global", "gi")]
+    vfix = {k: c.const for k, c in cv.items() if c not in vctl}
+    vdef = {**vfix, **{c.key: c.const for c in vctl if c.option}}
+
+    def vdiff(a):
+        return list(record(vs, {**vfix, **a}).items())
+    groups = {"GripV": part_group(f"GripV {part}", override_tree(vctl, {}, vdiff), log)}
+    vbase = record(vs, vdef) if not [c for c in vctl if not c.option] else None
+
+    xctl = [c for c in cx.values() if (c.option or c.key[0] in ("global", "gi")) and c.key != GRIPD]
+    xfix = {k: c.const for k, c in cx.items() if c not in xctl and k != GRIPD}
+
+    def xdiff(a):
+        rx = record(xs, {**xfix, **a, GRIPD: False})
+        rv = vbase if vbase is not None else record(vs, {**vdef, **{k: v for k, v in a.items() if k in cv}})
+        return [(k, e) for k, e in rx.items() if k not in rv or rv[k].sig != e.sig]
+
+    def ddiff(a):
+        rt = record(xs, {**xfix, **a, GRIPD: True})
+        rf = record(xs, {**xfix, **a, GRIPD: False})
+        return [(k, e) for k, e in rt.items() if k not in rf or rf[k].sig != e.sig]
+    xt = override_tree(xctl, {}, xdiff)
+    if count(xt):
+        groups["GripX"] = part_group(f"GripX {part}", xt, log)
+    if GRIPD in cx:
+        dt = override_tree(xctl, {}, ddiff)
+        if count(dt):
+            groups["dualsense"] = part_group(f"dualsense {part}", dt, log)
+    print(f"{part}:", *log, sep="\n")
+    return groups
+
+
+def layer_group(layer, parts):
+    g = new_group(f"{layer} layer")
+    top = g.nodes.new("NodeCombineBundle")
+    top.name = top.label = layer
+    top.bundle_items.clear()
+    for i, (part, pg) in enumerate(parts.items()):
+        n = g.nodes.new("GeometryNodeGroup")
+        n.node_tree = pg
+        n.location = (-300, -150 * i)
+        top.bundle_items.new("BUNDLE", part)
+        g.links.new(n.outputs[0], top.inputs[part])
+    o = g.nodes.new("NodeGroupOutput")
+    o.location = (300, 0)
+    g.links.new(top.outputs[0], o.inputs[0])
+    return g
+
+
+def add_flags():
+    """global outputs: which layers the chosen variant turns on."""
+    g = bpy.data.node_groups["global outputs"]
+    go = _gout(g)
+    sep = next(n for n in g.nodes if n.bl_idname == "NodeSeparateBundle")
+    for name in FLAGS.values():
+        if name not in [i.name for i in g.interface.items_tree if getattr(i, "in_out", "") == "OUTPUT"]:
+            g.interface.new_socket(name, in_out="OUTPUT", socket_type="NodeSocketBool")
+    fr = g.nodes.get("layers") or g.nodes.new("NodeFrame")
+    fr.name = fr.label = "layers"
+    for n in [n for n in g.nodes if n.parent == fr]:
+        g.nodes.remove(n)
+    x = g.nodes.new("NodeReroute")
+    x.label = "GripX layer = GripX"
+    g.links.new(sep.outputs["gripx"], x.inputs[0])
+    d = g.nodes.new("FunctionNodeBooleanMath")
+    d.operation = "AND"
+    d.label = "dualsense layer = GripX and dualsense style"
+    g.links.new(sep.outputs["gripx"], d.inputs[0])
+    g.links.new(sep.outputs["gripD"], d.inputs[1])
+    for n, loc in ((x, (go.location.x - 250, go.location.y - 900)), (d, (go.location.x - 250, go.location.y - 1000))):
+        n.parent = fr
+        n.location = loc
+    g.links.new(x.outputs[0], go.inputs["GripX layer"])
+    g.links.new(d.outputs[0], go.inputs["dualsense layer"])
+
+
+def part_layers(layer_groups):
+    g = new_group("part layers")
+    g.interface.new_socket("part", in_out="INPUT", socket_type="NodeSocketString")
+    gi = g.nodes.new("NodeGroupInput")
+    gi.location = (-900, 0)
+    glob = g.nodes.new("GeometryNodeGroup")
+    glob.node_tree = bpy.data.node_groups["global outputs"]
+    glob.location = (-650, 350)
+    j = g.nodes.new("NodeJoinBundle")
+    j.label = "top wins"
+    j.location = (300, 0)
+    outs = []
+    for i, layer in enumerate(LAYERS):
+        y = -220 * i
+        ln = g.nodes.new("GeometryNodeGroup")
+        ln.node_tree = layer_groups[layer]
+        ln.location = (-650, y)
+        get = g.nodes.new("NodeGetBundleItem")
+        get.socket_type = "BUNDLE"
+        get.label = f"{layer} part"
+        get.location = (-400, y)
+        g.links.new(ln.outputs[0], get.inputs["Bundle"])
+        g.links.new(gi.outputs["part"], get.inputs["Path"])
+        out = get.outputs["Item"]
+        if layer in FLAGS:
+            sw = g.nodes.new("GeometryNodeSwitch")
+            sw.input_type = "BUNDLE"
+            sw.label = f"{layer} on"
+            sw.location = (0, y)
+            g.links.new(glob.outputs[FLAGS[layer]], sw.inputs["Switch"])
+            g.links.new(out, sw.inputs["True"])
+            out = sw.outputs[0]
+        outs.append(out)
+    for out in outs:            # GripV first ... most specific last = shown on top = wins
+        g.links.new(out, j.inputs[0])
+    o = g.nodes.new("NodeGroupOutput")
+    o.location = (550, 0)
+    g.links.new(j.outputs[0], o.inputs[0])
+    return g
+
+
+def wire_selector(pl, parts):
+    sel = bpy.data.node_groups["selector"]
+    ms = sel.nodes["Menu Switch.001"]
+    for i, part in enumerate(parts):
+        n = sel.nodes.get(f"part layers: {part}") or sel.nodes.new("GeometryNodeGroup")
+        n.name = n.label = f"part layers: {part}"
+        n.node_tree = pl
+        n.inputs["part"].default_value = part
+        n.location = (ms.location.x - 300, ms.location.y - 400 - 160 * i)
+        sel.links.new(n.outputs[0], ms.inputs[part])
+
+
+def main(path, parts):
+    bpy.ops.wm.open_mainfile(filepath=path, load_ui=True)
+    V, X = slot_sources("GripV parameters"), slot_sources("GripX parameters")
+    by_layer = {l: {} for l in LAYERS}
+    for part in parts:
+        for layer, g in build_part(part, V, X).items():
+            by_layer[layer][part] = g
+    layer_groups = {l: layer_group(l, by_layer[l]) for l in LAYERS}
+    add_flags()
+    pl = part_layers(layer_groups)
+    wire_selector(pl, parts)
+    bpy.ops.wm.save_mainfile(filepath=path)
+    print("saved", path)
+
+
+if __name__ == "__main__":
+    argv = sys.argv[sys.argv.index("--") + 1:]
+    main(argv[0], argv[1:])
