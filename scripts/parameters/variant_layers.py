@@ -24,10 +24,10 @@ import sys
 import bpy
 
 SWITCHES = ("GeometryNodeSwitch", "GeometryNodeMenuSwitch", "GeometryNodeIndexSwitch")
-GRIPD = ("global", "gripD")
+GRIPD = ("global", "gripD")         # read before clean_flags renames it to dualsense
 KEEP_GROUPS = {"global outputs", "tolerance set", "Stick hole subdivision", "sticks xy correction"}
 LAYERS = ("GripV", "GripX", "dualsense")
-FLAGS = {"GripX": "GripX layer", "dualsense": "dualsense layer"}
+FLAGS = {"GripX": "GripX", "dualsense": "dualsense"}
 SKIP_PROPS = {"name", "label", "location", "location_absolute", "width", "height", "parent", "select", "hide",
               "mute", "show_options", "show_preview", "show_texture", "use_custom_color", "color", "node_tree",
               "warning_propagation", "color_tag", "active_index", "active_item", "define_signature"}
@@ -622,31 +622,78 @@ def layer_group(layer, parts):
     return g
 
 
-def add_flags():
-    """global outputs: which layers the chosen variant turns on."""
-    g = bpy.data.node_groups["global outputs"]
-    go = _gout(g)
-    sep = next(n for n in g.nodes if n.bl_idname == "NodeSeparateBundle")
-    for name in FLAGS.values():
-        if name not in [i.name for i in g.interface.items_tree if getattr(i, "in_out", "") == "OUTPUT"]:
-            g.interface.new_socket(name, in_out="OUTPUT", socket_type="NodeSocketBool")
-    fr = g.nodes.get("layers") or g.nodes.new("NodeFrame")
-    fr.name = fr.label = "layers"
-    for n in [n for n in g.nodes if n.parent == fr]:
-        g.nodes.remove(n)
-    x = g.nodes.new("NodeReroute")
-    x.label = "GripX layer = GripX"
-    g.links.new(sep.outputs["gripx"], x.inputs[0])
-    d = g.nodes.new("FunctionNodeBooleanMath")
-    d.operation = "AND"
-    d.label = "dualsense layer = GripX and dualsense style"
-    g.links.new(sep.outputs["gripx"], d.inputs[0])
-    g.links.new(sep.outputs["gripD"], d.inputs[1])
-    for n, loc in ((x, (go.location.x - 250, go.location.y - 900)), (d, (go.location.x - 250, go.location.y - 1000))):
-        n.parent = fr
-        n.location = loc
-    g.links.new(x.outputs[0], go.inputs["GripX layer"])
-    g.links.new(d.outputs[0], go.inputs["dualsense layer"])
+def clean_flags():
+    """global outputs passes the variant as two layer flags only: `GripX` (GripX layer on) and `dualsense`
+    (GripX dualsense layer on). The old overlaps go: `gripx` is renamed GripX, `gripD` becomes dualsense = GripX
+    and dualsense style (gripD alone followed the style menu even on GripV), `GripV` (= not GripX) and `variant index` (= GripX as a number) are
+    replaced at every reader."""
+    gp = bpy.data.node_groups["global parameters"]
+    go = bpy.data.node_groups["global outputs"]
+    cb = next(n for n in gp.nodes if n.bl_idname == "NodeCombineBundle")
+    sep = next(n for n in go.nodes if n.bl_idname == "NodeSeparateBundle")
+    outs = {i.name: i for i in go.interface.items_tree if getattr(i, "in_out", "") == "OUTPUT"}
+    # readers
+    for t in bpy.data.node_groups:
+        for n in [n for n in t.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree == go]:
+            gx = n.outputs["gripx"]
+            for old, new in (("GripX layer", gx), ("dualsense layer", n.outputs["gripD"]), ("variant index", gx)):
+                if old in n.outputs:
+                    for l in list(n.outputs[old].links):
+                        t.links.new(new, l.to_socket)
+            for l in list(n.outputs["GripV"].links):
+                to = l.to_socket
+                sw = to.node
+                if sw.bl_idname == "GeometryNodeSwitch" and to == sw.inputs[0]:
+                    f, tr = sw.inputs["False"], sw.inputs["True"]
+                    fl, tl = _from(f), _from(tr)
+                    fv, tv = getattr(f, "default_value", None), getattr(tr, "default_value", None)
+                    for x in list(f.links) + list(tr.links):
+                        t.links.remove(x)
+                    if fv is not None:
+                        f.default_value, tr.default_value = tv, fv
+                    if tl is not None:
+                        t.links.new(tl, f)
+                    if fl is not None:
+                        t.links.new(fl, tr)
+                    t.links.new(gx, to)
+                else:
+                    no = t.nodes.new("FunctionNodeBooleanMath")
+                    no.operation = "NOT"
+                    no.label = "GripV = not GripX"
+                    no.location = (n.location.x + 200, n.location.y)
+                    no.parent = n.parent
+                    t.links.new(gx, no.inputs[0])
+                    t.links.new(no.outputs[0], to)
+    # global outputs: no more layer frame, two flags
+    fr = go.nodes.get("layers")
+    if fr is not None:
+        for n in [n for n in go.nodes if n.parent == fr]:
+            go.nodes.remove(n)
+        go.nodes.remove(fr)
+    for name in ("GripV", "variant index", "GripX layer", "dualsense layer"):
+        if name in outs:
+            go.interface.remove(outs[name])
+    outs["gripx"].name, outs["gripD"].name = "GripX", "dualsense"
+    for node in (cb, sep):
+        for name in ("GripV", "variant index"):
+            i = next((k for k, it in enumerate(node.bundle_items) if it.name == name), None)
+            if i is not None:
+                node.bundle_items.remove(node.bundle_items[i])
+        for it in node.bundle_items:
+            if it.name in ("gripx", "gripD"):
+                it.name = {"gripx": "GripX", "gripD": "dualsense"}[it.name]
+    # gripD followed the style menu even on GripV: dualsense = GripX and dualsense style
+    d_in, x_in = cb.inputs["dualsense"], cb.inputs["GripX"]
+    both = gp.nodes.new("FunctionNodeBooleanMath")
+    both.operation = "AND"
+    both.label = "dualsense = GripX and dualsense style"
+    both.location = (cb.location.x - 250, cb.location.y - 600)
+    gp.links.new(_from(x_in), both.inputs[0])
+    gp.links.new(_from(d_in), both.inputs[1])
+    gp.links.new(both.outputs[0], d_in)
+    gout = _gout(go)
+    for name in ("GripX", "dualsense"):
+        go.links.new(sep.outputs[name], gout.inputs[name])
 
 
 def part_layers(layer_groups):
@@ -1048,7 +1095,7 @@ def main(path, parts):
             import traceback
             traceback.print_exc()
             print("FAILED", part, e)
-    add_flags()
+    clean_flags()
     layer_groups = {l: layer_group(l, by_layer[l]) for l in LAYERS}
     RV, RX = rig_sources("GripV parameters"), rig_sources("GripX parameters")
     rigs = {}
