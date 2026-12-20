@@ -2551,6 +2551,9 @@
             "[Separate XYZ] Z -> Value[0] [Math]",
             "[Set Position] Geometry -> Mesh [Flip Faces]"
         ],
+        "OSUMGP R1L1 parameters": [
+            "[OSUMGP R1L1 parameters (OSUMGP R1L1 parameters)] Bundle -> Bundle [Group Output]"
+        ],
         "OSUMGP abxy parameters": [
             "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
             "[Group] cap tol -> tolerance [tolerance set.001 (button tolerance)]",
@@ -2590,7 +2593,8 @@
             "[Group.001] Bundle -> dpad [OSUMGP (OSUMGP)]",
             "[Group.002] Bundle -> home [OSUMGP (OSUMGP)]",
             "[Group.003] Bundle -> select [OSUMGP (OSUMGP)]",
-            "[Group.004] OSUMGP layer -> Switch [Switch (OSUMGP on)]",
+            "[Group.004] Bundle -> R1L1 [OSUMGP (OSUMGP)]",
+            "[Group.005] OSUMGP layer -> Switch [Switch (OSUMGP on)]",
             "[Group] Bundle -> abxy [OSUMGP (OSUMGP)]",
             "[OSUMGP (OSUMGP)] Bundle -> Bundle [Get Bundle Item (this part)]",
             "[Switch (OSUMGP on)] Output -> Bundle [Group Output]"
@@ -8413,6 +8417,7 @@
             "[Collection Info.002] Instances -> GripV [part variant switching]",
             "[Collection Info] Instances -> False [Switch.018]",
             "[Combine XYZ.001] Vector -> Position [Set Position.002]",
+            "[Combine XYZ.002 (to pressing surface)] Vector -> Vector[0] [Vector Math.012 (pressing surface + shaft offset)]",
             "[Combine XYZ.003] Vector -> Offset [Set Position.002]",
             "[Combine XYZ.004] Vector -> Offset [Set Position.005]",
             "[Combine XYZ.005] Vector -> Offset [Set Position.008]",
@@ -8764,6 +8769,7 @@
             "[Vector Math.009] Vector -> Vector[0] [Vector Math.010]",
             "[Vector Math.010] Vector -> Offset [Set Position.015]",
             "[Vector Math.011 (shaft)] Vector -> Vector [Separate XYZ]",
+            "[Vector Math.012 (pressing surface + shaft offset)] Vector -> Vector[1] [Vector Math.011 (shaft)]",
             "[Vector Math] Vector -> Vector[0] [Vector Math.001]",
             "[Vector Rotate] Vector -> Vector [Separate XYZ.001]",
             "[basemesh variant] variant  -> Geometry [Realize Instances]",
@@ -8785,6 +8791,7 @@
             "[lever R1L1 outputs.003] X tolerance -> Value[1] [Math]",
             "[lever R1L1 outputs.003] Z tolerance -> Value[1] [Math.001]",
             "[lever R1L1 outputs.003] bevel inner sbdiv -> Input [Reroute.033]",
+            "[lever R1L1 outputs.003] bumper smd height -> Y [Combine XYZ.002 (to pressing surface)]",
             "[lever R1L1 outputs.003] button front shift X -> X [Combine XYZ.003]",
             "[lever R1L1 outputs.003] button height -> Input [Reroute.028]",
             "[lever R1L1 outputs.003] button inset offset -> Input [Reroute.024]",
@@ -8800,7 +8807,7 @@
             "[lever R1L1 outputs.003] overlap slant -> Z [Combine XYZ.004]",
             "[lever R1L1 outputs.003] overlap tolerance -> Value[0] [Math.008]",
             "[lever R1L1 outputs.003] overlap tolerance -> Value[1] [Math.005]",
-            "[lever R1L1 outputs.003] shaft offset -> Vector[1] [Vector Math.011 (shaft)]",
+            "[lever R1L1 outputs.003] shaft offset -> Vector[1] [Vector Math.012 (pressing surface + shaft offset)]",
             "[lever R1L1 outputs.003] stem radius -> Input [Reroute.019]",
             "[lever R1L1 outputs.003] stem tolerance -> Input [Reroute.020]",
             "[lever R1L1 outputs.003] top bevel -> Input [Reroute.006]",
@@ -8877,6 +8884,7 @@
             "[Separate Bundle] bevel inner sbdiv -> bevel inner sbdiv [Group Output]",
             "[Separate Bundle] bumper Z tolerance -> Z tolerance [Group Output]",
             "[Separate Bundle] bumper button height -> button height [Group Output]",
+            "[Separate Bundle] bumper smd height -> bumper smd height [Group Output]",
             "[Separate Bundle] bumper top bevel -> top bevel [Group Output]",
             "[Separate Bundle] button front shift X -> button front shift X [Group Output]",
             "[Separate Bundle] button inset offset -> button inset offset [Group Output]",
@@ -14737,7 +14745,7 @@
                     }
                 }
             },
-            "global": {
+            "global (global)": {
                 "nodes": {
                     "global parameters": {
                         "inputs": {

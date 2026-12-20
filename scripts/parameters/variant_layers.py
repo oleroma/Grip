@@ -759,6 +759,64 @@ def board_layer(by_layer):
         by_layer["OSUMGP"][part] = g
 
 
+BUMPER_SMD = "bumper smd height"
+BUMPER_SMD_TIP = ("Y distance from the bumper switch's KiCad footprint origin (board CSV row right_shoulder) to the "
+                  "pressing surface of the bumper. Footprint libraries put the origin in different spots for the same "
+                  "switch (Alpakka SKHHLM vs OSUMGP SKHHLN, 1.27 mm apart), so a board layer sets its own value and "
+                  "the switch press point stays where it is. shaft offset is measured from that pressing surface")
+BUMPER_SMD_VALUES = {"GripV": 5.07, "OSUMGP": 3.80}   # Alpakka: measured on the current bumper; OSUMGP: - 1.27
+
+
+def bumper_smd_height(by_layer):
+    """`bumper smd height` in R1L1: the bumper is placed from the switch's pressing surface, not from the footprint
+    origin. GripV holds Alpakka's value (its `shaft offset` Y loses the same amount, so Alpakka is unchanged);
+    the OSUMGP layer overrides only this value, so its bumpers press the switch where Alpakka's do."""
+    v = by_layer["GripV"]["R1L1"]
+    c = v.nodes[v.name]
+    c.bundle_items.new("FLOAT", BUMPER_SMD)
+    c.inputs[BUMPER_SMD].default_value = BUMPER_SMD_VALUES["GripV"]
+    for layer in by_layer.values():
+        g = layer.get("R1L1")
+        if g is None:
+            continue
+        for n in g.nodes:
+            if n.bl_idname == "NodeCombineBundle" and "shaft offset" in n.inputs and not n.inputs["shaft offset"].is_linked:
+                off = n.inputs["shaft offset"].default_value
+                off[1] -= BUMPER_SMD_VALUES["GripV"]
+    o = new_group("OSUMGP R1L1 parameters")
+    oc = o.nodes.new("NodeCombineBundle")
+    oc.name = oc.label = o.name
+    oc.bundle_items.clear()
+    oc.bundle_items.new("FLOAT", BUMPER_SMD)
+    oc.inputs[BUMPER_SMD].default_value = BUMPER_SMD_VALUES["OSUMGP"]
+    out = o.nodes.new("NodeGroupOutput")
+    out.location = (300, 0)
+    o.links.new(oc.outputs[0], out.inputs[0])
+    by_layer["OSUMGP"]["R1L1"] = o
+    lo = bpy.data.node_groups["lever R1L1 outputs"]
+    sep = next(n for n in lo.nodes if n.bl_idname == "NodeSeparateBundle")
+    sep.bundle_items.new("FLOAT", BUMPER_SMD)
+    sock = lo.interface.new_socket(BUMPER_SMD, in_out="OUTPUT", socket_type="NodeSocketFloat")
+    sock.description = BUMPER_SMD_TIP
+    lo.links.new(sep.outputs[BUMPER_SMD], _gout(lo).inputs[BUMPER_SMD])
+    lb = bpy.data.node_groups["lever R1L1 base"]
+    add = lb.nodes["Vector Math.011"]                  # board part position + shaft offset
+    src = next(n for n in lb.nodes if getattr(n, "node_tree", None) == lo and n.outputs["shaft offset"].is_linked)
+    xyz = lb.nodes.new("ShaderNodeCombineXYZ")
+    xyz.label = "to pressing surface"
+    xyz.location = (add.location.x - 200, add.location.y - 150)
+    xyz.parent = add.parent
+    lb.links.new(src.outputs[BUMPER_SMD], xyz.inputs["Y"])
+    plus = lb.nodes.new("ShaderNodeVectorMath")
+    plus.operation = "ADD"
+    plus.label = "pressing surface + shaft offset"
+    plus.location = (add.location.x, add.location.y - 150)
+    plus.parent = add.parent
+    lb.links.new(xyz.outputs[0], plus.inputs[0])
+    lb.links.new(src.outputs["shaft offset"], plus.inputs[1])
+    lb.links.new(plus.outputs[0], add.inputs[1])
+
+
 def part_layers(layer_groups):
     """Part name in: every layer's values for that part joined (most specific on top wins)."""
     g = new_group("part layers")
@@ -1571,6 +1629,7 @@ def main(path, parts):
     stick_menus()
     stick_holes()
     board_layer(by_layer)
+    bumper_smd_height(by_layer)
     layer_groups = {l: layer_group(l, by_layer[l]) for l in LAYERS}
     RV, RX = rig_sources("GripV parameters"), rig_sources("GripX parameters")
     rigs, hands = {}, {}
