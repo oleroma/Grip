@@ -14376,7 +14376,7 @@
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,
-                            "board": "osumgp",
+                            "board": "alpakka",
                             "body type": "standard",
                             "button logo": true,
                             "cable holder": true,
@@ -14396,7 +14396,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -14534,7 +14534,7 @@
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,
-                            "board": "osumgp",
+                            "board": "alpakka",
                             "body type": "standard",
                             "button logo": true,
                             "cable holder": true,
@@ -14554,7 +14554,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
