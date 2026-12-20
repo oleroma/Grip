@@ -7,11 +7,11 @@ For each part this makes plain groups:
   dualsense <part>  one Combine with only what DualSense changes on top of GripX
 Layer groups `GripV layer`, `GripX layer`, `dualsense layer` gather their part groups in one Combine; each
 takes a part name and gives that part's values (GripX and dualsense give nothing when their flag from
-`global outputs` is off). `part layers` joins the three (the top link wins) and hands the result to the
-`rig layer`, the last layer: with `use rig` on, a part that has handles (R2, R4, R1L1, sticks) gets the
+`global outputs` is off). `part layers` joins the three (the top link wins).
+`rig` is not a layer: it drives values from the handles. With `use rig` on, a part that has handles (R2, R4, R1L1, sticks) gets the
 values its handles drive on top, from the handle set of the chosen variant (`<part> rig` groups, drivers
 on their Value nodes read the bones of case rig / case rig X xbox / case rig X dualsense).
-The selector is: part menu -> part name -> part layers. `controls` shows every part group.
+The selector is: part menu -> part name -> part layers -> rig. `controls` shows every part group.
 
 Values are folded: a value that only goes through switches set by constants, reroutes and group inputs
 is typed straight into the Combine. Only values that really depend on global settings (tolerance sets)
@@ -649,8 +649,8 @@ def add_flags():
     g.links.new(d.outputs[0], go.inputs["dualsense layer"])
 
 
-def part_layers(layer_groups, rig):
-    """Part name in: every layer's values for that part joined (most specific on top wins), then the rig."""
+def part_layers(layer_groups):
+    """Part name in: every layer's values for that part joined (most specific on top wins)."""
     g = new_group("part layers")
     g.interface.new_socket("part", in_out="INPUT", socket_type="NodeSocketString")
     gi = g.nodes.new("NodeGroupInput")
@@ -661,22 +661,19 @@ def part_layers(layer_groups, rig):
     for i, layer in enumerate(LAYERS):     # GripV first ... most specific last = shown on top = wins
         ln = g.nodes.new("GeometryNodeGroup")
         ln.node_tree = layer_groups[layer]
+        if layer in FLAGS:      # a part this layer doesn't change is simply missing there: no warning for that
+            ln.warning_propagation = "ERRORS"
         ln.location = (-250, 200 - 180 * i)
         g.links.new(gi.outputs["part"], ln.inputs["part"])
         pass_part_index(g, ln)
         g.links.new(ln.outputs[0], j.inputs[0])
-    r = g.nodes.new("GeometryNodeGroup")
-    r.node_tree = rig
-    r.location = (250, 0)
-    g.links.new(j.outputs[0], r.inputs["Bundle"])
-    g.links.new(gi.outputs["part"], r.inputs["part"])
     o = g.nodes.new("NodeGroupOutput")
-    o.location = (500, 0)
-    g.links.new(r.outputs[0], o.inputs[0])
+    o.location = (250, 0)
+    g.links.new(j.outputs[0], o.inputs[0])
     return g
 
 
-def rebuild_selector(pl):
+def rebuild_selector(pl, rig):
     """selector = part layers. Its `part` menu (and every saved choice) stays; a String Menu Switch
     turns the choice into the part name."""
     sel = bpy.data.node_groups["selector"]
@@ -700,8 +697,12 @@ def rebuild_selector(pl):
     sel.links.new(ms.outputs[0], p.inputs["part"])
     if PART_INDEX in p.inputs:
         sel.links.new(gi.outputs["part index"], p.inputs[PART_INDEX])
-    sel.links.new(p.outputs[0], go.inputs[0])
-    gi.location, ms.location, p.location, go.location = (-600, 0), (-350, -100), (-100, 0), (150, 0)
+    r = sel.nodes.new("GeometryNodeGroup")
+    r.node_tree = rig
+    sel.links.new(p.outputs[0], r.inputs["Bundle"])
+    sel.links.new(ms.outputs[0], r.inputs["part"])
+    sel.links.new(r.outputs[0], go.inputs[0])
+    gi.location, ms.location, p.location, r.location, go.location = (-600, 0), (-350, -100), (-100, 0), (150, 0), (400, 0)
 
 
 # ---------------------------------------------------------------- rig
@@ -874,10 +875,11 @@ def rig_group(part, olds):
     return g
 
 
-def rig_layer(rigs):
-    """rig layer: last and most specific layer. Part name + joined values in; with `use rig` on, a part that
-    has handles gets its handle values on top, from the handle set of the chosen variant."""
-    g = new_group("rig layer")
+def rig_group_all(rigs):
+    """rig: drives part values from the handles (not a variant layer). Part name + the part's values in; with
+    `use rig` on, a part that has handles gets the values they drive on top, from the handle set of the chosen
+    variant. Switches only run the branch they pass on, so only the asked part's rig is evaluated."""
+    g = new_group("rig")
     g.interface.new_socket("Bundle", in_out="INPUT", socket_type="NodeSocketBundle")
     g.interface.new_socket("part", in_out="INPUT", socket_type="NodeSocketString")
     gi = g.nodes.new("NodeGroupInput")
@@ -891,40 +893,39 @@ def rig_layer(rigs):
     hs.location = (-450, 400)
     g.links.new(glob.outputs[FLAGS["GripX"]], hs.inputs[0])
     g.links.new(glob.outputs[FLAGS["dualsense"]], hs.inputs[1])
-    top = g.nodes.new("NodeCombineBundle")
-    top.name = top.label = "rigs"
-    top.location = (0, 0)
-    top.bundle_items.clear()
+    out = gi.outputs["Bundle"]
     for i, (part, rg) in enumerate(rigs.items()):
+        y = -200 * i
+        cmp = g.nodes.new("FunctionNodeCompare")
+        cmp.data_type = "STRING"
+        cmp.operation = "EQUAL"
+        cmp.label = f"part is {part}"
+        cmp.location = (-250, y + 60)
+        g.links.new(gi.outputs["part"], next(x for x in cmp.inputs if x.name == "A" and x.enabled))
+        next(x for x in cmp.inputs if x.name == "B" and x.enabled).default_value = part
         n = g.nodes.new("GeometryNodeGroup")
         n.node_tree = rg
-        n.location = (-250, -160 * i)
+        n.location = (-250, y - 60)
         g.links.new(gi.outputs["Bundle"], n.inputs["Bundle"])
         g.links.new(hs.outputs[0], n.inputs["rig"])
-        top.bundle_items.new("BUNDLE", part)
-        g.links.new(n.outputs[0], top.inputs[part])
-    get = g.nodes.new("NodeGetBundleItem")
-    get.socket_type = "BUNDLE"
-    get.label = "this part's rig"
-    get.location = (250, 0)
-    g.links.new(top.outputs[0], get.inputs["Bundle"])
-    g.links.new(gi.outputs["part"], get.inputs["Path"])
-    on = g.nodes.new("FunctionNodeBooleanMath")
-    on.operation = "AND"
-    on.label = "use rig and part has handles"
-    on.location = (500, 250)
-    g.links.new(glob.outputs["use rig"], on.inputs[0])
-    g.links.new(get.outputs["Exists"], on.inputs[1])
-    sw = g.nodes.new("GeometryNodeSwitch")
-    sw.input_type = "BUNDLE"
-    sw.label = "rig on"
-    sw.location = (750, 0)
-    g.links.new(on.outputs[0], sw.inputs["Switch"])
-    g.links.new(gi.outputs["Bundle"], sw.inputs["False"])
-    g.links.new(get.outputs["Item"], sw.inputs["True"])
+        sw = g.nodes.new("GeometryNodeSwitch")
+        sw.input_type = "BUNDLE"
+        sw.label = part
+        sw.location = (100 + 200 * i, 0)
+        g.links.new(cmp.outputs[0], sw.inputs["Switch"])
+        g.links.new(out, sw.inputs["False"])
+        g.links.new(n.outputs[0], sw.inputs["True"])
+        out = sw.outputs[0]
+    use = g.nodes.new("GeometryNodeSwitch")
+    use.input_type = "BUNDLE"
+    use.label = "use rig"
+    use.location = (150 + 200 * len(rigs), 0)
+    g.links.new(glob.outputs["use rig"], use.inputs["Switch"])
+    g.links.new(gi.outputs["Bundle"], use.inputs["False"])
+    g.links.new(out, use.inputs["True"])
     o = g.nodes.new("NodeGroupOutput")
-    o.location = (1000, 0)
-    g.links.new(sw.outputs[0], o.inputs[0])
+    o.location = (400 + 200 * len(rigs), 0)
+    g.links.new(use.outputs[0], o.inputs[0])
     return g
 
 
@@ -1053,8 +1054,7 @@ def main(path, parts):
     rigs = {}
     for part in [p for p in RV if p in by_layer["GripV"]]:
         rigs[part] = rig_group(part, [t for t in (RV.get(part), RX.get(part)) if t is not None])
-    pl = part_layers(layer_groups, rig_layer(rigs))
-    rebuild_selector(pl)
+    rebuild_selector(part_layers(layer_groups), rig_group_all(rigs))
     rewire_widgets({t.name: p for p in rigs for t in (RV.get(p), RX.get(p)) if t is not None})
     update_controls(V, X, by_layer, rigs)
     bpy.ops.wm.save_mainfile(filepath=path)
