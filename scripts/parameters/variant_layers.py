@@ -995,7 +995,7 @@ def update_controls(V, X, layers, rigs):
                 made.setdefault(layer, {})[p] = n
     # dualsense controls: same frames as GripX controls
     gx = bpy.data.node_groups["GripX controls"]
-    d = bpy.data.node_groups.get("dualsense controls") or bpy.data.node_groups.new("dualsense controls", "GeometryNodeTree")
+    d = bpy.data.node_groups.get("GripX dualsense controls") or bpy.data.node_groups.new("GripX dualsense controls", "GeometryNodeTree")
     d.nodes.clear()
     frames = {}
     for part, pg in layers["dualsense"].items():
