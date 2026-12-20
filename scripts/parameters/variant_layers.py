@@ -862,16 +862,122 @@ def copy_drivers(old, new, renamed):
                         pass
 
 
+def _drivers(old):
+    """node name -> [(path after the node, fcurve)]"""
+    import re
+    out = {}
+    ad = old.animation_data
+    for fc in (ad.drivers if ad else ()):
+        m = re.match(r'nodes\["(.+?)"\](.*)', fc.data_path)
+        if m:
+            out.setdefault(m.group(1), []).append((m.group(2), fc))
+    return out
+
+
+def _upstream(sock, seen):
+    f = _from(sock)
+    if f is None or f.node.as_pointer() in seen:
+        return
+    seen[f.node.as_pointer()] = f.node
+    for s in f.node.inputs:
+        _upstream(s, seen)
+
+
+def handle_sets(old):
+    """{handle set: (chain items, {handle: (node, input index or None, fcurves, type)})}: the values the bones
+    drive, found from the drivers on the nodes each chain reads."""
+    import re
+    drv = _drivers(old)
+    res = {}
+    for hs, items in rig_chains(old).items():
+        seen = {}
+        for _, _, src in items:
+            _upstream(src, seen)
+        hands = {}
+        for n in seen.values():
+            for rest, fc in drv.get(n.name, []):
+                if n.bl_idname == "ShaderNodeValue":
+                    key = n.name.split(":", 1)[-1].strip()
+                    hands.setdefault(key, (n, None, [], "FLOAT"))[2].append(fc)
+                else:
+                    k = int(re.match(r"\.inputs\[(\d+)\]", rest).group(1))
+                    sock = n.inputs[k]
+                    hands.setdefault(sock.name, (n, k, [], "VECTOR" if sock.type == "VECTOR" else "FLOAT"))[2].append(fc)
+        # unlinked values on the rig's helper groups (rest pose of the handles: original button top ...)
+        # differ per armature too, so they sit with the handles
+        for n in seen.values():
+            if n.bl_idname == "GeometryNodeGroup" and n.node_tree.name != "global outputs":
+                for k, sock in enumerate(n.inputs):
+                    if sock.enabled and not sock.is_linked and sock.type in ("VECTOR", "VALUE") \
+                            and sock.name not in hands:
+                        hands[sock.name] = (n, k, [], "VECTOR" if sock.type == "VECTOR" else "FLOAT")
+        res[hs] = (items, hands)
+    return res
+
+
+def _copy_fc(fc, tree, path, index):
+    try:
+        nf = tree.driver_add(path, index)
+    except TypeError:
+        nf = tree.driver_add(path)
+    d, od = nf.driver, fc.driver
+    d.type, d.expression, d.use_self = od.type, od.expression, od.use_self
+    for v in od.variables:
+        nv = d.variables.new()
+        nv.name, nv.type = v.name, v.type
+        for t, nt in zip(v.targets, nv.targets):
+            if v.type == "SINGLE_PROP":
+                nt.id_type = t.id_type
+            nt.id = t.id
+            for a in ("data_path", "bone_target", "transform_type", "transform_space", "rotation_mode"):
+                try:
+                    setattr(nt, a, getattr(t, a))
+                except (AttributeError, TypeError):
+                    pass
+
+
+class MathCopy(RigCopy):
+    """Copies the rig math once; every value a bone drives comes from the `handles` Separate instead."""
+
+    def __init__(self, tree, old, sep, gi, frame, by_node, by_input):
+        super().__init__(tree, old, sep, gi, "", frame)
+        self.by_node, self.by_input = by_node, by_input
+
+    def link_in(self, dst, src):
+        h = self.by_input.get((src.node.as_pointer(), list(src.node.inputs).index(src)))
+        if h is not None:
+            self.t.links.new(h, dst)
+            return
+        super().link_in(dst, src)
+
+    def out(self, f):
+        h = self.by_node.get(f.node.as_pointer())
+        if h is not None:
+            return h
+        fresh = f.node.as_pointer() not in self.memo
+        sock = super().out(f)
+        m = sock.node
+        if not fresh or m.parent != self.frame:
+            return sock
+        name = f.node.name
+        for w in (" (xbox)", " dualsense", " xbox"):
+            name = name.replace(w, "")
+        m.name = m.label = name
+        return sock
+
+
 def rig_group(part, olds):
-    """<part> rig: the part's values in, the values its handles drive put on top. `rig` picks the handle set."""
+    """<part> rig: the part's values in, the values its handles drive put on top.
+    Left: one `<set> handles` Combine per armature with only the driven values (drivers on Value / Vector
+    nodes). `rig` (0 GripV, 1 xbox, 2 dualsense) picks one; the rig math exists once."""
     g = new_group(f"{part} rig")
     g.interface.new_socket("Bundle", in_out="INPUT", socket_type="NodeSocketBundle")
     g.interface.new_socket("rig", in_out="INPUT", socket_type="NodeSocketInt")
     gi = g.nodes.new("NodeGroupInput")
-    gi.location = (-1800, 0)
+    gi.location = (-1300, 300)
     sep = g.nodes.new("NodeSeparateBundle")
     sep.name = sep.label = "values"
-    sep.location = (-1550, 0)
+    sep.location = (-200, 300)
     sep.bundle_items.clear()
     have = set()
     for old in olds:
@@ -880,44 +986,88 @@ def rig_group(part, olds):
                 have.add(it.name)
                 sep.bundle_items.new(it.socket_type, it.name)
     g.links.new(gi.outputs["Bundle"], sep.inputs[0])
+    sets = {}
+    for old in olds:
+        for hs, (items, hands) in handle_sets(old).items():
+            sets[hs] = (old, items, hands)
     pick = g.nodes.new("GeometryNodeIndexSwitch")
     pick.data_type = "BUNDLE"
-    pick.label = "handle set: GripV / xbox / dualsense"
-    pick.location = (300, 0)
+    pick.label = "handle set"
+    pick.location = (-450, 0)
     while len(pick.index_switch_items) < len(RIGS):
         pick.index_switch_items.new()
     g.links.new(gi.outputs["rig"], pick.inputs[0])
-    for old in olds:
-        for hs, items in rig_chains(old).items():
-            y = -900 * RIGS.index(hs)
-            fr = g.nodes.new("NodeFrame")
-            fr.name = fr.label = f"{hs} handles ({RIG_LABEL[hs]})"
-            rc = RigCopy(g, old, sep, gi, hs, fr)
-            cb = g.nodes.new("NodeCombineBundle")
-            cb.name = cb.label = f"{hs} rig values"
-            cb.bundle_items.clear()
-            for k, typ, _ in items:
-                cb.bundle_items.new(typ, k)
-            for i, (k, typ, src) in enumerate(items):
-                rc.link_in(cb.inputs[i], src)
-            cb.parent = fr
-            nodes = [n for n in g.nodes if n.parent == fr and n != cb]
-            for i, n in enumerate(nodes):
-                n.location = (-1250 + 230 * (i // 8), y - 110 * (i % 8))
-            cb.location = (-1250 + 230 * (len(nodes) // 8 + 1), y)
-            cb.width = 200
-            g.links.new(cb.outputs[0], pick.inputs[RIGS.index(hs) + 1])
-            copy_drivers(old, g, rc.renamed)
-            if rc.globals is not None:
-                rc.globals.parent = fr
-                rc.globals.location = (-1250, y + 150)
+    keys = {}
+    for i, hs in enumerate(RIGS):
+        old, items, hands = sets[hs]
+        fr = g.nodes.new("NodeFrame")
+        fr.name = fr.label = f"{hs} handles ({RIG_LABEL[hs]})"
+        cb = g.nodes.new("NodeCombineBundle")
+        cb.name = cb.label = f"{hs} handles"
+        cb.bundle_items.clear()
+        cb.parent = fr
+        y = -260 * i
+        for j, (key, (n, k, fcs, typ)) in enumerate(hands.items()):
+            keys[key] = typ
+            if typ == "VECTOR":
+                v = g.nodes.new("FunctionNodeInputVector")
+                v.vector = n.inputs[k].default_value
+                path = "vector"
+            else:
+                v = g.nodes.new("ShaderNodeValue")
+                v.outputs[0].default_value = n.outputs[0].default_value if k is None else n.inputs[k].default_value
+                path = "outputs[0].default_value"
+            v.name = v.label = f"{hs}: {key}"
+            v.parent = fr
+            v.location = (-1100, y - 60 * j)
+            v.hide = True
+            for fc in fcs:
+                _copy_fc(fc, g, f'nodes["{v.name}"].{path}', fc.array_index if typ == "VECTOR" else -1)
+            cb.bundle_items.new(typ, key)
+            g.links.new(v.outputs[0], cb.inputs[key])
+        cb.location = (-800, y)
+        g.links.new(cb.outputs[0], pick.inputs[i + 1])
+    hsep = g.nodes.new("NodeSeparateBundle")
+    hsep.name = hsep.label = "handles"
+    hsep.location = (-200, 0)
+    hsep.bundle_items.clear()
+    for key, typ in keys.items():
+        hsep.bundle_items.new(typ, key)
+    g.links.new(pick.outputs[0], hsep.inputs[0])
+    # the math once, copied from the handle set with the most values
+    ref = max(RIGS, key=lambda h: len(sets[h][1]))
+    old, items, hands = sets[ref]
+    by_node = {n.as_pointer(): hsep.outputs[key] for key, (n, k, _, _) in hands.items() if k is None}
+    by_input = {(n.as_pointer(), k): hsep.outputs[key] for key, (n, k, _, _) in hands.items() if k is not None}
+    driven = {n.as_pointer() for n, _, _, _ in hands.values()}
+    fr = g.nodes.new("NodeFrame")
+    fr.name = fr.label = "rig math"
+    mc = MathCopy(g, old, sep, gi, fr, by_node, by_input)
+    out = g.nodes.new("NodeCombineBundle")
+    out.name = out.label = "rig values"
+    out.bundle_items.clear()
+    kept = []
+    for key, typ, src in items:
+        seen = {}
+        _upstream(src, seen)
+        if not driven & set(seen):
+            print(f"  {part} rig: {key} has no handle, left out")
+            continue
+        kept.append((key, typ, src))
+        out.bundle_items.new(typ, key)
+    for i, (key, typ, src) in enumerate(kept):
+        mc.link_in(out.inputs[i], src)
+    nodes = [n for n in g.nodes if n.parent == fr]
+    for i, n in enumerate(nodes):
+        n.location = (50 + 220 * (i // 6), -150 * (i % 6))
+    out.location = (100 + 220 * (len(nodes) // 6 + 1), 0)
     j = g.nodes.new("NodeJoinBundle")
     j.label = "handles win"
-    j.location = (550, 0)
+    j.location = (out.location.x + 300, 0)
     g.links.new(gi.outputs["Bundle"], j.inputs[0])
-    g.links.new(pick.outputs[0], j.inputs[0])
+    g.links.new(out.outputs[0], j.inputs[0])
     o = g.nodes.new("NodeGroupOutput")
-    o.location = (800, 0)
+    o.location = (j.location.x + 250, 0)
     g.links.new(j.outputs[0], o.inputs[0])
     return g
 
