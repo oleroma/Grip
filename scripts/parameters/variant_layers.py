@@ -1260,7 +1260,8 @@ def update_controls(V, X, layers, rigs, layer_groups):
                     if name.startswith("old ") and name.endswith(" " + p + " parameters") or name == f"old {layer} {p}":
                         part = p
             if part is None:
-                if "fill controls" in name:          # fill values live in the part groups now
+                if "fill controls" in name:          # fill values live in the part groups now: keep its spot
+                    FILL_SPOT[g.name] = (n.parent, tuple(n.location))
                     g.nodes.remove(n)
                 continue
             if part in layers[layer]:
@@ -1307,90 +1308,106 @@ def update_controls(V, X, layers, rigs, layer_groups):
         n.node_tree = rg
         n.name = n.label = rg.name
         n.location = (0, -60 * i)
-    # the layer groups become the controls: their part groups sit in the frames of the controls groups
+    # OSUMGP: same frames as GripV controls, only its parts
     gv = bpy.data.node_groups["GripV controls"]
-    for layer, tmpl, tlayer in (("GripV", gv, "GripV"), ("GripX", gx, "GripX"), ("GripD", d, "GripD"),
-                                ("OSUMGP", gv, "GripV")):
-        frame_layer(layer_groups[layer], tmpl, {layers[tlayer][p]: p for p in layers[tlayer]}, layers[layer])
-    # `controls` is `layers` now: one row per layer, GripV on top, the board below, then the rig
-    frame = next(n for n in ctl.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree == gv).parent
-    for n in [n for n in ctl.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree.name.endswith(" controls")]:
+    o = bpy.data.node_groups.get("OSUMGP controls") or bpy.data.node_groups.new("OSUMGP controls", "GeometryNodeTree")
+    o.nodes.clear()
+    copy_frames(o, made.get("GripV", {}), layers["OSUMGP"])
+    # fill parts (where the old `fill controls` node sat)
+    for cname, layer in (("GripV controls", "GripV"), ("GripX controls", "GripX")):
+        spot = FILL_SPOT.get(cname)
+        if spot is None:
+            continue
+        g = bpy.data.node_groups[cname]
+        i = 0
+        for part in layers[layer]:
+            n = made.get(layer, {}).get(part)
+            if n is not None and n.parent is not None and n.parent.name == "more" and any(w in part for w in FILL_WORDS):
+                n.parent = spot[0]
+                n.location = (spot[1][0], spot[1][1] - 40 * i)
+                i += 1
+        more = g.nodes.get("more")
+        if more is not None and not [n for n in g.nodes if n.parent == more]:
+            g.nodes.remove(more)
+    gx = bpy.data.node_groups["GripX controls"]
+    # the organizer groups (not connected: they only gather the part groups): `<layer> layer controls`
+    for layer, grp in (("GripV", gv), ("GripX", gx), ("GripD", d), ("OSUMGP", o)):
+        grp.name = f"{layer} layer controls"
+        for n in grp.nodes:
+            if n.bl_idname == "GeometryNodeGroup" and n.node_tree in layers[layer].values():
+                n.hide = True
+                n.width = max(n.width, 180)
+    # `controls` is `layers`: GripV, GripX, GripD, the board, then the rig, collapsed like before
+    row = next(n for n in ctl.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree == gv)
+    frame = row.parent
+    for n in [n for n in ctl.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree in (d, o, r)]:
         ctl.nodes.remove(n)
-    for i, grp in enumerate([layer_groups[l] for l in LAYERS] + [r]):
+    rows = [row, next(n for n in ctl.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree == gx)]
+    for grp in (d, o, r):
         n = ctl.nodes.new("GeometryNodeGroup")
         n.node_tree = grp
-        n.name = n.label = grp.name
+        rows.append(n)
+    for i, n in enumerate(rows):
+        n.name = n.label = n.node_tree.name
         n.parent = frame
         n.location = (30, -40 - 40 * i)
+        n.hide, n.width = row.hide, row.width
     frame.label = "LAYERS"
     ctl.name = "layers"
-    note = bpy.data.texts.get("layers: how it works") or bpy.data.texts.new("layers: how it works")
-    note.from_string(LAYERS_NOTE)
-    fr = ctl.nodes.new("NodeFrame")
-    fr.name = "how it works"
-    fr.label = "HOW THE LAYERS WORK"
-    fr.text = note
-    fr.width, fr.height = 520, 420
-    fr.label_size = 16
-    fr.location = (frame.location.x + 320, frame.location.y)
+    c = ctl.nodes.new("NodeComment")
+    c.name = "how it works"
+    c.text = LAYERS_NOTE
+    c.width, c.height = 460, 460
+    c.location = (frame.location.x + 300, frame.location.y)
+
+
+def copy_frames(dst, spots, parts):
+    """Part groups `parts` in dst, in the frames and spots their part has in another organizer (part -> node)."""
+    frames = {}
+    for i, (part, pg) in enumerate(parts.items()):
+        t = spots.get(part)
+        tf = t.parent if t is not None else None
+        key = tf.name if tf is not None else "more"
+        if key not in frames:
+            fr = dst.nodes.new("NodeFrame")
+            fr.label = tf.label if tf is not None else "more"
+            fr.location = tf.location if tf is not None else (-440, 2200)
+            frames[key] = fr
+        n = dst.nodes.new("GeometryNodeGroup")
+        n.node_tree = pg
+        n.name = n.label = pg.name
+        n.parent = frames[key]
+        n.location = t.location if t is not None else (30, -40 - 40 * i)
+        n.hide, n.width = True, (t.width if t is not None else 180)
 
 
 LAYERS_NOTE = """Each part's parameters come from layers, top one wins:
 
-  OSUMGP layer   board = osumgp       (front buttons)
-  GripD layer    variant = GripD
-  GripX layer    variant = GripX or GripD
-  GripV layer    always: holds EVERY value
+  OSUMGP   board = osumgp       (front buttons)
+  GripD    variant = GripD
+  GripX    variant = GripX or GripD
+  GripV    always: holds EVERY value
 
-A layer group holds one part group per part
-("<layer> <part> parameters"): a plain Combine Bundle
-with only the values that layer changes. Marks values
-sit in their own Combine, joined in.
+The `<layer> layer controls` groups here are not connected:
+they only gather that layer's part groups to edit them.
+A part group ("<layer> <part> parameters") is a plain
+Combine Bundle with only the values that layer changes;
+marks values sit in their own Combine, joined in.
 
-selector (part name) -> part layers: Get Bundle Item
-of the part from each layer, a layer is off when its
-flag (global outputs) is off, one Join Bundle, the most
-specific layer on top wins. Then `rig` (use rig).
+selector (part name) -> part layers: from each
+`<layer> layer`, Get Bundle Item of the part (a layer
+whose flag in global outputs is off gives nothing),
+one Join Bundle, the most specific layer on top wins.
+Then `rig` (use rig).
 
 To change a value only for GripD: add it to the GripD
 part group. To stop overriding: delete it there.
-New variant: a `variant` menu item + its layer group.
+New variant: a `variant` menu item + its layer.
 """
 
 
-def frame_layer(g, tmpl, part_of, parts):
-    """Lay out the part group instances of layer group g in the frames (and spots) the template controls
-    group gives the same part; parts it doesn't place go in a `more` frame. The lookup nodes move right."""
-    spot = {}
-    for n in tmpl.nodes:
-        if n.bl_idname == "GeometryNodeGroup" and n.node_tree in part_of:
-            spot[part_of[n.node_tree]] = n
-    frames = {}
-    insts = [n for n in g.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree in parts.values()]
-    by_tree = {pg: p for p, pg in parts.items()}
-    extra = 0
-    for n in insts:
-        p = by_tree[n.node_tree]
-        t = spot.get(p)
-        tf = t.parent if t is not None else None
-        key = tf.name if tf is not None else "more"
-        if key not in frames:
-            fr = g.nodes.new("NodeFrame")
-            fr.label = tf.label if tf is not None else "more"
-            fr.location = tf.location if tf is not None else (-440, 2200)
-            frames[key] = fr
-        n.parent = frames[key]
-        n.name = n.label = n.node_tree.name
-        if t is not None:
-            n.location = t.location
-        else:
-            n.location = (30, -40 - 40 * extra)
-            extra += 1
-    x = max([f.location.x for f in frames.values()] + [0]) + 900
-    y = max([f.location.y for f in frames.values()] + [0])
-    for n in g.nodes:
-        if n.bl_idname != "NodeFrame" and n not in insts:
-            n.location = (x + n.location.x + 600, y + n.location.y)
+FILL_SPOT = {}       # controls group -> (frame, location) its `fill controls` node had
+FILL_WORDS = ("indent", "hollow array", "lattice", "cubic", "gyroid", "fill")
 
 
 STICK_MENUS = (("top shape", "top type", ("circle", "square")),
