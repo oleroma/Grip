@@ -1312,7 +1312,6 @@ def update_controls(V, X, layers, rigs, layer_groups):
     gv = bpy.data.node_groups["GripV controls"]
     o = bpy.data.node_groups.get("OSUMGP controls") or bpy.data.node_groups.new("OSUMGP controls", "GeometryNodeTree")
     o.nodes.clear()
-    copy_frames(o, made.get("GripV", {}), layers["OSUMGP"])
     # fill parts (where the old `fill controls` node sat)
     for cname, layer in (("GripV controls", "GripV"), ("GripX controls", "GripX")):
         spot = FILL_SPOT.get(cname)
@@ -1330,6 +1329,12 @@ def update_controls(V, X, layers, rigs, layer_groups):
         if more is not None and not [n for n in g.nodes if n.parent == more]:
             g.nodes.remove(more)
     gx = bpy.data.node_groups["GripX controls"]
+    # every layer's controls get GripV's layout: the same frames, each part where GripV has it; a part the
+    # layer does not change leaves its frame empty, so it shows at a glance what the layer holds
+    tidy_grid(gv)
+    vspots = {p: n for p, n in made.get("GripV", {}).items()}
+    for grp, layer in ((gx, "GripX"), (d, "GripD"), (o, "OSUMGP")):
+        same_layout(grp, gv, vspots, layers[layer])
     # the organizer groups (not connected: they only gather the part groups): `<layer> layer controls`
     for layer, grp in (("GripV", gv), ("GripX", gx), ("GripD", d), ("OSUMGP", o)):
         grp.name = f"{layer} layer controls"
@@ -1359,6 +1364,77 @@ def update_controls(V, X, layers, rigs, layer_groups):
     c.text = LAYERS_NOTE
     c.width, c.height = 460, 460
     c.location = (frame.location.x + 300, frame.location.y)
+
+
+NODE_W, PAD, HEAD, ROW, GAP = 200, 20, 50, 36, 40   # node width, frame margin, label room, row step, gap
+
+
+def tidy_grid(g):
+    """Frames of g in columns (frames that start near the same x), all one width, stacked with even gaps;
+    the nodes in each frame collapsed, one width, one row each in their current top-to-bottom order."""
+    frames = [n for n in g.nodes if n.bl_idname == "NodeFrame"]
+    kids = {f.name: sorted([n for n in g.nodes if n.parent == f], key=lambda n: -n.location_absolute.y)
+            for f in frames}
+    cols = []
+    for f in sorted(frames, key=lambda f: f.location_absolute.x):
+        if cols and abs(f.location_absolute.x - cols[-1][0].location_absolute.x) < 150:
+            cols[-1].append(f)
+        else:
+            cols.append([f])
+    top = max(f.location_absolute.y for f in frames)
+    left = min(f.location_absolute.x for f in frames)
+    width = NODE_W + 2 * PAD
+    for c, col in enumerate(cols):
+        y = top
+        for f in sorted(col, key=lambda f: -f.location_absolute.y):
+            ks = kids[f.name]
+            for i, n in enumerate(ks):
+                n.hide, n.width = True, NODE_W
+                n.location = (PAD, -HEAD - ROW * i)
+            f.shrink = False
+            f.location = (left + c * (width + GAP), y)
+            f.width, f.height = width, HEAD + ROW * max(len(ks), 1) + PAD / 2
+            y -= f.height + GAP
+
+
+def same_layout(dst, tmpl, spots, parts):
+    """dst gets every frame of tmpl (label, place, look, size) and, in them, `parts` at the spots their part has
+    in tmpl (spots: part -> node there). The `global` node comes along."""
+    dst.nodes.clear()
+    frames = {}
+    for f in [n for n in tmpl.nodes if n.bl_idname == "NodeFrame"]:
+        fr = dst.nodes.new("NodeFrame")
+        fr.name, fr.label = f.name, f.label
+        for attr in ("location", "label_size", "use_custom_color", "color", "text", "hide"):
+            setattr(fr, attr, getattr(f, attr))
+        kids = [n for n in tmpl.nodes if n.parent == f]
+        fr.shrink = False                      # keeps its size when empty
+        fr.width, fr.height = f.width, f.height
+        frames[f.name] = fr
+    for n in tmpl.nodes:
+        if n.bl_idname == "GeometryNodeGroup" and n.node_tree and n.node_tree.name == "global":
+            c = dst.nodes.new("GeometryNodeGroup")
+            c.node_tree = n.node_tree
+            c.name = c.label = "global"
+            c.location, c.hide, c.width = n.location, n.hide, n.width
+    order = list(spots)
+    rows = {}
+    loose = 0
+    for part, pg in sorted(parts.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 1e9):
+        t = spots.get(part)
+        n = dst.nodes.new("GeometryNodeGroup")
+        n.node_tree = pg
+        n.name = n.label = pg.name
+        n.hide, n.width = True, NODE_W
+        if t is not None and t.parent is not None:
+            fr = frames[t.parent.name]
+            i = rows.get(fr.name, 0)
+            rows[fr.name] = i + 1
+            n.parent = fr
+            n.location = (PAD, -HEAD - ROW * i)       # stacked evenly from the top, in GripV's order
+        else:
+            n.location = (-440, 2100 - ROW * loose)
+            loose += 1
 
 
 def copy_frames(dst, spots, parts):
