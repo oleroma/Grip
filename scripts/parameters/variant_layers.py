@@ -5,9 +5,13 @@ For each part this makes plain groups:
                     type are a Menu Switch between small Combines that hold only what the option changes)
   GripX <part>      one Combine with only the values GripX sets differently
   dualsense <part>  one Combine with only what DualSense changes on top of GripX
-Layer groups `GripV layer`, `GripX layer`, `dualsense layer` gather their part groups in one Combine.
-`part layers` takes a part name, gets that part from each layer (GripX and dualsense behind a Switch on
-their flag from `global outputs`) and joins them; the top link wins.
+Layer groups `GripV layer`, `GripX layer`, `dualsense layer` gather their part groups in one Combine; each
+takes a part name and gives that part's values (GripX and dualsense give nothing when their flag from
+`global outputs` is off). `part layers` joins the three (the top link wins) and hands the result to the
+`rig layer`, the last layer: with `use rig` on, a part that has handles (R2, R4, R1L1, sticks) gets the
+values its handles drive on top, from the handle set of the chosen variant (`<part> rig` groups, drivers
+on their Value nodes read the bones of case rig / case rig X xbox / case rig X dualsense).
+The selector is: part menu -> part name -> part layers. `controls` shows every part group.
 
 Values are folded: a value that only goes through switches set by constants, reroutes and group inputs
 is typed straight into the Combine. Only values that really depend on global settings (tolerance sets)
@@ -579,7 +583,11 @@ def build_part(part, V, X):
 
 
 def layer_group(layer, parts):
+    """<layer> layer: part name in, that part's values out (nothing when the layer's flag is off)."""
     g = new_group(f"{layer} layer")
+    g.interface.new_socket("part", in_out="INPUT", socket_type="NodeSocketString")
+    gi = g.nodes.new("NodeGroupInput")
+    gi.location = (-600, 300)
     top = g.nodes.new("NodeCombineBundle")
     top.name = top.label = layer
     top.bundle_items.clear()
@@ -590,9 +598,27 @@ def layer_group(layer, parts):
         top.bundle_items.new("BUNDLE", part)
         g.links.new(n.outputs[0], top.inputs[part])
         pass_part_index(g, n)
+    get = g.nodes.new("NodeGetBundleItem")
+    get.socket_type = "BUNDLE"
+    get.label = "this part"
+    get.location = (250, 0)
+    g.links.new(top.outputs[0], get.inputs["Bundle"])
+    g.links.new(gi.outputs["part"], get.inputs["Path"])
+    out = get.outputs["Item"]
+    if layer in FLAGS:
+        glob = g.nodes.new("GeometryNodeGroup")
+        glob.node_tree = bpy.data.node_groups["global outputs"]
+        glob.location = (250, 250)
+        sw = g.nodes.new("GeometryNodeSwitch")
+        sw.input_type = "BUNDLE"
+        sw.label = f"{layer} on"
+        sw.location = (500, 0)
+        g.links.new(glob.outputs[FLAGS[layer]], sw.inputs["Switch"])
+        g.links.new(out, sw.inputs["True"])
+        out = sw.outputs[0]
     o = g.nodes.new("NodeGroupOutput")
-    o.location = (300, 0)
-    g.links.new(top.outputs[0], o.inputs[0])
+    o.location = (750, 0)
+    g.links.new(out, o.inputs[0])
     return g
 
 
@@ -623,45 +649,30 @@ def add_flags():
     g.links.new(d.outputs[0], go.inputs["dualsense layer"])
 
 
-def part_layers(layer_groups):
+def part_layers(layer_groups, rig):
+    """Part name in: every layer's values for that part joined (most specific on top wins), then the rig."""
     g = new_group("part layers")
     g.interface.new_socket("part", in_out="INPUT", socket_type="NodeSocketString")
     gi = g.nodes.new("NodeGroupInput")
-    gi.location = (-900, 0)
-    glob = g.nodes.new("GeometryNodeGroup")
-    glob.node_tree = bpy.data.node_groups["global outputs"]
-    glob.location = (-650, 350)
+    gi.location = (-500, 0)
     j = g.nodes.new("NodeJoinBundle")
     j.label = "top wins"
-    j.location = (300, 0)
-    outs = []
-    for i, layer in enumerate(LAYERS):
-        y = -220 * i
+    j.location = (0, 0)
+    for i, layer in enumerate(LAYERS):     # GripV first ... most specific last = shown on top = wins
         ln = g.nodes.new("GeometryNodeGroup")
         ln.node_tree = layer_groups[layer]
-        ln.location = (-650, y)
+        ln.location = (-250, 200 - 180 * i)
+        g.links.new(gi.outputs["part"], ln.inputs["part"])
         pass_part_index(g, ln)
-        get = g.nodes.new("NodeGetBundleItem")
-        get.socket_type = "BUNDLE"
-        get.label = f"{layer} part"
-        get.location = (-400, y)
-        g.links.new(ln.outputs[0], get.inputs["Bundle"])
-        g.links.new(gi.outputs["part"], get.inputs["Path"])
-        out = get.outputs["Item"]
-        if layer in FLAGS:
-            sw = g.nodes.new("GeometryNodeSwitch")
-            sw.input_type = "BUNDLE"
-            sw.label = f"{layer} on"
-            sw.location = (0, y)
-            g.links.new(glob.outputs[FLAGS[layer]], sw.inputs["Switch"])
-            g.links.new(out, sw.inputs["True"])
-            out = sw.outputs[0]
-        outs.append(out)
-    for out in outs:            # GripV first ... most specific last = shown on top = wins
-        g.links.new(out, j.inputs[0])
+        g.links.new(ln.outputs[0], j.inputs[0])
+    r = g.nodes.new("GeometryNodeGroup")
+    r.node_tree = rig
+    r.location = (250, 0)
+    g.links.new(j.outputs[0], r.inputs["Bundle"])
+    g.links.new(gi.outputs["part"], r.inputs["part"])
     o = g.nodes.new("NodeGroupOutput")
-    o.location = (550, 0)
-    g.links.new(j.outputs[0], o.inputs[0])
+    o.location = (500, 0)
+    g.links.new(r.outputs[0], o.inputs[0])
     return g
 
 
@@ -693,6 +704,330 @@ def rebuild_selector(pl):
     gi.location, ms.location, p.location, go.location = (-600, 0), (-350, -100), (-100, 0), (150, 0)
 
 
+# ---------------------------------------------------------------- rig
+RIGS = ("GripV", "xbox", "dualsense")     # handle sets: armatures case rig / case rig X xbox / case rig X dualsense
+RIG_LABEL = {"GripV": "case rig", "xbox": "case rig X xbox", "dualsense": "case rig X dualsense"}
+
+
+def rig_sources(group_name):
+    """slot -> old (rig) group wrapping it."""
+    g = bpy.data.node_groups[group_name]
+    out = {}
+    for s in g.nodes["parts bundle"].inputs:
+        f = _from(s)
+        if f is not None and f.node.bl_idname == "GeometryNodeGroup" and f.node.node_tree.name.endswith("(rig)"):
+            out[s.name] = f.node.node_tree
+    return out
+
+
+def rig_chains(rig):
+    """old (rig) group -> {handle set: [(key, type, item socket)]} from its Store Bundle Item chains."""
+    use = _from(_gout(rig).inputs[0]).node                     # `use rig` switch
+    top = _from(use.inputs["True"])
+    if top.node.bl_idname == "GeometryNodeSwitch":             # GripX: style switch, False xbox / True dualsense
+        ends = {"xbox": _from(top.node.inputs["False"]), "dualsense": _from(top.node.inputs["True"])}
+    else:
+        ends = {"GripV": top}
+    chains = {}
+    for hs, f in ends.items():
+        items, n = [], f.node
+        while n.bl_idname == "NodeStoreBundleItem":
+            items.append((n.inputs["Path"].default_value, n.socket_type, n.inputs["Item"]))
+            n = _from(n.inputs["Bundle"]).node
+        chains[hs] = items[::-1]
+    return chains
+
+
+def _rig_name(name, hs):
+    for w in (" (xbox)", " dualsense", " xbox"):
+        name = name.replace(w, "")
+    return f"{hs}: {name}"
+
+
+class RigCopy(Builder):
+    """Copies one handle set's nodes: groups stay instances, nothing is folded (the values carry drivers)."""
+
+    def __init__(self, tree, old, sep, gi, hs, frame):
+        super().__init__(tree)
+        self.old, self.sep, self.gi, self.hs, self.frame = old, sep, gi, hs, frame
+        self.renamed = {}
+
+    def link_in(self, dst, src):
+        f = _from(src)
+        if f is None:
+            if hasattr(src, "default_value") and hasattr(dst, "default_value"):
+                self.set_value(dst, src.default_value)
+            return
+        self.t.links.new(self.out(f), dst)
+
+    def out(self, f):
+        n = f.node
+        while n.bl_idname == "NodeReroute":
+            f = _from(n.inputs[0])
+            n = f.node
+        if n.bl_idname == "NodeSeparateBundle":
+            return self.sep.outputs[f.name]
+        if n.bl_idname == "NodeGroupInput":
+            return self.gi.outputs["Bundle"]
+        if n.bl_idname == "GeometryNodeGroup" and n.node_tree.name == "global outputs":
+            if self.globals is None:
+                self.globals = self.node("GeometryNodeGroup")
+                self.globals.node_tree = n.node_tree
+            return self.globals.outputs[f.name]
+        m = self.memo.get(n.as_pointer())
+        if m is None:
+            m = self.memo[n.as_pointer()] = self.copy_node(n)
+            m.name = m.label = _rig_name(n.name, self.hs)
+            m.parent = self.frame
+            self.renamed[n.name] = m.name
+            for i, s in enumerate(n.inputs):
+                if i < len(m.inputs) and s.enabled:
+                    self.link_in(m.inputs[i], s)
+        return next(o for o in m.outputs if o.identifier == f.identifier)
+
+
+def copy_drivers(old, new, renamed):
+    import re
+    ad = old.animation_data
+    for fc in (ad.drivers if ad else ()):
+        m = re.match(r'nodes\["(.+?)"\](.*)', fc.data_path)
+        if not m or m.group(1) not in renamed:
+            continue
+        path = f'nodes["{renamed[m.group(1)]}"]{m.group(2)}'
+        try:
+            nf = new.driver_add(path, fc.array_index)
+        except TypeError:
+            nf = new.driver_add(path)
+        d, od = nf.driver, fc.driver
+        d.type, d.expression, d.use_self = od.type, od.expression, od.use_self
+        for v in od.variables:
+            nv = d.variables.new()
+            nv.name, nv.type = v.name, v.type
+            for t, nt in zip(v.targets, nv.targets):
+                if v.type == "SINGLE_PROP":
+                    nt.id_type = t.id_type
+                nt.id = t.id
+                for a in ("data_path", "bone_target", "transform_type", "transform_space", "rotation_mode"):
+                    try:
+                        setattr(nt, a, getattr(t, a))
+                    except (AttributeError, TypeError):
+                        pass
+
+
+def rig_group(part, olds):
+    """<part> rig: the part's values in, the values its handles drive put on top. `rig` picks the handle set."""
+    g = new_group(f"{part} rig")
+    g.interface.new_socket("Bundle", in_out="INPUT", socket_type="NodeSocketBundle")
+    g.interface.new_socket("rig", in_out="INPUT", socket_type="NodeSocketInt")
+    gi = g.nodes.new("NodeGroupInput")
+    gi.location = (-1800, 0)
+    sep = g.nodes.new("NodeSeparateBundle")
+    sep.name = sep.label = "values"
+    sep.location = (-1550, 0)
+    sep.bundle_items.clear()
+    have = set()
+    for old in olds:
+        for it in next(n for n in old.nodes if n.bl_idname == "NodeSeparateBundle").bundle_items:
+            if it.name not in have:
+                have.add(it.name)
+                sep.bundle_items.new(it.socket_type, it.name)
+    g.links.new(gi.outputs["Bundle"], sep.inputs[0])
+    pick = g.nodes.new("GeometryNodeIndexSwitch")
+    pick.data_type = "BUNDLE"
+    pick.label = "handle set: GripV / xbox / dualsense"
+    pick.location = (300, 0)
+    while len(pick.index_switch_items) < len(RIGS):
+        pick.index_switch_items.new()
+    g.links.new(gi.outputs["rig"], pick.inputs[0])
+    for old in olds:
+        for hs, items in rig_chains(old).items():
+            y = -900 * RIGS.index(hs)
+            fr = g.nodes.new("NodeFrame")
+            fr.name = fr.label = f"{hs} handles ({RIG_LABEL[hs]})"
+            rc = RigCopy(g, old, sep, gi, hs, fr)
+            cb = g.nodes.new("NodeCombineBundle")
+            cb.name = cb.label = f"{hs} rig values"
+            cb.bundle_items.clear()
+            for k, typ, _ in items:
+                cb.bundle_items.new(typ, k)
+            for i, (k, typ, src) in enumerate(items):
+                rc.link_in(cb.inputs[i], src)
+            cb.parent = fr
+            nodes = [n for n in g.nodes if n.parent == fr and n != cb]
+            for i, n in enumerate(nodes):
+                n.location = (-1250 + 230 * (i // 8), y - 110 * (i % 8))
+            cb.location = (-1250 + 230 * (len(nodes) // 8 + 1), y)
+            cb.width = 200
+            g.links.new(cb.outputs[0], pick.inputs[RIGS.index(hs) + 1])
+            copy_drivers(old, g, rc.renamed)
+            if rc.globals is not None:
+                rc.globals.parent = fr
+                rc.globals.location = (-1250, y + 150)
+    j = g.nodes.new("NodeJoinBundle")
+    j.label = "handles win"
+    j.location = (550, 0)
+    g.links.new(gi.outputs["Bundle"], j.inputs[0])
+    g.links.new(pick.outputs[0], j.inputs[0])
+    o = g.nodes.new("NodeGroupOutput")
+    o.location = (800, 0)
+    g.links.new(j.outputs[0], o.inputs[0])
+    return g
+
+
+def rig_layer(rigs):
+    """rig layer: last and most specific layer. Part name + joined values in; with `use rig` on, a part that
+    has handles gets its handle values on top, from the handle set of the chosen variant."""
+    g = new_group("rig layer")
+    g.interface.new_socket("Bundle", in_out="INPUT", socket_type="NodeSocketBundle")
+    g.interface.new_socket("part", in_out="INPUT", socket_type="NodeSocketString")
+    gi = g.nodes.new("NodeGroupInput")
+    gi.location = (-700, 0)
+    glob = g.nodes.new("GeometryNodeGroup")
+    glob.node_tree = bpy.data.node_groups["global outputs"]
+    glob.location = (-700, 400)
+    hs = g.nodes.new("FunctionNodeIntegerMath")
+    hs.operation = "ADD"
+    hs.label = "handle set: 0 GripV, 1 xbox, 2 dualsense"
+    hs.location = (-450, 400)
+    g.links.new(glob.outputs[FLAGS["GripX"]], hs.inputs[0])
+    g.links.new(glob.outputs[FLAGS["dualsense"]], hs.inputs[1])
+    top = g.nodes.new("NodeCombineBundle")
+    top.name = top.label = "rigs"
+    top.location = (0, 0)
+    top.bundle_items.clear()
+    for i, (part, rg) in enumerate(rigs.items()):
+        n = g.nodes.new("GeometryNodeGroup")
+        n.node_tree = rg
+        n.location = (-250, -160 * i)
+        g.links.new(gi.outputs["Bundle"], n.inputs["Bundle"])
+        g.links.new(hs.outputs[0], n.inputs["rig"])
+        top.bundle_items.new("BUNDLE", part)
+        g.links.new(n.outputs[0], top.inputs[part])
+    get = g.nodes.new("NodeGetBundleItem")
+    get.socket_type = "BUNDLE"
+    get.label = "this part's rig"
+    get.location = (250, 0)
+    g.links.new(top.outputs[0], get.inputs["Bundle"])
+    g.links.new(gi.outputs["part"], get.inputs["Path"])
+    on = g.nodes.new("FunctionNodeBooleanMath")
+    on.operation = "AND"
+    on.label = "use rig and part has handles"
+    on.location = (500, 250)
+    g.links.new(glob.outputs["use rig"], on.inputs[0])
+    g.links.new(get.outputs["Exists"], on.inputs[1])
+    sw = g.nodes.new("GeometryNodeSwitch")
+    sw.input_type = "BUNDLE"
+    sw.label = "rig on"
+    sw.location = (750, 0)
+    g.links.new(on.outputs[0], sw.inputs["Switch"])
+    g.links.new(gi.outputs["Bundle"], sw.inputs["False"])
+    g.links.new(get.outputs["Item"], sw.inputs["True"])
+    o = g.nodes.new("NodeGroupOutput")
+    o.location = (1000, 0)
+    g.links.new(sw.outputs[0], o.inputs[0])
+    return g
+
+
+def rewire_widgets(rig_parts):
+    """WGT arch widgets read their part from the selector now (old preset + (rig) wrapper out)."""
+    sel = bpy.data.node_groups["selector"]
+    for g in bpy.data.node_groups:
+        if not g.name.startswith("WGT"):
+            continue
+        for n in [n for n in g.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree.name in rig_parts]:
+            s = g.nodes.new("GeometryNodeGroup")
+            s.node_tree = sel
+            s.location = n.location
+            s.inputs["part"].default_value = rig_parts[n.node_tree.name]
+            for l in list(n.outputs[0].links):
+                g.links.new(s.outputs[0], l.to_socket)
+            f = _from(n.inputs[0])
+            g.nodes.remove(n)
+            if f is not None and f.node.bl_idname == "GeometryNodeGroup" and not f.node.outputs[0].is_linked:
+                g.nodes.remove(f.node)
+
+
+# ---------------------------------------------------------------- controls
+def update_controls(V, X, layers, rigs):
+    """`controls` shows every part group: GripV / GripX controls point at the new part groups, new
+    dualsense controls and rig controls sit beside them."""
+    ctl = bpy.data.node_groups["controls"]
+    made = {}
+    for layer, cname, src in (("GripV", "GripV controls", V), ("GripX", "GripX controls", X)):
+        g = bpy.data.node_groups[cname]
+        old_to_part = {}
+        for part in layers["GripV"]:
+            for pre in ("GripV ", "GripX "):
+                old_to_part[f"old {pre}{part}"] = part
+        for part, f in src.items():
+            if f.node.bl_idname == "GeometryNodeGroup":
+                old_to_part[f.node.node_tree.name] = part
+        for n in list(g.nodes):
+            if n.bl_idname != "GeometryNodeGroup":
+                continue
+            name = n.node_tree.name
+            part = old_to_part.get(name)
+            if part is None:
+                for p in layers["GripV"]:
+                    if name.startswith("old ") and name.endswith(" " + p + " parameters") or name == f"old {layer} {p}":
+                        part = p
+            if part is None:
+                if "fill controls" in name:          # fill values live in the part groups now
+                    g.nodes.remove(n)
+                continue
+            if part in layers[layer]:
+                n.node_tree = layers[layer][part]
+                n.name = n.label = layers[layer][part].name
+                made.setdefault(layer, {})[part] = n
+            else:
+                g.nodes.remove(n)
+        missing = [p for p in layers[layer] if p not in made.get(layer, {})]
+        if missing:
+            fr = g.nodes.get("more") or g.nodes.new("NodeFrame")
+            fr.name = fr.label = "more"
+            fr.location = (-440, 2200)
+            for i, p in enumerate(missing):
+                n = g.nodes.new("GeometryNodeGroup")
+                n.node_tree = layers[layer][p]
+                n.name = n.label = n.node_tree.name
+                n.parent = fr
+                n.location = (30, -40 - 40 * i)
+                made.setdefault(layer, {})[p] = n
+    # dualsense controls: same frames as GripX controls
+    gx = bpy.data.node_groups["GripX controls"]
+    d = bpy.data.node_groups.get("dualsense controls") or bpy.data.node_groups.new("dualsense controls", "GeometryNodeTree")
+    d.nodes.clear()
+    frames = {}
+    for part, pg in layers["dualsense"].items():
+        xn = made.get("GripX", {}).get(part)
+        fx = xn.parent if xn is not None else None
+        key = fx.name if fx is not None else "more"
+        if key not in frames:
+            fr = d.nodes.new("NodeFrame")
+            fr.label = fx.label if fx is not None else "more"
+            fr.location = fx.location if fx is not None else (-440, 2200)
+            frames[key] = fr
+        n = d.nodes.new("GeometryNodeGroup")
+        n.node_tree = pg
+        n.name = n.label = pg.name
+        n.parent = frames[key]
+        n.location = xn.location if xn is not None else (30, -40 - 40 * len(frames))
+    r = bpy.data.node_groups.get("rig controls") or bpy.data.node_groups.new("rig controls", "GeometryNodeTree")
+    r.nodes.clear()
+    for i, (part, rg) in enumerate(rigs.items()):
+        n = r.nodes.new("GeometryNodeGroup")
+        n.node_tree = rg
+        n.name = n.label = rg.name
+        n.location = (0, -60 * i)
+    have = {n.node_tree.name for n in ctl.nodes if n.bl_idname == "GeometryNodeGroup"}
+    x0 = max((n.location.x for n in ctl.nodes), default=0)
+    for i, grp in enumerate((d, r)):
+        if grp.name not in have:
+            n = ctl.nodes.new("GeometryNodeGroup")
+            n.node_tree = grp
+            n.location = (x0, -200 - 120 * i)
+
+
 def main(path, parts):
     bpy.ops.wm.open_mainfile(filepath=path, load_ui=True)
     V, X = slot_sources("GripV parameters"), slot_sources("GripX parameters")
@@ -712,10 +1047,16 @@ def main(path, parts):
             import traceback
             traceback.print_exc()
             print("FAILED", part, e)
-    layer_groups = {l: layer_group(l, by_layer[l]) for l in LAYERS}
     add_flags()
-    pl = part_layers(layer_groups)
+    layer_groups = {l: layer_group(l, by_layer[l]) for l in LAYERS}
+    RV, RX = rig_sources("GripV parameters"), rig_sources("GripX parameters")
+    rigs = {}
+    for part in [p for p in RV if p in by_layer["GripV"]]:
+        rigs[part] = rig_group(part, [t for t in (RV.get(part), RX.get(part)) if t is not None])
+    pl = part_layers(layer_groups, rig_layer(rigs))
     rebuild_selector(pl)
+    rewire_widgets({t.name: p for p in rigs for t in (RV.get(p), RX.get(p)) if t is not None})
+    update_controls(V, X, by_layer, rigs)
     bpy.ops.wm.save_mainfile(filepath=path)
     print("saved", path)
 
