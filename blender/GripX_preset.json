@@ -1,41 +1,7 @@
 {
     "data_version": 4,
-    "root_dir": "//../orca_slicer/GripX",
-    "global_nodegroups": [
-        {
-            "group": "global",
-            "sub_path": "",
-            "tag": "",
-            "nodes": [
-                {
-                    "name": "global parameters [global parameters]",
-                    "sub_path": "",
-                    "tag": "",
-                    "inputs": [
-                        {
-                            "name": "variant",
-                            "override_type": "MENU",
-                            "values": [
-                                {
-                                    "value_string": "",
-                                    "value_menu": "GripX",
-                                    "use_tag": false,
-                                    "tag": "",
-                                    "use_dir": false,
-                                    "dir_tag": "",
-                                    "use_sweep": false,
-                                    "sweep_range": "",
-                                    "sweep_start": "0",
-                                    "sweep_step": "1",
-                                    "sweep_count": "2"
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
-        }
-    ],
+    "root_dir": "//../orca_slicer",
+    "global_nodegroups": [],
     "presets": [
         {
             "name": "Case standard",
@@ -57,12 +23,12 @@
                             "sub_path": "",
                             "nodegroups": [
                                 {
-                                    "group": "dpad stick parameters",
+                                    "group": "GripX dpad stick parameters",
                                     "sub_path": "",
                                     "tag": "",
                                     "nodes": [
                                         {
-                                            "name": "Combine Bundle [NodeCombineBundle]",
+                                            "name": "GripX dpad stick parameters [NodeCombineBundle]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
@@ -103,24 +69,24 @@
                                     ]
                                 },
                                 {
-                                    "group": "capacitive plate parameters",
+                                    "group": "GripX abxy parameters",
                                     "sub_path": "",
                                     "tag": "",
                                     "nodes": [
                                         {
-                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "name": "GripX abxy parameters [NodeCombineBundle]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
                                                 {
-                                                    "name": "Menu",
-                                                    "override_type": "MENU",
+                                                    "name": "knob",
+                                                    "override_type": "BOOLEAN",
                                                     "values": [
                                                         {
                                                             "value_string": "",
-                                                            "value_menu": "plate",
+                                                            "value_menu": "False",
                                                             "use_tag": true,
-                                                            "tag": "cap_*",
+                                                            "tag": "cap_plate",
                                                             "use_dir": false,
                                                             "dir_tag": "cap_*",
                                                             "use_sweep": false,
@@ -131,9 +97,9 @@
                                                         },
                                                         {
                                                             "value_string": "",
-                                                            "value_menu": "knob",
+                                                            "value_menu": "True",
                                                             "use_tag": true,
-                                                            "tag": "cap_*",
+                                                            "tag": "cap_knob",
                                                             "use_dir": false,
                                                             "dir_tag": "",
                                                             "use_sweep": false,
@@ -274,6 +240,38 @@
                             "tag": "",
                             "inputs": [
                                 {
+                                    "name": "variant",
+                                    "override_type": "MENU",
+                                    "values": [
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "GripX",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": true,
+                                            "dir_tag": "*",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        },
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "GripD",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": true,
+                                            "dir_tag": "*",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        }
+                                    ]
+                                },
+                                {
                                     "name": "body type",
                                     "override_type": "MENU",
                                     "values": [
@@ -342,38 +340,6 @@
                                             "sweep_count": "2"
                                         }
                                     ]
-                                },
-                                {
-                                    "name": "style",
-                                    "override_type": "MENU",
-                                    "values": [
-                                        {
-                                            "value_string": "",
-                                            "value_menu": "dualsense",
-                                            "use_tag": true,
-                                            "tag": "*",
-                                            "use_dir": true,
-                                            "dir_tag": "*_style",
-                                            "use_sweep": false,
-                                            "sweep_range": "",
-                                            "sweep_start": "0",
-                                            "sweep_step": "1",
-                                            "sweep_count": "2"
-                                        },
-                                        {
-                                            "value_string": "",
-                                            "value_menu": "xbox",
-                                            "use_tag": true,
-                                            "tag": "*",
-                                            "use_dir": true,
-                                            "dir_tag": "*_style",
-                                            "use_sweep": false,
-                                            "sweep_range": "",
-                                            "sweep_start": "0",
-                                            "sweep_step": "1",
-                                            "sweep_count": "2"
-                                        }
-                                    ]
                                 }
                             ]
                         }
@@ -384,14 +350,14 @@
         {
             "name": "Parts",
             "data_version": 4,
-            "preset_prefix": "parts",
+            "preset_prefix": "",
             "collections": [
                 {
                     "collection_name": "capacitive",
                     "export": true,
                     "use_tag": false,
                     "tag": "",
-                    "sub_path": "capacitive",
+                    "sub_path": "parts/capacitive",
                     "objects": [
                         {
                             "name": "cap",
@@ -401,24 +367,24 @@
                             "sub_path": "",
                             "nodegroups": [
                                 {
-                                    "group": "GripX abxy",
+                                    "group": "GripX abxy parameters",
                                     "sub_path": "",
                                     "tag": "",
                                     "nodes": [
                                         {
-                                            "name": "capacitive plate parameters [capacitive plate parameters]",
+                                            "name": "GripX abxy parameters [NodeCombineBundle]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
                                                 {
-                                                    "name": "capacitive",
-                                                    "override_type": "MENU",
+                                                    "name": "knob",
+                                                    "override_type": "BOOLEAN",
                                                     "values": [
                                                         {
                                                             "value_string": "",
-                                                            "value_menu": "plate",
+                                                            "value_menu": "False",
                                                             "use_tag": true,
-                                                            "tag": "*",
+                                                            "tag": "plate",
                                                             "use_dir": false,
                                                             "dir_tag": "",
                                                             "use_sweep": false,
@@ -429,9 +395,9 @@
                                                         },
                                                         {
                                                             "value_string": "",
-                                                            "value_menu": "knob",
+                                                            "value_menu": "True",
                                                             "use_tag": true,
-                                                            "tag": "*",
+                                                            "tag": "knob",
                                                             "use_dir": false,
                                                             "dir_tag": "",
                                                             "use_sweep": false,
@@ -456,7 +422,7 @@
                     "export": true,
                     "use_tag": false,
                     "tag": "",
-                    "sub_path": "dpad_stick",
+                    "sub_path": "parts/dpad_stick",
                     "objects": [
                         {
                             "name": "rocker ball",
@@ -509,12 +475,12 @@
                     ],
                     "nodegroups": [
                         {
-                            "group": "dpad stick parameters",
+                            "group": "GripX dpad stick parameters",
                             "sub_path": "",
                             "tag": "",
                             "nodes": [
                                 {
-                                    "name": "Combine Bundle [NodeCombineBundle]",
+                                    "name": "GripX dpad stick parameters [NodeCombineBundle]",
                                     "sub_path": "",
                                     "tag": "",
                                     "inputs": [
@@ -548,7 +514,7 @@
                     "export": true,
                     "use_tag": false,
                     "tag": "",
-                    "sub_path": "battery_cover",
+                    "sub_path": "parts/battery_cover",
                     "objects": [
                         {
                             "name": "battery cover",
@@ -566,7 +532,7 @@
                     "export": true,
                     "use_tag": false,
                     "tag": "",
-                    "sub_path": "cable_holder",
+                    "sub_path": "parts/cable_holder",
                     "objects": [
                         {
                             "name": "cable holder",
@@ -584,7 +550,7 @@
                     "export": true,
                     "use_tag": false,
                     "tag": "",
-                    "sub_path": "scrollwheel",
+                    "sub_path": "parts/scrollwheel",
                     "objects": [
                         {
                             "name": "scrollwheel (alpakka)",
@@ -618,7 +584,7 @@
                     "export": true,
                     "use_tag": false,
                     "tag": "",
-                    "sub_path": "pins",
+                    "sub_path": "parts/pins",
                     "objects": [
                         {
                             "name": "pin",
@@ -636,7 +602,7 @@
                     "export": true,
                     "use_tag": false,
                     "tag": "",
-                    "sub_path": "pins",
+                    "sub_path": "parts/pins",
                     "objects": [
                         {
                             "name": "nut_lock",
@@ -650,19 +616,66 @@
                     "nodegroups": []
                 }
             ],
-            "nodegroups": []
+            "nodegroups": [
+                {
+                    "group": "global",
+                    "sub_path": "",
+                    "tag": "",
+                    "nodes": [
+                        {
+                            "name": "global parameters [global parameters]",
+                            "sub_path": "",
+                            "tag": "",
+                            "inputs": [
+                                {
+                                    "name": "variant",
+                                    "override_type": "MENU",
+                                    "values": [
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "GripX",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": true,
+                                            "dir_tag": "*",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        },
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "GripD",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": true,
+                                            "dir_tag": "*",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
         },
         {
             "name": "Buttons",
             "data_version": 4,
-            "preset_prefix": "parts",
+            "preset_prefix": "",
             "collections": [
                 {
                     "collection_name": "abxy",
                     "export": true,
                     "use_tag": false,
                     "tag": "",
-                    "sub_path": "buttons",
+                    "sub_path": "parts/buttons",
                     "objects": [
                         {
                             "name": "abxy button",
@@ -740,7 +753,7 @@
                     "export": true,
                     "use_tag": false,
                     "tag": "",
-                    "sub_path": "buttons",
+                    "sub_path": "parts/buttons",
                     "objects": [
                         {
                             "name": "dpad cap left",
@@ -955,19 +968,66 @@
                     ]
                 }
             ],
-            "nodegroups": []
+            "nodegroups": [
+                {
+                    "group": "global",
+                    "sub_path": "",
+                    "tag": "",
+                    "nodes": [
+                        {
+                            "name": "global parameters [global parameters]",
+                            "sub_path": "",
+                            "tag": "",
+                            "inputs": [
+                                {
+                                    "name": "variant",
+                                    "override_type": "MENU",
+                                    "values": [
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "GripX",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": true,
+                                            "dir_tag": "*",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        },
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "GripD",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": true,
+                                            "dir_tag": "*",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
         },
         {
             "name": "Sticks",
             "data_version": 4,
-            "preset_prefix": "parts/sticks",
+            "preset_prefix": "",
             "collections": [
                 {
                     "collection_name": "sticks",
                     "export": true,
                     "use_tag": false,
                     "tag": "",
-                    "sub_path": "",
+                    "sub_path": "parts/sticks",
                     "objects": [
                         {
                             "name": "StickL",
@@ -982,7 +1042,7 @@
                                     "tag": "",
                                     "nodes": [
                                         {
-                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "name": "stick menu [MENU_SWITCH]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
@@ -1076,7 +1136,7 @@
                                     "tag": "",
                                     "nodes": [
                                         {
-                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "name": "Menu [MENU_SWITCH]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
@@ -1141,12 +1201,12 @@
                                             ]
                                         },
                                         {
-                                            "name": "stick top parameters.normal [stick top parameters]",
+                                            "name": "top curvature [MENU_SWITCH]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
                                                 {
-                                                    "name": "top curvature",
+                                                    "name": "Menu",
                                                     "override_type": "MENU",
                                                     "values": [
                                                         {
@@ -1174,476 +1234,6 @@
                     "nodegroups": []
                 }
             ],
-            "nodegroups": []
-        },
-        {
-            "name": "Triggers Xbox",
-            "data_version": 4,
-            "preset_prefix": "",
-            "collections": [
-                {
-                    "collection_name": "triggers",
-                    "export": true,
-                    "use_tag": false,
-                    "tag": "",
-                    "sub_path": "triggers",
-                    "objects": [
-                        {
-                            "name": "L2",
-                            "name_override": "",
-                            "export": true,
-                            "tag": "",
-                            "sub_path": "",
-                            "nodegroups": [
-                                {
-                                    "group": "global",
-                                    "sub_path": "",
-                                    "tag": "",
-                                    "nodes": [
-                                        {
-                                            "name": "global parameters [global parameters]",
-                                            "sub_path": "",
-                                            "tag": "",
-                                            "inputs": [
-                                                {
-                                                    "name": "tolerance",
-                                                    "override_type": "MENU",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "tight",
-                                                            "use_tag": true,
-                                                            "tag": "T",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "default",
-                                                            "use_tag": true,
-                                                            "tag": "D",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "loose",
-                                                            "use_tag": true,
-                                                            "tag": "L",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                },
-                                                {
-                                                    "name": "press tolerance",
-                                                    "override_type": "MENU",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "tight",
-                                                            "use_tag": true,
-                                                            "tag": "PT",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "default",
-                                                            "use_tag": true,
-                                                            "tag": "PD",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "loose",
-                                                            "use_tag": true,
-                                                            "tag": "PL",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            "name": "R2",
-                            "name_override": "",
-                            "export": true,
-                            "tag": "",
-                            "sub_path": "",
-                            "nodegroups": [
-                                {
-                                    "group": "global",
-                                    "sub_path": "",
-                                    "tag": "",
-                                    "nodes": [
-                                        {
-                                            "name": "global parameters [global parameters]",
-                                            "sub_path": "",
-                                            "tag": "",
-                                            "inputs": [
-                                                {
-                                                    "name": "tolerance",
-                                                    "override_type": "MENU",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "tight",
-                                                            "use_tag": true,
-                                                            "tag": "T",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "default",
-                                                            "use_tag": true,
-                                                            "tag": "D",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "loose",
-                                                            "use_tag": true,
-                                                            "tag": "L",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                },
-                                                {
-                                                    "name": "press tolerance",
-                                                    "override_type": "MENU",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "tight",
-                                                            "use_tag": true,
-                                                            "tag": "PT",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "default",
-                                                            "use_tag": true,
-                                                            "tag": "PD",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "loose",
-                                                            "use_tag": true,
-                                                            "tag": "PL",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            "name": "L4",
-                            "name_override": "",
-                            "export": true,
-                            "tag": "",
-                            "sub_path": "",
-                            "nodegroups": [
-                                {
-                                    "group": "global",
-                                    "sub_path": "",
-                                    "tag": "",
-                                    "nodes": [
-                                        {
-                                            "name": "global parameters [global parameters]",
-                                            "sub_path": "",
-                                            "tag": "",
-                                            "inputs": [
-                                                {
-                                                    "name": "tolerance",
-                                                    "override_type": "MENU",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "tight",
-                                                            "use_tag": true,
-                                                            "tag": "T",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "default",
-                                                            "use_tag": true,
-                                                            "tag": "D",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "loose",
-                                                            "use_tag": true,
-                                                            "tag": "L",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                },
-                                                {
-                                                    "name": "press tolerance",
-                                                    "override_type": "MENU",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "tight",
-                                                            "use_tag": true,
-                                                            "tag": "PT",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "default",
-                                                            "use_tag": true,
-                                                            "tag": "PD",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "loose",
-                                                            "use_tag": true,
-                                                            "tag": "PL",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                }
-                            ]
-                        },
-                        {
-                            "name": "R4",
-                            "name_override": "",
-                            "export": true,
-                            "tag": "",
-                            "sub_path": "",
-                            "nodegroups": [
-                                {
-                                    "group": "global",
-                                    "sub_path": "",
-                                    "tag": "",
-                                    "nodes": [
-                                        {
-                                            "name": "global parameters [global parameters]",
-                                            "sub_path": "",
-                                            "tag": "",
-                                            "inputs": [
-                                                {
-                                                    "name": "tolerance",
-                                                    "override_type": "MENU",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "tight",
-                                                            "use_tag": true,
-                                                            "tag": "T",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "default",
-                                                            "use_tag": true,
-                                                            "tag": "D",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "loose",
-                                                            "use_tag": true,
-                                                            "tag": "L",
-                                                            "use_dir": true,
-                                                            "dir_tag": "*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                },
-                                                {
-                                                    "name": "press tolerance",
-                                                    "override_type": "MENU",
-                                                    "values": [
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "tight",
-                                                            "use_tag": true,
-                                                            "tag": "PT",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "default",
-                                                            "use_tag": true,
-                                                            "tag": "PD",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        },
-                                                        {
-                                                            "value_string": "",
-                                                            "value_menu": "loose",
-                                                            "use_tag": true,
-                                                            "tag": "PL",
-                                                            "use_dir": true,
-                                                            "dir_tag": "press_*",
-                                                            "use_sweep": false,
-                                                            "sweep_range": "",
-                                                            "sweep_start": "0",
-                                                            "sweep_step": "1",
-                                                            "sweep_count": "2"
-                                                        }
-                                                    ]
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                }
-                            ]
-                        }
-                    ],
-                    "nodegroups": []
-                }
-            ],
             "nodegroups": [
                 {
                     "group": "global",
@@ -1656,16 +1246,29 @@
                             "tag": "",
                             "inputs": [
                                 {
-                                    "name": "style",
+                                    "name": "variant",
                                     "override_type": "MENU",
                                     "values": [
                                         {
                                             "value_string": "",
-                                            "value_menu": "xbox",
-                                            "use_tag": true,
-                                            "tag": "*",
+                                            "value_menu": "GripX",
+                                            "use_tag": false,
+                                            "tag": "",
                                             "use_dir": true,
-                                            "dir_tag": "*_style",
+                                            "dir_tag": "*",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        },
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "GripD",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": true,
+                                            "dir_tag": "*",
                                             "use_sweep": false,
                                             "sweep_range": "",
                                             "sweep_start": "0",
@@ -1681,7 +1284,511 @@
             ]
         },
         {
-            "name": "Triggers DualSense",
+            "name": "Triggers GripX",
+            "data_version": 4,
+            "preset_prefix": "",
+            "collections": [
+                {
+                    "collection_name": "triggers",
+                    "export": true,
+                    "use_tag": false,
+                    "tag": "",
+                    "sub_path": "triggers",
+                    "objects": [
+                        {
+                            "name": "L2",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "R2",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "L4",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "R4",
+                            "name_override": "",
+                            "export": true,
+                            "tag": "",
+                            "sub_path": "",
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "T",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "D",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "L",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "press tolerance",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "tight",
+                                                            "use_tag": true,
+                                                            "tag": "PT",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "default",
+                                                            "use_tag": true,
+                                                            "tag": "PD",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "loose",
+                                                            "use_tag": true,
+                                                            "tag": "PL",
+                                                            "use_dir": true,
+                                                            "dir_tag": "press_*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "nodegroups": []
+                }
+            ],
+            "nodegroups": [
+                {
+                    "group": "global",
+                    "sub_path": "",
+                    "tag": "",
+                    "nodes": [
+                        {
+                            "name": "global parameters [global parameters]",
+                            "sub_path": "",
+                            "tag": "",
+                            "inputs": [
+                                {
+                                    "name": "variant",
+                                    "override_type": "MENU",
+                                    "values": [
+                                        {
+                                            "value_string": "",
+                                            "value_menu": "GripX",
+                                            "use_tag": false,
+                                            "tag": "",
+                                            "use_dir": true,
+                                            "dir_tag": "*",
+                                            "use_sweep": false,
+                                            "sweep_range": "",
+                                            "sweep_start": "0",
+                                            "sweep_step": "1",
+                                            "sweep_count": "2"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Triggers GripD",
             "data_version": 4,
             "preset_prefix": "",
             "collections": [
@@ -2030,7 +2137,7 @@
                                     ]
                                 },
                                 {
-                                    "group": "GripX R4 parameters",
+                                    "group": "GripD R4 parameters",
                                     "sub_path": "",
                                     "tag": "",
                                     "nodes": [
@@ -2189,7 +2296,7 @@
                                     ]
                                 },
                                 {
-                                    "group": "GripX R4 parameters",
+                                    "group": "GripD R4 parameters",
                                     "sub_path": "",
                                     "tag": "",
                                     "nodes": [
@@ -2252,16 +2359,16 @@
                             "tag": "",
                             "inputs": [
                                 {
-                                    "name": "style",
+                                    "name": "variant",
                                     "override_type": "MENU",
                                     "values": [
                                         {
                                             "value_string": "",
-                                            "value_menu": "dualsense",
-                                            "use_tag": true,
-                                            "tag": "*",
+                                            "value_menu": "GripD",
+                                            "use_tag": false,
+                                            "tag": "",
                                             "use_dir": true,
-                                            "dir_tag": "*_style",
+                                            "dir_tag": "*",
                                             "use_sweep": false,
                                             "sweep_range": "",
                                             "sweep_start": "0",
@@ -2320,16 +2427,16 @@
                             "tag": "",
                             "inputs": [
                                 {
-                                    "name": "style",
+                                    "name": "variant",
                                     "override_type": "MENU",
                                     "values": [
                                         {
                                             "value_string": "",
-                                            "value_menu": "dualsense",
-                                            "use_tag": true,
-                                            "tag": "*",
+                                            "value_menu": "GripX",
+                                            "use_tag": false,
+                                            "tag": "",
                                             "use_dir": true,
-                                            "dir_tag": "*_style",
+                                            "dir_tag": "*",
                                             "use_sweep": false,
                                             "sweep_range": "",
                                             "sweep_start": "0",
@@ -2338,11 +2445,11 @@
                                         },
                                         {
                                             "value_string": "",
-                                            "value_menu": "xbox",
-                                            "use_tag": true,
-                                            "tag": "*",
+                                            "value_menu": "GripD",
+                                            "use_tag": false,
+                                            "tag": "",
                                             "use_dir": true,
-                                            "dir_tag": "*_style",
+                                            "dir_tag": "*",
                                             "use_sweep": false,
                                             "sweep_range": "",
                                             "sweep_start": "0",
@@ -2364,270 +2471,346 @@
             {
                 "name": "Case standard",
                 "files": [
-                    "dualsense_style/case/case_bottom_dualsense.stl",
-                    "dualsense_style/case/case_bottom_indent_dualsense.stl",
-                    "dualsense_style/case/circle_holes/case_top_dualsense_cap_knob_circle_holes.stl",
-                    "dualsense_style/case/circle_holes/case_top_dualsense_cap_plate_circle_holes.stl",
-                    "dualsense_style/case/circle_holes/case_top_dualsense_dpad_stick_cap_knob_circle_holes.stl",
-                    "dualsense_style/case/circle_holes/case_top_dualsense_dpad_stick_cap_plate_circle_holes.stl",
-                    "dualsense_style/case/circle_holes/case_top_indent_dualsense_cap_knob_circle_holes.stl",
-                    "dualsense_style/case/circle_holes/case_top_indent_dualsense_cap_plate_circle_holes.stl",
-                    "dualsense_style/case/circle_holes/case_top_indent_dualsense_dpad_stick_cap_knob_circle_holes.stl",
-                    "dualsense_style/case/circle_holes/case_top_indent_dualsense_dpad_stick_cap_plate_circle_holes.stl",
-                    "dualsense_style/case/circle_holes/reinforcers_dualsense.stl",
-                    "dualsense_style/case/circle_holes/reinforcers_indent_dualsense.stl",
-                    "dualsense_style/case/hexagonal_holes/case_top_dualsense_cap_knob_hexagonal_holes.stl",
-                    "dualsense_style/case/hexagonal_holes/case_top_dualsense_cap_plate_hexagonal_holes.stl",
-                    "dualsense_style/case/hexagonal_holes/case_top_dualsense_dpad_stick_cap_knob_hexagonal_holes.stl",
-                    "dualsense_style/case/hexagonal_holes/case_top_dualsense_dpad_stick_cap_plate_hexagonal_holes.stl",
-                    "dualsense_style/case/hexagonal_holes/case_top_indent_dualsense_cap_knob_hexagonal_holes.stl",
-                    "dualsense_style/case/hexagonal_holes/case_top_indent_dualsense_cap_plate_hexagonal_holes.stl",
-                    "dualsense_style/case/hexagonal_holes/case_top_indent_dualsense_dpad_stick_cap_knob_hexagonal_holes.stl",
-                    "dualsense_style/case/hexagonal_holes/case_top_indent_dualsense_dpad_stick_cap_plate_hexagonal_holes.stl",
-                    "dualsense_style/case/hexagonal_holes/reinforcers_dualsense.stl",
-                    "dualsense_style/case/hexagonal_holes/reinforcers_indent_dualsense.stl",
-                    "dualsense_style/case/reinforcers_dualsense.stl",
-                    "dualsense_style/case/reinforcers_indent_dualsense.stl",
-                    "xbox_style/case/case_bottom_indent_xbox.stl",
-                    "xbox_style/case/case_bottom_xbox.stl",
-                    "xbox_style/case/circle_holes/case_top_indent_xbox_cap_knob_circle_holes.stl",
-                    "xbox_style/case/circle_holes/case_top_indent_xbox_cap_plate_circle_holes.stl",
-                    "xbox_style/case/circle_holes/case_top_indent_xbox_dpad_stick_cap_knob_circle_holes.stl",
-                    "xbox_style/case/circle_holes/case_top_indent_xbox_dpad_stick_cap_plate_circle_holes.stl",
-                    "xbox_style/case/circle_holes/case_top_xbox_cap_knob_circle_holes.stl",
-                    "xbox_style/case/circle_holes/case_top_xbox_cap_plate_circle_holes.stl",
-                    "xbox_style/case/circle_holes/case_top_xbox_dpad_stick_cap_knob_circle_holes.stl",
-                    "xbox_style/case/circle_holes/case_top_xbox_dpad_stick_cap_plate_circle_holes.stl",
-                    "xbox_style/case/circle_holes/reinforcers_indent_xbox.stl",
-                    "xbox_style/case/circle_holes/reinforcers_xbox.stl",
-                    "xbox_style/case/hexagonal_holes/case_top_indent_xbox_cap_knob_hexagonal_holes.stl",
-                    "xbox_style/case/hexagonal_holes/case_top_indent_xbox_cap_plate_hexagonal_holes.stl",
-                    "xbox_style/case/hexagonal_holes/case_top_indent_xbox_dpad_stick_cap_knob_hexagonal_holes.stl",
-                    "xbox_style/case/hexagonal_holes/case_top_indent_xbox_dpad_stick_cap_plate_hexagonal_holes.stl",
-                    "xbox_style/case/hexagonal_holes/case_top_xbox_cap_knob_hexagonal_holes.stl",
-                    "xbox_style/case/hexagonal_holes/case_top_xbox_cap_plate_hexagonal_holes.stl",
-                    "xbox_style/case/hexagonal_holes/case_top_xbox_dpad_stick_cap_knob_hexagonal_holes.stl",
-                    "xbox_style/case/hexagonal_holes/case_top_xbox_dpad_stick_cap_plate_hexagonal_holes.stl",
-                    "xbox_style/case/hexagonal_holes/reinforcers_indent_xbox.stl",
-                    "xbox_style/case/hexagonal_holes/reinforcers_xbox.stl",
-                    "xbox_style/case/reinforcers_indent_xbox.stl",
-                    "xbox_style/case/reinforcers_xbox.stl"
+                    "GripD/case/case_bottom.stl",
+                    "GripD/case/case_bottom_indent.stl",
+                    "GripD/case/case_top_cap_knob.stl",
+                    "GripD/case/case_top_cap_plate.stl",
+                    "GripD/case/case_top_dpad_stick_cap_knob.stl",
+                    "GripD/case/case_top_dpad_stick_cap_plate.stl",
+                    "GripD/case/case_top_indent_cap_knob.stl",
+                    "GripD/case/case_top_indent_cap_plate.stl",
+                    "GripD/case/case_top_indent_dpad_stick_cap_knob.stl",
+                    "GripD/case/case_top_indent_dpad_stick_cap_plate.stl",
+                    "GripD/case/circle_holes/reinforcers.stl",
+                    "GripD/case/circle_holes/reinforcers_indent.stl",
+                    "GripD/case/hexagonal_holes/reinforcers.stl",
+                    "GripD/case/hexagonal_holes/reinforcers_indent.stl",
+                    "GripD/case/reinforcers.stl",
+                    "GripD/case/reinforcers_indent.stl",
+                    "GripX/case/case_bottom.stl",
+                    "GripX/case/case_bottom_indent.stl",
+                    "GripX/case/case_top_cap_knob.stl",
+                    "GripX/case/case_top_cap_plate.stl",
+                    "GripX/case/case_top_dpad_stick_cap_knob.stl",
+                    "GripX/case/case_top_dpad_stick_cap_plate.stl",
+                    "GripX/case/case_top_indent_cap_knob.stl",
+                    "GripX/case/case_top_indent_cap_plate.stl",
+                    "GripX/case/case_top_indent_dpad_stick_cap_knob.stl",
+                    "GripX/case/case_top_indent_dpad_stick_cap_plate.stl",
+                    "GripX/case/circle_holes/reinforcers.stl",
+                    "GripX/case/circle_holes/reinforcers_indent.stl",
+                    "GripX/case/hexagonal_holes/reinforcers.stl",
+                    "GripX/case/hexagonal_holes/reinforcers_indent.stl",
+                    "GripX/case/reinforcers.stl",
+                    "GripX/case/reinforcers_indent.stl"
                 ]
             },
             {
                 "name": "Parts",
                 "files": [
-                    "parts/battery_cover/battery_cover.stl",
-                    "parts/cable_holder/cable_holder.stl",
-                    "parts/capacitive/cap_knob.stl",
-                    "parts/capacitive/cap_plate.stl",
-                    "parts/dpad_stick/ball_support.stl",
-                    "parts/dpad_stick/dpad_stick_cap.stl",
-                    "parts/dpad_stick/rocker.stl",
-                    "parts/dpad_stick/rocker_ball.stl",
-                    "parts/dpad_stick/rocker_support.stl",
-                    "parts/dpad_stick/stick.stl",
-                    "parts/pins/nut_lock.stl",
-                    "parts/pins/pin.stl",
-                    "parts/scrollwheel/scrollwheel_(alpakka).stl",
-                    "parts/scrollwheel/scrollwheel_core_(alpakka).stl",
-                    "parts/scrollwheel/scrollwheel_holder.stl"
+                    "GripD/parts/battery_cover/battery_cover.stl",
+                    "GripD/parts/cable_holder/cable_holder.stl",
+                    "GripD/parts/capacitive/cap_knob.stl",
+                    "GripD/parts/capacitive/cap_plate.stl",
+                    "GripD/parts/dpad_stick/ball_support.stl",
+                    "GripD/parts/dpad_stick/dpad_stick_cap.stl",
+                    "GripD/parts/dpad_stick/rocker.stl",
+                    "GripD/parts/dpad_stick/rocker_ball.stl",
+                    "GripD/parts/dpad_stick/rocker_support.stl",
+                    "GripD/parts/dpad_stick/stick.stl",
+                    "GripD/parts/pins/nut_lock.stl",
+                    "GripD/parts/pins/pin.stl",
+                    "GripD/parts/scrollwheel/scrollwheel_(alpakka).stl",
+                    "GripD/parts/scrollwheel/scrollwheel_core_(alpakka).stl",
+                    "GripD/parts/scrollwheel/scrollwheel_holder.stl",
+                    "GripX/parts/battery_cover/battery_cover.stl",
+                    "GripX/parts/cable_holder/cable_holder.stl",
+                    "GripX/parts/capacitive/cap_knob.stl",
+                    "GripX/parts/capacitive/cap_plate.stl",
+                    "GripX/parts/dpad_stick/ball_support.stl",
+                    "GripX/parts/dpad_stick/dpad_stick_cap.stl",
+                    "GripX/parts/dpad_stick/rocker.stl",
+                    "GripX/parts/dpad_stick/rocker_ball.stl",
+                    "GripX/parts/dpad_stick/rocker_support.stl",
+                    "GripX/parts/dpad_stick/stick.stl",
+                    "GripX/parts/pins/nut_lock.stl",
+                    "GripX/parts/pins/pin.stl",
+                    "GripX/parts/scrollwheel/scrollwheel_(alpakka).stl",
+                    "GripX/parts/scrollwheel/scrollwheel_core_(alpakka).stl",
+                    "GripX/parts/scrollwheel/scrollwheel_holder.stl"
                 ]
             },
             {
                 "name": "Buttons",
                 "files": [
-                    "parts/buttons/default/button_D.stl",
-                    "parts/buttons/default/cap_default/circle_D_CD.stl",
-                    "parts/buttons/default/cap_default/cross_D_CD.stl",
-                    "parts/buttons/default/cap_default/dpad_D_CD.stl",
-                    "parts/buttons/default/cap_default/home_D_CD.stl",
-                    "parts/buttons/default/cap_default/select_D_CD.stl",
-                    "parts/buttons/default/cap_default/square_D_CD.stl",
-                    "parts/buttons/default/cap_default/triangle_D_CD.stl",
-                    "parts/buttons/default/cap_loose/circle_D_CL.stl",
-                    "parts/buttons/default/cap_loose/cross_D_CL.stl",
-                    "parts/buttons/default/cap_loose/dpad_D_CL.stl",
-                    "parts/buttons/default/cap_loose/home_D_CL.stl",
-                    "parts/buttons/default/cap_loose/select_D_CL.stl",
-                    "parts/buttons/default/cap_loose/square_D_CL.stl",
-                    "parts/buttons/default/cap_loose/triangle_D_CL.stl",
-                    "parts/buttons/default/cap_tight/circle_D_CT.stl",
-                    "parts/buttons/default/cap_tight/cross_D_CT.stl",
-                    "parts/buttons/default/cap_tight/dpad_D_CT.stl",
-                    "parts/buttons/default/cap_tight/home_D_CT.stl",
-                    "parts/buttons/default/cap_tight/select_D_CT.stl",
-                    "parts/buttons/default/cap_tight/square_D_CT.stl",
-                    "parts/buttons/default/cap_tight/triangle_D_CT.stl",
-                    "parts/buttons/loose/button_L.stl",
-                    "parts/buttons/loose/cap_default/circle_L_CD.stl",
-                    "parts/buttons/loose/cap_default/cross_L_CD.stl",
-                    "parts/buttons/loose/cap_default/dpad_L_CD.stl",
-                    "parts/buttons/loose/cap_default/home_L_CD.stl",
-                    "parts/buttons/loose/cap_default/select_L_CD.stl",
-                    "parts/buttons/loose/cap_default/square_L_CD.stl",
-                    "parts/buttons/loose/cap_default/triangle_L_CD.stl",
-                    "parts/buttons/loose/cap_loose/circle_L_CL.stl",
-                    "parts/buttons/loose/cap_loose/cross_L_CL.stl",
-                    "parts/buttons/loose/cap_loose/dpad_L_CL.stl",
-                    "parts/buttons/loose/cap_loose/home_L_CL.stl",
-                    "parts/buttons/loose/cap_loose/select_L_CL.stl",
-                    "parts/buttons/loose/cap_loose/square_L_CL.stl",
-                    "parts/buttons/loose/cap_loose/triangle_L_CL.stl",
-                    "parts/buttons/loose/cap_tight/circle_L_CT.stl",
-                    "parts/buttons/loose/cap_tight/cross_L_CT.stl",
-                    "parts/buttons/loose/cap_tight/dpad_L_CT.stl",
-                    "parts/buttons/loose/cap_tight/home_L_CT.stl",
-                    "parts/buttons/loose/cap_tight/select_L_CT.stl",
-                    "parts/buttons/loose/cap_tight/square_L_CT.stl",
-                    "parts/buttons/loose/cap_tight/triangle_L_CT.stl",
-                    "parts/buttons/tight/button_T.stl",
-                    "parts/buttons/tight/cap_default/circle_T_CD.stl",
-                    "parts/buttons/tight/cap_default/cross_T_CD.stl",
-                    "parts/buttons/tight/cap_default/dpad_T_CD.stl",
-                    "parts/buttons/tight/cap_default/home_T_CD.stl",
-                    "parts/buttons/tight/cap_default/select_T_CD.stl",
-                    "parts/buttons/tight/cap_default/square_T_CD.stl",
-                    "parts/buttons/tight/cap_default/triangle_T_CD.stl",
-                    "parts/buttons/tight/cap_loose/circle_T_CL.stl",
-                    "parts/buttons/tight/cap_loose/cross_T_CL.stl",
-                    "parts/buttons/tight/cap_loose/dpad_T_CL.stl",
-                    "parts/buttons/tight/cap_loose/home_T_CL.stl",
-                    "parts/buttons/tight/cap_loose/select_T_CL.stl",
-                    "parts/buttons/tight/cap_loose/square_T_CL.stl",
-                    "parts/buttons/tight/cap_loose/triangle_T_CL.stl",
-                    "parts/buttons/tight/cap_tight/circle_T_CT.stl",
-                    "parts/buttons/tight/cap_tight/cross_T_CT.stl",
-                    "parts/buttons/tight/cap_tight/dpad_T_CT.stl",
-                    "parts/buttons/tight/cap_tight/home_T_CT.stl",
-                    "parts/buttons/tight/cap_tight/select_T_CT.stl",
-                    "parts/buttons/tight/cap_tight/square_T_CT.stl",
-                    "parts/buttons/tight/cap_tight/triangle_T_CT.stl"
+                    "GripD/parts/buttons/default/button_D.stl",
+                    "GripD/parts/buttons/default/cap_default/circle_D_CD.stl",
+                    "GripD/parts/buttons/default/cap_default/cross_D_CD.stl",
+                    "GripD/parts/buttons/default/cap_default/dpad_D_CD.stl",
+                    "GripD/parts/buttons/default/cap_default/home_D_CD.stl",
+                    "GripD/parts/buttons/default/cap_default/select_D_CD.stl",
+                    "GripD/parts/buttons/default/cap_default/square_D_CD.stl",
+                    "GripD/parts/buttons/default/cap_default/triangle_D_CD.stl",
+                    "GripD/parts/buttons/default/cap_loose/circle_D_CL.stl",
+                    "GripD/parts/buttons/default/cap_loose/cross_D_CL.stl",
+                    "GripD/parts/buttons/default/cap_loose/dpad_D_CL.stl",
+                    "GripD/parts/buttons/default/cap_loose/home_D_CL.stl",
+                    "GripD/parts/buttons/default/cap_loose/select_D_CL.stl",
+                    "GripD/parts/buttons/default/cap_loose/square_D_CL.stl",
+                    "GripD/parts/buttons/default/cap_loose/triangle_D_CL.stl",
+                    "GripD/parts/buttons/default/cap_tight/circle_D_CT.stl",
+                    "GripD/parts/buttons/default/cap_tight/cross_D_CT.stl",
+                    "GripD/parts/buttons/default/cap_tight/dpad_D_CT.stl",
+                    "GripD/parts/buttons/default/cap_tight/home_D_CT.stl",
+                    "GripD/parts/buttons/default/cap_tight/select_D_CT.stl",
+                    "GripD/parts/buttons/default/cap_tight/square_D_CT.stl",
+                    "GripD/parts/buttons/default/cap_tight/triangle_D_CT.stl",
+                    "GripD/parts/buttons/loose/button_L.stl",
+                    "GripD/parts/buttons/loose/cap_default/circle_L_CD.stl",
+                    "GripD/parts/buttons/loose/cap_default/cross_L_CD.stl",
+                    "GripD/parts/buttons/loose/cap_default/dpad_L_CD.stl",
+                    "GripD/parts/buttons/loose/cap_default/home_L_CD.stl",
+                    "GripD/parts/buttons/loose/cap_default/select_L_CD.stl",
+                    "GripD/parts/buttons/loose/cap_default/square_L_CD.stl",
+                    "GripD/parts/buttons/loose/cap_default/triangle_L_CD.stl",
+                    "GripD/parts/buttons/loose/cap_loose/circle_L_CL.stl",
+                    "GripD/parts/buttons/loose/cap_loose/cross_L_CL.stl",
+                    "GripD/parts/buttons/loose/cap_loose/dpad_L_CL.stl",
+                    "GripD/parts/buttons/loose/cap_loose/home_L_CL.stl",
+                    "GripD/parts/buttons/loose/cap_loose/select_L_CL.stl",
+                    "GripD/parts/buttons/loose/cap_loose/square_L_CL.stl",
+                    "GripD/parts/buttons/loose/cap_loose/triangle_L_CL.stl",
+                    "GripD/parts/buttons/loose/cap_tight/circle_L_CT.stl",
+                    "GripD/parts/buttons/loose/cap_tight/cross_L_CT.stl",
+                    "GripD/parts/buttons/loose/cap_tight/dpad_L_CT.stl",
+                    "GripD/parts/buttons/loose/cap_tight/home_L_CT.stl",
+                    "GripD/parts/buttons/loose/cap_tight/select_L_CT.stl",
+                    "GripD/parts/buttons/loose/cap_tight/square_L_CT.stl",
+                    "GripD/parts/buttons/loose/cap_tight/triangle_L_CT.stl",
+                    "GripD/parts/buttons/tight/button_T.stl",
+                    "GripD/parts/buttons/tight/cap_default/circle_T_CD.stl",
+                    "GripD/parts/buttons/tight/cap_default/cross_T_CD.stl",
+                    "GripD/parts/buttons/tight/cap_default/dpad_T_CD.stl",
+                    "GripD/parts/buttons/tight/cap_default/home_T_CD.stl",
+                    "GripD/parts/buttons/tight/cap_default/select_T_CD.stl",
+                    "GripD/parts/buttons/tight/cap_default/square_T_CD.stl",
+                    "GripD/parts/buttons/tight/cap_default/triangle_T_CD.stl",
+                    "GripD/parts/buttons/tight/cap_loose/circle_T_CL.stl",
+                    "GripD/parts/buttons/tight/cap_loose/cross_T_CL.stl",
+                    "GripD/parts/buttons/tight/cap_loose/dpad_T_CL.stl",
+                    "GripD/parts/buttons/tight/cap_loose/home_T_CL.stl",
+                    "GripD/parts/buttons/tight/cap_loose/select_T_CL.stl",
+                    "GripD/parts/buttons/tight/cap_loose/square_T_CL.stl",
+                    "GripD/parts/buttons/tight/cap_loose/triangle_T_CL.stl",
+                    "GripD/parts/buttons/tight/cap_tight/circle_T_CT.stl",
+                    "GripD/parts/buttons/tight/cap_tight/cross_T_CT.stl",
+                    "GripD/parts/buttons/tight/cap_tight/dpad_T_CT.stl",
+                    "GripD/parts/buttons/tight/cap_tight/home_T_CT.stl",
+                    "GripD/parts/buttons/tight/cap_tight/select_T_CT.stl",
+                    "GripD/parts/buttons/tight/cap_tight/square_T_CT.stl",
+                    "GripD/parts/buttons/tight/cap_tight/triangle_T_CT.stl",
+                    "GripX/parts/buttons/default/button_D.stl",
+                    "GripX/parts/buttons/default/cap_default/circle_D_CD.stl",
+                    "GripX/parts/buttons/default/cap_default/cross_D_CD.stl",
+                    "GripX/parts/buttons/default/cap_default/dpad_D_CD.stl",
+                    "GripX/parts/buttons/default/cap_default/home_D_CD.stl",
+                    "GripX/parts/buttons/default/cap_default/select_D_CD.stl",
+                    "GripX/parts/buttons/default/cap_default/square_D_CD.stl",
+                    "GripX/parts/buttons/default/cap_default/triangle_D_CD.stl",
+                    "GripX/parts/buttons/default/cap_loose/circle_D_CL.stl",
+                    "GripX/parts/buttons/default/cap_loose/cross_D_CL.stl",
+                    "GripX/parts/buttons/default/cap_loose/dpad_D_CL.stl",
+                    "GripX/parts/buttons/default/cap_loose/home_D_CL.stl",
+                    "GripX/parts/buttons/default/cap_loose/select_D_CL.stl",
+                    "GripX/parts/buttons/default/cap_loose/square_D_CL.stl",
+                    "GripX/parts/buttons/default/cap_loose/triangle_D_CL.stl",
+                    "GripX/parts/buttons/default/cap_tight/circle_D_CT.stl",
+                    "GripX/parts/buttons/default/cap_tight/cross_D_CT.stl",
+                    "GripX/parts/buttons/default/cap_tight/dpad_D_CT.stl",
+                    "GripX/parts/buttons/default/cap_tight/home_D_CT.stl",
+                    "GripX/parts/buttons/default/cap_tight/select_D_CT.stl",
+                    "GripX/parts/buttons/default/cap_tight/square_D_CT.stl",
+                    "GripX/parts/buttons/default/cap_tight/triangle_D_CT.stl",
+                    "GripX/parts/buttons/loose/button_L.stl",
+                    "GripX/parts/buttons/loose/cap_default/circle_L_CD.stl",
+                    "GripX/parts/buttons/loose/cap_default/cross_L_CD.stl",
+                    "GripX/parts/buttons/loose/cap_default/dpad_L_CD.stl",
+                    "GripX/parts/buttons/loose/cap_default/home_L_CD.stl",
+                    "GripX/parts/buttons/loose/cap_default/select_L_CD.stl",
+                    "GripX/parts/buttons/loose/cap_default/square_L_CD.stl",
+                    "GripX/parts/buttons/loose/cap_default/triangle_L_CD.stl",
+                    "GripX/parts/buttons/loose/cap_loose/circle_L_CL.stl",
+                    "GripX/parts/buttons/loose/cap_loose/cross_L_CL.stl",
+                    "GripX/parts/buttons/loose/cap_loose/dpad_L_CL.stl",
+                    "GripX/parts/buttons/loose/cap_loose/home_L_CL.stl",
+                    "GripX/parts/buttons/loose/cap_loose/select_L_CL.stl",
+                    "GripX/parts/buttons/loose/cap_loose/square_L_CL.stl",
+                    "GripX/parts/buttons/loose/cap_loose/triangle_L_CL.stl",
+                    "GripX/parts/buttons/loose/cap_tight/circle_L_CT.stl",
+                    "GripX/parts/buttons/loose/cap_tight/cross_L_CT.stl",
+                    "GripX/parts/buttons/loose/cap_tight/dpad_L_CT.stl",
+                    "GripX/parts/buttons/loose/cap_tight/home_L_CT.stl",
+                    "GripX/parts/buttons/loose/cap_tight/select_L_CT.stl",
+                    "GripX/parts/buttons/loose/cap_tight/square_L_CT.stl",
+                    "GripX/parts/buttons/loose/cap_tight/triangle_L_CT.stl",
+                    "GripX/parts/buttons/tight/button_T.stl",
+                    "GripX/parts/buttons/tight/cap_default/circle_T_CD.stl",
+                    "GripX/parts/buttons/tight/cap_default/cross_T_CD.stl",
+                    "GripX/parts/buttons/tight/cap_default/dpad_T_CD.stl",
+                    "GripX/parts/buttons/tight/cap_default/home_T_CD.stl",
+                    "GripX/parts/buttons/tight/cap_default/select_T_CD.stl",
+                    "GripX/parts/buttons/tight/cap_default/square_T_CD.stl",
+                    "GripX/parts/buttons/tight/cap_default/triangle_T_CD.stl",
+                    "GripX/parts/buttons/tight/cap_loose/circle_T_CL.stl",
+                    "GripX/parts/buttons/tight/cap_loose/cross_T_CL.stl",
+                    "GripX/parts/buttons/tight/cap_loose/dpad_T_CL.stl",
+                    "GripX/parts/buttons/tight/cap_loose/home_T_CL.stl",
+                    "GripX/parts/buttons/tight/cap_loose/select_T_CL.stl",
+                    "GripX/parts/buttons/tight/cap_loose/square_T_CL.stl",
+                    "GripX/parts/buttons/tight/cap_loose/triangle_T_CL.stl",
+                    "GripX/parts/buttons/tight/cap_tight/circle_T_CT.stl",
+                    "GripX/parts/buttons/tight/cap_tight/cross_T_CT.stl",
+                    "GripX/parts/buttons/tight/cap_tight/dpad_T_CT.stl",
+                    "GripX/parts/buttons/tight/cap_tight/home_T_CT.stl",
+                    "GripX/parts/buttons/tight/cap_tight/select_T_CT.stl",
+                    "GripX/parts/buttons/tight/cap_tight/square_T_CT.stl",
+                    "GripX/parts/buttons/tight/cap_tight/triangle_T_CT.stl"
                 ]
             },
             {
                 "name": "Sticks",
                 "files": [
-                    "parts/sticks/StickL/StickL_Octagonal_18d_range.stl",
-                    "parts/sticks/StickL/StickL_Xbox_Elite2_stick_base.stl",
-                    "parts/sticks/StickL/StickL_Xbox_cap.stl",
-                    "parts/sticks/StickL/StickL_Xbox_cap_easy_print_short_(60%).stl",
-                    "parts/sticks/StickL/StickL_Xbox_cap_easy_print_tall.stl",
-                    "parts/sticks/StickR/StickR_8_dir.stl",
-                    "parts/sticks/StickR/StickR_small_round.stl",
-                    "parts/sticks/StickR/StickR_small_square.stl",
-                    "parts/sticks/StickR/normal/StickR_concave.stl",
-                    "parts/sticks/StickR/normal/StickR_convex.stl",
-                    "parts/sticks/StickR/normal/StickR_flat.stl"
+                    "GripD/parts/sticks/StickL/StickL_Octagonal_18d_range.stl",
+                    "GripD/parts/sticks/StickL/StickL_Xbox_Elite2_stick_base.stl",
+                    "GripD/parts/sticks/StickL/StickL_Xbox_cap.stl",
+                    "GripD/parts/sticks/StickL/StickL_Xbox_cap_easy_print_short_(60%).stl",
+                    "GripD/parts/sticks/StickL/StickL_Xbox_cap_easy_print_tall.stl",
+                    "GripD/parts/sticks/StickR/StickR_8_dir.stl",
+                    "GripD/parts/sticks/StickR/StickR_small_round.stl",
+                    "GripD/parts/sticks/StickR/StickR_small_square.stl",
+                    "GripD/parts/sticks/StickR/normal/StickR_concave.stl",
+                    "GripD/parts/sticks/StickR/normal/StickR_convex.stl",
+                    "GripD/parts/sticks/StickR/normal/StickR_flat.stl",
+                    "GripX/parts/sticks/StickL/StickL_Octagonal_18d_range.stl",
+                    "GripX/parts/sticks/StickL/StickL_Xbox_Elite2_stick_base.stl",
+                    "GripX/parts/sticks/StickL/StickL_Xbox_cap.stl",
+                    "GripX/parts/sticks/StickL/StickL_Xbox_cap_easy_print_short_(60%).stl",
+                    "GripX/parts/sticks/StickL/StickL_Xbox_cap_easy_print_tall.stl",
+                    "GripX/parts/sticks/StickR/StickR_8_dir.stl",
+                    "GripX/parts/sticks/StickR/StickR_small_round.stl",
+                    "GripX/parts/sticks/StickR/StickR_small_square.stl",
+                    "GripX/parts/sticks/StickR/normal/StickR_concave.stl",
+                    "GripX/parts/sticks/StickR/normal/StickR_convex.stl",
+                    "GripX/parts/sticks/StickR/normal/StickR_flat.stl"
                 ]
             },
             {
-                "name": "Triggers Xbox",
+                "name": "Triggers GripX",
                 "files": [
-                    "xbox_style/triggers/default/press_default/L2_xbox_D_PD.stl",
-                    "xbox_style/triggers/default/press_default/L4_xbox_D_PD.stl",
-                    "xbox_style/triggers/default/press_default/R2_xbox_D_PD.stl",
-                    "xbox_style/triggers/default/press_default/R4_xbox_D_PD.stl",
-                    "xbox_style/triggers/default/press_loose/L2_xbox_D_PL.stl",
-                    "xbox_style/triggers/default/press_loose/L4_xbox_D_PL.stl",
-                    "xbox_style/triggers/default/press_loose/R2_xbox_D_PL.stl",
-                    "xbox_style/triggers/default/press_loose/R4_xbox_D_PL.stl",
-                    "xbox_style/triggers/default/press_tight/L2_xbox_D_PT.stl",
-                    "xbox_style/triggers/default/press_tight/L4_xbox_D_PT.stl",
-                    "xbox_style/triggers/default/press_tight/R2_xbox_D_PT.stl",
-                    "xbox_style/triggers/default/press_tight/R4_xbox_D_PT.stl",
-                    "xbox_style/triggers/loose/press_default/L2_xbox_L_PD.stl",
-                    "xbox_style/triggers/loose/press_default/L4_xbox_L_PD.stl",
-                    "xbox_style/triggers/loose/press_default/R2_xbox_L_PD.stl",
-                    "xbox_style/triggers/loose/press_default/R4_xbox_L_PD.stl",
-                    "xbox_style/triggers/loose/press_loose/L2_xbox_L_PL.stl",
-                    "xbox_style/triggers/loose/press_loose/L4_xbox_L_PL.stl",
-                    "xbox_style/triggers/loose/press_loose/R2_xbox_L_PL.stl",
-                    "xbox_style/triggers/loose/press_loose/R4_xbox_L_PL.stl",
-                    "xbox_style/triggers/loose/press_tight/L2_xbox_L_PT.stl",
-                    "xbox_style/triggers/loose/press_tight/L4_xbox_L_PT.stl",
-                    "xbox_style/triggers/loose/press_tight/R2_xbox_L_PT.stl",
-                    "xbox_style/triggers/loose/press_tight/R4_xbox_L_PT.stl",
-                    "xbox_style/triggers/tight/press_default/L2_xbox_T_PD.stl",
-                    "xbox_style/triggers/tight/press_default/L4_xbox_T_PD.stl",
-                    "xbox_style/triggers/tight/press_default/R2_xbox_T_PD.stl",
-                    "xbox_style/triggers/tight/press_default/R4_xbox_T_PD.stl",
-                    "xbox_style/triggers/tight/press_loose/L2_xbox_T_PL.stl",
-                    "xbox_style/triggers/tight/press_loose/L4_xbox_T_PL.stl",
-                    "xbox_style/triggers/tight/press_loose/R2_xbox_T_PL.stl",
-                    "xbox_style/triggers/tight/press_loose/R4_xbox_T_PL.stl",
-                    "xbox_style/triggers/tight/press_tight/L2_xbox_T_PT.stl",
-                    "xbox_style/triggers/tight/press_tight/L4_xbox_T_PT.stl",
-                    "xbox_style/triggers/tight/press_tight/R2_xbox_T_PT.stl",
-                    "xbox_style/triggers/tight/press_tight/R4_xbox_T_PT.stl"
+                    "GripX/triggers/default/press_default/L2_D_PD.stl",
+                    "GripX/triggers/default/press_default/L4_D_PD.stl",
+                    "GripX/triggers/default/press_default/R2_D_PD.stl",
+                    "GripX/triggers/default/press_default/R4_D_PD.stl",
+                    "GripX/triggers/default/press_loose/L2_D_PL.stl",
+                    "GripX/triggers/default/press_loose/L4_D_PL.stl",
+                    "GripX/triggers/default/press_loose/R2_D_PL.stl",
+                    "GripX/triggers/default/press_loose/R4_D_PL.stl",
+                    "GripX/triggers/default/press_tight/L2_D_PT.stl",
+                    "GripX/triggers/default/press_tight/L4_D_PT.stl",
+                    "GripX/triggers/default/press_tight/R2_D_PT.stl",
+                    "GripX/triggers/default/press_tight/R4_D_PT.stl",
+                    "GripX/triggers/loose/press_default/L2_L_PD.stl",
+                    "GripX/triggers/loose/press_default/L4_L_PD.stl",
+                    "GripX/triggers/loose/press_default/R2_L_PD.stl",
+                    "GripX/triggers/loose/press_default/R4_L_PD.stl",
+                    "GripX/triggers/loose/press_loose/L2_L_PL.stl",
+                    "GripX/triggers/loose/press_loose/L4_L_PL.stl",
+                    "GripX/triggers/loose/press_loose/R2_L_PL.stl",
+                    "GripX/triggers/loose/press_loose/R4_L_PL.stl",
+                    "GripX/triggers/loose/press_tight/L2_L_PT.stl",
+                    "GripX/triggers/loose/press_tight/L4_L_PT.stl",
+                    "GripX/triggers/loose/press_tight/R2_L_PT.stl",
+                    "GripX/triggers/loose/press_tight/R4_L_PT.stl",
+                    "GripX/triggers/tight/press_default/L2_T_PD.stl",
+                    "GripX/triggers/tight/press_default/L4_T_PD.stl",
+                    "GripX/triggers/tight/press_default/R2_T_PD.stl",
+                    "GripX/triggers/tight/press_default/R4_T_PD.stl",
+                    "GripX/triggers/tight/press_loose/L2_T_PL.stl",
+                    "GripX/triggers/tight/press_loose/L4_T_PL.stl",
+                    "GripX/triggers/tight/press_loose/R2_T_PL.stl",
+                    "GripX/triggers/tight/press_loose/R4_T_PL.stl",
+                    "GripX/triggers/tight/press_tight/L2_T_PT.stl",
+                    "GripX/triggers/tight/press_tight/L4_T_PT.stl",
+                    "GripX/triggers/tight/press_tight/R2_T_PT.stl",
+                    "GripX/triggers/tight/press_tight/R4_T_PT.stl"
                 ]
             },
             {
-                "name": "Triggers DualSense",
+                "name": "Triggers GripD",
                 "files": [
-                    "dualsense_style/triggers/default/press_default/L2_dualsense_D_PD.stl",
-                    "dualsense_style/triggers/default/press_default/L4R4_long/L4_dualsense_D_PD_long.stl",
-                    "dualsense_style/triggers/default/press_default/L4R4_long/R4_dualsense_D_PD_long.stl",
-                    "dualsense_style/triggers/default/press_default/L4R4_short/L4_dualsense_D_PD_short.stl",
-                    "dualsense_style/triggers/default/press_default/L4R4_short/R4_dualsense_D_PD_short.stl",
-                    "dualsense_style/triggers/default/press_default/R2_dualsense_D_PD.stl",
-                    "dualsense_style/triggers/default/press_loose/L2_dualsense_D_PL.stl",
-                    "dualsense_style/triggers/default/press_loose/L4R4_long/L4_dualsense_D_PL_long.stl",
-                    "dualsense_style/triggers/default/press_loose/L4R4_long/R4_dualsense_D_PL_long.stl",
-                    "dualsense_style/triggers/default/press_loose/L4R4_short/L4_dualsense_D_PL_short.stl",
-                    "dualsense_style/triggers/default/press_loose/L4R4_short/R4_dualsense_D_PL_short.stl",
-                    "dualsense_style/triggers/default/press_loose/R2_dualsense_D_PL.stl",
-                    "dualsense_style/triggers/default/press_tight/L2_dualsense_D_PT.stl",
-                    "dualsense_style/triggers/default/press_tight/L4R4_long/L4_dualsense_D_PT_long.stl",
-                    "dualsense_style/triggers/default/press_tight/L4R4_long/R4_dualsense_D_PT_long.stl",
-                    "dualsense_style/triggers/default/press_tight/L4R4_short/L4_dualsense_D_PT_short.stl",
-                    "dualsense_style/triggers/default/press_tight/L4R4_short/R4_dualsense_D_PT_short.stl",
-                    "dualsense_style/triggers/default/press_tight/R2_dualsense_D_PT.stl",
-                    "dualsense_style/triggers/loose/press_default/L2_dualsense_L_PD.stl",
-                    "dualsense_style/triggers/loose/press_default/L4R4_long/L4_dualsense_L_PD_long.stl",
-                    "dualsense_style/triggers/loose/press_default/L4R4_long/R4_dualsense_L_PD_long.stl",
-                    "dualsense_style/triggers/loose/press_default/L4R4_short/L4_dualsense_L_PD_short.stl",
-                    "dualsense_style/triggers/loose/press_default/L4R4_short/R4_dualsense_L_PD_short.stl",
-                    "dualsense_style/triggers/loose/press_default/R2_dualsense_L_PD.stl",
-                    "dualsense_style/triggers/loose/press_loose/L2_dualsense_L_PL.stl",
-                    "dualsense_style/triggers/loose/press_loose/L4R4_long/L4_dualsense_L_PL_long.stl",
-                    "dualsense_style/triggers/loose/press_loose/L4R4_long/R4_dualsense_L_PL_long.stl",
-                    "dualsense_style/triggers/loose/press_loose/L4R4_short/L4_dualsense_L_PL_short.stl",
-                    "dualsense_style/triggers/loose/press_loose/L4R4_short/R4_dualsense_L_PL_short.stl",
-                    "dualsense_style/triggers/loose/press_loose/R2_dualsense_L_PL.stl",
-                    "dualsense_style/triggers/loose/press_tight/L2_dualsense_L_PT.stl",
-                    "dualsense_style/triggers/loose/press_tight/L4R4_long/L4_dualsense_L_PT_long.stl",
-                    "dualsense_style/triggers/loose/press_tight/L4R4_long/R4_dualsense_L_PT_long.stl",
-                    "dualsense_style/triggers/loose/press_tight/L4R4_short/L4_dualsense_L_PT_short.stl",
-                    "dualsense_style/triggers/loose/press_tight/L4R4_short/R4_dualsense_L_PT_short.stl",
-                    "dualsense_style/triggers/loose/press_tight/R2_dualsense_L_PT.stl",
-                    "dualsense_style/triggers/tight/press_default/L2_dualsense_T_PD.stl",
-                    "dualsense_style/triggers/tight/press_default/L4R4_long/L4_dualsense_T_PD_long.stl",
-                    "dualsense_style/triggers/tight/press_default/L4R4_long/R4_dualsense_T_PD_long.stl",
-                    "dualsense_style/triggers/tight/press_default/L4R4_short/L4_dualsense_T_PD_short.stl",
-                    "dualsense_style/triggers/tight/press_default/L4R4_short/R4_dualsense_T_PD_short.stl",
-                    "dualsense_style/triggers/tight/press_default/R2_dualsense_T_PD.stl",
-                    "dualsense_style/triggers/tight/press_loose/L2_dualsense_T_PL.stl",
-                    "dualsense_style/triggers/tight/press_loose/L4R4_long/L4_dualsense_T_PL_long.stl",
-                    "dualsense_style/triggers/tight/press_loose/L4R4_long/R4_dualsense_T_PL_long.stl",
-                    "dualsense_style/triggers/tight/press_loose/L4R4_short/L4_dualsense_T_PL_short.stl",
-                    "dualsense_style/triggers/tight/press_loose/L4R4_short/R4_dualsense_T_PL_short.stl",
-                    "dualsense_style/triggers/tight/press_loose/R2_dualsense_T_PL.stl",
-                    "dualsense_style/triggers/tight/press_tight/L2_dualsense_T_PT.stl",
-                    "dualsense_style/triggers/tight/press_tight/L4R4_long/L4_dualsense_T_PT_long.stl",
-                    "dualsense_style/triggers/tight/press_tight/L4R4_long/R4_dualsense_T_PT_long.stl",
-                    "dualsense_style/triggers/tight/press_tight/L4R4_short/L4_dualsense_T_PT_short.stl",
-                    "dualsense_style/triggers/tight/press_tight/L4R4_short/R4_dualsense_T_PT_short.stl",
-                    "dualsense_style/triggers/tight/press_tight/R2_dualsense_T_PT.stl"
+                    "GripD/triggers/default/press_default/L2_D_PD.stl",
+                    "GripD/triggers/default/press_default/L4R4_long/L4_D_PD_long.stl",
+                    "GripD/triggers/default/press_default/L4R4_long/R4_D_PD_long.stl",
+                    "GripD/triggers/default/press_default/L4R4_short/L4_D_PD_short.stl",
+                    "GripD/triggers/default/press_default/L4R4_short/R4_D_PD_short.stl",
+                    "GripD/triggers/default/press_default/R2_D_PD.stl",
+                    "GripD/triggers/default/press_loose/L2_D_PL.stl",
+                    "GripD/triggers/default/press_loose/L4R4_long/L4_D_PL_long.stl",
+                    "GripD/triggers/default/press_loose/L4R4_long/R4_D_PL_long.stl",
+                    "GripD/triggers/default/press_loose/L4R4_short/L4_D_PL_short.stl",
+                    "GripD/triggers/default/press_loose/L4R4_short/R4_D_PL_short.stl",
+                    "GripD/triggers/default/press_loose/R2_D_PL.stl",
+                    "GripD/triggers/default/press_tight/L2_D_PT.stl",
+                    "GripD/triggers/default/press_tight/L4R4_long/L4_D_PT_long.stl",
+                    "GripD/triggers/default/press_tight/L4R4_long/R4_D_PT_long.stl",
+                    "GripD/triggers/default/press_tight/L4R4_short/L4_D_PT_short.stl",
+                    "GripD/triggers/default/press_tight/L4R4_short/R4_D_PT_short.stl",
+                    "GripD/triggers/default/press_tight/R2_D_PT.stl",
+                    "GripD/triggers/loose/press_default/L2_L_PD.stl",
+                    "GripD/triggers/loose/press_default/L4R4_long/L4_L_PD_long.stl",
+                    "GripD/triggers/loose/press_default/L4R4_long/R4_L_PD_long.stl",
+                    "GripD/triggers/loose/press_default/L4R4_short/L4_L_PD_short.stl",
+                    "GripD/triggers/loose/press_default/L4R4_short/R4_L_PD_short.stl",
+                    "GripD/triggers/loose/press_default/R2_L_PD.stl",
+                    "GripD/triggers/loose/press_loose/L2_L_PL.stl",
+                    "GripD/triggers/loose/press_loose/L4R4_long/L4_L_PL_long.stl",
+                    "GripD/triggers/loose/press_loose/L4R4_long/R4_L_PL_long.stl",
+                    "GripD/triggers/loose/press_loose/L4R4_short/L4_L_PL_short.stl",
+                    "GripD/triggers/loose/press_loose/L4R4_short/R4_L_PL_short.stl",
+                    "GripD/triggers/loose/press_loose/R2_L_PL.stl",
+                    "GripD/triggers/loose/press_tight/L2_L_PT.stl",
+                    "GripD/triggers/loose/press_tight/L4R4_long/L4_L_PT_long.stl",
+                    "GripD/triggers/loose/press_tight/L4R4_long/R4_L_PT_long.stl",
+                    "GripD/triggers/loose/press_tight/L4R4_short/L4_L_PT_short.stl",
+                    "GripD/triggers/loose/press_tight/L4R4_short/R4_L_PT_short.stl",
+                    "GripD/triggers/loose/press_tight/R2_L_PT.stl",
+                    "GripD/triggers/tight/press_default/L2_T_PD.stl",
+                    "GripD/triggers/tight/press_default/L4R4_long/L4_T_PD_long.stl",
+                    "GripD/triggers/tight/press_default/L4R4_long/R4_T_PD_long.stl",
+                    "GripD/triggers/tight/press_default/L4R4_short/L4_T_PD_short.stl",
+                    "GripD/triggers/tight/press_default/L4R4_short/R4_T_PD_short.stl",
+                    "GripD/triggers/tight/press_default/R2_T_PD.stl",
+                    "GripD/triggers/tight/press_loose/L2_T_PL.stl",
+                    "GripD/triggers/tight/press_loose/L4R4_long/L4_T_PL_long.stl",
+                    "GripD/triggers/tight/press_loose/L4R4_long/R4_T_PL_long.stl",
+                    "GripD/triggers/tight/press_loose/L4R4_short/L4_T_PL_short.stl",
+                    "GripD/triggers/tight/press_loose/L4R4_short/R4_T_PL_short.stl",
+                    "GripD/triggers/tight/press_loose/R2_T_PL.stl",
+                    "GripD/triggers/tight/press_tight/L2_T_PT.stl",
+                    "GripD/triggers/tight/press_tight/L4R4_long/L4_T_PT_long.stl",
+                    "GripD/triggers/tight/press_tight/L4R4_long/R4_T_PT_long.stl",
+                    "GripD/triggers/tight/press_tight/L4R4_short/L4_T_PT_short.stl",
+                    "GripD/triggers/tight/press_tight/L4R4_short/R4_T_PT_short.stl",
+                    "GripD/triggers/tight/press_tight/R2_T_PT.stl"
                 ]
             },
             {
                 "name": "Bumpers",
                 "files": [
-                    "dualsense_style/bumpers/L1_dualsense.stl",
-                    "dualsense_style/bumpers/R1_dualsense.stl",
-                    "xbox_style/bumpers/L1_xbox.stl",
-                    "xbox_style/bumpers/R1_xbox.stl"
+                    "GripD/bumpers/L1.stl",
+                    "GripD/bumpers/R1.stl",
+                    "GripX/bumpers/L1.stl",
+                    "GripX/bumpers/R1.stl"
                 ]
             }
         ]

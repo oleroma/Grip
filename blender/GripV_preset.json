@@ -122,12 +122,12 @@
                                     ]
                                 },
                                 {
-                                    "group": "dpad stick parameters",
+                                    "group": "GripV dpad stick parameters",
                                     "sub_path": "",
                                     "tag": "",
                                     "nodes": [
                                         {
-                                            "name": "Combine Bundle [NodeCombineBundle]",
+                                            "name": "GripV dpad stick parameters [NodeCombineBundle]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
@@ -168,24 +168,24 @@
                                     ]
                                 },
                                 {
-                                    "group": "capacitive plate parameters",
+                                    "group": "GripV abxy parameters",
                                     "sub_path": "",
                                     "tag": "",
                                     "nodes": [
                                         {
-                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "name": "GripV abxy parameters [NodeCombineBundle]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
                                                 {
-                                                    "name": "Menu",
-                                                    "override_type": "MENU",
+                                                    "name": "knob",
+                                                    "override_type": "BOOLEAN",
                                                     "values": [
                                                         {
                                                             "value_string": "",
-                                                            "value_menu": "plate",
+                                                            "value_menu": "False",
                                                             "use_tag": true,
-                                                            "tag": "cap_*",
+                                                            "tag": "cap_plate",
                                                             "use_dir": false,
                                                             "dir_tag": "cap_*",
                                                             "use_sweep": false,
@@ -196,9 +196,9 @@
                                                         },
                                                         {
                                                             "value_string": "",
-                                                            "value_menu": "knob",
+                                                            "value_menu": "True",
                                                             "use_tag": true,
-                                                            "tag": "cap_*",
+                                                            "tag": "cap_knob",
                                                             "use_dir": false,
                                                             "dir_tag": "",
                                                             "use_sweep": false,
@@ -399,12 +399,12 @@
                             "sub_path": "",
                             "nodegroups": [
                                 {
-                                    "group": "dpad stick parameters",
+                                    "group": "GripV dpad stick parameters",
                                     "sub_path": "",
                                     "tag": "",
                                     "nodes": [
                                         {
-                                            "name": "Combine Bundle [NodeCombineBundle]",
+                                            "name": "GripV dpad stick parameters [NodeCombineBundle]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
@@ -445,24 +445,24 @@
                                     ]
                                 },
                                 {
-                                    "group": "capacitive plate parameters",
+                                    "group": "GripV abxy parameters",
                                     "sub_path": "",
                                     "tag": "",
                                     "nodes": [
                                         {
-                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "name": "GripV abxy parameters [NodeCombineBundle]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
                                                 {
-                                                    "name": "Menu",
-                                                    "override_type": "MENU",
+                                                    "name": "knob",
+                                                    "override_type": "BOOLEAN",
                                                     "values": [
                                                         {
                                                             "value_string": "",
-                                                            "value_menu": "plate",
+                                                            "value_menu": "False",
                                                             "use_tag": true,
-                                                            "tag": "cap_*",
+                                                            "tag": "cap_plate",
                                                             "use_dir": false,
                                                             "dir_tag": "",
                                                             "use_sweep": false,
@@ -473,9 +473,9 @@
                                                         },
                                                         {
                                                             "value_string": "",
-                                                            "value_menu": "knob",
+                                                            "value_menu": "True",
                                                             "use_tag": true,
-                                                            "tag": "cap_*",
+                                                            "tag": "cap_knob",
                                                             "use_dir": false,
                                                             "dir_tag": "",
                                                             "use_sweep": false,
@@ -631,24 +631,24 @@
                             "sub_path": "",
                             "nodegroups": [
                                 {
-                                    "group": "GripV abxy",
+                                    "group": "GripV abxy parameters",
                                     "sub_path": "",
                                     "tag": "",
                                     "nodes": [
                                         {
-                                            "name": "capacitive plate parameters [capacitive plate parameters]",
+                                            "name": "GripV abxy parameters [NodeCombineBundle]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
                                                 {
-                                                    "name": "capacitive",
-                                                    "override_type": "MENU",
+                                                    "name": "knob",
+                                                    "override_type": "BOOLEAN",
                                                     "values": [
                                                         {
                                                             "value_string": "",
-                                                            "value_menu": "plate",
+                                                            "value_menu": "False",
                                                             "use_tag": true,
-                                                            "tag": "*",
+                                                            "tag": "plate",
                                                             "use_dir": false,
                                                             "dir_tag": "",
                                                             "use_sweep": false,
@@ -659,9 +659,9 @@
                                                         },
                                                         {
                                                             "value_string": "",
-                                                            "value_menu": "knob",
+                                                            "value_menu": "True",
                                                             "use_tag": true,
-                                                            "tag": "*",
+                                                            "tag": "knob",
                                                             "use_dir": false,
                                                             "dir_tag": "",
                                                             "use_sweep": false,
@@ -919,12 +919,12 @@
                     ],
                     "nodegroups": [
                         {
-                            "group": "dpad stick parameters",
+                            "group": "GripV dpad stick parameters",
                             "sub_path": "",
                             "tag": "",
                             "nodes": [
                                 {
-                                    "name": "Combine Bundle [NodeCombineBundle]",
+                                    "name": "GripV dpad stick parameters [NodeCombineBundle]",
                                     "sub_path": "",
                                     "tag": "",
                                     "inputs": [
@@ -1087,12 +1087,12 @@
                                     "tag": "",
                                     "nodes": [
                                         {
-                                            "name": "stick top parameters [stick top parameters]",
+                                            "name": "top shape [MENU_SWITCH]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
                                                 {
-                                                    "name": "top shape",
+                                                    "name": "Menu",
                                                     "override_type": "MENU",
                                                     "values": [
                                                         {
@@ -1109,9 +1109,16 @@
                                                             "sweep_count": "2"
                                                         }
                                                     ]
-                                                },
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "top curvature [MENU_SWITCH]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
                                                 {
-                                                    "name": "top curvature",
+                                                    "name": "Menu",
                                                     "override_type": "MENU",
                                                     "values": [
                                                         {
@@ -1128,9 +1135,16 @@
                                                             "sweep_count": "2"
                                                         }
                                                     ]
-                                                },
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "texture type [MENU_SWITCH]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
                                                 {
-                                                    "name": "texture type",
+                                                    "name": "Menu",
                                                     "override_type": "MENU",
                                                     "values": [
                                                         {
@@ -1151,7 +1165,7 @@
                                             ]
                                         },
                                         {
-                                            "name": "basic stick parameters [basic stick parameters]",
+                                            "name": "GripV stick L parameters [NodeCombineBundle]",
                                             "sub_path": "",
                                             "tag": "",
                                             "inputs": [
