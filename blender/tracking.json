@@ -1506,6 +1506,53 @@
             "[Group Input] part index -> Index [Index (Index)]",
             "[Index (Index)] Output -> Bundle [Group Output]"
         ],
+        "GripS R2 parameters": [
+            "[GripS R2 parameters marks (marks)] Bundle -> Bundle [Join Bundle]",
+            "[GripS R2 parameters] Bundle -> Bundle [Join Bundle]",
+            "[Group] button press tol -> tolerance [tolerance set (button tolerance)]",
+            "[Group] button tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
+            "[Menu (type)] Menu -> Menu [Menu Switch (type items)]"
+        ],
+        "GripS R4 parameters": [
+            "[GripS R4 parameters marks (marks)] Bundle -> Bundle [Join Bundle]",
+            "[GripS R4 parameters] Bundle -> Bundle [Join Bundle]",
+            "[Group] button press tol -> tolerance [tolerance set (button tolerance)]",
+            "[Group] button tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
+            "[Menu (type)] Menu -> Menu [Menu Switch (type items)]"
+        ],
+        "GripS layer": [
+            "[Get Bundle Item (this part)] Item -> True [Switch (GripS on)]",
+            "[GripS] Bundle -> Bundle [Get Bundle Item (this part)]",
+            "[Group Input] part -> Path [Get Bundle Item (this part)]",
+            "[Group Input] part index -> part index [Group.007]",
+            "[Group.004] Bundle -> R2 [GripS]",
+            "[Group.005] Bundle -> R4 [GripS]",
+            "[Group.007] Bundle -> screw [GripS]",
+            "[Group.008] Bundle -> stick R [GripS]",
+            "[Group.009] Bundle -> stick L [GripS]",
+            "[Group.020] GripS layer -> Switch [Switch (GripS on)]",
+            "[Switch (GripS on)] Output -> Bundle [Group Output]"
+        ],
+        "GripS layer controls": [],
+        "GripS screw parameters": [
+            "[GripS screw parameters: 0 (0)] Bundle -> 0 [Index (Index)]",
+            "[GripS screw parameters: 1 (1)] Bundle -> 1 [Index (Index)]",
+            "[GripS screw parameters] Bundle -> Bundle [Join Bundle]",
+            "[Group Input] part index -> Index [Index (Index)]",
+            "[Index (Index)] Output -> Bundle [Join Bundle]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]"
+        ],
+        "GripS stick L parameters": [
+            "[GripS stick L parameters] Bundle -> Bundle [Group Output]",
+            "[top curvature (top curvature)] Output -> texture type [GripS stick L parameters]"
+        ],
+        "GripS stick R parameters": [
+            "[GripS stick R parameters] Bundle -> Bundle [Group Output]",
+            "[texture type (texture type)] Output -> flat texture type [GripS stick R parameters]",
+            "[top curvature (top curvature)] Output -> texture type [GripS stick R parameters]"
+        ],
         "GripV FischerKoch CY indent parameters": [
             "[fill parameters.001] Bundle -> Bundle [Group Output]"
         ],
@@ -2558,9 +2605,6 @@
             "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[Menu (type)] Menu -> type [GripV R1L1 parameters marks (GripV R1L1 parameters marks)]",
             "[tolerance set (button tolerance)] Value -> button press tol [GripV R1L1 parameters (GripV R1L1 parameters)]"
-        ],
-        "OSUMGP R1L1 parameters.001": [
-            "[OSUMGP R1L1 parameters (OSUMGP R1L1 parameters)] Bundle -> Bundle [Group Output]"
         ],
         "OSUMGP abxy parameters": [
             "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
@@ -3789,11 +3833,15 @@
             "[Collection Info.001] Instances -> Geometry [Realize Instances.001]",
             "[Collection Info.002] Instances -> Geometry [Realize Instances.002]",
             "[Collection Info.004] Instances -> Geometry [Realize Instances.004]",
-            "[Realize Instances.001] Geometry -> GripV [part variant switching]",
+            "[Collection Info] Instances -> Geometry [Realize Instances]",
+            "[Realize Instances.001] Geometry -> False [Switch (GripS basemesh)]",
             "[Realize Instances.002] Geometry -> False [Switch.001]",
             "[Realize Instances.004] Geometry -> True [Switch.001]",
+            "[Realize Instances] Geometry -> True [Switch (GripS basemesh)]",
+            "[Switch (GripS basemesh)] Output -> GripV [part variant switching]",
             "[Switch.001] Output -> GripX [part variant switching]",
             "[global outputs] GripD layer -> Switch [Switch.001]",
+            "[global outputs] GripS layer -> Switch [Switch (GripS basemesh)]",
             "[part variant switching] variant  -> variant  [Group Output]"
         ],
         "basic cover parameters": [
@@ -7408,6 +7456,7 @@
             "[Math.006] Value -> Value[0] [Math.002]",
             "[Separate Bundle.001] Button logo -> Button logo [Group Output]",
             "[Separate Bundle.001] GripD layer -> GripD layer [Group Output]",
+            "[Separate Bundle.001] GripS layer -> GripS layer [Group Output]",
             "[Separate Bundle.001] GripX layer -> GripX layer [Group Output]",
             "[Separate Bundle.001] OSUMGP layer -> OSUMGP layer [Group Output]",
             "[Separate Bundle.001] board index -> board index [Group Output]",
@@ -7441,6 +7490,7 @@
             "[Boolean Math.001] Boolean -> Switch [Switch.001]",
             "[Boolean Math.002 (GripX layer = GripX or GripD)] Boolean -> GripX layer [Combine Bundle]",
             "[Boolean Math.003] Boolean -> Switch [Switch.006]",
+            "[Boolean Math.004 (GripV or GripS)] Boolean -> Boolean[0] [Boolean Math.003]",
             "[Boolean Math] Boolean -> Boolean[1] [Boolean Math.003]",
             "[Combine Bundle] Bundle -> Bundle [Group Output]",
             "[Group Input.001] case bake -> case bake [Combine Bundle]",
@@ -7488,9 +7538,12 @@
             "[button press] Output -> cap tol [Combine Bundle]",
             "[button tolerance] Output -> button tol [Combine Bundle]",
             "[cap tolerance] Output -> button press tol [Combine Bundle]",
+            "[variant (variant)] GripD -> Boolean[1] [Boolean Math.002 (GripX layer = GripX or GripD)]",
             "[variant (variant)] GripD -> GripD layer [Combine Bundle]",
-            "[variant (variant)] GripV -> Boolean [Boolean Math.002 (GripX layer = GripX or GripD)]",
-            "[variant (variant)] GripV -> Boolean[0] [Boolean Math.003]",
+            "[variant (variant)] GripS -> Boolean[1] [Boolean Math.004 (GripV or GripS)]",
+            "[variant (variant)] GripS -> GripS layer [Combine Bundle]",
+            "[variant (variant)] GripV -> Boolean[0] [Boolean Math.004 (GripV or GripS)]",
+            "[variant (variant)] GripX -> Boolean[0] [Boolean Math.002 (GripX layer = GripX or GripD)]",
             "[variant (variant)] Output -> variant index [Combine Bundle]"
         ],
         "grid texture parameters": [
@@ -10028,13 +10081,16 @@
             "[Group Input] part -> part [Group.001]",
             "[Group Input] part -> part [Group.002]",
             "[Group Input] part -> part [Group.003]",
+            "[Group Input] part -> part [Group.004]",
             "[Group Input] part -> part [Group]",
             "[Group Input] part index -> part index [Group.001]",
             "[Group Input] part index -> part index [Group.002]",
+            "[Group Input] part index -> part index [Group.004]",
             "[Group Input] part index -> part index [Group]",
             "[Group.001] Bundle -> Bundle [Join Bundle (top wins)]",
             "[Group.002] Bundle -> Bundle [Join Bundle (top wins)]",
             "[Group.003] Bundle -> Bundle [Join Bundle (top wins)]",
+            "[Group.004] Bundle -> Bundle [Join Bundle (top wins)]",
             "[Group] Bundle -> Bundle [Join Bundle (top wins)]",
             "[Join Bundle (top wins)] Bundle -> Bundle [Group Output]"
         ],
@@ -12643,20 +12699,25 @@
             "[Collection Info.018] Instances -> Mesh [Mesh Boolean.002]",
             "[Collection Info] Instances -> True [Switch]",
             "[Join Geometry.001] Geometry -> GripX [part variant switching]",
-            "[Join Geometry] Geometry -> GripV [part variant switching]",
+            "[Join Geometry.002] Geometry -> True [Switch.001 (GripS stick cutouts)]",
+            "[Join Geometry] Geometry -> False [Switch.001 (GripS stick cutouts)]",
             "[Mesh Boolean.002] Mesh -> Geometry [Realize Instances.010]",
             "[Mesh Boolean] Mesh -> Input [Reroute]",
             "[Object Info.001] Geometry -> Geometry [Join Geometry]",
             "[Object Info.002] Geometry -> Geometry [Join Geometry]",
             "[Object Info.003] Geometry -> Geometry [Join Geometry.001]",
             "[Object Info.004] Geometry -> Geometry [Join Geometry.001]",
+            "[Object Info.005] Geometry -> Geometry [Join Geometry.002]",
+            "[Object Info.006] Geometry -> Geometry [Join Geometry.002]",
             "[Object Info] Geometry -> False [Switch.002]",
             "[Object Info] Geometry -> Geometry [Set Position.001]",
             "[Object Info] Geometry -> Mesh [Mesh Boolean]",
             "[Realize Instances.010] Geometry -> Geometry [Group Output]",
             "[Reroute] Output -> Mesh [Mesh Boolean.002]",
             "[Set Position.001] Geometry -> True [Switch.002]",
+            "[Switch.001 (GripS stick cutouts)] Output -> GripV [part variant switching]",
             "[caps outputs] button cap -> Switch [Switch.002]",
+            "[global outputs] GripS layer -> Switch [Switch.001 (GripS stick cutouts)]",
             "[global outputs] hollow -> Boolean[1] [Boolean Math]",
             "[global outputs] lattice -> Boolean[0] [Boolean Math]",
             "[part variant switching] variant  -> Mesh [Mesh Boolean]",
