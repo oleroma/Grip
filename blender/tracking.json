@@ -1487,17 +1487,16 @@
             "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[Menu Switch (Menu Switch)] Output -> Bundle [Join Bundle]"
         ],
-        "GripD controls": [],
         "GripD layer": [
             "[Get Bundle Item (this part)] Item -> True [Switch (GripD on)]",
             "[GripD (GripD)] Bundle -> Bundle [Get Bundle Item (this part)]",
+            "[GripD R1L1 parameters (GripD R1L1 parameters)] Bundle -> R1L1 [GripD (GripD)]",
+            "[GripD R2 parameters (GripD R2 parameters)] Bundle -> R2 [GripD (GripD)]",
+            "[GripD R4 parameters (GripD R4 parameters)] Bundle -> R4 [GripD (GripD)]",
+            "[GripD screw parameters (GripD screw parameters)] Bundle -> screw [GripD (GripD)]",
             "[Group Input] part -> Path [Get Bundle Item (this part)]",
-            "[Group Input] part index -> part index [Group.003]",
-            "[Group.001] Bundle -> R4 [GripD (GripD)]",
-            "[Group.002] Bundle -> R1L1 [GripD (GripD)]",
-            "[Group.003] Bundle -> screw [GripD (GripD)]",
+            "[Group Input] part index -> part index [GripD screw parameters (GripD screw parameters)]",
             "[Group.004] GripD layer -> Switch [Switch (GripD on)]",
-            "[Group] Bundle -> R2 [GripD (GripD)]",
             "[Switch (GripD on)] Output -> Bundle [Group Output]"
         ],
         "GripD screw parameters": [
@@ -1513,18 +1512,22 @@
             "[fill parameters.001] Bundle -> Bundle [Group Output]"
         ],
         "GripV R1L1 parameters": [
-            "[GripV R1L1 parameters (GripV R1L1 parameters)] Bundle -> Bundle [Group Output]",
+            "[GripV R1L1 parameters (GripV R1L1 parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripV R1L1 parameters marks (GripV R1L1 parameters marks)] Bundle -> Bundle [Join Bundle]",
             "[Group] button press tol -> tolerance [tolerance set (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
-            "[Menu (type)] Menu -> type [GripV R1L1 parameters (GripV R1L1 parameters)]",
+            "[Menu (type)] Menu -> type [GripV R1L1 parameters marks (GripV R1L1 parameters marks)]",
             "[tolerance set (button tolerance)] Value -> button press tol [GripV R1L1 parameters (GripV R1L1 parameters)]"
         ],
         "GripV R2 parameters": [
-            "[GripV R2 parameters (GripV R2 parameters)] Bundle -> Bundle [Group Output]",
+            "[GripV R2 parameters (GripV R2 parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripV R2 parameters marks (GripV R2 parameters marks)] Bundle -> Bundle [Join Bundle]",
             "[Group] button press tol -> tolerance [tolerance set (button tolerance)]",
             "[Group] button tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
-            "[Menu (type)] Menu -> type [GripV R2 parameters (GripV R2 parameters)]",
+            "[Menu (type)] Menu -> type [GripV R2 parameters marks (GripV R2 parameters marks)]",
             "[tolerance set (button tolerance)] Value -> button press tolerance [GripV R2 parameters (GripV R2 parameters)]",
             "[tolerance set.001 (button tolerance)] Value -> radius tolerance [GripV R2 parameters (GripV R2 parameters)]",
             "[tolerance set.001 (button tolerance)] Value -> trigger x tolerance [GripV R2 parameters (GripV R2 parameters)]"
@@ -1584,11 +1587,13 @@
             "[use rig (use rig)] Output -> Bundle [Group Output]"
         ],
         "GripV R4 parameters": [
-            "[GripV R4 parameters (GripV R4 parameters)] Bundle -> Bundle [Group Output]",
+            "[GripV R4 parameters (GripV R4 parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripV R4 parameters marks (GripV R4 parameters marks)] Bundle -> Bundle [Join Bundle]",
             "[Group] button press tol -> tolerance [tolerance set (button tolerance)]",
             "[Group] button tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
-            "[Menu (type)] Menu -> type [GripV R4 parameters (GripV R4 parameters)]",
+            "[Menu (type)] Menu -> type [GripV R4 parameters marks (GripV R4 parameters marks)]",
             "[tolerance set (button tolerance)] Value -> button press tolerance [GripV R4 parameters (GripV R4 parameters)]",
             "[tolerance set.001 (button tolerance)] Value -> radius tolerance [GripV R4 parameters (GripV R4 parameters)]",
             "[tolerance set.001 (button tolerance)] Value -> trigger x tolerance [GripV R4 parameters (GripV R4 parameters)]"
@@ -1648,11 +1653,13 @@
             "[use rig (use rig)] Output -> Bundle [Group Output]"
         ],
         "GripV abxy parameters": [
-            "[GripV abxy parameters (GripV abxy parameters)] Bundle -> Bundle [Group Output]",
+            "[GripV abxy parameters (GripV abxy parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripV abxy parameters marks (GripV abxy parameters marks)] Bundle -> Bundle [Join Bundle]",
             "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
             "[Group] cap tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
-            "[Menu (type)] Menu -> type [GripV abxy parameters (GripV abxy parameters)]",
+            "[Menu (type)] Menu -> type [GripV abxy parameters marks (GripV abxy parameters marks)]",
             "[tolerance set (button tolerance)] Value -> button tolerance [GripV abxy parameters (GripV abxy parameters)]",
             "[tolerance set.001 (button tolerance)] Value -> caps fit XY tolerance [GripV abxy parameters (GripV abxy parameters)]"
         ],
@@ -1667,11 +1674,13 @@
             "[fill parameters.001] Bundle -> Bundle [Group Output]"
         ],
         "GripV dpad parameters": [
-            "[GripV dpad parameters (GripV dpad parameters)] Bundle -> Bundle [Group Output]",
+            "[GripV dpad parameters (GripV dpad parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripV dpad parameters marks (GripV dpad parameters marks)] Bundle -> Bundle [Join Bundle]",
             "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
             "[Group] cap tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
-            "[Menu (type)] Menu -> type [GripV dpad parameters (GripV dpad parameters)]",
+            "[Menu (type)] Menu -> type [GripV dpad parameters marks (GripV dpad parameters marks)]",
             "[tolerance set (button tolerance)] Value -> button tolerance [GripV dpad parameters (GripV dpad parameters)]",
             "[tolerance set.001 (button tolerance)] Value -> caps fit XY tolerance [GripV dpad parameters (GripV dpad parameters)]"
         ],
@@ -1694,11 +1703,13 @@
             "[Group] voxel size -> voxel remesh size [GripV hollow parameters (GripV hollow parameters)]"
         ],
         "GripV home parameters": [
-            "[GripV home parameters (GripV home parameters)] Bundle -> Bundle [Group Output]",
+            "[GripV home parameters (GripV home parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripV home parameters marks (GripV home parameters marks)] Bundle -> Bundle [Join Bundle]",
             "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
             "[Group] cap tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
-            "[Menu (type)] Menu -> type [GripV home parameters (GripV home parameters)]",
+            "[Menu (type)] Menu -> type [GripV home parameters marks (GripV home parameters marks)]",
             "[tolerance set (button tolerance)] Value -> button tolerance [GripV home parameters (GripV home parameters)]",
             "[tolerance set.001 (button tolerance)] Value -> caps fit XY tolerance [GripV home parameters (GripV home parameters)]"
         ],
@@ -1721,28 +1732,28 @@
         "GripV layer": [
             "[Get Bundle Item (this part)] Item -> Bundle [Group Output]",
             "[GripV (GripV)] Bundle -> Bundle [Get Bundle Item (this part)]",
+            "[GripV R1L1 parameters (GripV R1L1 parameters)] Bundle -> R1L1 [GripV (GripV)]",
+            "[GripV R2 parameters (GripV R2 parameters)] Bundle -> R2 [GripV (GripV)]",
+            "[GripV R4 parameters (GripV R4 parameters)] Bundle -> R4 [GripV (GripV)]",
+            "[GripV abxy parameters (GripV abxy parameters)] Bundle -> abxy [GripV (GripV)]",
+            "[GripV cover parameters (GripV cover parameters)] Bundle -> cover [GripV (GripV)]",
+            "[GripV dpad parameters (GripV dpad parameters)] Bundle -> dpad [GripV (GripV)]",
+            "[GripV dpad stick parameters (GripV dpad stick parameters)] Bundle -> dpad stick [GripV (GripV)]",
+            "[GripV hollow array parameters (GripV hollow array parameters)] Bundle -> hollow array [GripV (GripV)]",
+            "[GripV hollow parameters (GripV hollow parameters)] Bundle -> hollow [GripV (GripV)]",
+            "[GripV home parameters (GripV home parameters)] Bundle -> home [GripV (GripV)]",
+            "[GripV indent parameters (GripV indent parameters)] Bundle -> indent [GripV (GripV)]",
+            "[GripV lattice parameters (GripV lattice parameters)] Bundle -> lattice [GripV (GripV)]",
+            "[GripV middle plate parameters (GripV middle plate parameters)] Bundle -> middle plate [GripV (GripV)]",
+            "[GripV pcb parameters (GripV pcb parameters)] Bundle -> pcb [GripV (GripV)]",
+            "[GripV pin parameters (GripV pin parameters)] Bundle -> pin [GripV (GripV)]",
+            "[GripV screw parameters (GripV screw parameters)] Bundle -> screw [GripV (GripV)]",
+            "[GripV scrollwheel parameters (GripV scrollwheel parameters)] Bundle -> scrollwheel [GripV (GripV)]",
+            "[GripV select parameters (GripV select parameters)] Bundle -> select [GripV (GripV)]",
+            "[GripV stick L parameters (GripV stick L parameters)] Bundle -> stick L [GripV (GripV)]",
+            "[GripV stick R parameters (GripV stick R parameters)] Bundle -> stick R [GripV (GripV)]",
             "[Group Input] part -> Path [Get Bundle Item (this part)]",
-            "[Group Input] part index -> part index [Group.007]",
-            "[Group.001] Bundle -> dpad [GripV (GripV)]",
-            "[Group.002] Bundle -> select [GripV (GripV)]",
-            "[Group.003] Bundle -> home [GripV (GripV)]",
-            "[Group.004] Bundle -> R2 [GripV (GripV)]",
-            "[Group.005] Bundle -> R4 [GripV (GripV)]",
-            "[Group.006] Bundle -> R1L1 [GripV (GripV)]",
-            "[Group.007] Bundle -> screw [GripV (GripV)]",
-            "[Group.008] Bundle -> stick R [GripV (GripV)]",
-            "[Group.009] Bundle -> stick L [GripV (GripV)]",
-            "[Group.010] Bundle -> scrollwheel [GripV (GripV)]",
-            "[Group.011] Bundle -> pcb [GripV (GripV)]",
-            "[Group.012] Bundle -> cover [GripV (GripV)]",
-            "[Group.013] Bundle -> pin [GripV (GripV)]",
-            "[Group.014] Bundle -> dpad stick [GripV (GripV)]",
-            "[Group.015] Bundle -> indent [GripV (GripV)]",
-            "[Group.016] Bundle -> middle plate [GripV (GripV)]",
-            "[Group.017] Bundle -> hollow array [GripV (GripV)]",
-            "[Group.018] Bundle -> hollow [GripV (GripV)]",
-            "[Group.019] Bundle -> lattice [GripV (GripV)]",
-            "[Group] Bundle -> abxy [GripV (GripV)]"
+            "[Group Input] part index -> part index [GripV screw parameters (GripV screw parameters)]"
         ],
         "GripV lever R1L1 (rig)": [
             "[apply: bumper button height (apply: bumper button height)] Value -> Item [rig value: bumper button height (rig value: bumper button height)]",
@@ -1820,11 +1831,13 @@
             "[GripV scrollwheel parameters (GripV scrollwheel parameters)] Bundle -> Bundle [Group Output]"
         ],
         "GripV select parameters": [
-            "[GripV select parameters (GripV select parameters)] Bundle -> Bundle [Group Output]",
+            "[GripV select parameters (GripV select parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripV select parameters marks (GripV select parameters marks)] Bundle -> Bundle [Join Bundle]",
             "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
             "[Group] cap tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
-            "[Menu (type)] Menu -> type [GripV select parameters (GripV select parameters)]",
+            "[Menu (type)] Menu -> type [GripV select parameters marks (GripV select parameters marks)]",
             "[tolerance set (button tolerance)] Value -> button tolerance [GripV select parameters (GripV select parameters)]",
             "[tolerance set.001 (button tolerance)] Value -> caps fit XY tolerance [GripV select parameters (GripV select parameters)]"
         ],
@@ -1920,12 +1933,16 @@
             "[fill parameters.001] Bundle -> Bundle [Group Output]"
         ],
         "GripX R1L1 parameters": [
-            "[GripX R1L1 parameters (GripX R1L1 parameters)] Bundle -> Bundle [Group Output]"
+            "[GripX R1L1 parameters (GripX R1L1 parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripX R1L1 parameters marks (GripX R1L1 parameters marks)] Bundle -> Bundle [Join Bundle]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]"
         ],
         "GripX R2 parameters": [
-            "[GripX R2 parameters (GripX R2 parameters)] Bundle -> Bundle [Group Output]",
+            "[GripX R2 parameters (GripX R2 parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripX R2 parameters marks (GripX R2 parameters marks)] Bundle -> Bundle [Join Bundle]",
             "[Group] button press tol -> tolerance [tolerance set (bp tol)]",
             "[Group] button tol -> tolerance [tolerance set.001 (x and rad tol)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[tolerance set (bp tol)] Value -> button press tolerance [GripX R2 parameters (GripX R2 parameters)]",
             "[tolerance set.001 (x and rad tol)] Value -> radius tolerance [GripX R2 parameters (GripX R2 parameters)]",
             "[tolerance set.001 (x and rad tol)] Value -> trigger x tolerance [GripX R2 parameters (GripX R2 parameters)]"
@@ -2035,9 +2052,11 @@
             "[use rig (use rig)] Output -> Bundle [Group Output]"
         ],
         "GripX R4 parameters": [
-            "[GripX R4 parameters (GripX R4 parameters)] Bundle -> Bundle [Group Output]",
+            "[GripX R4 parameters (GripX R4 parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripX R4 parameters marks (GripX R4 parameters marks)] Bundle -> Bundle [Join Bundle]",
             "[Group] button press tol -> tolerance [tolerance set (bp tol)]",
             "[Group] button tol -> tolerance [tolerance set.001 (x and rad tol)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[tolerance set (bp tol)] Value -> button press tolerance [GripX R4 parameters (GripX R4 parameters)]",
             "[tolerance set.001 (x and rad tol)] Value -> radius tolerance [GripX R4 parameters (GripX R4 parameters)]",
             "[tolerance set.001 (x and rad tol)] Value -> trigger x tolerance [GripX R4 parameters (GripX R4 parameters)]"
@@ -2147,9 +2166,11 @@
             "[use rig (use rig)] Output -> Bundle [Group Output]"
         ],
         "GripX abxy parameters": [
-            "[GripX abxy parameters (GripX abxy parameters)] Bundle -> Bundle [Group Output]",
+            "[GripX abxy parameters (GripX abxy parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripX abxy parameters marks (GripX abxy parameters marks)] Bundle -> Bundle [Join Bundle]",
             "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
             "[Group] cap tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[tolerance set (button tolerance)] Value -> button tolerance [GripX abxy parameters (GripX abxy parameters)]",
             "[tolerance set.001 (button tolerance)] Value -> caps fit XY tolerance [GripX abxy parameters (GripX abxy parameters)]"
         ],
@@ -2209,28 +2230,28 @@
         "GripX layer": [
             "[Get Bundle Item (this part)] Item -> True [Switch (GripX on)]",
             "[GripX (GripX)] Bundle -> Bundle [Get Bundle Item (this part)]",
+            "[GripX R1L1 parameters (GripX R1L1 parameters)] Bundle -> R1L1 [GripX (GripX)]",
+            "[GripX R2 parameters (GripX R2 parameters)] Bundle -> R2 [GripX (GripX)]",
+            "[GripX R4 parameters (GripX R4 parameters)] Bundle -> R4 [GripX (GripX)]",
+            "[GripX abxy parameters (GripX abxy parameters)] Bundle -> abxy [GripX (GripX)]",
+            "[GripX cover parameters (GripX cover parameters)] Bundle -> cover [GripX (GripX)]",
+            "[GripX dpad parameters (GripX dpad parameters)] Bundle -> dpad [GripX (GripX)]",
+            "[GripX dpad stick parameters (GripX dpad stick parameters)] Bundle -> dpad stick [GripX (GripX)]",
+            "[GripX hollow array parameters (GripX hollow array parameters)] Bundle -> hollow array [GripX (GripX)]",
+            "[GripX hollow parameters (GripX hollow parameters)] Bundle -> hollow [GripX (GripX)]",
+            "[GripX home parameters (GripX home parameters)] Bundle -> home [GripX (GripX)]",
+            "[GripX indent parameters (GripX indent parameters)] Bundle -> indent [GripX (GripX)]",
+            "[GripX lattice parameters (GripX lattice parameters)] Bundle -> lattice [GripX (GripX)]",
+            "[GripX middle plate parameters (GripX middle plate parameters)] Bundle -> middle plate [GripX (GripX)]",
+            "[GripX pcb parameters (GripX pcb parameters)] Bundle -> pcb [GripX (GripX)]",
+            "[GripX pin parameters (GripX pin parameters)] Bundle -> pin [GripX (GripX)]",
+            "[GripX screw parameters (GripX screw parameters)] Bundle -> screw [GripX (GripX)]",
+            "[GripX select parameters (GripX select parameters)] Bundle -> select [GripX (GripX)]",
+            "[GripX stick L parameters (GripX stick L parameters)] Bundle -> stick L [GripX (GripX)]",
+            "[GripX stick R parameters (GripX stick R parameters)] Bundle -> stick R [GripX (GripX)]",
             "[Group Input] part -> Path [Get Bundle Item (this part)]",
-            "[Group Input] part index -> part index [Group.007]",
-            "[Group.001] Bundle -> dpad [GripX (GripX)]",
-            "[Group.002] Bundle -> select [GripX (GripX)]",
-            "[Group.003] Bundle -> home [GripX (GripX)]",
-            "[Group.004] Bundle -> R2 [GripX (GripX)]",
-            "[Group.005] Bundle -> R4 [GripX (GripX)]",
-            "[Group.006] Bundle -> R1L1 [GripX (GripX)]",
-            "[Group.007] Bundle -> screw [GripX (GripX)]",
-            "[Group.008] Bundle -> stick R [GripX (GripX)]",
-            "[Group.009] Bundle -> stick L [GripX (GripX)]",
-            "[Group.010] Bundle -> pcb [GripX (GripX)]",
-            "[Group.011] Bundle -> cover [GripX (GripX)]",
-            "[Group.012] Bundle -> pin [GripX (GripX)]",
-            "[Group.013] Bundle -> dpad stick [GripX (GripX)]",
-            "[Group.014] Bundle -> indent [GripX (GripX)]",
-            "[Group.015] Bundle -> middle plate [GripX (GripX)]",
-            "[Group.016] Bundle -> hollow array [GripX (GripX)]",
-            "[Group.017] Bundle -> hollow [GripX (GripX)]",
-            "[Group.018] Bundle -> lattice [GripX (GripX)]",
+            "[Group Input] part index -> part index [GripX screw parameters (GripX screw parameters)]",
             "[Group.019] GripX layer -> Switch [Switch (GripX on)]",
-            "[Group] Bundle -> abxy [GripX (GripX)]",
             "[Switch (GripX on)] Output -> Bundle [Group Output]"
         ],
         "GripX lever R1L1 (rig)": [
@@ -2528,6 +2549,61 @@
             "[Separate XYZ] Y -> Y [Combine XYZ]",
             "[Separate XYZ] Z -> Value[0] [Math]",
             "[Set Position] Geometry -> Mesh [Flip Faces]"
+        ],
+        "OSUMGP abxy parameters": [
+            "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
+            "[Group] cap tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
+            "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
+            "[Menu (type)] Menu -> type [OSUMGP abxy parameters marks (OSUMGP abxy parameters marks)]",
+            "[OSUMGP abxy parameters (OSUMGP abxy parameters)] Bundle -> Bundle [Join Bundle]",
+            "[OSUMGP abxy parameters marks (OSUMGP abxy parameters marks)] Bundle -> Bundle [Join Bundle]",
+            "[tolerance set (button tolerance)] Value -> button tolerance [OSUMGP abxy parameters (OSUMGP abxy parameters)]",
+            "[tolerance set.001 (button tolerance)] Value -> caps fit XY tolerance [OSUMGP abxy parameters (OSUMGP abxy parameters)]"
+        ],
+        "OSUMGP dpad parameters": [
+            "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
+            "[Group] cap tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
+            "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
+            "[Menu (type)] Menu -> type [OSUMGP dpad parameters marks (OSUMGP dpad parameters marks)]",
+            "[OSUMGP dpad parameters (OSUMGP dpad parameters)] Bundle -> Bundle [Join Bundle]",
+            "[OSUMGP dpad parameters marks (OSUMGP dpad parameters marks)] Bundle -> Bundle [Join Bundle]",
+            "[tolerance set (button tolerance)] Value -> button tolerance [OSUMGP dpad parameters (OSUMGP dpad parameters)]",
+            "[tolerance set.001 (button tolerance)] Value -> caps fit XY tolerance [OSUMGP dpad parameters (OSUMGP dpad parameters)]"
+        ],
+        "OSUMGP home parameters": [
+            "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
+            "[Group] cap tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
+            "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
+            "[Menu (type)] Menu -> type [OSUMGP home parameters marks (OSUMGP home parameters marks)]",
+            "[OSUMGP home parameters (OSUMGP home parameters)] Bundle -> Bundle [Join Bundle]",
+            "[OSUMGP home parameters marks (OSUMGP home parameters marks)] Bundle -> Bundle [Join Bundle]",
+            "[tolerance set (button tolerance)] Value -> button tolerance [OSUMGP home parameters (OSUMGP home parameters)]",
+            "[tolerance set.001 (button tolerance)] Value -> caps fit XY tolerance [OSUMGP home parameters (OSUMGP home parameters)]"
+        ],
+        "OSUMGP layer": [
+            "[Get Bundle Item (this part)] Item -> True [Switch (OSUMGP on)]",
+            "[Group Input] part -> Path [Get Bundle Item (this part)]",
+            "[Group.004] OSUMGP layer -> Switch [Switch (OSUMGP on)]",
+            "[OSUMGP (OSUMGP)] Bundle -> Bundle [Get Bundle Item (this part)]",
+            "[OSUMGP abxy parameters (OSUMGP abxy parameters)] Bundle -> abxy [OSUMGP (OSUMGP)]",
+            "[OSUMGP dpad parameters (OSUMGP dpad parameters)] Bundle -> dpad [OSUMGP (OSUMGP)]",
+            "[OSUMGP home parameters (OSUMGP home parameters)] Bundle -> home [OSUMGP (OSUMGP)]",
+            "[OSUMGP select parameters (OSUMGP select parameters)] Bundle -> select [OSUMGP (OSUMGP)]",
+            "[Switch (OSUMGP on)] Output -> Bundle [Group Output]"
+        ],
+        "OSUMGP select parameters": [
+            "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
+            "[Group] cap tol -> tolerance [tolerance set.001 (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
+            "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
+            "[Menu (type)] Menu -> type [OSUMGP select parameters marks (OSUMGP select parameters marks)]",
+            "[OSUMGP select parameters (OSUMGP select parameters)] Bundle -> Bundle [Join Bundle]",
+            "[OSUMGP select parameters marks (OSUMGP select parameters marks)] Bundle -> Bundle [Join Bundle]",
+            "[tolerance set (button tolerance)] Value -> button tolerance [OSUMGP select parameters (OSUMGP select parameters)]",
+            "[tolerance set.001 (button tolerance)] Value -> caps fit XY tolerance [OSUMGP select parameters (OSUMGP select parameters)]"
         ],
         "Position offset": [
             "[Combine XYZ] Vector -> Offset [Set Position.002]",
@@ -5956,7 +6032,6 @@
             "[global outputs] cable holder -> Switch [Switch.001]",
             "[pins cutouts] Geometry -> False [Switch.002]"
         ],
-        "controls": [],
         "convex top": [
             "[Attribute Statistic.001] Max -> Value[0] [Math.004]",
             "[Attribute Statistic.003] Max -> A [Compare.001]",
@@ -7676,6 +7751,7 @@
             "[Separate Bundle.001] Button logo -> Button logo [Group Output]",
             "[Separate Bundle.001] GripD layer -> GripD layer [Group Output]",
             "[Separate Bundle.001] GripX layer -> GripX layer [Group Output]",
+            "[Separate Bundle.001] OSUMGP layer -> OSUMGP layer [Group Output]",
             "[Separate Bundle.001] board index -> board index [Group Output]",
             "[Separate Bundle.001] bottom wire cutouts -> bottom wire cutouts [Group Output]",
             "[Separate Bundle.001] button press tol -> button press tol [Group Output]",
@@ -7750,6 +7826,7 @@
             "[Switch.006] Output -> hollow top [Combine Bundle]",
             "[Switch] Output -> Menu [Menu Switch.004 (indent pattern)]",
             "[board (board)] Output -> board index [Combine Bundle]",
+            "[board (board)] osumgp -> OSUMGP layer [Combine Bundle]",
             "[button press] Output -> cap tol [Combine Bundle]",
             "[button tolerance] Output -> button tol [Combine Bundle]",
             "[cap tolerance] Output -> button press tol [Combine Bundle]",
@@ -8265,6 +8342,7 @@
             "[Separate Bundle] voxel size -> voxel size [Group Output]",
             "[selector] selected bundle -> Bundle [Separate Bundle]"
         ],
+        "layers": [],
         "lever R1L1": [
             "[Group Input.002] left -> Switch [Switch.002]",
             "[Group Input.002] left -> mirror [marks]",
@@ -10287,12 +10365,14 @@
         "part layers": [
             "[Group Input] part -> part [Group.001]",
             "[Group Input] part -> part [Group.002]",
+            "[Group Input] part -> part [Group.003]",
             "[Group Input] part -> part [Group]",
             "[Group Input] part index -> part index [Group.001]",
             "[Group Input] part index -> part index [Group.002]",
             "[Group Input] part index -> part index [Group]",
             "[Group.001] Bundle -> Bundle [Join Bundle (top wins)]",
             "[Group.002] Bundle -> Bundle [Join Bundle (top wins)]",
+            "[Group.003] Bundle -> Bundle [Join Bundle (top wins)]",
             "[Group] Bundle -> Bundle [Join Bundle (top wins)]",
             "[Join Bundle (top wins)] Bundle -> Bundle [Group Output]"
         ],

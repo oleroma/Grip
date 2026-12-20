@@ -26,8 +26,10 @@ import bpy
 SWITCHES = ("GeometryNodeSwitch", "GeometryNodeMenuSwitch", "GeometryNodeIndexSwitch")
 GRIPD = ("global", "gripD")         # the old style flag, read before variant_menu replaces it
 KEEP_GROUPS = {"global outputs", "tolerance set", "Stick hole subdivision", "sticks xy correction"}
-LAYERS = ("GripV", "GripX", "GripD")
-FLAGS = {"GripX": "GripX layer", "GripD": "GripD layer"}
+LAYERS = ("GripV", "GripX", "GripD", "OSUMGP")
+FLAGS = {"GripX": "GripX layer", "GripD": "GripD layer", "OSUMGP": "OSUMGP layer"}
+BOARD_PARTS = ("abxy", "dpad", "home", "select")   # the OSUMGP board layer starts with the front buttons
+MARKS = "marks parameters"                         # its values stay in their own Combine in a part group
 SKIP_PROPS = {"name", "label", "location", "location_absolute", "width", "height", "parent", "select", "hide",
               "mute", "show_options", "show_preview", "show_texture", "use_custom_color", "color", "node_tree",
               "warning_propagation", "color_tag", "active_index", "active_item", "define_signature"}
@@ -455,9 +457,23 @@ def override_tree(ctls, fixed, diff):
     return {"sig": ("switch", c.key, tuple(k["sig"] for k in kids)), "top": common, "kids": kids, "ctl": c}
 
 
+def is_mark(e):
+    return any(c.node_tree and c.node_tree.name == MARKS for c in e.ctx if c.bl_idname == "GeometryNodeGroup")
+
+
+def own_values(b, items, label):
+    """The part's own values in one Combine, the marks values in another (`<label> marks`), joined."""
+    marks = [(k, e) for k, e in items if is_mark(e)]
+    rest = [(k, e) for k, e in items if not is_mark(e)]
+    if not marks:
+        return b.combine(rest, label)
+    m = b.combine(marks, f"{label} marks")
+    return b.join(b.combine(rest, label), m) if rest else m
+
+
 def build_tree(b, node, label):
-    """Combine of the node's own values, joined under its switch of branches."""
-    own = b.combine(node["top"], label) if node["top"] or node["kids"] is None else None
+    """Combine of the node's own values (marks apart), joined under its switch of branches."""
+    own = own_values(b, node["top"], label) if node["top"] or node["kids"] is None else None
     if node["kids"] is None:
         return own
     kids = [build_tree(b, k, f"{label}: {c}") for k, c in zip(node["kids"], node["ctl"].choices)]
@@ -715,6 +731,32 @@ def variant_menu():
     gout = _gout(go)
     for name in ("GripX layer", "GripD layer", "variant index"):
         go.links.new(sep.outputs[name], gout.inputs[name])
+
+
+def board_layer(by_layer):
+    """OSUMGP layer: on when the global `board` is osumgp. Its part groups start as full copies of the GripV
+    front buttons (every value), to be trimmed down to what the board changes."""
+    gp = bpy.data.node_groups["global parameters"]
+    go = bpy.data.node_groups["global outputs"]
+    cb = next(n for n in gp.nodes if n.bl_idname == "NodeCombineBundle")
+    sep = next(n for n in go.nodes if n.bl_idname == "NodeSeparateBundle")
+    board = _from(cb.inputs["board index"]).node
+    flag = FLAGS["OSUMGP"]
+    for node in (cb, sep):
+        node.bundle_items.new("BOOLEAN", flag)
+    gp.links.new(board.outputs["osumgp"], cb.inputs[flag])
+    go.interface.new_socket(flag, in_out="OUTPUT", socket_type="NodeSocketBool")
+    go.links.new(sep.outputs[flag], _gout(go).inputs[flag])
+    for part in BOARD_PARTS:
+        src = by_layer["GripV"][part]
+        g = src.copy()
+        g.name = f"OSUMGP {part} parameters"
+        for n in g.nodes:
+            for attr in ("name", "label"):
+                v = getattr(n, attr)
+                if v.startswith("GripV "):
+                    setattr(n, attr, "OSUMGP " + v[len("GripV "):])
+        by_layer["OSUMGP"][part] = g
 
 
 def part_layers(layer_groups):
@@ -1194,7 +1236,7 @@ def rewire_widgets(rig_parts):
 
 
 # ---------------------------------------------------------------- controls
-def update_controls(V, X, layers, rigs):
+def update_controls(V, X, layers, rigs, layer_groups):
     """`controls` shows every part group: GripV / GripX controls point at the new part groups, new
     dualsense controls and rig controls sit beside them."""
     ctl = bpy.data.node_groups["controls"]
@@ -1265,13 +1307,90 @@ def update_controls(V, X, layers, rigs):
         n.node_tree = rg
         n.name = n.label = rg.name
         n.location = (0, -60 * i)
-    have = {n.node_tree.name for n in ctl.nodes if n.bl_idname == "GeometryNodeGroup"}
-    x0 = max((n.location.x for n in ctl.nodes), default=0)
-    for i, grp in enumerate((d, r)):
-        if grp.name not in have:
-            n = ctl.nodes.new("GeometryNodeGroup")
-            n.node_tree = grp
-            n.location = (x0, -200 - 120 * i)
+    # the layer groups become the controls: their part groups sit in the frames of the controls groups
+    gv = bpy.data.node_groups["GripV controls"]
+    for layer, tmpl, tlayer in (("GripV", gv, "GripV"), ("GripX", gx, "GripX"), ("GripD", d, "GripD"),
+                                ("OSUMGP", gv, "GripV")):
+        frame_layer(layer_groups[layer], tmpl, {layers[tlayer][p]: p for p in layers[tlayer]}, layers[layer])
+    # `controls` is `layers` now: one row per layer, GripV on top, the board below, then the rig
+    frame = next(n for n in ctl.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree == gv).parent
+    for n in [n for n in ctl.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree.name.endswith(" controls")]:
+        ctl.nodes.remove(n)
+    for i, grp in enumerate([layer_groups[l] for l in LAYERS] + [r]):
+        n = ctl.nodes.new("GeometryNodeGroup")
+        n.node_tree = grp
+        n.name = n.label = grp.name
+        n.parent = frame
+        n.location = (30, -40 - 40 * i)
+    frame.label = "LAYERS"
+    ctl.name = "layers"
+    note = bpy.data.texts.get("layers: how it works") or bpy.data.texts.new("layers: how it works")
+    note.from_string(LAYERS_NOTE)
+    fr = ctl.nodes.new("NodeFrame")
+    fr.name = "how it works"
+    fr.label = "HOW THE LAYERS WORK"
+    fr.text = note
+    fr.width, fr.height = 520, 420
+    fr.label_size = 16
+    fr.location = (frame.location.x + 320, frame.location.y)
+
+
+LAYERS_NOTE = """Each part's parameters come from layers, top one wins:
+
+  OSUMGP layer   board = osumgp       (front buttons)
+  GripD layer    variant = GripD
+  GripX layer    variant = GripX or GripD
+  GripV layer    always: holds EVERY value
+
+A layer group holds one part group per part
+("<layer> <part> parameters"): a plain Combine Bundle
+with only the values that layer changes. Marks values
+sit in their own Combine, joined in.
+
+selector (part name) -> part layers: Get Bundle Item
+of the part from each layer, a layer is off when its
+flag (global outputs) is off, one Join Bundle, the most
+specific layer on top wins. Then `rig` (use rig).
+
+To change a value only for GripD: add it to the GripD
+part group. To stop overriding: delete it there.
+New variant: a `variant` menu item + its layer group.
+"""
+
+
+def frame_layer(g, tmpl, part_of, parts):
+    """Lay out the part group instances of layer group g in the frames (and spots) the template controls
+    group gives the same part; parts it doesn't place go in a `more` frame. The lookup nodes move right."""
+    spot = {}
+    for n in tmpl.nodes:
+        if n.bl_idname == "GeometryNodeGroup" and n.node_tree in part_of:
+            spot[part_of[n.node_tree]] = n
+    frames = {}
+    insts = [n for n in g.nodes if n.bl_idname == "GeometryNodeGroup" and n.node_tree in parts.values()]
+    by_tree = {pg: p for p, pg in parts.items()}
+    extra = 0
+    for n in insts:
+        p = by_tree[n.node_tree]
+        t = spot.get(p)
+        tf = t.parent if t is not None else None
+        key = tf.name if tf is not None else "more"
+        if key not in frames:
+            fr = g.nodes.new("NodeFrame")
+            fr.label = tf.label if tf is not None else "more"
+            fr.location = tf.location if tf is not None else (-440, 2200)
+            frames[key] = fr
+        n.parent = frames[key]
+        n.name = n.label = n.node_tree.name
+        if t is not None:
+            n.location = t.location
+        else:
+            n.location = (30, -40 - 40 * extra)
+            extra += 1
+    x = max([f.location.x for f in frames.values()] + [0]) + 900
+    y = max([f.location.y for f in frames.values()] + [0])
+    for n in g.nodes:
+        if n.bl_idname != "NodeFrame" and n not in insts:
+            n.location = (x + n.location.x + 600, y + n.location.y)
 
 
 STICK_MENUS = (("top shape", "top type", ("circle", "square")),
@@ -1358,6 +1477,7 @@ def main(path, parts):
     variant_menu()
     stick_menus()
     stick_holes()
+    board_layer(by_layer)
     layer_groups = {l: layer_group(l, by_layer[l]) for l in LAYERS}
     RV, RX = rig_sources("GripV parameters"), rig_sources("GripX parameters")
     rigs, hands = {}, {}
@@ -1365,7 +1485,7 @@ def main(path, parts):
         rigs[part], hands[part] = rig_group(part, [t for t in (RV.get(part), RX.get(part)) if t is not None])
     rebuild_selector(part_layers(layer_groups), rig_group_all(rigs, handles_group(hands)))
     rewire_widgets({t.name: p for p in rigs for t in (RV.get(p), RX.get(p)) if t is not None})
-    update_controls(V, X, by_layer, rigs)
+    update_controls(V, X, by_layer, rigs, layer_groups)
     bpy.ops.wm.save_mainfile(filepath=path)
     print("saved", path)
 
