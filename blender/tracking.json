@@ -2552,6 +2552,14 @@
             "[Set Position] Geometry -> Mesh [Flip Faces]"
         ],
         "OSUMGP R1L1 parameters": [
+            "[GripV R1L1 parameters (GripV R1L1 parameters)] Bundle -> Bundle [Join Bundle]",
+            "[GripV R1L1 parameters marks (GripV R1L1 parameters marks)] Bundle -> Bundle [Join Bundle]",
+            "[Group] button press tol -> tolerance [tolerance set (button tolerance)]",
+            "[Join Bundle] Bundle -> Bundle [Group Output]",
+            "[Menu (type)] Menu -> type [GripV R1L1 parameters marks (GripV R1L1 parameters marks)]",
+            "[tolerance set (button tolerance)] Value -> button press tol [GripV R1L1 parameters (GripV R1L1 parameters)]"
+        ],
+        "OSUMGP R1L1 parameters.001": [
             "[OSUMGP R1L1 parameters (OSUMGP R1L1 parameters)] Bundle -> Bundle [Group Output]"
         ],
         "OSUMGP abxy parameters": [
@@ -2576,6 +2584,9 @@
             "[tolerance set (button tolerance)] Value -> button tolerance [OSUMGP dpad parameters (OSUMGP dpad parameters)]",
             "[tolerance set.001 (button tolerance)] Value -> caps fit XY tolerance [OSUMGP dpad parameters (OSUMGP dpad parameters)]"
         ],
+        "OSUMGP dpad stick parameters": [
+            "[GripX dpad stick parameters (GripX dpad stick parameters)] Bundle -> Bundle [Group Output]"
+        ],
         "OSUMGP home parameters": [
             "[Group] button tol -> tolerance [tolerance set (button tolerance)]",
             "[Group] cap tol -> tolerance [tolerance set.001 (button tolerance)]",
@@ -2593,8 +2604,9 @@
             "[Group.001] Bundle -> dpad [OSUMGP (OSUMGP)]",
             "[Group.002] Bundle -> home [OSUMGP (OSUMGP)]",
             "[Group.003] Bundle -> select [OSUMGP (OSUMGP)]",
-            "[Group.004] Bundle -> R1L1 [OSUMGP (OSUMGP)]",
             "[Group.005] OSUMGP layer -> Switch [Switch (OSUMGP on)]",
+            "[Group.006] Bundle -> R1L1 [OSUMGP (OSUMGP)]",
+            "[Group.013] Bundle -> dpad stick [OSUMGP (OSUMGP)]",
             "[Group] Bundle -> abxy [OSUMGP (OSUMGP)]",
             "[OSUMGP (OSUMGP)] Bundle -> Bundle [Get Bundle Item (this part)]",
             "[Switch (OSUMGP on)] Output -> Bundle [Group Output]"
@@ -14593,7 +14605,7 @@
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,
-                            "board": "alpakka",
+                            "board": "osumgp",
                             "body type": "standard",
                             "button logo": true,
                             "cable holder": true,
@@ -14751,7 +14763,7 @@
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,
-                            "board": "alpakka",
+                            "board": "osumgp",
                             "body type": "standard",
                             "button logo": true,
                             "cable holder": true,
