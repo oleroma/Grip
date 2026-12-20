@@ -14287,10 +14287,10 @@
         ]
     },
     "meshes": {
+        "basemesh GripD": "2b31763c91692fe4f7a54655a12c0531",
         "basemesh GripS": "e02b6a0fcbb8d25f299d337699e29c48",
         "basemesh GripV": "5fb10a2b06e7f95508e5d7282365698a",
-        "basemesh_D_style": "2b31763c91692fe4f7a54655a12c0531",
-        "basemesh_X_style": "16992f724b95380f5ff9e6a46e4c9d6d"
+        "basemesh GripX": "16992f724b95380f5ff9e6a46e4c9d6d"
     },
     "modifiers": {},
     "tracked_inputs": {

@@ -13,8 +13,8 @@ The outside of the controller is not parametric. It is a mesh you model by hand:
 | Variant | Basemesh object |
 |---|---|
 | GripV | `basemesh GripV` |
-| GripX xbox | `basemesh_X_style` |
-| GripX dualsense | `basemesh_D_style` |
+| GripX xbox | `basemesh GripX` |
+| GripX dualsense | `basemesh GripD` |
 
 Each basemesh is **half** of the controller. A `MirrorX` modifier mirrors it across the centre line and welds the seam. A subdivision modifier then smooths it to the global `subdivision level`. Edge creases (the `crease_edge` attribute) keep chosen edges sharp through that smoothing. To change the grip shape, edit the basemesh in Edit Mode: move, add or crease edges on the half. Everything else (case halves, shells, patterns, the cable holder, the stick heights) follows from it.
 

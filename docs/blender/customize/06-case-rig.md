@@ -11,8 +11,8 @@ Each controller has its own rig scene with its own armature:
 | Scene | Controller | Armature | Basemesh it bends |
 |---|---|---|---|
 | `GripV rig` | GripV | `case rig` | `basemesh GripV` |
-| `GripX dualsense rig` | GripX, dualsense style | `case rig X dualsense` | `basemesh_D_style` |
-| `GripX xbox rig` | GripX, xbox style | `case rig X xbox` | `basemesh_X_style` |
+| `GripX dualsense rig` | GripX, dualsense style | `case rig X dualsense` | `basemesh GripD` |
+| `GripX xbox rig` | GripX, xbox style | `case rig X xbox` | `basemesh GripX` |
 
 A rig scene shows the grip with its stick holes cut (`… grip with stick holes`, so you can see what the stick hole handles do), the buttons, triggers, bumpers, sticks, D-pad stick and scroll wheel, and the rig. The heavy case parts are left out, so it stays fast. The parts are the same objects as in `GripV` / `GripX`, not copies.
 

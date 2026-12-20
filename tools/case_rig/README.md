@@ -83,8 +83,8 @@ One rig per style, built by `build_case_rig_x.py` (run as part of `build_case_ri
 
 | style | scene | armature | basemesh |
 | --- | --- | --- | --- |
-| DualSense | `GripD rig` | `case rig X dualsense` | `basemesh_D_style` |
-| Xbox | `GripX rig` | `case rig X xbox` | `basemesh_X_style` |
+| DualSense | `GripD rig` | `case rig X dualsense` | `basemesh GripD` |
+| Xbox | `GripX rig` | `case rig X xbox` | `basemesh GripX` |
 
 Set the global `style` to the one you are shaping: each rig drives only its own style. Both have the
 handles below plus the same stick and bumper handles as GripV. In each `(rig)` group, each style has

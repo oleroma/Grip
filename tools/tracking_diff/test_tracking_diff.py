@@ -245,7 +245,7 @@ class MeshAndTreeTests(unittest.TestCase):
         new = tracking(meshes={"basemesh GripV": "ccc", "basemesh_X_style": "ddd"})
         out = text(old, new)
         self.assertIn("No parameter changes, 3 meshes changed.", out)
-        self.assertIn("  basemesh GripS was removed (old GripS shape)", out)
+        self.assertIn("  basemesh GripS was removed (GripS (SNES) shape)", out)
         self.assertIn("  basemesh GripV was edited (GripV shape)", out)
         self.assertIn("  basemesh_X_style was added (GripX xbox shape)", out)
 

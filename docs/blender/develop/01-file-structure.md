@@ -5,8 +5,10 @@
 | Scene | Role |
 |---|---|
 | `GripV` | what is exported for GripV: its basemesh, the case halves, the middle plate and all parts |
-| `GripX` | the same for GripX, with both style basemeshes (`basemesh_X_style`, `basemesh_D_style`) and `reinforcers` |
-| `source` | every object in the file, including about 230 that appear nowhere else: cutters, hand-modelled pieces, placement empties, logo curves, reference models, old variants (`basemesh GripS`), tests and an archive |
+| `GripX` | the same for GripX, with `basemesh GripX` and `reinforcers` |
+| `GripD` | GripX's collections with `basemesh GripD` |
+| `GripS` | GripV's collections with `basemesh GripS` |
+| `source` | every object in the file, including about 230 that appear nowhere else: cutters, hand-modelled pieces, placement empties, logo curves, reference models, tests and an archive |
 
 The scenes share collections rather than copying them. `parts` is one collection linked into several scenes, so a part is the same object in GripV and GripX; only the variant setting makes it different. Each scene has a workspace of the same name, and the GripV and GripX workspaces have node editors open on their controls panels.
 
@@ -15,7 +17,7 @@ Units are millimetres (unit scale 0.001), so exported STL coordinates are millim
 ## Collections in the GripV and GripX scenes
 
 ```
-basemesh GripV / basemesh GripX     ← excluded from the view layer; the case reads it through Collection Info
+basemesh GripV / GripX / GripD / GripS ← excluded from the view layer; the case reads it through Collection Info
 case middle plate                   ← GripV; excluded from the view layer (see Known issues)
 case            case top, case bottom
 parts

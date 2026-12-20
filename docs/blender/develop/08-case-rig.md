@@ -18,7 +18,7 @@ These came from shaping sessions with the rig and keep it predictable:
 |---|---|---|---|
 | scene | `GripV rig` | `GripD rig` | `GripX rig` |
 | armature | `case rig` | `case rig X dualsense` | `case rig X xbox` |
-| basemesh it bends | `basemesh GripV` | `basemesh_D_style` | `basemesh_X_style` |
+| basemesh it bends | `basemesh GripV` | `basemesh GripD` | `basemesh GripX` |
 | collection | `case rig` | `case rig X dualsense` | `case rig X xbox` |
 
 The rig scenes link the real part collections (caps, buttons, triggers, bumpers, sticks, D-pad stick, scroll wheel), not copies. They leave out the case and the fill limit. The rig collections hold the armature, the handle shapes (`WGT …`), the value labels, and in `GripV rig` the hidden `exception zone (never changes)` and the `case rig mock-up` collection.
