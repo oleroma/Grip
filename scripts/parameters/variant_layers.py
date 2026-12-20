@@ -45,7 +45,11 @@ def _gout(t):
 
 
 def _outer(ctx, sock):
-    return next(x for x in ctx[-1].inputs if x.identifier == sock.identifier)
+    try:
+        return next(x for x in ctx[-1].inputs if x.identifier == sock.identifier)
+    except StopIteration:
+        raise ValueError(f"outer of {sock.node.id_data.name}:{sock.name} ({sock.identifier}) not on "
+                         f"{ctx[-1].id_data.name}:{ctx[-1].name} {[i.identifier for i in ctx[-1].inputs]}")
 
 
 def _inner_out(n, sock):
@@ -296,7 +300,7 @@ class Builder:
             self.set_value(dst, v)
             return
         f = _from(s)
-        while f.node.bl_idname in ("NodeReroute", "NodeGroupInput"):
+        while f.node.bl_idname == "NodeReroute" or (f.node.bl_idname == "NodeGroupInput" and ctx):
             if f.node.bl_idname == "NodeReroute":
                 s = f.node.inputs[0]
             else:
@@ -326,6 +330,8 @@ class Builder:
             # a helper group: inline what its output needs
             inner = _from(_inner_out(n, sock))
             out = self.copy_out(inner, ctx + (n,))
+        elif n.bl_idname == "NodeGroupInput" and not ctx:
+            out = part_index_input(self.t)           # the preset's "Index" = which screw etc.
         elif n.bl_idname == "NodeGroupInput":
             return self.copy_out(_from(_outer(ctx, sock)), ctx[:-1])
         else:
@@ -475,10 +481,32 @@ def slot_sources(group_name):
     return out
 
 
+PART_INDEX = "part index"
+
+
+def part_index_input(tree):
+    if PART_INDEX not in [i.name for i in tree.interface.items_tree if getattr(i, "in_out", "") == "INPUT"]:
+        tree.interface.new_socket(PART_INDEX, in_out="INPUT", socket_type="NodeSocketInt")
+    gi = next((n for n in tree.nodes if n.bl_idname == "NodeGroupInput"), None) or tree.nodes.new("NodeGroupInput")
+    return gi.outputs[PART_INDEX]
+
+
+def pass_part_index(tree, inst):
+    """Hand `part index` down to a group instance that wants it."""
+    if PART_INDEX in inst.inputs:
+        tree.links.new(part_index_input(tree), inst.inputs[PART_INDEX])
+
+
+MADE = set()
+
+
 def new_group(name):
     old = bpy.data.node_groups.get(name)
     if old is not None:
+        if old.name not in MADE:
+            raise ValueError(f"a group called {name!r} already exists")
         bpy.data.node_groups.remove(old)
+    MADE.add(name)
     g = bpy.data.node_groups.new(name, "GeometryNodeTree")
     g.interface.new_socket("Bundle", in_out="OUTPUT", socket_type="NodeSocketBundle")
     return g
@@ -524,7 +552,7 @@ def build_part(part, V, X):
 
     def vdiff(a):
         return list(record(vs, {**vfix, **a}).items())
-    groups = {"GripV": part_group(f"GripV {part}", override_tree(vctl, {}, vdiff), log)}
+    groups = {"GripV": part_group(f"GripV {part} parameters", override_tree(vctl, {}, vdiff), log)}
     vbase = record(vs, vdef) if not [c for c in vctl if not c.option] else None
 
     xctl = [c for c in cx.values() if (c.option or c.key[0] in ("global", "gi")) and c.key != GRIPD]
@@ -541,11 +569,11 @@ def build_part(part, V, X):
         return [(k, e) for k, e in rt.items() if k not in rf or rf[k].sig != e.sig]
     xt = override_tree(xctl, {}, xdiff)
     if count(xt):
-        groups["GripX"] = part_group(f"GripX {part}", xt, log)
+        groups["GripX"] = part_group(f"GripX {part} parameters", xt, log)
     if GRIPD in cx:
         dt = override_tree(xctl, {}, ddiff)
         if count(dt):
-            groups["dualsense"] = part_group(f"dualsense {part}", dt, log)
+            groups["dualsense"] = part_group(f"dualsense {part} parameters", dt, log)
     print(f"{part}:", *log, sep="\n")
     return groups
 
@@ -561,6 +589,7 @@ def layer_group(layer, parts):
         n.location = (-300, -150 * i)
         top.bundle_items.new("BUNDLE", part)
         g.links.new(n.outputs[0], top.inputs[part])
+        pass_part_index(g, n)
     o = g.nodes.new("NodeGroupOutput")
     o.location = (300, 0)
     g.links.new(top.outputs[0], o.inputs[0])
@@ -611,6 +640,7 @@ def part_layers(layer_groups):
         ln = g.nodes.new("GeometryNodeGroup")
         ln.node_tree = layer_groups[layer]
         ln.location = (-650, y)
+        pass_part_index(g, ln)
         get = g.nodes.new("NodeGetBundleItem")
         get.socket_type = "BUNDLE"
         get.label = f"{layer} part"
@@ -635,29 +665,57 @@ def part_layers(layer_groups):
     return g
 
 
-def wire_selector(pl, parts):
+def rebuild_selector(pl):
+    """selector = part layers. Its `part` menu (and every saved choice) stays; a String Menu Switch
+    turns the choice into the part name."""
     sel = bpy.data.node_groups["selector"]
     ms = sel.nodes["Menu Switch.001"]
-    for i, part in enumerate(parts):
-        n = sel.nodes.get(f"part layers: {part}") or sel.nodes.new("GeometryNodeGroup")
-        n.name = n.label = f"part layers: {part}"
-        n.node_tree = pl
-        n.inputs["part"].default_value = part
-        n.location = (ms.location.x - 300, ms.location.y - 400 - 160 * i)
-        sel.links.new(n.outputs[0], ms.inputs[part])
+    items = [e.name for e in ms.enum_items]
+    for n in list(sel.nodes):
+        if n.bl_idname not in ("NodeGroupInput", "NodeGroupOutput") and n != ms:
+            sel.nodes.remove(n)
+    gis = [n for n in sel.nodes if n.bl_idname == "NodeGroupInput"]
+    for n in gis[1:]:
+        sel.nodes.remove(n)
+    gi = gis[0]
+    go = next(n for n in sel.nodes if n.bl_idname == "NodeGroupOutput")
+    ms.data_type = "STRING"
+    ms.name = ms.label = "part name"
+    for it in items:
+        ms.inputs[it].default_value = it
+    sel.links.new(gi.outputs["part"], ms.inputs["Menu"])
+    p = sel.nodes.new("GeometryNodeGroup")
+    p.node_tree = pl
+    sel.links.new(ms.outputs[0], p.inputs["part"])
+    if PART_INDEX in p.inputs:
+        sel.links.new(gi.outputs["part index"], p.inputs[PART_INDEX])
+    sel.links.new(p.outputs[0], go.inputs[0])
+    gi.location, ms.location, p.location, go.location = (-600, 0), (-350, -100), (-100, 0), (150, 0)
 
 
 def main(path, parts):
     bpy.ops.wm.open_mainfile(filepath=path, load_ui=True)
     V, X = slot_sources("GripV parameters"), slot_sources("GripX parameters")
+    # the old preset groups carry the names the new part groups take ("GripV abxy"): move them aside
+    for f in list(V.values()) + list(X.values()):
+        n = f.node
+        if n.bl_idname == "GeometryNodeGroup" and not n.node_tree.name.startswith("old "):
+            n.node_tree.name = "old " + n.node_tree.name
+    if not parts:
+        parts = list(V)
     by_layer = {l: {} for l in LAYERS}
     for part in parts:
-        for layer, g in build_part(part, V, X).items():
-            by_layer[layer][part] = g
+        try:
+            for layer, g in build_part(part, V, X).items():
+                by_layer[layer][part] = g
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            print("FAILED", part, e)
     layer_groups = {l: layer_group(l, by_layer[l]) for l in LAYERS}
     add_flags()
     pl = part_layers(layer_groups)
-    wire_selector(pl, parts)
+    rebuild_selector(pl)
     bpy.ops.wm.save_mainfile(filepath=path)
     print("saved", path)
 
