@@ -957,7 +957,7 @@ class MathCopy(RigCopy):
         fresh = f.node.as_pointer() not in self.memo
         sock = super().out(f)
         m = sock.node
-        if not fresh or m.parent != self.frame:
+        if not fresh or self.memo.get(f.node.as_pointer()) is not m:
             return sock
         name = f.node.name
         for w in (" (xbox)", " dualsense", " xbox"):
@@ -967,17 +967,16 @@ class MathCopy(RigCopy):
 
 
 def rig_group(part, olds):
-    """<part> rig: the part's values in, the values its handles drive put on top.
-    Left: one `<set> handles` Combine per armature with only the driven values (drivers on Value / Vector
-    nodes). `rig` (0 GripV, 1 xbox, 2 dualsense) picks one; the rig math exists once."""
+    """<part> rig: only the rig math. The part's values and its handles (from `handles`) in; the values the
+    handles drive are put on top. Returns the group and the part's handles per armature."""
     g = new_group(f"{part} rig")
     g.interface.new_socket("Bundle", in_out="INPUT", socket_type="NodeSocketBundle")
-    g.interface.new_socket("rig", in_out="INPUT", socket_type="NodeSocketInt")
+    g.interface.new_socket("handles", in_out="INPUT", socket_type="NodeSocketBundle")
     gi = g.nodes.new("NodeGroupInput")
-    gi.location = (-1300, 300)
+    gi.location = (-500, 0)
     sep = g.nodes.new("NodeSeparateBundle")
     sep.name = sep.label = "values"
-    sep.location = (-200, 300)
+    sep.location = (-250, 150)
     sep.bundle_items.clear()
     have = set()
     for old in olds:
@@ -990,59 +989,24 @@ def rig_group(part, olds):
     for old in olds:
         for hs, (items, hands) in handle_sets(old).items():
             sets[hs] = (old, items, hands)
-    pick = g.nodes.new("GeometryNodeIndexSwitch")
-    pick.data_type = "BUNDLE"
-    pick.label = "handle set"
-    pick.location = (-450, 0)
-    while len(pick.index_switch_items) < len(RIGS):
-        pick.index_switch_items.new()
-    g.links.new(gi.outputs["rig"], pick.inputs[0])
-    keys = {}
-    for i, hs in enumerate(RIGS):
-        old, items, hands = sets[hs]
-        fr = g.nodes.new("NodeFrame")
-        fr.name = fr.label = f"{hs} handles ({RIG_LABEL[hs]})"
-        cb = g.nodes.new("NodeCombineBundle")
-        cb.name = cb.label = f"{hs} handles"
-        cb.bundle_items.clear()
-        cb.parent = fr
-        y = -260 * i
-        for j, (key, (n, k, fcs, typ)) in enumerate(hands.items()):
-            keys[key] = typ
-            if typ == "VECTOR":
-                v = g.nodes.new("FunctionNodeInputVector")
-                v.vector = n.inputs[k].default_value
-                path = "vector"
-            else:
-                v = g.nodes.new("ShaderNodeValue")
-                v.outputs[0].default_value = n.outputs[0].default_value if k is None else n.inputs[k].default_value
-                path = "outputs[0].default_value"
-            v.name = v.label = f"{hs}: {key}"
-            v.parent = fr
-            v.location = (-1100, y - 60 * j)
-            v.hide = True
-            for fc in fcs:
-                _copy_fc(fc, g, f'nodes["{v.name}"].{path}', fc.array_index if typ == "VECTOR" else -1)
-            cb.bundle_items.new(typ, key)
-            g.links.new(v.outputs[0], cb.inputs[key])
-        cb.location = (-800, y)
-        g.links.new(cb.outputs[0], pick.inputs[i + 1])
     hsep = g.nodes.new("NodeSeparateBundle")
     hsep.name = hsep.label = "handles"
-    hsep.location = (-200, 0)
+    hsep.location = (-250, -150)
     hsep.bundle_items.clear()
+    keys = {}
+    for hs in RIGS:
+        for key, (_, _, _, typ) in sets[hs][2].items():
+            keys.setdefault(key, typ)
     for key, typ in keys.items():
         hsep.bundle_items.new(typ, key)
-    g.links.new(pick.outputs[0], hsep.inputs[0])
-    # the math once, copied from the handle set with the most values
+    g.links.new(gi.outputs["handles"], hsep.inputs[0])
+    # the math, copied once from the armature with the most values
     ref = max(RIGS, key=lambda h: len(sets[h][1]))
     old, items, hands = sets[ref]
     by_node = {n.as_pointer(): hsep.outputs[key] for key, (n, k, _, _) in hands.items() if k is None}
     by_input = {(n.as_pointer(), k): hsep.outputs[key] for key, (n, k, _, _) in hands.items() if k is not None}
-    driven = {n.as_pointer() for n, _, _, _ in hands.values()}
-    fr = g.nodes.new("NodeFrame")
-    fr.name = fr.label = "rig math"
-    mc = MathCopy(g, old, sep, gi, fr, by_node, by_input)
+    driven = {n.as_pointer() for n, k, fcs, _ in hands.values() if fcs}
+    mc = MathCopy(g, old, sep, gi, None, by_node, by_input)
     out = g.nodes.new("NodeCombineBundle")
     out.name = out.label = "rig values"
     out.bundle_items.clear()
@@ -1057,39 +1021,102 @@ def rig_group(part, olds):
         out.bundle_items.new(typ, key)
     for i, (key, typ, src) in enumerate(kept):
         mc.link_in(out.inputs[i], src)
-    nodes = [n for n in g.nodes if n.parent == fr]
+    nodes = [n for n in g.nodes if n.as_pointer() in {m.as_pointer() for m in mc.memo.values()}]
     for i, n in enumerate(nodes):
-        n.location = (50 + 220 * (i // 6), -150 * (i % 6))
-    out.location = (100 + 220 * (len(nodes) // 6 + 1), 0)
+        n.location = (0 + 220 * (i // 5), -140 * (i % 5))
+    out.location = (60 + 220 * (len(nodes) // 5 + 1), 0)
     j = g.nodes.new("NodeJoinBundle")
     j.label = "handles win"
-    j.location = (out.location.x + 300, 0)
+    j.location = (out.location.x + 280, 0)
     g.links.new(gi.outputs["Bundle"], j.inputs[0])
     g.links.new(out.outputs[0], j.inputs[0])
     o = g.nodes.new("NodeGroupOutput")
-    o.location = (j.location.x + 250, 0)
+    o.location = (j.location.x + 220, 0)
     g.links.new(j.outputs[0], o.inputs[0])
+    return g, {hs: sets[hs][2] for hs in RIGS}
+
+
+def handles_group(parts):
+    """handles: every value the rig bones drive, per armature (case rig / case rig X xbox / case rig X dualsense),
+    one Combine per part. `rig` (0 GripV, 1 xbox, 2 dualsense) picks the armature. All rig drivers live here."""
+    g = new_group("handles")
+    g.interface.new_socket("rig", in_out="INPUT", socket_type="NodeSocketInt")
+    gi = g.nodes.new("NodeGroupInput")
+    gi.location = (600, 300)
+    pick = g.nodes.new("GeometryNodeIndexSwitch")
+    pick.data_type = "BUNDLE"
+    pick.label = "armature"
+    pick.location = (850, 0)
+    while len(pick.index_switch_items) < len(RIGS):
+        pick.index_switch_items.new()
+    g.links.new(gi.outputs["rig"], pick.inputs[0])
+    y0 = 0
+    for i, hs in enumerate(RIGS):
+        fr = g.nodes.new("NodeFrame")
+        fr.name = fr.label = RIG_LABEL[hs]
+        arm = g.nodes.new("NodeCombineBundle")
+        arm.name = arm.label = RIG_LABEL[hs]
+        arm.bundle_items.clear()
+        arm.parent = fr
+        y = y0
+        for part, sets in parts.items():
+            cb = g.nodes.new("NodeCombineBundle")
+            cb.name = cb.label = f"{RIG_LABEL[hs]}: {part}"
+            cb.bundle_items.clear()
+            cb.parent = fr
+            cb.location = (100, y)
+            hands = sets[hs]
+            for j, (key, (n, k, fcs, typ)) in enumerate(hands.items()):
+                if typ == "VECTOR":
+                    v = g.nodes.new("FunctionNodeInputVector")
+                    v.vector = n.inputs[k].default_value
+                    path = "vector"
+                else:
+                    v = g.nodes.new("ShaderNodeValue")
+                    v.outputs[0].default_value = n.outputs[0].default_value if k is None else n.inputs[k].default_value
+                    path = "outputs[0].default_value"
+                v.name = v.label = f"{RIG_LABEL[hs]}: {part} {key}"
+                v.parent = fr
+                v.hide = True
+                v.location = (-150, y - 40 * j)
+                for fc in fcs:
+                    _copy_fc(fc, g, f'nodes["{v.name}"].{path}', fc.array_index if typ == "VECTOR" else -1)
+                cb.bundle_items.new(typ, key)
+                g.links.new(v.outputs[0], cb.inputs[key])
+            arm.bundle_items.new("BUNDLE", part)
+            g.links.new(cb.outputs[0], arm.inputs[part])
+            y -= max(40 * len(hands), 120) + 40
+        arm.location = (400, y0)
+        g.links.new(arm.outputs[0], pick.inputs[i + 1])
+        y0 = y - 120
+    o = g.nodes.new("NodeGroupOutput")
+    o.location = (1100, 0)
+    g.links.new(pick.outputs[0], o.inputs[0])
     return g
 
 
-def rig_group_all(rigs):
+def rig_group_all(rigs, handles):
     """rig: drives part values from the handles (not a variant layer). Part name + the part's values in; with
-    `use rig` on, a part that has handles gets the values they drive on top, from the handle set of the chosen
-    variant. Switches only run the branch they pass on, so only the asked part's rig is evaluated."""
+    `use rig` on, a part that has handles gets the values they drive on top, from the chosen variant's
+    armature. Switches only run the branch they pass on, so only the asked part's rig is evaluated."""
     g = new_group("rig")
     g.interface.new_socket("Bundle", in_out="INPUT", socket_type="NodeSocketBundle")
     g.interface.new_socket("part", in_out="INPUT", socket_type="NodeSocketString")
     gi = g.nodes.new("NodeGroupInput")
-    gi.location = (-700, 0)
+    gi.location = (-900, 0)
     glob = g.nodes.new("GeometryNodeGroup")
     glob.node_tree = bpy.data.node_groups["global outputs"]
-    glob.location = (-700, 400)
+    glob.location = (-900, 400)
     hs = g.nodes.new("FunctionNodeIntegerMath")
     hs.operation = "ADD"
-    hs.label = "handle set: 0 GripV, 1 xbox, 2 dualsense"
-    hs.location = (-450, 400)
+    hs.label = "armature: 0 GripV, 1 xbox, 2 dualsense"
+    hs.location = (-650, 400)
     g.links.new(glob.outputs[FLAGS["GripX"]], hs.inputs[0])
     g.links.new(glob.outputs[FLAGS["dualsense"]], hs.inputs[1])
+    hn = g.nodes.new("GeometryNodeGroup")
+    hn.node_tree = handles
+    hn.location = (-450, 400)
+    g.links.new(hs.outputs[0], hn.inputs["rig"])
     out = gi.outputs["Bundle"]
     for i, (part, rg) in enumerate(rigs.items()):
         y = -200 * i
@@ -1100,15 +1127,21 @@ def rig_group_all(rigs):
         cmp.location = (-250, y + 60)
         g.links.new(gi.outputs["part"], next(x for x in cmp.inputs if x.name == "A" and x.enabled))
         next(x for x in cmp.inputs if x.name == "B" and x.enabled).default_value = part
+        get = g.nodes.new("NodeGetBundleItem")
+        get.socket_type = "BUNDLE"
+        get.label = f"{part} handles"
+        get.location = (-250, y - 60)
+        g.links.new(hn.outputs[0], get.inputs["Bundle"])
+        get.inputs["Path"].default_value = part
         n = g.nodes.new("GeometryNodeGroup")
         n.node_tree = rg
-        n.location = (-250, y - 60)
+        n.location = (0, y - 60)
         g.links.new(gi.outputs["Bundle"], n.inputs["Bundle"])
-        g.links.new(hs.outputs[0], n.inputs["rig"])
+        g.links.new(get.outputs["Item"], n.inputs["handles"])
         sw = g.nodes.new("GeometryNodeSwitch")
         sw.input_type = "BUNDLE"
         sw.label = part
-        sw.location = (100 + 200 * i, 0)
+        sw.location = (250 + 200 * i, 0)
         g.links.new(cmp.outputs[0], sw.inputs["Switch"])
         g.links.new(out, sw.inputs["False"])
         g.links.new(n.outputs[0], sw.inputs["True"])
@@ -1116,12 +1149,12 @@ def rig_group_all(rigs):
     use = g.nodes.new("GeometryNodeSwitch")
     use.input_type = "BUNDLE"
     use.label = "use rig"
-    use.location = (150 + 200 * len(rigs), 0)
+    use.location = (300 + 200 * len(rigs), 0)
     g.links.new(glob.outputs["use rig"], use.inputs["Switch"])
     g.links.new(gi.outputs["Bundle"], use.inputs["False"])
     g.links.new(out, use.inputs["True"])
     o = g.nodes.new("NodeGroupOutput")
-    o.location = (400 + 200 * len(rigs), 0)
+    o.location = (550 + 200 * len(rigs), 0)
     g.links.new(use.outputs[0], o.inputs[0])
     return g
 
@@ -1212,7 +1245,7 @@ def update_controls(V, X, layers, rigs):
         n.location = xn.location if xn is not None else (30, -40 - 40 * len(frames))
     r = bpy.data.node_groups.get("rig controls") or bpy.data.node_groups.new("rig controls", "GeometryNodeTree")
     r.nodes.clear()
-    for i, (part, rg) in enumerate(rigs.items()):
+    for i, rg in enumerate([bpy.data.node_groups["handles"]] + list(rigs.values())):
         n = r.nodes.new("GeometryNodeGroup")
         n.node_tree = rg
         n.name = n.label = rg.name
@@ -1248,10 +1281,10 @@ def main(path, parts):
     clean_flags()
     layer_groups = {l: layer_group(l, by_layer[l]) for l in LAYERS}
     RV, RX = rig_sources("GripV parameters"), rig_sources("GripX parameters")
-    rigs = {}
+    rigs, hands = {}, {}
     for part in [p for p in RV if p in by_layer["GripV"]]:
-        rigs[part] = rig_group(part, [t for t in (RV.get(part), RX.get(part)) if t is not None])
-    rebuild_selector(part_layers(layer_groups), rig_group_all(rigs))
+        rigs[part], hands[part] = rig_group(part, [t for t in (RV.get(part), RX.get(part)) if t is not None])
+    rebuild_selector(part_layers(layer_groups), rig_group_all(rigs, handles_group(hands)))
     rewire_widgets({t.name: p for p in rigs for t in (RV.get(p), RX.get(p)) if t is not None})
     update_controls(V, X, by_layer, rigs)
     bpy.ops.wm.save_mainfile(filepath=path)
