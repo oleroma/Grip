@@ -9691,13 +9691,13 @@
             "[Join Bundle.001] Bundle -> Bundle [screw outputs.001]",
             "[Join Bundle] Bundle -> 0 [Index Switch]",
             "[Join Bundle] Bundle -> Bundle [screw outputs]",
-            "[screw parameters (FRONT)] Bundle -> Bundle [Join Bundle]",
-            "[screw parameters.001 (BACK)] Bundle -> Bundle [Join Bundle.001]",
+            "[screw parameters.001] Bundle -> Bundle [Join Bundle.001]",
+            "[screw parameters] Bundle -> Bundle [Join Bundle]",
             "[screw position (FRONT)] Bundle -> Bundle [Join Bundle]",
             "[screw position.001 (BACK)] Bundle -> Bundle [Join Bundle.001]"
         ],
         "old GripV scrollwheel": [
-            "[scroll parameters (scroll)] Bundle -> Bundle [Group Output]"
+            "[scroll parameters] Bundle -> Bundle [Group Output]"
         ],
         "old GripV select": [
             "[Index Switch] Output -> text [marks parameters]",
@@ -9871,15 +9871,15 @@
             "[Join Bundle] Bundle -> 0 [Index Switch]",
             "[Switch] Output -> 1 [Index Switch]",
             "[global outputs] GripD layer -> Switch [Switch]",
-            "[screw parameters (FRONT)] Bundle -> Bundle [Join Bundle]",
-            "[screw parameters.001 (BACK)] Bundle -> Bundle [Join Bundle.001]",
-            "[screw parameters.002 (BACK)] Bundle -> Bundle [Join Bundle.002]",
+            "[screw parameters.001] Bundle -> Bundle [Join Bundle.001]",
+            "[screw parameters.002] Bundle -> Bundle [Join Bundle.002]",
+            "[screw parameters] Bundle -> Bundle [Join Bundle]",
             "[screw position (FRONT)] Bundle -> Bundle [Join Bundle]",
             "[screw position.001 (BACK)] Bundle -> Bundle [Join Bundle.001]",
             "[screw position.002 (BACK)] Bundle -> Bundle [Join Bundle.002]"
         ],
         "old GripX scrollwheel": [
-            "[scroll parameters (scroll)] Bundle -> Bundle [Group Output]"
+            "[scroll parameters] Bundle -> Bundle [Group Output]"
         ],
         "old GripX select": [
             "[Index Switch] Output -> text [marks parameters]",
@@ -14234,7 +14234,7 @@
     "modifiers": {},
     "tracked_inputs": {
         "GripV layer controls": {
-            "GripV R1L1 parameters (GripV R1L1 parameters)": {
+            "GripV R1L1 parameters": {
                 "nodes": {
                     "tolerance set (button tolerance)": {
                         "inputs": {
@@ -14246,7 +14246,7 @@
                     }
                 }
             },
-            "GripV R2 parameters (GripV R2 parameters)": {
+            "GripV R2 parameters": {
                 "nodes": {
                     "tolerance set (button tolerance)": {
                         "inputs": {
@@ -14266,7 +14266,7 @@
                     }
                 }
             },
-            "GripV R4 parameters (GripV R4 parameters)": {
+            "GripV R4 parameters": {
                 "nodes": {
                     "tolerance set (button tolerance)": {
                         "inputs": {
@@ -14286,7 +14286,7 @@
                     }
                 }
             },
-            "GripV abxy parameters (GripV abxy parameters)": {
+            "GripV abxy parameters": {
                 "nodes": {
                     "tolerance set (button tolerance)": {
                         "inputs": {
@@ -14306,7 +14306,7 @@
                     }
                 }
             },
-            "GripV dpad parameters (GripV dpad parameters)": {
+            "GripV dpad parameters": {
                 "nodes": {
                     "tolerance set (button tolerance)": {
                         "inputs": {
@@ -14326,7 +14326,7 @@
                     }
                 }
             },
-            "GripV home parameters (GripV home parameters)": {
+            "GripV home parameters": {
                 "nodes": {
                     "tolerance set (button tolerance)": {
                         "inputs": {
@@ -14346,12 +14346,12 @@
                     }
                 }
             },
-            "GripV screw parameters (GripV screw parameters)": {
+            "GripV screw parameters": {
                 "inputs": {
                     "part index": 0
                 }
             },
-            "GripV select parameters (GripV select parameters)": {
+            "GripV select parameters": {
                 "nodes": {
                     "tolerance set (button tolerance)": {
                         "inputs": {
@@ -14404,7 +14404,7 @@
             }
         },
         "GripX layer controls": {
-            "GripX R2 parameters (GripX R2 parameters)": {
+            "GripX R2 parameters": {
                 "nodes": {
                     "tolerance set (bp tol)": {
                         "inputs": {
@@ -14424,7 +14424,7 @@
                     }
                 }
             },
-            "GripX R4 parameters (GripX R4 parameters)": {
+            "GripX R4 parameters": {
                 "nodes": {
                     "tolerance set (bp tol)": {
                         "inputs": {
@@ -14444,7 +14444,7 @@
                     }
                 }
             },
-            "GripX abxy parameters (GripX abxy parameters)": {
+            "GripX abxy parameters": {
                 "nodes": {
                     "tolerance set (button tolerance)": {
                         "inputs": {
@@ -14464,7 +14464,7 @@
                     }
                 }
             },
-            "GripX dpad parameters (GripX dpad parameters)": {
+            "GripX dpad parameters": {
                 "nodes": {
                     "tolerance set (button tolerance)": {
                         "inputs": {
@@ -14484,7 +14484,7 @@
                     }
                 }
             },
-            "GripX home parameters (GripX home parameters)": {
+            "GripX home parameters": {
                 "nodes": {
                     "tolerance set (button tolerance)": {
                         "inputs": {
@@ -14504,12 +14504,12 @@
                     }
                 }
             },
-            "GripX screw parameters (GripX screw parameters)": {
+            "GripX screw parameters": {
                 "inputs": {
                     "part index": 0
                 }
             },
-            "GripX select parameters (GripX select parameters)": {
+            "GripX select parameters": {
                 "nodes": {
                     "tolerance set (button tolerance)": {
                         "inputs": {
