@@ -817,6 +817,27 @@ def bumper_smd_height(by_layer):
     lb.links.new(plus.outputs[0], add.inputs[1])
 
 
+def plain_labels(by_layer, layer_groups):
+    """Combines that hold parameters carry no layer or part in their label, so a copied group needs no renaming:
+    a part's main Combine has none, its marks Combine says `marks`, a preset Combine only its preset name; a
+    layer's top Combine has none. Node names stay (scripts and the Grip tab find the nodes by name)."""
+    for parts in by_layer.values():
+        for g in parts.values():
+            for n in g.nodes:
+                if n.bl_idname != "NodeCombineBundle":
+                    continue
+                if n.name == g.name:
+                    n.label = ""
+                elif n.name.startswith(g.name + ": "):
+                    n.label = n.name[len(g.name) + 2:]
+                elif n.name.startswith(g.name + " "):
+                    n.label = n.name[len(g.name) + 1:]
+    for lg in layer_groups.values():
+        for n in lg.nodes:
+            if n.bl_idname == "NodeCombineBundle":
+                n.label = ""
+
+
 def part_layers(layer_groups):
     """Part name in: every layer's values for that part joined (most specific on top wins)."""
     g = new_group("part layers")
@@ -1638,6 +1659,7 @@ def main(path, parts):
     rebuild_selector(part_layers(layer_groups), rig_group_all(rigs, handles_group(hands)))
     rewire_widgets({t.name: p for p in rigs for t in (RV.get(p), RX.get(p)) if t is not None})
     update_controls(V, X, by_layer, rigs, layer_groups)
+    plain_labels(by_layer, layer_groups)
     bpy.ops.wm.save_mainfile(filepath=path)
     print("saved", path)
 
