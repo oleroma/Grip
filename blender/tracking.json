@@ -13324,7 +13324,6 @@
             "[Realize Instances.002] Geometry -> Geometry [Join Geometry]",
             "[Realize Instances.003] Geometry -> False [Switch.002]",
             "[Realize Instances.004] Geometry -> Geometry [Join Geometry]",
-            "[Realize Instances] Geometry -> Geometry [Viewer]",
             "[Realize Instances] Geometry -> Mesh [part to grid.004]",
             "[Reroute] Output -> Mesh [Extrude Mesh.001]",
             "[Reroute] Output -> Mesh [Flip Faces.002]",
@@ -13353,7 +13352,6 @@
             "[basemesh variant] variant  -> Geometry [Delete Geometry]",
             "[cap plate outputs] screw hole -> Switch [Switch.002]",
             "[dpad stick outputs] dpad stick -> Switch [Switch.001]",
-            "[global outputs] solid -> Switch [Switch.003]",
             "[offset face reddit] Geometry -> Mesh [part to grid]",
             "[part to grid.001] SDF Grid -> Grid [SDF Grid Offset.003]",
             "[part to grid.002] SDF Grid -> Grid [SDF Grid Offset.002]",
@@ -13369,7 +13367,6 @@
             "[top face outputs.002] smooth grid -> Iterations [SDF Grid Laplacian]",
             "[top face outputs.003] parts offset -> Distance [SDF Grid Offset.003]",
             "[top face outputs.003] stick offset -> Distance [SDF Grid Offset.002]",
-            "[top face outputs] top grid -> False [Switch.003]",
             "[top face outputs] top grid -> Switch [Switch]"
         ],
         "top face outputs": [
@@ -13379,7 +13376,10 @@
             "[Separate Bundle] stick offset -> stick offset [Group Output]",
             "[Separate Bundle] top grid -> top grid [Group Output]",
             "[Separate Bundle] top thickness -> top thickness [Group Output]",
-            "[selector] selected bundle -> Bundle [Separate Bundle]"
+            "[Switch] Output -> Bundle [Separate Bundle]",
+            "[global outputs] lattice -> Switch [Switch]",
+            "[selector.001] selected bundle -> True [Switch]",
+            "[selector] selected bundle -> False [Switch]"
         ],
         "top face parameters": [
             "[Combine Bundle] Bundle -> Bundle [Group Output]",
@@ -14457,7 +14457,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -14615,7 +14615,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
