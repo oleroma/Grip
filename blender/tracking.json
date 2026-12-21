@@ -14438,7 +14438,7 @@
                         "inputs": {
                             "R4 wire cutouts": false,
                             "board": "alpakka",
-                            "body type": "standard",
+                            "body type": "hollow",
                             "button logo": true,
                             "cable holder": true,
                             "cap tolerance": "default",
@@ -14596,7 +14596,7 @@
                         "inputs": {
                             "R4 wire cutouts": false,
                             "board": "alpakka",
-                            "body type": "standard",
+                            "body type": "hollow",
                             "button logo": true,
                             "cable holder": true,
                             "cap tolerance": "default",
