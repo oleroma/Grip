@@ -3,7 +3,7 @@
         "name": "",
         "stl_root": "../orca_slicer",
         "project_root": "../orca_slicer",
-        "builds_root": "../build/3mf_builds/GripX",
+        "builds_root": "../build/3mf_builds",
         "save_json": true,
         "save_printer": false,
         "save_process": true,
@@ -15658,7 +15658,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "abxy button",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -15693,7 +15693,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "abxy cap right",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -15728,7 +15728,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "abxy cap up",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -15763,7 +15763,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "abxy cap left",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -15798,7 +15798,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "abxy cap down",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -15833,7 +15833,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "home cap",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -15889,7 +15889,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "dpad cap right",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -15945,7 +15945,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "select cap down right",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -15990,7 +15990,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "StickL",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16025,7 +16025,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "StickL",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16034,8 +16034,8 @@
                                 "name": "StickL_Xbox_cap.stl",
                                 "use": true,
                                 "path": "StickL_Xbox_cap.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object StickL: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.0,
                                     0.0,
@@ -16063,10 +16063,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "StickL",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "StickL_Xbox_cap_easy_print_short_(60%).stl",
@@ -16098,7 +16098,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "StickL",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16133,7 +16133,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "StickL",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16178,7 +16178,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "StickR",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16213,7 +16213,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "StickR",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16248,7 +16248,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "StickR",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16293,7 +16293,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "StickR",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16328,7 +16328,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "StickR",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16363,7 +16363,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "StickR",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16409,7 +16409,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L1",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16445,7 +16445,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R1",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16490,7 +16490,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "scrollwheel (alpakka)",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16525,7 +16525,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "scrollwheel core (alpakka)",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16560,7 +16560,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "scrollwheel holder",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16579,8 +16579,8 @@
                                 "name": "L2_D_PD.stl",
                                 "use": true,
                                 "path": "L2_D_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -0.9997014999389648,
                                     -0.024432089179754257,
@@ -16605,17 +16605,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R2_D_PD.stl",
                                 "use": true,
                                 "path": "R2_D_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.9997009634971619,
                                     -0.024453165009617805,
@@ -16640,10 +16640,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             }
                         ],
                         "part_index": 0
@@ -16659,8 +16659,8 @@
                                 "name": "L4_D_PD_short.stl",
                                 "use": true,
                                 "path": "L4_D_PD_short.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -0.22497422993183136,
                                     0.974364697933197,
@@ -16685,17 +16685,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R4_D_PD_short.stl",
                                 "use": true,
                                 "path": "R4_D_PD_short.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.22495312988758087,
                                     0.9743695855140686,
@@ -16720,10 +16720,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             }
                         ],
                         "part_index": 0
@@ -16739,8 +16739,8 @@
                                 "name": "L4_D_PD_long.stl",
                                 "use": true,
                                 "path": "L4_D_PD_long.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.2249511182308197,
                                     -0.9743700623512268,
@@ -16765,17 +16765,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R4_D_PD_long.stl",
                                 "use": true,
                                 "path": "R4_D_PD_long.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -0.2249467521905899,
                                     -0.974371075630188,
@@ -16800,10 +16800,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             }
                         ],
                         "part_index": 0
@@ -16846,7 +16846,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "battery cover",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16891,7 +16891,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "cap",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16943,7 +16943,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "pin",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -16999,7 +16999,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "nut_lock",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -17044,7 +17044,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "cable holder",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -37261,7 +37261,7 @@
                 "plate_index": 0
             }
         ],
-        "project_index": 13,
+        "project_index": 12,
         "seam_width": 0.6000000238418579,
         "snap_distance": 1.0
     },
@@ -37303,6 +37303,143 @@
             "orca_part": {
                 "extruder": "1"
             }
+        },
+        "home cap": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "abxy cap down": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "abxy cap left": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "abxy cap right": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "abxy cap up": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "select cap down right": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "dpad cap right": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "abxy button": {
+            "name": "",
+            "has": true,
+            "up": [
+                -1.0,
+                -0.00022904136858414859,
+                -7.646530866622925e-05
+            ],
+            "angle": -1.571031928062439,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1",
+                "seam_position": "back"
+            },
+            "orca_part": {}
         },
         "L2": {
             "name": "",
@@ -37362,6 +37499,213 @@
                 0.10452606528997421,
                 0.9945221543312073,
                 3.6630649447033647e-06
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "L1": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": -1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1",
+                "seam_position": "back"
+            },
+            "orca_part": {}
+        },
+        "R1": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1",
+                "seam_position": "back"
+            },
+            "orca_part": {}
+        },
+        "cap": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "StickR": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "StickL": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "scrollwheel (alpakka)": {
+            "name": "",
+            "has": true,
+            "up": [
+                -1.0,
+                0.0,
+                0.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "scrollwheel core (alpakka)": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "scrollwheel holder": {
+            "name": "",
+            "has": true,
+            "up": [
+                -1.0,
+                0.0,
+                0.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "battery cover": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.7071067690849304,
+                -0.7071067690849304
+            ],
+            "angle": -1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1",
+                "support_type": "normal(auto)"
+            },
+            "orca_part": {}
+        },
+        "cable holder": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "pin": {
+            "name": "",
+            "has": true,
+            "up": [
+                -1.514921950729331e-05,
+                1.0,
+                9.430777936358936e-06
+            ],
+            "angle": -0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "nut_lock": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
             ],
             "angle": 0.0,
             "mirror": false,

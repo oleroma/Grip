@@ -18722,6 +18722,143 @@
                 "extruder": "1"
             }
         },
+        "home cap": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "abxy cap down": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "abxy cap left": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "abxy cap right": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "abxy cap up": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "select cap down right": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "dpad cap right": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "abxy button": {
+            "name": "",
+            "has": true,
+            "up": [
+                -1.0,
+                -0.00022904136858414859,
+                -7.646530866622925e-05
+            ],
+            "angle": -1.571031928062439,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1",
+                "seam_position": "back"
+            },
+            "orca_part": {}
+        },
         "L2": {
             "name": "",
             "has": true,
@@ -18780,6 +18917,213 @@
                 0.10452606528997421,
                 0.9945221543312073,
                 3.6630649447033647e-06
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "L1": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": -1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1",
+                "seam_position": "back"
+            },
+            "orca_part": {}
+        },
+        "R1": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1",
+                "seam_position": "back"
+            },
+            "orca_part": {}
+        },
+        "cap": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "StickR": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "StickL": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "scrollwheel (alpakka)": {
+            "name": "",
+            "has": true,
+            "up": [
+                -1.0,
+                0.0,
+                0.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "scrollwheel core (alpakka)": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "scrollwheel holder": {
+            "name": "",
+            "has": true,
+            "up": [
+                -1.0,
+                0.0,
+                0.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "battery cover": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.7071067690849304,
+                -0.7071067690849304
+            ],
+            "angle": -1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1",
+                "support_type": "normal(auto)"
+            },
+            "orca_part": {}
+        },
+        "cable holder": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 1.5707963705062866,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "pin": {
+            "name": "",
+            "has": true,
+            "up": [
+                -1.514921950729331e-05,
+                1.0,
+                9.430777936358936e-06
+            ],
+            "angle": -0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "nut_lock": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
             ],
             "angle": 0.0,
             "mirror": false,
