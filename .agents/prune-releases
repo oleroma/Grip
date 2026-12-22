@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Deletes old builds' tags and pre-releases.
+# The pipeline is Python: .agents/py/releases.py.
+exec bash "$(dirname "$0")/python" prune-releases "$@"

@@ -1,0 +1,38 @@
+name: Prune old builds
+
+# Puts the newest file of every part from main's builds on the "latest" release
+# (.agents/update-latest), then deletes old builds' build/<n> tags and pre-releases
+# (.agents/prune-releases): keeps the newest build, the newest on main, and the newest of each
+# open PR. Runs after each push to main, daily, and when agent-publish starts it. In a private
+# repo it runs only when started by hand or by agent-publish: its PC builds prune instead (upload-build).
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: prune-releases
+
+jobs:
+  prune:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Update the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .agents/update-latest
+      - name: Delete old builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .agents/prune-releases

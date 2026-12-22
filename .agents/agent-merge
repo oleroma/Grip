@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Step 5: merge the feature branch into main.
+# The pipeline is Python: .agents/py/branch.py.
+exec bash "$(dirname "$0")/python" merge "$@"
