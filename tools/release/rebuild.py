@@ -175,6 +175,7 @@ def export_stls(bpy, scene, words, list_only=False):
     and with list_only stops there. Returns the number of parts picked."""
     presets = scene.batch_stl_presets
     total = 0
+    unticked = []   # ticked again at the end: the 3MF build asks the ticked parts which object an STL comes from
     for index, preset in enumerate(presets):
         names, skipped = [], []
         for coll in preset.collections:
@@ -191,8 +192,10 @@ def export_stls(bpy, scene, words, list_only=False):
                 else:
                     skipped.append(label)
                     obj.export = False
+                    unticked.append(obj)
             if not keep:
                 coll.export = False
+                unticked.append(coll)
         picked = len(names)
         total += picked
         print("\n=== %s: %d of %d parts" % (preset.name, picked, picked + len(skipped)), flush=True)
@@ -204,6 +207,8 @@ def export_stls(bpy, scene, words, list_only=False):
             result = bpy.ops.export_scene.batch_stl_multi(preset_index=index)
         if 'FINISHED' not in result:
             raise SystemExit("Export of %s did not finish: %s" % (preset.name, result))
+    for item in unticked:
+        item.export = True
     if words and not total:
         raise SystemExit("No ticked part in the Combi Export presets of %s matches: %s"
                          % (scene.name, " ".join(words)))
