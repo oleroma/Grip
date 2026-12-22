@@ -13,8 +13,8 @@ The copy is build/pipeline/. A build
    last build was made from (SOURCES, the add-ons) changed since;
 3. packs the zips into build/pipeline/build/release/<controller>/, named ...-dev.zip.
 
-The steps are stls, 3mfs and zips. GRIP_STEPS=stls picks them for a pipeline build. A step stops when
-the one before it is out of date. A build also stops when an add-on is behind its branch on GitHub.
+The steps are stls, 3mfs and zips (.agents/hooks/build-steps); the pipeline gives the one to run as
+BUILD_STEP. A step stops when an earlier one is out of date, or its files aren't the ones it made. A build also stops when an add-on is behind its branch on GitHub.
 Each step writes the list of its files, with their SHA-256, to build/pipeline/build/lists/<step>.txt.
 
 Blender runs through the pipeline's own starter (.agents/python blender), so Pipe's Blender settings
@@ -37,6 +37,7 @@ SOURCES = ("blender/", "tools/release/rebuild.py")  # a change here builds every
 # In the copy: {"files": {path: git blob}, "stls" and "3mfs": {scene: {"files", "addons": what it was built from}}}
 STATE = "pipeline.json"
 STEPS = ("stls", "3mfs", "zips")
+NAMES = {"stls": "STLs", "3mfs": "3MFs", "zips": "zips"}
 ADDONS = {"stls": ("combi_export",), "3mfs": ("combi_export", "orca_3mf")}
 CHECKED = ("combi_export", "orca_3mf", "grip_controls", "blender_tracking")   # the add-ons that must be up to date
 TAG = "dev"
@@ -144,18 +145,45 @@ def parse_steps(text):
     return [s for s in STEPS if s in names] if names else list(STEPS)
 
 
-def write_list(copy, step, paths):
-    """lists/<step>.txt: the step's files with their SHA-256, which the pipeline keeps and publishes."""
+def step_files(copy, step):
+    """The files a step makes."""
+    folder, pattern = {"stls": ("orca_slicer", "*.stl"), "3mfs": ("build/3mf_builds", "*.3mf"),
+                       "zips": ("build/release", "*.zip")}[step]
+    return sorted((copy / folder).rglob(pattern))
+
+
+def file_list(copy, step):
+    """The step's files as lines "<SHA-256>  <path in the copy>"."""
     lines = []
-    for path in sorted(paths):
+    for path in step_files(copy, step):
         sha = hashlib.sha256()
         with open(path, "rb") as f:
             for block in iter(lambda: f.read(1 << 20), b""):
                 sha.update(block)
         lines.append("%s  %s" % (sha.hexdigest(), path.relative_to(copy).as_posix()))
-    out = copy / "build" / "lists" / (step + ".txt")
+    return lines
+
+
+def list_path(copy, step):
+    return copy / "build" / "lists" / (step + ".txt")
+
+
+def write_list(copy, step):
+    """lists/<step>.txt: what the step made, for the steps after it to check (and to publish, for the zips)."""
+    out = list_path(copy, step)
     out.parent.mkdir(parents=True, exist_ok=True)
+    lines = file_list(copy, step)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("note: %d %s made" % (len(lines), NAMES[step]), flush=True)
+
+
+def changed_since(copy, step):
+    """The step's files that were changed, added or removed since it ended; None when it has no list."""
+    try:
+        was = list_path(copy, step).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    return sorted({line.split("  ", 1)[1] for line in set(was) ^ set(file_list(copy, step))})
 
 
 def changed_stls(repo, copy):
@@ -181,7 +209,14 @@ def build(steps, words):
     copied = update_copy(REPO, COPY, files, state)
     save_state(COPY, state)
     print("Steps: %s. Copied %d changed files to %s" % (", ".join(steps), copied, COPY), flush=True)
-    clear((COPY / "build" / "lists").glob("*.txt"))  # only this build's steps have a list
+    for step in STEPS[:STEPS.index(steps[0])]:
+        changed = changed_since(COPY, step)
+        if changed is None:
+            return "No list of the %s in %s: run the %s step first." % (NAMES[step], COPY, step)
+        if changed:
+            return "%d %s changed since the %s step made them: %s. Run that step again." % (
+                len(changed), NAMES[step], step, ", ".join(changed[:5]) + (" ..." if len(changed) > 5 else ""))
+    clear(list_path(COPY, step) for step in STEPS[STEPS.index(steps[0]):])
 
     in_blender = [s for s in steps if s != "zips"]
     if in_blender:
@@ -195,12 +230,12 @@ def build(steps, words):
         if code:
             return code
         if "stls" in steps:
-            write_list(COPY, "stls", (COPY / "orca_slicer").rglob("*.stl"))
+            write_list(COPY, "stls")
             differ = changed_stls(REPO, COPY)
-            print("%d STLs differ from the committed ones.%s" % (
+            print("note: %d STLs differ from the committed ones.%s" % (
                 len(differ), " To commit them: python tools/release/pipeline.py take" if differ else ""), flush=True)
         if "3mfs" in steps:
-            write_list(COPY, "3mfs", (COPY / "build" / "3mf_builds").rglob("*.3mf"))
+            write_list(COPY, "3mfs")
     return pack(check="3mfs" not in steps) if "zips" in steps else 0
 
 
@@ -225,7 +260,7 @@ def pack(check):
         if code:
             return code
     progress(ZIPS, len(releases), len(releases))
-    write_list(COPY, "zips", out.glob("*/*.zip"))
+    write_list(COPY, "zips")
     return 0
 
 
@@ -278,7 +313,7 @@ def check_addon(name, folder):
         notes.append("%s commits behind GitHub" % behind)
     if git_out(folder, "status", "--porcelain"):
         notes.append("with uncommitted changes")
-    print("Add-on %s: %s, %s%s" % (name, git_out(folder, "branch", "--show-current") or "no branch", commit,
+    print("note: Add-on %s: %s, %s%s" % (name, git_out(folder, "branch", "--show-current") or "no branch", commit,
                                    "".join("; " + n for n in notes)), flush=True)
     return int(behind or 0)
 
@@ -453,7 +488,7 @@ def main():
     except ImportError:
         command, words = (sys.argv[1:2] or [""])[0], sys.argv[2:]
         if command == "build":
-            steps = os.environ.get("GRIP_STEPS", "")
+            steps = os.environ.get("BUILD_STEP", "")
             if words[:1] == ["--steps"]:
                 steps, words = (words[1:2] or [""])[0], words[2:]
             return build(parse_steps(steps), words)

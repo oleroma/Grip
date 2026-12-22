@@ -103,10 +103,16 @@ class Pipeline(unittest.TestCase):
 
     def test_write_list(self):
         self.update()
-        pipeline.write_list(self.copy, "stls", (self.copy / "orca_slicer").rglob("*.stl"))
+        self.assertIsNone(pipeline.changed_since(self.copy, "stls"))
+        pipeline.write_list(self.copy, "stls")
+        self.assertEqual(pipeline.changed_since(self.copy, "stls"), [])
         lines = (self.copy / "build/lists/stls.txt").read_text().splitlines()
         self.assertEqual([line.split("  ")[1] for line in lines], ["orca_slicer/GripV/a.stl", "orca_slicer/GripV/b.stl"])
         self.assertEqual(lines[0].split()[0], hashlib.sha256(b"a1").hexdigest())
+        write(self.copy, "orca_slicer/GripV/a.stl", "edited")
+        (self.copy / "orca_slicer/GripV/b.stl").unlink()
+        write(self.copy, "orca_slicer/GripV/c.stl", "added")
+        self.assertEqual(pipeline.changed_since(self.copy, "stls"), ["orca_slicer/GripV/%s.stl" % n for n in "abc"])
 
     def test_addon_behind_github(self):
         clone = Path(self.repo.parent, "clone")
