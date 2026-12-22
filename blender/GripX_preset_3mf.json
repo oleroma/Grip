@@ -3333,9 +3333,9 @@
                         },
                         "parts": [
                             {
-                                "name": "cap_plate.stl",
+                                "name": "capacitive_plate.stl",
                                 "use": true,
-                                "path": "cap_plate.stl",
+                                "path": "capacitive_plate.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -3368,9 +3368,9 @@
                                 "own": false
                             },
                             {
-                                "name": "cap_knob.stl",
+                                "name": "capacitive_knob.stl",
                                 "use": true,
-                                "path": "cap_knob.stl",
+                                "path": "capacitive_knob.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -3599,7 +3599,7 @@
                                 "up": [
                                     0.0,
                                     0.0,
-                                    1.0
+                                    -1.0
                                 ],
                                 "angle": 0.0,
                                 "instances": [
@@ -4290,7 +4290,7 @@
             },
             {
                 "name": "GripX_buttons_tol_grid.3mf",
-                "use": false,
+                "use": true,
                 "folder": "GripX",
                 "stl_folder": "GripX/parts/buttons",
                 "template": "",
@@ -10188,9 +10188,9 @@
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "cap_plate.stl",
+                                "name": "capacitive_plate.stl",
                                 "use": true,
-                                "path": "cap_plate.stl",
+                                "path": "capacitive_plate.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12462,9 +12462,9 @@
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "cap_plate.stl",
+                                "name": "capacitive_plate.stl",
                                 "use": true,
-                                "path": "cap_plate.stl",
+                                "path": "capacitive_plate.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -14588,9 +14588,9 @@
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "cap_knob.stl",
+                                "name": "capacitive_knob.stl",
                                 "use": true,
-                                "path": "cap_knob.stl",
+                                "path": "capacitive_knob.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -16862,9 +16862,9 @@
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "cap_knob.stl",
+                                "name": "capacitive_knob.stl",
                                 "use": true,
-                                "path": "cap_knob.stl",
+                                "path": "capacitive_knob.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -16891,7 +16891,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": "cap",
+                                "source": "capacitive",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -18904,9 +18904,9 @@
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "cap_plate.stl",
+                                "name": "capacitive_plate.stl",
                                 "use": true,
-                                "path": "cap_plate.stl",
+                                "path": "capacitive_plate.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -18957,7 +18957,7 @@
                                 "up": [
                                     0.0,
                                     0.0,
-                                    1.0
+                                    -1.0
                                 ],
                                 "angle": 0.0,
                                 "instances": [
@@ -21314,9 +21314,9 @@
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "cap_plate.stl",
+                                "name": "capacitive_plate.stl",
                                 "use": true,
-                                "path": "cap_plate.stl",
+                                "path": "capacitive_plate.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -21367,7 +21367,7 @@
                                 "up": [
                                     0.0,
                                     0.0,
-                                    1.0
+                                    -1.0
                                 ],
                                 "angle": 0.0,
                                 "instances": [
@@ -23576,9 +23576,9 @@
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "cap_knob.stl",
+                                "name": "capacitive_knob.stl",
                                 "use": true,
-                                "path": "cap_knob.stl",
+                                "path": "capacitive_knob.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -23629,7 +23629,7 @@
                                 "up": [
                                     0.0,
                                     0.0,
-                                    1.0
+                                    -1.0
                                 ],
                                 "angle": 0.0,
                                 "instances": [
@@ -25017,6 +25017,62 @@
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
+                            },
+                            {
+                                "name": "select_D_CD.stl",
+                                "use": true,
+                                "path": "select_D_CD.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    0.0,
+                                    -1.0
+                                ],
+                                "angle": 3.1415927410125732,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 123.5529556274414,
+                                        "y": 103.83976745605469,
+                                        "turn": 0.0
+                                    },
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 123.5529556274414,
+                                        "y": 117.93976593017578,
+                                        "turn": 0.0
+                                    },
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 100.18890380859375,
+                                        "y": 123.8460464477539,
+                                        "turn": 0.0
+                                    },
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 84.189208984375,
+                                        "y": 128.47918701171875,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 4,
+                                "orca_object": {
+                                    "extruder": "1"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": null,
+                                "support": null,
+                                "source": null,
+                                "modifiers": [],
+                                "modifier_index": 0,
+                                "own": false
                             }
                         ],
                         "part_index": 5
@@ -25930,9 +25986,9 @@
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "cap_knob.stl",
+                                "name": "capacitive_knob.stl",
                                 "use": true,
-                                "path": "cap_knob.stl",
+                                "path": "capacitive_knob.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -25983,7 +26039,7 @@
                                 "up": [
                                     0.0,
                                     0.0,
-                                    1.0
+                                    -1.0
                                 ],
                                 "angle": 0.0,
                                 "instances": [
@@ -31619,7 +31675,7 @@
             },
             {
                 "name": "GripD_parts.3mf",
-                "use": true,
+                "use": false,
                 "folder": "GripD",
                 "stl_folder": "GripD/parts",
                 "template": "",
@@ -32383,9 +32439,9 @@
                         },
                         "parts": [
                             {
-                                "name": "cap_plate.stl",
+                                "name": "capacitive_plate.stl",
                                 "use": true,
-                                "path": "cap_plate.stl",
+                                "path": "capacitive_plate.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -32418,9 +32474,9 @@
                                 "own": false
                             },
                             {
-                                "name": "cap_knob.stl",
+                                "name": "capacitive_knob.stl",
                                 "use": true,
-                                "path": "cap_knob.stl",
+                                "path": "capacitive_knob.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -32649,7 +32705,7 @@
                                 "up": [
                                     0.0,
                                     0.0,
-                                    1.0
+                                    -1.0
                                 ],
                                 "angle": 0.0,
                                 "instances": [
@@ -37545,7 +37601,7 @@
             },
             "orca_part": {}
         },
-        "cap": {
+        "capacitive": {
             "name": "",
             "has": true,
             "up": [

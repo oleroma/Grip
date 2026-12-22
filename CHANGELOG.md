@@ -10,6 +10,12 @@ Newest first.
 - GripD exports to `orca_slicer/GripD/` and is released on its own (`gripd-v...`). GripX keeps `orca_slicer/GripX/`. File names no longer carry `_xbox` / `_dualsense`, and the `xbox_style/` / `dualsense_style/` folders are gone.
 - Part parameters are layers: `GripV`, `GripX` and `GripD <part> parameters`, each holding only what it changes.
 
+### Printed files
+
+- The capacitive parts are now `capacitive_knob.stl` and `capacitive_plate.stl` (were `cap_knob.stl` and `cap_plate.stl`), so they are not mixed up with the button caps. Case tops and zips keep `cap_knob` / `cap_plate` in their names.
+- GripX and GripD D-pad caps are 2.72 mm high like the other caps. The button caps now always export with `dpad stick` off; with it on they came out empty.
+- The GripD D-pad stick project with the knob has its four Select caps back.
+
 ### Case rig
 
 Reshape the grip by dragging handles in the viewport, no hand scan needed ([how to use it](docs/blender/customize/06-case-rig.md), [how it is wired](docs/blender/develop/08-case-rig.md)). Off by default: with the global `use rig` off, every part and export is exactly as before.

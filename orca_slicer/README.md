@@ -59,7 +59,7 @@ Paths start in `GripV/`, or in the top folder of a release zip, at `default` tol
 | 4 | D-pad cap | `parts/buttons/default/cap_default/dpad_D_CD.stl` | D-pad buttons only |
 | 4 | Select cap | `parts/buttons/default/cap_default/select_D_CD.stl` | |
 | 1 | Home cap | `parts/buttons/default/cap_default/home_D_CD.stl` | |
-| 1 | Capacitive part | `parts/capacitive/cap_knob.stl` or `cap_plate.stl` | the one the case top names |
+| 1 | Capacitive part | `parts/capacitive/capacitive_knob.stl` or `capacitive_plate.stl` | the one the case top names |
 | 1 each | Triggers L2, R2, back paddles L4, R4 | `parts/triggers/default/press_default/` | |
 | 1 each | Bumpers L1, R1 | `parts/bumpers/press_default/L1_PD.stl`, `R1_PD.stl` | `_stock_bumpers` files in the stock bumpers zip |
 | 2 | Stick | `parts/sticks/<top>/<curvature>/<texture>/` | any two; the number is the tilt range in degrees |
@@ -86,7 +86,7 @@ Paths start in `GripX/`, or in the top folder of a release zip, at `default` tol
 | 4 | D-pad cap | `parts/buttons/default/cap_default/dpad_D_CD.stl` | D-pad buttons only |
 | 4 | Select cap | `parts/buttons/default/cap_default/select_D_CD.stl` | |
 | 1 | Home cap | `parts/buttons/default/cap_default/home_D_CD.stl` | |
-| 1 | Capacitive part | `parts/capacitive/cap_knob.stl` or `cap_plate.stl` | the one the case top names |
+| 1 | Capacitive part | `parts/capacitive/capacitive_knob.stl` or `capacitive_plate.stl` | the one the case top names |
 | 1 each | Triggers L2, R2, back paddles L4, R4 | `triggers/default/press_default/` | |
 | 1 each | Bumpers L1, R1 | `bumpers/` | one fit only |
 | 1 | Left stick | one file from `parts/sticks/StickL/` | left and right holes differ |
@@ -114,7 +114,7 @@ Paths start in `GripD/`, or in the top folder of a release zip, at `default` tol
 | 4 | D-pad cap | `parts/buttons/default/cap_default/dpad_D_CD.stl` | D-pad buttons only |
 | 4 | Select cap | `parts/buttons/default/cap_default/select_D_CD.stl` | |
 | 1 | Home cap | `parts/buttons/default/cap_default/home_D_CD.stl` | |
-| 1 | Capacitive part | `parts/capacitive/cap_knob.stl` or `cap_plate.stl` | the one the case top names |
+| 1 | Capacitive part | `parts/capacitive/capacitive_knob.stl` or `capacitive_plate.stl` | the one the case top names |
 | 1 each | Triggers L2, R2 | `triggers/default/press_default/` | |
 | 1 each | Back paddles L4, R4 | `triggers/default/press_default/L4R4_long/` or `L4R4_short/` | |
 | 1 each | Bumpers L1, R1 | `bumpers/` | one fit only |

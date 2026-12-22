@@ -360,7 +360,7 @@
                     "sub_path": "parts/capacitive",
                     "objects": [
                         {
-                            "name": "cap",
+                            "name": "capacitive",
                             "name_override": "",
                             "export": true,
                             "tag": "",
@@ -953,6 +953,39 @@
                                                     "tag": "CL",
                                                     "use_dir": true,
                                                     "dir_tag": "cap_*",
+                                                    "use_sweep": false,
+                                                    "sweep_range": "",
+                                                    "sweep_start": "0",
+                                                    "sweep_step": "1",
+                                                    "sweep_count": "2"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        },
+                        {
+                            "group": "GripX dpad stick parameters",
+                            "sub_path": "",
+                            "tag": "",
+                            "nodes": [
+                                {
+                                    "name": "GripX dpad stick parameters [NodeCombineBundle]",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "inputs": [
+                                        {
+                                            "name": "dpad stick",
+                                            "override_type": "BOOLEAN",
+                                            "values": [
+                                                {
+                                                    "value_string": "",
+                                                    "value_menu": "False",
+                                                    "use_tag": false,
+                                                    "tag": "",
+                                                    "use_dir": false,
+                                                    "dir_tag": "",
                                                     "use_sweep": false,
                                                     "sweep_range": "",
                                                     "sweep_start": "0",
@@ -2526,8 +2559,8 @@
                 "files": [
                     "GripD/parts/battery_cover/battery_cover.stl",
                     "GripD/parts/cable_holder/cable_holder.stl",
-                    "GripD/parts/capacitive/cap_knob.stl",
-                    "GripD/parts/capacitive/cap_plate.stl",
+                    "GripD/parts/capacitive/capacitive_knob.stl",
+                    "GripD/parts/capacitive/capacitive_plate.stl",
                     "GripD/parts/dpad_stick/ball_support.stl",
                     "GripD/parts/dpad_stick/dpad_stick_cap.stl",
                     "GripD/parts/dpad_stick/rocker.stl",
@@ -2541,8 +2574,8 @@
                     "GripD/parts/scrollwheel/scrollwheel_holder.stl",
                     "GripX/parts/battery_cover/battery_cover.stl",
                     "GripX/parts/cable_holder/cable_holder.stl",
-                    "GripX/parts/capacitive/cap_knob.stl",
-                    "GripX/parts/capacitive/cap_plate.stl",
+                    "GripX/parts/capacitive/capacitive_knob.stl",
+                    "GripX/parts/capacitive/capacitive_plate.stl",
                     "GripX/parts/dpad_stick/ball_support.stl",
                     "GripX/parts/dpad_stick/dpad_stick_cap.stl",
                     "GripX/parts/dpad_stick/rocker.stl",

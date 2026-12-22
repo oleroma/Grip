@@ -17,7 +17,7 @@ Usage:
     python tools/release/rebuild.py GripV                  export every part
     python tools/release/rebuild.py GripV case             only parts with "case" in the name
     python tools/release/rebuild.py GripV case button      "case" or "button"
-    python tools/release/rebuild.py GripV =cap case_top    exactly "cap" (not "abxy cap up"), and case_top
+    python tools/release/rebuild.py GripV =L4 case_top     exactly "L4" (not "L4R4 ..."), and case_top
     python tools/release/rebuild.py GripV case --bake      and rebake the changed case bakes
     python tools/release/rebuild.py GripV --no-export      only 3MFs and zips (STLs already exported)
     python tools/release/rebuild.py GripV case --list      only list the parts the words pick, and stop
@@ -82,7 +82,7 @@ def parse_args(argv):
 
 def matches(names, words):
     """True when no words are given, or any word is in any of the names (case ignored).
-    A word starting with = must be the whole name: =cap picks cap, not abxy cap up."""
+    A word starting with = must be the whole name: =stick picks stick, not dpad stick cap."""
     if not words:
         return True
     low = [n.lower() for n in names if n]

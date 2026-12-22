@@ -10124,12 +10124,6 @@
             "[Group Input] Vector -> Vector [Separate XYZ.001]",
             "[Separate XYZ.001] Y -> Y [Combine XYZ.002]"
         ],
-        "orca": [
-            "[Group Input] Geometry -> Geometry [mark supports]",
-            "[mark supports] Geometry -> Geometry [Group Output]",
-            "[mark supports] Geometry -> Geometry [Viewer]",
-            "[mark supports] Result -> Result [Viewer]"
-        ],
         "parameters": [
             "[Combine variants] Bundle -> Bundle [Group Output]",
             "[Join Bundle.001] Bundle -> var1 [Combine variants]",

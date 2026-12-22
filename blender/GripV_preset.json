@@ -624,7 +624,7 @@
                     "sub_path": "capacitive",
                     "objects": [
                         {
-                            "name": "cap",
+                            "name": "capacitive",
                             "name_override": "",
                             "export": true,
                             "tag": "",
@@ -1507,6 +1507,39 @@
                                     ]
                                 }
                             ]
+                        },
+                        {
+                            "group": "GripV dpad stick parameters",
+                            "sub_path": "",
+                            "tag": "",
+                            "nodes": [
+                                {
+                                    "name": "GripV dpad stick parameters [NodeCombineBundle]",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "inputs": [
+                                        {
+                                            "name": "dpad stick",
+                                            "override_type": "BOOLEAN",
+                                            "values": [
+                                                {
+                                                    "value_string": "",
+                                                    "value_menu": "False",
+                                                    "use_tag": false,
+                                                    "tag": "",
+                                                    "use_dir": false,
+                                                    "dir_tag": "",
+                                                    "use_sweep": false,
+                                                    "sweep_range": "",
+                                                    "sweep_start": "0",
+                                                    "sweep_step": "1",
+                                                    "sweep_count": "2"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
                         }
                     ]
                 }
@@ -1727,8 +1760,8 @@
                     "parts/bumpers/press_tight/R1_PT.stl",
                     "parts/bumpers/press_tight/R1_PT_stock_bumpers.stl",
                     "parts/cable_holder/cable_holder.stl",
-                    "parts/capacitive/cap_knob.stl",
-                    "parts/capacitive/cap_plate.stl",
+                    "parts/capacitive/capacitive_knob.stl",
+                    "parts/capacitive/capacitive_plate.stl",
                     "parts/dpad_stick/ball_support.stl",
                     "parts/dpad_stick/dpad_stick_cap.stl",
                     "parts/dpad_stick/rocker.stl",

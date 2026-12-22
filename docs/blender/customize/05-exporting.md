@@ -19,7 +19,7 @@ You do not need to set `variant`, the subdivision level or the voxel resolution 
 | **Case hollow** | the shell case at high voxel resolution, tops as above | — |
 | **Parts** | capacitive (plate and knob), bumpers (at each press tolerance), the six D-pad stick pieces, battery cover, cable holder, pin | capacitive, D-pad stick, battery cover, cable holder, pin |
 | **Sticks** | the left stick in every combination of top shape, curvature, texture and tilt range (10 to 20°) | both sticks in their named presets |
-| **Buttons** | the ABXY shaft at each `tolerance`, and one cap of each shape at each `tolerance` × `cap tolerance` | the same |
+| **Buttons** | the ABXY shaft at each `tolerance`, and one cap of each shape at each `tolerance` × `cap tolerance`; the caps always export with `dpad stick` off, because the D-pad caps are empty with it on | the same |
 | **Triggers** | L2, R2, L4, R4 at each `tolerance` × `press tolerance` | "Triggers GripX" and "Triggers GripD": the same, GripD also with long and short L4/R4 |
 | **Bumpers** | (in "Parts") | L1, R1 per variant at each `press tolerance` |
 

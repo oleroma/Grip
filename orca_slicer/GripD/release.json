@@ -1,5 +1,7 @@
 {
   "drop": {
-    "dpad_stick": ["dpad_*"]
+    "dpad_stick": ["dpad_*"],
+    "cap_plate": ["capacitive_knob.stl"],
+    "cap_knob": ["capacitive_plate.stl"]
   }
 }

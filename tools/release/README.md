@@ -144,7 +144,7 @@ python tools/release/rebuild.py GripV --no-export       only 3MFs and zips
 python tools/release/rebuild.py GripV case --list       only show which parts "case" picks
 ```
 
-A word matches any part of an object's name (or File Name), case ignored: `stick` picks StickL, StickR, stick and dpad stick cap. A word starting with `=` must be the whole name: `=cap` picks only the capacitive part `cap`, not the button caps. Every run prints the parts its words picked, per preset, before exporting. `--list` shows that and stops, so you can check the words first.
+A word matches any part of an object's name (or File Name), case ignored: `stick` picks StickL, StickR, stick and dpad stick cap. A word starting with `=` must be the whole name: `=stick` picks only the D-pad stick part `stick`, not StickL or `dpad stick cap`. `capacitive` picks the capacitive part and `cap` the button caps with it. Every run prints the parts its words picked, per preset, before exporting. `--list` shows that and stops, so you can check the words first.
 
 1. It opens Grip.blend in headless Blender, not saved, and exports the Combi Export parts of that scene whose object name (or File Name) contains one of the words, or every part with no words.
 2. It rebuilds the ticked Orca 3MF projects whose STLs changed since their last rebuild, compared by file content, into `build/3mf_builds/<scene>/<project>.3mf` (replacing the last one, no numbered copies). What each project was built from is kept in `stl_hashes.json` there, so the first run rebuilds every ticked project.
