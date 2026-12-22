@@ -1,23 +1,22 @@
 """The build of the pipeline (.agents/hooks/build): every controller's STLs, OrcaSlicer projects and
-release zips, made in a copy of the repo, so a build that fails leaves the checkout as it was.
+release zips, made right in the repo, so nothing is on the disk twice.
 
     python tools/release/pipeline.py build          what .agents/hooks/build runs
     python tools/release/pipeline.py build --steps stls       only that step, or several: stls,3mfs
     python tools/release/pipeline.py build case     only the STLs of parts with "case" in the name
-    python tools/release/pipeline.py take           copy the last build's STLs into orca_slicer/ again
 
-The copy is build/pipeline/. A build
-1. brings it up to date with the checked out files (only changed ones are copied);
-2. runs Blender on its Grip.blend, with rebuild.py's steps for each scene with Combi Export presets:
-   exports the STLs and builds the ticked OrcaSlicer projects. A scene is skipped when nothing its
-   last build was made from (SOURCES, the add-ons) changed since;
-3. packs the zips into build/release/<controller>/, named ...-dev.zip.
-The finished STLs that differ are copied to the repo's orca_slicer/, where git shows them as changes to
-commit, and the 3MFs to build/3mf_builds/, so build/pipeline/ is only the build's work folder.
+The steps (.agents/hooks/build-steps; the pipeline gives the one to run as BUILD_STEP):
+  stls   exports every scene with Combi Export presets into orca_slicer/, where git shows the changes.
+         It commits nothing.
+  3mfs   builds the ticked OrcaSlicer projects from those STLs into build/3mf_builds/.
+  zips   packs both into build/release/<controller>/, named ...-dev.zip.
+stls and 3mfs run rebuild.py's steps in Blender on blender/Grip.blend, which is read and never saved. A
+scene is skipped when nothing its last build was made from (SOURCES, the add-ons) changed since.
 
-The steps are stls, 3mfs and zips (.agents/hooks/build-steps); the pipeline gives the one to run as
-BUILD_STEP. A step stops when an earlier one is out of date, or its files aren't the ones it made. A build also stops when an add-on is behind its branch on GitHub.
-Each step writes the list of its files, with their SHA-256, to build/pipeline/build/lists/<step>.txt.
+STLs replaced by hand are used as they are, with a note; only the stls step on its own exports over them.
+A step stops when an earlier one is out of date, stopped half way, or misses files it made. A build also
+stops when an add-on is behind its branch on GitHub.
+Each step writes the list of its files, with their SHA-256, to build/lists/<step>.txt.
 
 Blender runs through the pipeline's own starter (.agents/python blender), so Pipe's Blender settings
 apply, and "progress:" lines tell Pipe how far each part is.
@@ -33,11 +32,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
-COPY = REPO / "build" / "pipeline"
-COPIED = ("blender/", "orca_slicer/", "variants/", "tools/", "LICENSE")  # what the copy holds of the repo
 SOURCES = ("blender/", "tools/release/rebuild.py")  # a change here builds every scene again; so do project files
-# In the copy: {"files": {path: git blob}, "stls" and "3mfs": {scene: {"files", "addons": what it was built from}}}
-STATE = "pipeline.json"
+PROJECTS = "orca_slicer/"  # its .3mf files are the 3MFs' sources too
+# {"files": {source: git blob}, "stls" and "3mfs": {scene: {"files", "addons": what it was built from}},
+#  "made": {scene: [STLs its last export wrote], "3mfs": [3MFs the last build made]}}
+STATE = "build/pipeline.json"
 STEPS = ("stls", "3mfs", "zips")
 NAMES = {"stls": "STLs", "3mfs": "3MFs", "zips": "zips"}
 ADDONS = {"stls": ("combi_export",), "3mfs": ("combi_export", "orca_3mf")}
@@ -54,17 +53,18 @@ def skipped(part):
     print("progress: %s skipped" % part, flush=True)
 
 
-def load_state(copy):
+def load_state(repo):
     try:
-        state = json.loads((copy / STATE).read_text(encoding="utf-8"))
+        state = json.loads((repo / STATE).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         state = {}
-    return {name: state.get(name, {}) for name in ("files", "stls", "3mfs")}
+    return {name: state.get(name, {}) for name in ("files", "stls", "3mfs", "made")}
 
 
-def save_state(copy, state):
-    copy.mkdir(parents=True, exist_ok=True)
-    (copy / STATE).write_text(json.dumps(state, indent=1, sort_keys=True), encoding="utf-8")
+def save_state(repo, state):
+    path = repo / STATE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state, indent=1, sort_keys=True), encoding="utf-8")
 
 
 def digest(*texts):
@@ -72,48 +72,43 @@ def digest(*texts):
 
 
 # ---------------------------------------------------------------------------
-# The copy
+# What a build is made from, and what it made
 
-def tracked(repo):
-    """{path: git blob} of the committed files the copy holds."""
-    out = subprocess.run(["git", "-C", str(repo), "ls-tree", "-r", "-z", "HEAD"], capture_output=True, check=True).stdout
+def git(repo, *args):
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True).stdout.decode("utf-8")
+
+
+def is_source(path):
+    return path.startswith(SOURCES) or (path.startswith(PROJECTS) and path.endswith(".3mf"))
+
+
+def sources(repo):
+    """{path: git blob} of the files the STLs and 3MFs are made from, as they are on the disk now."""
     files = {}
-    for entry in out.decode("utf-8").split("\0"):
+    for entry in git(repo, "ls-tree", "-r", "-z", "HEAD").split("\0"):
         if entry:
             info, path = entry.split("\t", 1)
-            if path.startswith(COPIED):
+            if is_source(path):
                 files[path] = info.split()[2]
+    for path in git(repo, "diff", "--name-only", "-z", "HEAD").split("\0"):  # changed, but not committed
+        if is_source(path):
+            if (repo / path).is_file():
+                files[path] = git(repo, "hash-object", "--", path).strip()
+            else:
+                files.pop(path, None)
     return files
 
 
-def update_copy(repo, copy, files, state):
-    """Copies the files whose committed version changed since the last build, and removes those that are
-    gone. An STL the last build exported stays until its committed version changes. Returns the number copied."""
-    have, copied = state["files"], 0
-    for path in sorted(set(have) - set(files)):
-        (copy / path).unlink(missing_ok=True)
-        del have[path]
-    for path, blob in files.items():
-        target = copy / path
-        if have.get(path) == blob and target.is_file():
-            continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(repo / path, target)
-        have[path] = blob
-        copied += 1
-    return copied
-
-
-def remove_stale(copy, files, folder, since):
-    """Removes the STLs of a scene's folder that are neither committed nor written since: parts that
-    were renamed or left out, which would still go into the zips."""
-    gone = []
-    for stl in sorted((copy / "orca_slicer" / folder).rglob("*.stl")):
-        rel = stl.relative_to(copy).as_posix()
-        if rel not in files and stl.stat().st_mtime < since:
-            stl.unlink()
-            gone.append(rel)
-    return gone
+def remove_stale(repo, made, now):
+    """Removes the files an earlier build made (made) and this one didn't (now): parts or projects that were
+    renamed or left out, which would still go into the zips. Committed ones stay, for Olex to decide."""
+    gone = [rel for rel in sorted(set(made) - set(now)) if (repo / rel).is_file()]
+    for rel in gone:
+        if git(repo, "ls-files", "--", rel):
+            print("note: Nothing makes %s any more, but it's in git and goes into the zips: delete it if it's not needed" % rel, flush=True)
+        else:
+            (repo / rel).unlink()
+            print("Removed %s: nothing makes it any more" % rel, flush=True)
 
 
 def clear(paths):
@@ -124,14 +119,40 @@ def clear(paths):
     return gone
 
 
-def forget_changed(copy, state, steps):
-    """Forgets what a step was built from when its files aren't the ones it made any more, so running it
-    again really makes them again instead of skipping them as unchanged."""
-    for step in steps:
-        if state.get(step) and changed_since(copy, step) != []:
-            state[step] = {}
-            save_state(copy, state)
-            print("The %s changed since the %s step made them: all are made again" % (NAMES[step], step), flush=True)
+def names_of(files):
+    return ", ".join(files[:5]) + (" ..." if len(files) > 5 else "")
+
+
+def check_made(repo, step):
+    """Why the files of an earlier step can't be used, or None. Changed ones can: it only says so."""
+    changed = changed_since(repo, step)
+    if changed is None:
+        return ("The %s step stopped half way or never ran, so old and new %s may be mixed: run it (again) first."
+                % (step, NAMES[step]))
+    missing = [rel for rel in changed if not (repo / rel).is_file()]
+    if missing:
+        return "%d %s are missing: %s. Run the %s step again." % (len(missing), NAMES[step], names_of(missing), step)
+    if changed:
+        print("note: %d %s aren't the ones the %s step made; used as they are: %s" % (
+            len(changed), NAMES[step], step, names_of(changed)), flush=True)
+    return None
+
+
+def stale_projects(repo):
+    """The built 3MFs with other STLs in them than there are now, from rebuild.py's records of what each
+    project was built from."""
+    import rebuild
+    hashes, stale = {}, set()
+    for path in (repo / "build" / "3mf_builds").rglob(rebuild.RECORD):
+        for name, stls in rebuild.load_record(str(path)).items():
+            if not any(path.parent.rglob(name)):
+                continue
+            for stl, was in stls.items():
+                if stl not in hashes:
+                    hashes[stl] = rebuild.file_hash(stl)
+                if hashes[stl] != was:
+                    stale.add(name)
+    return sorted(stale)
 
 
 def built_from(files, step):
@@ -157,41 +178,11 @@ def parse_steps(text):
     return [s for s in STEPS if s in names] if names else list(STEPS)
 
 
-def step_files(copy, step):
-    """The files a step makes. The zips are in the repo, the others in its copy."""
-    if step == "zips":
-        return sorted((repo_of(copy) / "build" / "release").glob("*/*-%s.zip" % TAG))
-    folder, pattern = {"stls": ("orca_slicer", "*.stl"), "3mfs": ("build/3mf_builds", "*.3mf")}[step]
-    return sorted((copy / folder).rglob(pattern))
-
-
-def repo_of(copy):
-    """The repo a copy (<repo>/build/pipeline) belongs to."""
-    return copy.parent.parent
-
-
-def hand_over_stls(copy):
-    """Copies the exported STLs that differ to the repo's orca_slicer/, where git shows them as changes.
-    It commits nothing. Returns their paths below the repo."""
-    repo = repo_of(copy)
-    differ = changed_stls(repo, copy)
-    for rel in differ:
-        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(copy / rel, repo / rel)
-    print("note: %d changed STLs copied to %s%s" % (
-        len(differ), repo / "orca_slicer", ": commit and push them before the next build" if differ else ""), flush=True)
-    return differ
-
-
-def hand_over_3mfs(copy):
-    """Copies the built 3MFs to the repo's own build/3mf_builds/, with rebuild.py's record of what they
-    were built from: it names the copy's STLs, so rebuild.py doesn't take them for its own builds."""
-    source, target = copy / "build" / "3mf_builds", repo_of(copy) / "build" / "3mf_builds"
-    for path in [*step_files(copy, "3mfs"), *source.rglob("stl_hashes.json")]:
-        to = target / path.relative_to(source)
-        to.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, to)
-    print("note: 3MFs are in %s" % target, flush=True)
+def step_files(repo, step):
+    """The files a step makes."""
+    folder, pattern = {"stls": ("orca_slicer", "*.stl"), "3mfs": ("build/3mf_builds", "*.3mf"),
+                       "zips": ("build/release", "*/*-%s.zip" % TAG)}[step]
+    return sorted((repo / folder).glob(pattern) if step == "zips" else (repo / folder).rglob(pattern))
 
 
 def remove_dev_zips(release):
@@ -202,49 +193,36 @@ def remove_dev_zips(release):
     clear(release.glob("*/*-%s.zip" % TAG))
 
 
-def file_list(copy, step):
-    """The step's files as lines "<SHA-256>  <path in the copy, or in the repo for the zips>"."""
-    lines, root = [], repo_of(copy) if step == "zips" else copy
-    for path in step_files(copy, step):
-        sha = hashlib.sha256()
-        with open(path, "rb") as f:
-            for block in iter(lambda: f.read(1 << 20), b""):
-                sha.update(block)
-        lines.append("%s  %s" % (sha.hexdigest(), path.relative_to(root).as_posix()))
-    return lines
+def file_hash(path):
+    sha = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            sha.update(block)
+    return sha.hexdigest()
 
 
-def list_path(copy, step):
-    return copy / "build" / "lists" / (step + ".txt")
+def list_path(repo, step):
+    return repo / "build" / "lists" / (step + ".txt")
 
 
-def write_list(copy, step):
-    """lists/<step>.txt: what the step made, for the steps after it to check (and to publish, for the zips)."""
-    out = list_path(copy, step)
+def write_list(repo, step):
+    """lists/<step>.txt, "<SHA-256>  <path in the repo>" per file: what the step made, for the steps after
+    it to check (and to publish, for the zips). A step that is running or stopped half way has none."""
+    out = list_path(repo, step)
     out.parent.mkdir(parents=True, exist_ok=True)
-    lines = file_list(copy, step)
+    lines = ["%s  %s" % (file_hash(path), path.relative_to(repo).as_posix()) for path in step_files(repo, step)]
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("note: %d %s made" % (len(lines), NAMES[step]), flush=True)
 
 
-def changed_since(copy, step):
-    """The step's files that were changed, added or removed since it ended; None when it has no list."""
+def changed_since(repo, step):
+    """The files on the step's list that were changed or removed since; None when it has no list."""
     try:
-        was = list_path(copy, step).read_text(encoding="utf-8").splitlines()
+        was = list_path(repo, step).read_text(encoding="utf-8").splitlines()
     except OSError:
         return None
-    return sorted({line.split("  ", 1)[1] for line in set(was) ^ set(file_list(copy, step))})
-
-
-def changed_stls(repo, copy):
-    """The copy's STLs that differ from the repo's (path below the repo)."""
-    out = []
-    for stl in sorted((copy / "orca_slicer").rglob("*.stl")):
-        rel = stl.relative_to(copy)
-        old = repo / rel
-        if not old.is_file() or old.stat().st_size != stl.stat().st_size or old.read_bytes() != stl.read_bytes():
-            out.append(rel.as_posix())
-    return out
+    entries = [line.split("  ", 1) for line in was if line]
+    return [rel for sha, rel in entries if not (repo / rel).is_file() or file_hash(repo / rel) != sha]
 
 
 # ---------------------------------------------------------------------------
@@ -255,19 +233,15 @@ def build(steps, words):
     import rebuild
     if words and "stls" not in steps:
         return "Words pick the STLs to export: they need the stls step"
-    files, state = tracked(REPO), load_state(COPY)
-    copied = update_copy(REPO, COPY, files, state)
-    save_state(COPY, state)
-    print("Steps: %s. Copied %d changed files to %s" % (", ".join(steps), copied, COPY), flush=True)
+    state = load_state(REPO)
+    state["files"] = sources(REPO)
+    save_state(REPO, state)
+    print("Steps: %s" % ", ".join(steps), flush=True)
     for step in STEPS[:STEPS.index(steps[0])]:
-        changed = changed_since(COPY, step)
-        if changed is None:
-            return "No list of the %s in %s: run the %s step first." % (NAMES[step], COPY, step)
-        if changed:
-            return "%d %s changed since the %s step made them: %s. Run that step again." % (
-                len(changed), NAMES[step], step, ", ".join(changed[:5]) + (" ..." if len(changed) > 5 else ""))
-    forget_changed(COPY, state, steps)
-    clear(list_path(COPY, step) for step in STEPS[STEPS.index(steps[0]):])
+        wrong = check_made(REPO, step)
+        if wrong:
+            return wrong
+    clear([list_path(REPO, "zips")])
 
     in_blender = [s for s in steps if s != "zips"]
     if in_blender:
@@ -275,48 +249,46 @@ def build(steps, words):
         if not blender:
             return "Blender not found: put it on PATH or set BLENDER to blender.exe"
         starter = [sys.executable, "-B", str(REPO / ".agents" / "py"), "blender"]
-        code = subprocess.call(starter + ["-b", str(COPY / "blender" / "Grip.blend"), "--python-exit-code", "1",
+        code = subprocess.call(starter + ["-b", str(REPO / "blender" / "Grip.blend"), "--python-exit-code", "1",
                                           "--python", str(HERE / "pipeline.py"), "--", ",".join(in_blender), *words],
                                env=dict(os.environ, BLENDER=blender))
+        if "stls" in steps:
+            changed = git(REPO, "status", "--porcelain", "-uall", "--", "orca_slicer").count(".stl")
+            if not list_path(REPO, "stls").is_file():
+                print("note: The STL export stopped half way: orca_slicer/ may mix old and new STLs. Run the stls step again.", flush=True)
+            elif changed:
+                print("note: git shows %d changed STLs in orca_slicer/: look at them, then commit them" % changed, flush=True)
         if code:
             return code
-        if "stls" in steps:
-            write_list(COPY, "stls")
-            hand_over_stls(COPY)
-        if "3mfs" in steps:
-            write_list(COPY, "3mfs")
-            hand_over_3mfs(COPY)
     return pack(check="3mfs" not in steps) if "zips" in steps else 0
 
 
 def pack(check):
-    """The release zips of every controller, from the copy's files. check: refuse STLs or 3MFs that are
-    out of date. Not needed right after the 3mfs step, which an export of some parts (words) doesn't record."""
+    """The release zips of every controller. check: refuse STLs or 3MFs that are out of date. Not needed
+    right after the 3mfs step, which an export of some parts (words) doesn't record."""
     import build_release
-    state = load_state(COPY)
+    state = load_state(REPO)
     for step in ("stls", "3mfs") if check else ():
         old = out_of_date(state, step)
         if old:
             return "No zips: the %s of %s are out of date. Run the %s step first." % (step, ", ".join(old), step)
+    stale = stale_projects(REPO)
+    if stale:
+        print("note: %d 3MFs still have older STLs in them than orca_slicer/; run the 3mfs step to update them: %s" % (
+            len(stale), names_of(stale)), flush=True)
     out = REPO / "build" / "release"
     remove_dev_zips(out)
-    scenes = build_release.load_scenes(str(COPY))
+    scenes = build_release.load_scenes(str(REPO))
     releases = build_release.releases(scenes)
     progress(ZIPS, 0, len(releases))
     for done, release in enumerate(releases):
         progress(ZIPS, done, len(releases), release.id)
-        code = build_release.build(str(COPY), [release], str(out / release.scene.folder), TAG)
+        code = build_release.build(str(REPO), [release], str(out / release.scene.folder), TAG)
         if code:
             return code
     progress(ZIPS, len(releases), len(releases))
-    write_list(COPY, "zips")
+    write_list(REPO, "zips")
     print("note: Zips are in %s" % out, flush=True)
-    return 0
-
-
-def take():
-    for rel in hand_over_stls(COPY):
-        print(rel)
     return 0
 
 
@@ -433,10 +405,10 @@ class ExportProgress:
             setattr(owner, name, old)
 
 
-def build_projects(rebuild, bpy, scene, part):
-    """Builds the scene's ticked OrcaSlicer projects one at a time: the support marks of many cases don't
+def build_projects(rebuild, bpy, scene, part, wanted):
+    """Builds these OrcaSlicer projects of the scene one at a time: the support marks of many cases don't
     fit in memory together. Returns the names of those that failed."""
-    wanted = [p.name for p in scene.orca_reload.projects if p.use]
+    ticked = [p.name for p in scene.orca_reload.projects if p.use]
     failed = []
     for done, name in enumerate(wanted):
         progress(part, done, len(wanted), name)
@@ -445,36 +417,38 @@ def build_projects(rebuild, bpy, scene, part):
         if name not in rebuild.build_3mfs(bpy, scene):
             failed.append(name)
     for project in scene.orca_reload.projects:
-        project.use = project.name in wanted
+        project.use = project.name in ticked
     progress(part, len(wanted), len(wanted))
     return failed
 
 
-def project_files(rebuild, scenes, ticked=False):
-    """The 3MFs the scenes' OrcaSlicer projects (only the ticked ones) are built as."""
+def project_files(rebuild, scenes, names=None):
+    """The 3MFs the scenes' ticked OrcaSlicer projects (or those with these names) are built as."""
     props = rebuild.addon_module("orca_3mf.props")
     return [Path(props.builds_dir(s, p), os.path.basename(props.project_path(s, p)))
-            for s in scenes for p in s.orca_reload.projects if p.use or not ticked]
+            for s in scenes for p in s.orca_reload.projects if (p.use if names is None else p.name in names)]
 
 
-def export_scene(rebuild, bpy, scene, words, copy, state):
-    """Exports a scene's STLs and removes those no part writes any more."""
+def export_scene(rebuild, bpy, scene, words, repo, state):
+    """Exports a scene's STLs and removes those of its last export that no part writes any more."""
     part, total = scene.name + " STLs", count_files(rebuild, scene, words)
     started = time.time()
     with ExportProgress(rebuild, part, total):
         rebuild.export_stls(bpy, scene, words)
     progress(part, total, total)
+    written = [stl.relative_to(repo).as_posix() for folder in rebuild.controllers(scene.name)
+               for stl in (repo / "orca_slicer" / folder).rglob("*.stl") if stl.stat().st_mtime >= started]
+    before = state["made"].get(scene.name, [])
     if not words:
-        for folder in getattr(rebuild, "controllers", lambda name: [name])(scene.name):
-            for rel in remove_stale(copy, state["files"], folder, started):
-                print("Removed %s: no part writes it any more" % rel)
+        remove_stale(repo, before, written)
+    state["made"][scene.name] = sorted({*written, *(before if words else ())})
 
 
 def run_in_blender(bpy, steps, words):
-    copy = Path(bpy.data.filepath).resolve().parent.parent
-    sys.path.insert(0, str(copy / "tools" / "release"))
+    repo = Path(bpy.data.filepath).resolve().parent.parent
+    sys.path.insert(0, str(HERE))
     import rebuild
-    state = load_state(copy)
+    state = load_state(repo)
     scenes = [s for s in bpy.data.scenes if len(getattr(s, "batch_stl_presets", ()))]
     if not scenes:
         raise SystemExit("No scene with Combi Export presets in Grip.blend, or the add-on is not enabled in this Blender")
@@ -488,44 +462,92 @@ def run_in_blender(bpy, steps, words):
         if old:
             raise SystemExit("No 3MFs: the STLs of %s are out of date. Run the stls step first." % ", ".join(old))
     if "3mfs" in steps:
-        paths = [os.path.normcase(p) for p in project_files(rebuild, scenes, ticked=True)]
+        paths = [os.path.normcase(p) for p in project_files(rebuild, scenes)]
         twice = sorted({os.path.basename(p) for p in paths if paths.count(p) > 1})
         if twice:
             raise SystemExit("Two ticked OrcaSlicer projects write the same 3MF: %s" % ", ".join(twice))
     rebuild.use_live_case(bpy)
-    todo = []
-    for step in steps:
-        for scene in scenes:
-            part = scene.name + (" STLs" if step == "stls" else " 3MFs")
-            again = step == "3mfs" and ("stls", scene) in todo
-            if state[step].get(scene.name) == now[step] and not words and not again:
-                print("%s: nothing changed since the last build" % part, flush=True)
-                skipped(part)
-                continue
-            progress(part, 0, count_files(rebuild, scene, words) if step == "stls" else sum(p.use for p in scene.orca_reload.projects))
-            todo.append((step, scene))
-    for step, scene in todo:
-        state[step].pop(scene.name, None)
-        if step == "stls":
-            state["3mfs"].pop(scene.name, None)  # made from the old STLs
-        save_state(copy, state)  # a build that stops half way is made again
-        if step == "stls":
-            export_scene(rebuild, bpy, scene, words, copy, state)
-        else:
-            # rebuild.py builds a project whose 3MF is missing. Its own check looks only at the STLs, not at the
-            # settings and support marks in the .blend, and counts an old 3MF as built when the new one fails.
-            clear(project_files(rebuild, [scene]))
-            failed = build_projects(rebuild, bpy, scene, scene.name + " 3MFs")
-            if failed:
-                raise SystemExit("Not built: %s (the reason is above)" % ", ".join(failed))
-        if not words:
-            state[step][scene.name] = now[step]
-        save_state(copy, state)
+    if "stls" in steps:
+        make_stls(rebuild, bpy, scenes, words, repo, state, now["stls"], again=steps == ["stls"])
     if "3mfs" in steps:
-        ticked = {os.path.normcase(p) for p in project_files(rebuild, scenes, ticked=True)}
-        for path in clear(p for p in (copy / "build" / "3mf_builds").rglob("*.3mf") if os.path.normcase(p) not in ticked):
-            print("Removed %s: no ticked project makes it" % path)
+        make_3mfs(rebuild, bpy, scenes, words, repo, state, now["3mfs"])
     return 0
+
+
+def make_stls(rebuild, bpy, scenes, words, repo, state, now, again):
+    """again: export over STLs that aren't the ones the last export made, instead of keeping them."""
+    changed = changed_since(repo, "stls")
+    if changed is None and (state["stls"] or state["made"]):
+        print("note: The last STL export stopped half way: what it didn't finish is exported again.", flush=True)
+    if changed and (again or not all((repo / rel).is_file() for rel in changed)):
+        state["stls"] = {}
+    todo = []
+    for scene in scenes:
+        if state["stls"].get(scene.name) == now and not words:
+            print("%s STLs: nothing changed since the last build" % scene.name, flush=True)
+            skipped(scene.name + " STLs")
+        else:
+            progress(scene.name + " STLs", 0, count_files(rebuild, scene, words))
+            todo.append(scene)
+    folders = tuple("orca_slicer/%s/" % f for scene in todo for f in rebuild.controllers(scene.name))
+    over = [rel for rel in changed or () if rel.startswith(folders)]
+    kept = [rel for rel in changed or () if rel not in over]
+    for files, what in ((over, "exported again over them"), (kept, "used as they are")):
+        if files and not words:
+            print("note: %d STLs aren't the ones the last export made; %s: %s" % (len(files), what, names_of(files)), flush=True)
+    if not todo and changed is not None:
+        return
+    clear([list_path(repo, "stls")])  # back once all are exported: without it, the next run knows this one stopped
+    for scene in todo:
+        state["stls"].pop(scene.name, None)
+        state["3mfs"].pop(scene.name, None)  # made from the old STLs
+        save_state(repo, state)
+        export_scene(rebuild, bpy, scene, words, repo, state)
+        if not words:
+            state["stls"][scene.name] = now
+        save_state(repo, state)
+    write_list(repo, "stls")
+
+
+def make_3mfs(rebuild, bpy, scenes, words, repo, state, now):
+    changed, todo = changed_since(repo, "3mfs"), []
+    stale, redo = stale_projects(repo), {(repo / rel).resolve() for rel in changed or ()}
+    for scene in scenes:
+        wanted = [p.name for p in scene.orca_reload.projects if p.use]
+        if state["3mfs"].get(scene.name) == now and not words:
+            # Only the projects whose STLs were replaced since, or whose 3MF was changed or is gone.
+            wanted = [n for n in wanted if n in stale or any(not p.is_file() or p.resolve() in redo
+                                                             for p in project_files(rebuild, [scene], [n]))]
+        if wanted:
+            progress(scene.name + " 3MFs", 0, len(wanted))
+            todo.append((scene, wanted))
+        else:
+            print("%s 3MFs: nothing changed since the last build" % scene.name, flush=True)
+            skipped(scene.name + " 3MFs")
+    if todo:
+        clear([list_path(repo, "3mfs")])
+    for scene, wanted in todo:
+        state["3mfs"].pop(scene.name, None)
+        save_state(repo, state)  # a build that stops half way is made again
+        # rebuild.py builds a project whose 3MF is missing. Its own check looks only at the STLs, not at the
+        # settings and support marks in the .blend, and counts an old 3MF as built when the new one fails.
+        clear(project_files(rebuild, [scene], wanted))
+        failed = build_projects(rebuild, bpy, scene, scene.name + " 3MFs", wanted)
+        if failed:
+            raise SystemExit("Not built: %s (the reason is above)" % ", ".join(failed))
+        if not words:
+            state["3mfs"][scene.name] = now
+        save_state(repo, state)
+    made = sorted(p.resolve().relative_to(repo).as_posix() for p in project_files(rebuild, scenes))
+    remove_stale(repo, state["made"].get("3mfs", []), made)
+    state["made"]["3mfs"] = made
+    save_state(repo, state)
+    other = sorted({p.relative_to(repo).as_posix() for p in step_files(repo, "3mfs")} - set(made))
+    if other:
+        print("note: %d 3MFs in build/3mf_builds/ aren't from this build, and go into the zips too: %s" % (
+            len(other), names_of(other)), flush=True)
+    if todo or changed is None:
+        write_list(repo, "3mfs")
 
 
 def main():
@@ -538,8 +560,6 @@ def main():
             if words[:1] == ["--steps"]:
                 steps, words = (words[1:2] or [""])[0], words[2:]
             return build(parse_steps(steps), words)
-        if command == "take" and not words:
-            return take()
         return __doc__
     steps, *words = sys.argv[sys.argv.index("--") + 1:]
     return run_in_blender(bpy, parse_steps(steps), words)
