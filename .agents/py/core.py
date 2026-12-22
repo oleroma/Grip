@@ -874,7 +874,9 @@ class Ctx:
     def require_feature_branch(self):
         r = self.run(["git", "symbolic-ref", "--quiet", "--short", "HEAD"])
         if not r.ok:
-            die("Not on a branch.")
+            before = self.git("rev-parse", "--abbrev-ref", "@{-1}", check=False)
+            die("Not on a branch: a PC build or check leaves the folder on the commit it ran on.",
+                f"Go back with: git switch {before}" if before and before != "HEAD" else "")
         self.branch = r.out.strip()
         if self.branch == "main":
             die("On main: run this on a feature branch.")
@@ -1122,15 +1124,25 @@ class Ctx:
     # PC checkouts
 
     def checkout_branch(self, branch):
-        """Takes the lock, then checks out <branch> (fetched) in the repo, which nobody edits on the
-        PC. Stops when tracked files have changes. Also fast-forwards the local main."""
+        """Takes the lock, then checks out <branch> (fetched) in the repo. Stops when tracked files
+        have changes. Also fast-forwards the local main."""
         self.take_lock(branch)
         dirty = self.git("status", "--porcelain", "--untracked-files=no", check=False)
         if dirty:
             die(f"{self.repo} has changes, so the branch isn't checked out over them:", dirty, "Ask Olex what to do with them.")
         self.git("worktree", "prune", check=False)
-        self.git("checkout", "--detach", f"origin/{branch}", msg=f"Couldn't check out {branch} in {self.repo}.")
+        if not self.checkout_pushed(branch):
+            die(f"Couldn't check out {branch} in {self.repo}.")
         self.git("fetch", "-q", "origin", "main:main", check=False)
+
+    def checkout_pushed(self, branch):
+        """Puts the folder on origin/<branch>. When it's on the local <branch> already and that only has
+        to catch up, it stays on it, so whoever works there can go on committing."""
+        if self.git("symbolic-ref", "-q", "--short", "HEAD", check=False) == branch \
+                and self.git_ok("merge", "-q", "--ff-only", f"origin/{branch}") \
+                and self.git("rev-parse", "HEAD") == self.git("rev-parse", f"origin/{branch}"):
+            return True
+        return self.git_ok("checkout", "--detach", f"origin/{branch}")
 
     def back_to_main(self, lock=True):
         """Puts the repo's checkout back on an up-to-date main once what it holds is merged, so the

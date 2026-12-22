@@ -49,7 +49,7 @@ class Install:
             if c.git("status", "--porcelain", "--untracked-files=no", check=False):
                 self.notes.append(f"{branch} not checked out: {c.repo} has changes.")
                 return
-            if c.git_ok("fetch", "origin", branch) and c.git_ok("checkout", "--detach", f"origin/{branch}"):
+            if c.git_ok("fetch", "origin", branch) and c.checkout_pushed(branch):
                 c.git("fetch", "-q", "origin", "main:main", check=False)
                 c.status(f"🖥️ {branch} checked out on the PC.")
             else:
