@@ -110,6 +110,13 @@ class BlenderRun(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("above the 100 MB", out)
 
+    def test_what_it_starts_counts_for_the_limit(self):
+        child = "import time; x = b'x' * 200_000_000; time.sleep(30)"
+        code, out = self.run_blender(f"import subprocess, sys; subprocess.run([sys.executable, '-c', {child!r}])",
+                                     PIPE_BLENDER_MAX_RAM="150")
+        self.assertEqual(code, 1)
+        self.assertIn("above the 150 MB", out)
+
     def test_render_setup_only_when_set(self):
         with mock.patch.dict(os.environ, {"PIPE_BLENDER_DEVICE": "file", "PIPE_BLENDER_TILE": "0"}):
             self.assertEqual(blender.render_args(), [])
