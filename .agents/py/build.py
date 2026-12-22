@@ -9,25 +9,45 @@ the merge. Before it builds, it stops with "other-build" when the repo's newest 
 another branch whose PR is still open (--replace builds anyway), and with "workflow-change" when
 the branch changed only pipeline files or documentation (only Olex passes --force).
 
+A repo whose build takes long can split it into steps, so Olex checks each one's result before the
+next (.agents/hooks/build-steps, one "<id> <name>" per line, in order). --step <id> runs one, on the
+PC: the build hook gets it as BUILD_STEP. Every step but the last takes no build number, installs
+nothing and publishes nothing; the last one ends like a whole build. A step starts only when the one
+before it has finished, and running a step again means the ones after it have to run again too.
+
 Usage:
-  agent-build pc <branch> [--replace] [--force]      on the PC, in D:\\dev\\<repo>
+  agent-build pc <branch> [--replace] [--force] [--step <id>]   on the PC, in D:\\dev\\<repo>
   agent-build ci <branch> [--replace] [--force]      in the cloud: builds <branch> in CI
   agent-build auto <branch> --pc-online|--pc-offline ends "use-pc", or "pc-offline" when the PC is off
 Without <branch> it builds what's checked out where it runs.
 """
 
+import json
 import re
 import shutil
 import sys
+from datetime import datetime
 from pathlib import Path
 
-from core import Ctx, Finish, die, spawn_detached
+from core import Ctx, Finish, die, now_iso, spawn_detached, write_json
 
-USAGE = ("Usage: agent-build pc|ci <branch> [--replace] [--force] | "
-         "agent-build auto <branch> --pc-online|--pc-offline [--replace] [--force]")
+USAGE = ("Usage: agent-build pc <branch> [--replace] [--force] [--step <id>] | agent-build ci <branch> [--replace] [--force] | "
+         "agent-build auto <branch> --pc-online|--pc-offline [--replace] [--force] [--step <id>]")
 PC_STEPS = ["Queue", "Prepare", "Quick tests", "Build number", "Build", "Install", "Publish"]
+STEPS_FILE = ".agents/hooks/build-steps"
 KEPT_BUILDS = 4
 VERSION_RE = re.compile(r"^[A-Za-z0-9._+-]+$")
+
+
+def parse_steps(text):
+    """[(id, name)] from a build-steps file; # starts a comment."""
+    lines = [line.strip() for line in text.splitlines()]
+    return [(line.split()[0], line.partition(" ")[2].strip() or line) for line in lines if line and not line.startswith("#")]
+
+
+def step_record(build_dir, step):
+    """What the last finished run of a step was: {"run", "branch", "commit", "ended"}."""
+    return Path(build_dir) / "steps" / f"{step}.json"
 
 
 class Build:
@@ -39,8 +59,15 @@ class Build:
         self.flags = []
         self.branch = ""
         self.mode = args[0] if args else ""
-        for a in args[1:]:
-            if a == "--replace":
+        self.only = ""  # --step: the one step to run
+        rest = iter(args[1:])
+        for a in rest:
+            if a == "--step":
+                self.only = next(rest, "")
+                if not self.only or self.only.startswith("-"):
+                    die(USAGE)
+                self.flags += [a, self.only]
+            elif a == "--replace":
                 self.replace = True
                 self.flags.append(a)
             elif a == "--force":
@@ -64,23 +91,89 @@ class Build:
         if self.mode == "auto":
             if not self.branch:
                 die(USAGE)
-            self.mode = c.pick_mode(self.branch, self.pc_state, "build")
+            step = f" --step {self.only}" if self.only else ""
+            self.mode = c.pick_mode(self.branch + step, self.pc_state, "build")
             c.mode = self.mode
         if self.mode not in ("pc", "ci"):
             die(USAGE)
+        if self.only and self.mode == "ci":
+            die("A single step runs only on the PC, where the steps before it left their files.")
         if self.branch:
             c.git("fetch", "origin", self.branch, msg=f"Couldn't fetch {self.branch}.")
             if self.mode == "pc":
                 c.branch = self.branch
                 c.sha = c.git("rev-parse", f"origin/{self.branch}")
                 c.report = lambda text: c.report_pr("PC build", text)
-                c.start_record("build", PC_STEPS)
+                self.start_record(f"origin/{self.branch}")
                 c.checkout_branch(self.branch)
                 c.hand_on("build", "pc", *self.flags)
             # CI builds what's pushed: no checkout, so Pipe can start one while the PC builds another.
             c.branch = self.branch
             c.head = f"origin/{self.branch}"
         {"pc": self.build_pc, "ci": self.build_ci}[self.mode]()
+
+    # Steps
+
+    def start_record(self, ref):
+        """The run record, with the steps of <ref> for a run of one step."""
+        c = self.c
+        self.steps = parse_steps(c.git("show", f"{ref}:{STEPS_FILE}", check=False))
+        names = dict(self.steps)
+        if self.only and self.only not in names:
+            have = ", ".join(names) or "none"
+            die(f"{self.branch or 'This branch'} has no build step {self.only} (it has: {have}).")
+        self.partial = bool(self.only) and self.only != self.steps[-1][0]
+        c.start_record("build", PC_STEPS[:3] + [names[self.only]] if self.partial else PC_STEPS)
+        if self.only:
+            c.set_record(build_step=names[self.only])
+
+    def check_step(self):
+        """Stops a step whose step before it has no finished run on this branch, and says which run's
+        files it goes on from. Whether those files still match is the build hook's to check."""
+        c = self.c
+        at = [i for i, _ in self.steps].index(self.only) if self.only else 0
+        if not at:
+            return
+        this, (before_id, before) = self.steps[at][1], self.steps[at - 1]
+        try:
+            used = json.loads(step_record(c.build_dir, before_id).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            raise Finish("step-missing", f"{this} needs {before} first: there's no finished run of it to go on from.")
+        if used["branch"] != c.branch:
+            raise Finish("step-missing", f"{this} needs {before} of {c.branch}: the last finished run of it was on {used['branch']}.")
+        c.set_record(uses={"step": before, **used})
+        when = datetime.fromisoformat(used["ended"].replace("Z", "+00:00")).astimezone().strftime("%d %b %H:%M")
+        c.status(f"🔗 {this} uses {before} from the run that ended {when}, at {used['commit']}.")
+
+    def forget_steps(self):
+        """Forgets the finished runs this one replaces: its own step's and those of the steps after it."""
+        ids = [i for i, _ in self.steps]
+        for i in ids[ids.index(self.only) if self.only else 0:]:
+            step_record(self.c.build_dir, i).unlink(missing_ok=True)
+
+    def close_steps(self):
+        c = self.c
+        for i in [self.only] if self.only else [i for i, _ in self.steps]:
+            path = step_record(c.build_dir, i)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            write_json(path, {"run": c.record["id"], "branch": c.branch, "commit": c.sha[:7], "ended": now_iso()})
+
+    def build_step(self, commit):
+        """Runs one step that isn't the last: only its files, no build number, install or upload."""
+        c = self.c
+        name = dict(self.steps)[self.only]
+        if not c.run_hook("build", self.out_file, env={"BUILD_STEP": self.only}, step=name):
+            c.status(f"❌ {name} failed at {commit}.")
+            c.checks_failed(f"{name} failed at {commit}.", *c.tail)
+        self.close_steps()
+        after = self.steps[[i for i, _ in self.steps].index(self.only) + 1]
+        c.status(f"✅ {name} done at {commit}. Check them, then run {after[1]}.")
+        raise Finish("done", f"{name} done at {commit}.", *self.hook_notes(),
+                     f"Next step: {after[1]} (agent-build pc {c.branch} --step {after[0]}).")
+
+    def hook_notes(self):
+        """The build hook's "note: <text>" lines, for the summary."""
+        return [line[len("note: "):] for line in self.c.hook_output(self.out_file) if line.startswith("note: ")]
 
     # Guards
 
@@ -229,19 +322,24 @@ class Build:
         c = self.c
         c.report = lambda text: c.report_pr("PC build", text)
         c.branch = c.branch or os_branch()
-        c.count_rounds(c.branch)
-        c.start_record("build", PC_STEPS)
+        self.start_record("HEAD")
+        if not self.partial:
+            c.count_rounds(c.branch)
         c.take_lock(c.git("rev-parse", "--short=7", "HEAD"))
         c.sha = c.git("rev-parse", "HEAD")
         commit = c.sha[:7]
         c.set_record(commit=commit, branch=c.branch)
         c.step("Prepare")
-        self.guard_workflow_change()
-        self.guard_other_build(c.sha)
+        if not self.partial:
+            self.guard_workflow_change()
+            self.guard_other_build(c.sha)
+        self.check_step()
         c.warn_own_checks()
         what = c.what_emoji()
         c.warn_unbuilt(c.sha)
-        if "🤖" not in what:
+        if self.only:
+            c.status(f"🔨🖥️{what} {dict(self.steps)[self.only]}: running this step on the PC.")
+        elif "🤖" not in what:
             c.status(f"🔨🖥️{what} Building on the PC.")
         elif phone_count(c) > 0:
             c.status(f"🔨🖥️{what} Building on the PC, installing to the phone.")
@@ -249,7 +347,7 @@ class Build:
             c.status(f"🔨🖥️{what} Building on the PC. Phone is offline: connect it before the build ends to have it installed.")
         c.step("Prepare", "done")
 
-        ci = self.ci_build_release(c.sha)
+        ci = None if self.steps else self.ci_build_release(c.sha)
         built_here = ci is None
         number = ""
         if ci:
@@ -264,6 +362,9 @@ class Build:
                     c.checks_failed(f"Quick tests failed at {commit}. Not built.", *c.tail)
             else:
                 c.step("Quick tests", "skipped")
+            self.forget_steps()
+            if self.partial:
+                self.build_step(commit)
             c.step("Build number")
             r = c.run([sys.executable, "-B", str(c.agents_dir / "py"), "build-number"])
             if not r.ok or not r.out.strip().isdigit():
@@ -271,10 +372,11 @@ class Build:
             number = r.out.strip()
             c.set_record(number=number)
             c.step("Build number", "done")
-            if not c.run_hook("build", self.out_file, env={"BUILD_NUMBER": number}, step="Build"):
+            if not c.run_hook("build", self.out_file, env={"BUILD_NUMBER": number, "BUILD_STEP": self.only}, step="Build"):
                 c.status(f"❌{what} Build failed at {commit}.")
                 c.checks_failed(f"Build failed at {commit}.", *c.tail)
             self.read_build_files()
+            self.close_steps()
         c.set_record(number=number, version=self.version)
 
         dest = c.build_dir / "builds" / f"{self.version}-{commit}"
@@ -285,6 +387,8 @@ class Build:
         else:
             summary = [f"Downloaded {self.version}-{commit} from its CI pre-release ({rel_url}), not built again:"]
         summary += [f"File: {c.build_dir / f.name}" for f in self.files]
+        if built_here:
+            summary += self.hook_notes()
 
         # Install it; a failed install doesn't fail the build.
         c.step("Install")

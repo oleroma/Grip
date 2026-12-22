@@ -66,6 +66,7 @@ NEXT_STEPS = {
     ("agent-merge", "stuck"): "Show Olex the files, ask what to do, stop.",
     ("*", "stuck"): "Tell Olex what keeps failing, stop.",
     ("*", "no-build"): "Nothing to build or publish in a library repo: run the full checks (agent-check) instead.",
+    ("agent-build", "step-missing"): "Tell Olex which step has to run first.",
     ("agent-light", "done"): "Tell Olex in one line which mode the PC builds in now.",
     ("*", "use-pc"): "Hand the feature's PC session the command above (.agents/docs/pc.md).",
     ("*", "pc-offline"): "Tell Olex the PC is offline and wait for it. Run it with ci instead only when he says so.",
