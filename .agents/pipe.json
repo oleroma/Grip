@@ -1,0 +1,7 @@
+{
+  "follow": {
+    "build": "pc-or-ci",
+    "checks": "pc-or-ci",
+    "publish": "pc-or-ci"
+  }
+}
