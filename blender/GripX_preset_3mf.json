@@ -4290,7 +4290,7 @@
             },
             {
                 "name": "GripX_buttons_tol_grid.3mf",
-                "use": true,
+                "use": false,
                 "folder": "GripX",
                 "stl_folder": "GripX/parts/buttons",
                 "template": "",
@@ -17239,7 +17239,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "case_bottom",
                                 "modifiers": [
                                     {
                                         "name": "",
@@ -17297,7 +17297,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "case_top",
                                 "modifiers": [
                                     {
                                         "name": "",
@@ -17355,7 +17355,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "case_top",
                                 "modifiers": [
                                     {
                                         "name": "",
@@ -17413,7 +17413,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "case_bottom",
                                 "modifiers": [
                                     {
                                         "name": "",
@@ -17471,7 +17471,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "case_top",
                                 "modifiers": [
                                     {
                                         "name": "",
@@ -17529,7 +17529,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "case_top",
                                 "modifiers": [
                                     {
                                         "name": "",
@@ -30276,7 +30276,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L2",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -30311,7 +30311,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R2",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -30346,7 +30346,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L4",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -30381,7 +30381,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R4",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -30403,8 +30403,8 @@
                                 "name": "R2_L_PD.stl",
                                 "use": true,
                                 "path": "R2_L_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     1.0,
                                     0.0,
@@ -30429,17 +30429,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L2_L_PD.stl",
                                 "use": true,
                                 "path": "L2_L_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -1.0,
                                     0.0,
@@ -30464,17 +30464,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R4_L_PD.stl",
                                 "use": true,
                                 "path": "R4_L_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.10456250607967377,
                                     0.9945183396339417,
@@ -30499,10 +30499,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L4_L_PD.stl",
@@ -30534,7 +30534,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L4",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -30557,8 +30557,8 @@
                                 "name": "L2_L_PT.stl",
                                 "use": true,
                                 "path": "L2_L_PT.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -1.0,
                                     0.0,
@@ -30583,17 +30583,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R2_L_PT.stl",
                                 "use": true,
                                 "path": "R2_L_PT.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     1.0,
                                     0.0,
@@ -30618,10 +30618,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L4_L_PT.stl",
@@ -30653,7 +30653,7 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L4",
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
@@ -30662,8 +30662,8 @@
                                 "name": "R4_L_PT.stl",
                                 "use": true,
                                 "path": "R4_L_PT.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.10452836006879807,
                                     0.9945219159126282,
@@ -30688,10 +30688,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             }
                         ],
                         "part_index": 0
@@ -30710,8 +30710,8 @@
                                 "name": "R2_D_PL.stl",
                                 "use": true,
                                 "path": "R2_D_PL.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     1.0,
                                     1.798782432160806e-05,
@@ -30736,17 +30736,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L2_D_PL.stl",
                                 "use": true,
                                 "path": "L2_D_PL.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -1.0,
                                     -3.033215705272596e-07,
@@ -30771,17 +30771,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R4_D_PL.stl",
                                 "use": true,
                                 "path": "R4_D_PL.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.10449515283107758,
                                     0.9945253729820251,
@@ -30806,17 +30806,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L4_D_PL.stl",
                                 "use": true,
                                 "path": "L4_D_PL.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -0.10452668368816376,
                                     0.9945220947265625,
@@ -30841,10 +30841,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             }
                         ],
                         "part_index": 0
@@ -30863,8 +30863,8 @@
                                 "name": "L2_D_PD.stl",
                                 "use": true,
                                 "path": "L2_D_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -1.0,
                                     1.1710083072102861e-06,
@@ -30889,17 +30889,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R2_D_PD.stl",
                                 "use": true,
                                 "path": "R2_D_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     1.0,
                                     -3.042792684482265e-07,
@@ -30924,17 +30924,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R4_D_PD.stl",
                                 "use": true,
                                 "path": "R4_D_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.10455494374036789,
                                     0.9945191144943237,
@@ -30959,17 +30959,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L4_D_PD.stl",
                                 "use": true,
                                 "path": "L4_D_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -0.10455498099327087,
                                     0.9945191144943237,
@@ -30994,10 +30994,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             }
                         ],
                         "part_index": 0
@@ -31016,8 +31016,8 @@
                                 "name": "R2_D_PT.stl",
                                 "use": true,
                                 "path": "R2_D_PT.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     1.0,
                                     -3.0547630558430683e-07,
@@ -31042,17 +31042,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L2_D_PT.stl",
                                 "use": true,
                                 "path": "L2_D_PT.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -1.0,
                                     -3.0547630558430683e-07,
@@ -31077,17 +31077,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R4_D_PT.stl",
                                 "use": true,
                                 "path": "R4_D_PT.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.10455494374036789,
                                     0.9945191144943237,
@@ -31112,17 +31112,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L4_D_PT.stl",
                                 "use": true,
                                 "path": "L4_D_PT.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -0.10455498099327087,
                                     0.9945191144943237,
@@ -31147,10 +31147,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             }
                         ],
                         "part_index": 0
@@ -31169,8 +31169,8 @@
                                 "name": "L2_T_PL.stl",
                                 "use": true,
                                 "path": "L2_T_PL.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -1.0,
                                     0.0,
@@ -31195,17 +31195,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R2_T_PL.stl",
                                 "use": true,
                                 "path": "R2_T_PL.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     1.0,
                                     0.0,
@@ -31230,17 +31230,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L4_T_PL.stl",
                                 "use": true,
                                 "path": "L4_T_PL.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -0.10452621430158615,
                                     0.9945221543312073,
@@ -31265,17 +31265,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R4_T_PL.stl",
                                 "use": true,
                                 "path": "R4_T_PL.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.10452621430158615,
                                     0.9945221543312073,
@@ -31300,10 +31300,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             }
                         ],
                         "part_index": 0
@@ -31322,8 +31322,8 @@
                                 "name": "L2_T_PD.stl",
                                 "use": true,
                                 "path": "L2_T_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -1.0,
                                     0.0,
@@ -31348,17 +31348,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R2_T_PD.stl",
                                 "use": true,
                                 "path": "R2_T_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     1.0,
                                     0.0,
@@ -31383,17 +31383,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L4_T_PD.stl",
                                 "use": true,
                                 "path": "L4_T_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -0.1045287698507309,
                                     0.9945218563079834,
@@ -31418,17 +31418,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R4_T_PD.stl",
                                 "use": true,
                                 "path": "R4_T_PD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.10452795773744583,
                                     0.994521975517273,
@@ -31453,10 +31453,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             }
                         ],
                         "part_index": 0
@@ -31475,8 +31475,8 @@
                                 "name": "R2_T_PT.stl",
                                 "use": true,
                                 "path": "R2_T_PT.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     1.0,
                                     0.0,
@@ -31501,17 +31501,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L2_T_PT.stl",
                                 "use": true,
                                 "path": "L2_T_PT.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L2: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -1.0,
                                     0.0,
@@ -31536,17 +31536,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L2",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "L4_T_PT.stl",
                                 "use": true,
                                 "path": "L4_T_PT.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object L4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     -0.10455501079559326,
                                     0.9945191144943237,
@@ -31571,17 +31571,17 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "L4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             },
                             {
                                 "name": "R4_T_PT.stl",
                                 "use": true,
                                 "path": "R4_T_PT.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
+                                "mark": "WARNING",
+                                "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
                                     0.10452788323163986,
                                     0.994521975517273,
@@ -31606,10 +31606,10 @@
                                 "mirror": false,
                                 "seam": null,
                                 "support": null,
-                                "source": null,
+                                "source": "R4",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             }
                         ],
                         "part_index": 0
@@ -31619,7 +31619,7 @@
             },
             {
                 "name": "GripD_parts.3mf",
-                "use": false,
+                "use": true,
                 "folder": "GripD",
                 "stl_folder": "GripD/parts",
                 "template": "",
@@ -37261,9 +37261,116 @@
                 "plate_index": 0
             }
         ],
-        "project_index": 24,
+        "project_index": 13,
         "seam_width": 0.6000000238418579,
         "snap_distance": 1.0
     },
-    "objects": {}
+    "objects": {
+        "case_top": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {
+                "extruder": "1"
+            }
+        },
+        "case_bottom": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {
+                "extruder": "1"
+            }
+        },
+        "L2": {
+            "name": "",
+            "has": true,
+            "up": [
+                -1.0,
+                0.0,
+                0.0
+            ],
+            "angle": -0.45789584517478943,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "R2": {
+            "name": "",
+            "has": true,
+            "up": [
+                1.0,
+                0.0,
+                0.0
+            ],
+            "angle": 0.45789584517478943,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "L4": {
+            "name": "",
+            "has": true,
+            "up": [
+                -0.10456250607967377,
+                0.9945183396339417,
+                2.2715252271154895e-05
+            ],
+            "angle": -0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "R4": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.10452606528997421,
+                0.9945221543312073,
+                3.6630649447033647e-06
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        }
+    }
 }

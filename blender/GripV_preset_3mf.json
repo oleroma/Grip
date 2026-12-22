@@ -18683,5 +18683,112 @@
         "seam_width": 0.6000000238418579,
         "snap_distance": 1.0
     },
-    "objects": {}
+    "objects": {
+        "case_top": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {
+                "extruder": "1"
+            }
+        },
+        "case_bottom": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.0,
+                0.0,
+                -1.0
+            ],
+            "angle": 3.1415927410125732,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {
+                "extruder": "1"
+            }
+        },
+        "L2": {
+            "name": "",
+            "has": true,
+            "up": [
+                -1.0,
+                0.0,
+                0.0
+            ],
+            "angle": -0.45789584517478943,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "R2": {
+            "name": "",
+            "has": true,
+            "up": [
+                1.0,
+                0.0,
+                0.0
+            ],
+            "angle": 0.45789584517478943,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "L4": {
+            "name": "",
+            "has": true,
+            "up": [
+                -0.10456250607967377,
+                0.9945183396339417,
+                2.2715252271154895e-05
+            ],
+            "angle": -0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        },
+        "R4": {
+            "name": "",
+            "has": true,
+            "up": [
+                0.10452606528997421,
+                0.9945221543312073,
+                3.6630649447033647e-06
+            ],
+            "angle": 0.0,
+            "mirror": false,
+            "seam": null,
+            "support": null,
+            "orca_object": {
+                "extruder": "1"
+            },
+            "orca_part": {}
+        }
+    }
 }

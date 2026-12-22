@@ -4381,6 +4381,7 @@
             "[Switch.002] Output -> Mesh [Mesh Boolean.011]",
             "[Switch.003] Output -> Geometry [Realize Instances]",
             "[Switch.007] Output -> Mesh [Mesh Boolean.008]",
+            "[Switch.007] Output -> Output [Viewer]",
             "[Switch.008] Output -> Mesh 1 [Mesh Boolean.003]",
             "[Switch] Output -> Mesh 2 [Mesh Boolean.003]",
             "[cover base] Geometry -> False [Switch.002]",
@@ -8718,6 +8719,17 @@
             "[Separate Bundle] stick L -> stick L [Menu Switch.001]",
             "[Separate Bundle] stick R -> stick R [Menu Switch.001]"
         ],
+        "mark supports": [
+            "[Compare.002] Result -> Result [Group Output]",
+            "[Compare.002] Result -> Result [Viewer]",
+            "[Compare.002] Result -> Selection [Store Named Attribute]",
+            "[Evaluate on Domain.001] Value -> A [Compare.002]",
+            "[Group Input] B -> B [Compare.002]",
+            "[Group Input] Geometry -> Geometry [Store Named Attribute]",
+            "[Normal] Normal -> Value [Evaluate on Domain.001]",
+            "[Store Named Attribute] Geometry -> Geometry [Group Output]",
+            "[Store Named Attribute] Geometry -> Geometry [Viewer]"
+        ],
         "marks": [
             "[Align Rotation to Vector.004] Rotation -> Rotation [Rotate Vector]",
             "[Align Rotation to Vector.005] Rotation -> Rotation [Rotate Vector.002]",
@@ -10062,6 +10074,12 @@
             "[Combine XYZ.002] Vector -> Vector [Group Output]",
             "[Group Input] Vector -> Vector [Separate XYZ.001]",
             "[Separate XYZ.001] Y -> Y [Combine XYZ.002]"
+        ],
+        "orca": [
+            "[Group Input] Geometry -> Geometry [mark supports]",
+            "[mark supports] Geometry -> Geometry [Group Output]",
+            "[mark supports] Geometry -> Geometry [Viewer]",
+            "[mark supports] Result -> Result [Viewer]"
         ],
         "parameters": [
             "[Combine variants] Bundle -> Bundle [Group Output]",
@@ -11855,6 +11873,12 @@
             "[Group Input] shield cutoff height -> shield cutoff height [Combine Bundle]",
             "[Group Input] shield height -> sheild height [Combine Bundle]",
             "[Group Input] shield radius offset -> sheild radius [Combine Bundle]"
+        ],
+        "show supports": [
+            "[Compare] Result -> Exists [Viewer]",
+            "[Group Input] Geometry -> Geometry [Group Output]",
+            "[Group Input] Geometry -> Geometry [Viewer]",
+            "[Named Attribute] Attribute -> A [Compare]"
         ],
         "sin(2n)*(sin+cos)": [
             "[Group Input] cos -> Value[0] [Math.020]",
@@ -14457,7 +14481,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripV",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -14615,7 +14639,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripV",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
