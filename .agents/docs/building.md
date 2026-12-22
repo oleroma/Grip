@@ -39,7 +39,7 @@ A hook whose step takes long can show how far it is. It prints these lines, flus
 Pipe shows a bar for each part under the step, and works out the time left from the last builds' parts.
 
 ## Building in steps
-A repo whose build takes long can list steps in `.agents/hooks/build-steps`, one `<id> <name>` per line, in order (`stls STLs`). `agent-build pc <branch> --step <id>`, or the step's button in Pipe's New run, then runs one, so Olex can check its files before the next. The build hook gets the id as `BUILD_STEP` (empty for a whole build) and leaves the step's files in `build/`, where the next step finds them.
+A repo whose build takes long can list steps in `.agents/hooks/build-steps`, one `<id> <name>` per line, in order (`stls STLs`). `agent-build pc <branch> --step <id>`, or the step's button in Pipe's New run, then runs one, so Olex can check its files before the next. The build hook gets the id as `BUILD_STEP` (empty for a whole build) and leaves the step's files in `build/`, where the next step finds them. A step also runs with uncommitted changes, such as files the step before it made, as long as the folder is on the branch's newest commit; it says how many there are.
 - Every step but the last only makes files: no build number, no install, nothing published, and no `build-file:` line needed. The last one ends like a whole build.
 - A step starts only after the step before it finished on the same branch, and says which run it goes on from. Running a step again means running the ones after it again. The hook checks that the files it goes on from are still the ones that run made.
 - A hook's `note: <text>` lines show in the run's summary.

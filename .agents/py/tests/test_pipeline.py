@@ -275,6 +275,22 @@ class Checkout(RepoCase):
         self.assertEqual(self.on(), ("", True))
         self.assertEqual(self.git("rev-parse", "work"), tip)
 
+    def test_only_a_step_goes_on_over_changes_and_keeps_them(self):
+        c = self.ctx()
+        c.take_lock = lambda branch: None
+        (self.repo / "app.txt").write_text("made by the first step")
+        c.checkout_branch("work", step=True)
+        self.assertEqual((self.repo / "app.txt").read_text(), "made by the first step")
+        self.ends("failed", lambda: c.checkout_branch("work"))
+
+    def test_a_step_stops_over_changes_when_the_branch_moved_on(self):
+        c = self.ctx()
+        c.take_lock = lambda branch: None
+        self.git("reset", "-q", "--hard", "HEAD~1")
+        (self.repo / "app.txt").write_text("mine")
+        self.ends("failed", lambda: c.checkout_branch("work", step=True))
+        self.assertEqual((self.repo / "app.txt").read_text(), "mine")
+
     def test_another_branch_stays_as_it_was_and_the_way_back_is_named(self):
         self.git("checkout", "-q", "main")
         self.assertTrue(self.ctx().checkout_pushed("work"))

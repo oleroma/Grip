@@ -105,7 +105,7 @@ class Build:
                 c.sha = c.git("rev-parse", f"origin/{self.branch}")
                 c.report = lambda text: c.report_pr("PC build", text)
                 self.start_record(f"origin/{self.branch}")
-                c.checkout_branch(self.branch)
+                c.checkout_branch(self.branch, step=bool(self.only))
                 c.hand_on("build", "pc", *self.flags)
             # CI builds what's pushed: no checkout, so Pipe can start one while the PC builds another.
             c.branch = self.branch

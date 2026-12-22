@@ -1123,11 +1123,17 @@ class Ctx:
 
     # PC checkouts
 
-    def checkout_branch(self, branch):
+    def checkout_branch(self, branch, step=False):
         """Takes the lock, then checks out <branch> (fetched) in the repo. Stops when tracked files
-        have changes. Also fast-forwards the local main."""
+        have changes. Also fast-forwards the local main. step: a single build step goes on over
+        changes when the folder is on the branch's newest commit already, because the step before it
+        may have made them. Nothing is checked out then, so they stay as they are."""
         self.take_lock(branch)
         dirty = self.git("status", "--porcelain", "--untracked-files=no", check=False)
+        if dirty and step and self.git("rev-parse", "HEAD") == self.git("rev-parse", f"origin/{branch}"):
+            n = len(dirty.splitlines())
+            self.status(f"⚠️ Building with {n} uncommitted file{'s' if n > 1 else ''} in the folder.")
+            return
         if dirty:
             die(f"{self.repo} has changes, so the branch isn't checked out over them:", dirty, "Ask Olex what to do with them.")
         self.git("worktree", "prune", check=False)
