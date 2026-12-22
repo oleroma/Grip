@@ -1,0 +1,2 @@
+# Grip's releases are made with tools/release/build_release.py, so no build goes on a "latest" release.
+*

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Exports the STLs, builds the OrcaSlicer projects and packs the release zips with Blender
+# (tools/release/pipeline.py), all in build/pipeline/, and prints "build-file: <path> <version>", as
+# the pipeline expects. The build file is only the list of the zips with their SHA-256: the zips are
+# hundreds of MB, so they stay on the PC in build/pipeline/build/release/ and aren't put on GitHub.
+# Needs Blender with the Combi Export and Orca 3MF add-ons enabled.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+n="${BUILD_NUMBER:?Set by agent-build from .agents/build-number}"
+for py in "py -3" python3 python; do
+  if $py -c 'import sys; sys.exit(sys.version_info < (3, 10))' >/dev/null 2>&1; then break; fi
+done
+$py -B tools/release/pipeline.py build
+cp build/pipeline/build/release/zips.txt "build/grip-zips-0.1.$n.txt"
+echo "build-file: build/grip-zips-0.1.$n.txt 0.1.$n"
