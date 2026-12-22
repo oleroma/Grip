@@ -5,7 +5,8 @@ for, RAM to stop at, what Cycles renders on) and reports its memory to the run r
 
 BLENDER names the program; without it, the "blender" on the PATH. Ends with Blender's exit code, or
 1 when it was stopped for using too much memory. Blender can't be told to use less memory: under a
-hard limit it crashes. So it starts only once enough is free, and is stopped above its limit."""
+hard limit it crashes. So it starts only once enough is free, and is stopped above its limit. Programs
+Blender starts, such as an add-on's second Blender, count with it."""
 
 import ctypes
 import os
@@ -23,6 +24,7 @@ POLL_SECONDS = 1
 WAIT_POLL_SECONDS = 5
 MB = 1024 * 1024
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+TH32CS_SNAPPROCESS = 0x2
 
 
 class MemoryStatus(ctypes.Structure):
@@ -35,6 +37,13 @@ class ProcessMemory(ctypes.Structure):
     _fields_ = [("size", ctypes.c_ulong), ("faults", ctypes.c_ulong)] + [
         (name, ctypes.c_size_t) for name in ("peak_working_set", "working_set", "peak_paged_pool", "paged_pool",
                                              "peak_nonpaged_pool", "nonpaged_pool", "pagefile", "peak_pagefile", "private")]
+
+
+class ProcessEntry(ctypes.Structure):
+    _fields_ = [("size", ctypes.c_ulong), ("usage", ctypes.c_ulong), ("pid", ctypes.c_ulong),
+                ("heap", ctypes.c_size_t), ("module", ctypes.c_ulong), ("threads", ctypes.c_ulong),
+                ("parent", ctypes.c_ulong), ("priority", ctypes.c_long), ("flags", ctypes.c_ulong),
+                ("exe", ctypes.c_wchar * 260)]
 
 
 def free_mb():
@@ -61,6 +70,39 @@ def used_mb(pid):
         return memory.private // MB if ok else 0
     finally:
         k32.CloseHandle(ctypes.c_void_p(handle))
+
+
+def parents():
+    """{pid: parent's pid} of every running process."""
+    if not WINDOWS:
+        return {int(p.name): proc_kb(p / "status", "PPid") for p in Path("/proc").iterdir() if p.name.isdigit()}
+    k32 = ctypes.windll.kernel32
+    k32.CreateToolhelp32Snapshot.restype = ctypes.c_void_p
+    snapshot = ctypes.c_void_p(k32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0))
+    found, entry = {}, ProcessEntry(size=ctypes.sizeof(ProcessEntry))
+    try:
+        more = k32.Process32FirstW(snapshot, ctypes.byref(entry))
+        while more:
+            found[entry.pid] = entry.parent
+            more = k32.Process32NextW(snapshot, ctypes.byref(entry))
+    finally:
+        k32.CloseHandle(snapshot)
+    return found
+
+
+def tree_mb(pid):
+    """The memory of a process and everything it started: an add-on may do its work in a second Blender."""
+    children = {}
+    for child, parent in parents().items():
+        children.setdefault(parent, []).append(child)
+    total, todo, seen = 0, [pid], set()
+    while todo:
+        current = todo.pop()
+        if current not in seen:
+            seen.add(current)
+            total += used_mb(current)
+            todo += children.get(current, [])
+    return total
 
 
 def proc_kb(path, key):
@@ -111,7 +153,7 @@ def main(args):
     ended = threading.Event()
     threading.Thread(target=lambda: (blender.wait(), ended.set()), daemon=True).start()
     while not ended.wait(POLL_SECONDS):
-        used = used_mb(blender.pid)
+        used = tree_mb(blender.pid)
         if used:
             say(f"progress-ram: {used}")
         if limit and used > limit:

@@ -39,7 +39,7 @@ A hook whose step takes long can show how far it is. It prints these lines, flus
 Pipe shows a bar for each part under the step, and works out the time left from the last builds' parts.
 
 ## Blender
-A hook starts Blender with `bash .agents/python blender <Blender arguments>` (`BLENDER` names the program when it isn't on the `PATH`). That applies the run's Blender settings from Pipe: threads, how much RAM must be free before it starts, the RAM above which it's stopped, and for Cycles renders the device (CPU, GPU or both) and tile size. EEVEE always renders on the GPU. It also puts Blender's memory in the run record. Blender can't be made to use less RAM: with a hard limit it crashes. Priority and cores apply to it as to everything a run starts.
+A hook starts Blender with `bash .agents/python blender <Blender arguments>` (`BLENDER` names the program when it isn't on the `PATH`). That applies the run's Blender settings from Pipe: threads, how much RAM must be free before it starts, the RAM above which it's stopped, and for Cycles renders the device (CPU, GPU or both) and tile size. EEVEE always renders on the GPU. It also puts Blender's memory in the run record, with that of any program it starts (an add-on may export in a second Blender). Blender can't be made to use less RAM: with a hard limit it crashes. Priority and cores apply to it as to everything a run starts.
 
 ## Git Bash traps
 - Git Bash turns arguments that look like Unix paths into Windows paths. Set `MSYS_NO_PATHCONV=1` for adb paths such as `/sdcard`, and write `cmd //c` instead of `cmd /c`.
