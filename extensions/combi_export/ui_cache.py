@@ -10,9 +10,10 @@ from bpy.app.handlers import persistent
 
 from .common import COUNT_LIMIT, blend_dir, bump_revision, root_dir, mark_dirty, redraw_sidebars, _ui_cache
 from .nodes import cached_menu_items, get_menu_switch_items
-from .naming import clash_key
+from .naming import clash_key, export_dir
+from .paths import parts_below
 from .engine import count_override_combinations, generate_named_combinations, get_flat_overrides, get_override_signature
-from .targets import SUPPORTED_OBJECT_TYPES, export_file_parts, tree_path, iter_export_objects, sync_collection_objects
+from .targets import SUPPORTED_OBJECT_TYPES, export_file_parts, iter_export_objects, sync_collection_objects
 from .data import ensure_preset_uids, get_active_preset, iter_scene_nodegroup_lists, stamp_data_version
 
 def check_ng_for_overrides(nodegroups):
@@ -159,8 +160,6 @@ def batch_stl_depsgraph_handler(scene, depsgraph):
     if collections_changed or mapped_objects_state(scene) != _ui_cache.get("objects_state"): mark_dirty()
 
 # --- Directory tree preview -------------------------------------------------------------------------------------------
-TREE_LIMITED = f"Tree preview limited to {COUNT_LIMIT} files (the export still checks every file for collisions)"
-
 def build_tree_dict(context, is_global=False):
     """Folder tree of the files the active preset (or every preset) writes, and the clash keys of paths written more
     than once. Stops above COUNT_LIMIT files; the export runs its own collision check without a limit."""
@@ -185,16 +184,17 @@ def build_tree_dict(context, is_global=False):
             for tags_by_level, paths_by_level in variants:
                 file_count += 1
                 if file_count > COUNT_LIMIT:
-                    return {root_name: {"_files": [TREE_LIMITED]}}, set()
+                    return {root_name: {"_files": [f"Tree preview limited to {COUNT_LIMIT} files (the export still checks every file for collisions)"]}}, set()
                 full_dir_parts, filename = export_file_parts(preset, c, obj_prop, bl_obj, tags_by_level, paths_by_level)
                 # A folder a '..' or absolute sub-folder puts outside the root is a tree of its own, by its full path
-                top_name, *below, _filename = tree_path(root, base, full_dir_parts, filename)
-                combo_root = tree if top_name == root_name else outside.setdefault(top_name, {})
-                for part in below:
+                folder = export_dir(root or base, full_dir_parts, base)
+                below = parts_below(root or base, folder)
+                combo_root, top_name = (tree, root_name) if below is not None else (outside.setdefault(folder, {}), folder)
+                for part in below or ():
                     combo_root = combo_root.setdefault(part, {})
                 combo_root.setdefault('_files', []).append(filename)
 
-                full_path_key = clash_key(os.path.join(top_name, *below, filename))
+                full_path_key = clash_key(os.path.join(top_name, *(below or ()), filename))
                 if full_path_key in all_filepaths:
                     duplicates.add(full_path_key)
                 else:

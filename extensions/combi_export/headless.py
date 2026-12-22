@@ -9,9 +9,9 @@ import bpy
 
 from .nodes import (cached_menu_items, clean_node_name, get_modifier_input, get_modifier_socket_identifier,
     set_modifier_input)
+from .naming import export_dir
 from .engine import MockOverride, count_and_keep_combinations, generate_named_combinations, get_input_value
-from .targets import (branch_batches, branch_files, branch_matcher, group_by_signature, is_direct, iter_export_objects,
-    live_collection_names)
+from .targets import export_file_parts, group_by_signature, is_direct, iter_export_objects, live_collection_names
 from .stl import collect_instance_arrays, export_object_stl
 
 # Variants the worker keeps from counting for the export (about 2 KB each); past this many they are generated again
@@ -220,15 +220,13 @@ def revert_overrides(global_states, mod_states, target_objects, skip=frozenset()
 # The script the worker process starts with: it loads this package and calls run_headless_export
 WORKER_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "headless_main.py")
 
-def write_job_file(path, scene, view_layer, preset, root_dir, base_dir, skip_direct, branch=None, branch_kind='FOLDER'):
+def write_job_file(path, scene, view_layer, preset, root_dir, base_dir, skip_direct):
     """The job manifest run_headless_export reads: the preset (by uid) of `scene` to export, evaluated in `view_layer`
     (one of the scene's), to `root_dir` (absolute). `base_dir` is the folder `//` sub-folders start at, the .blend file's:
-    the worker opens a copy saved elsewhere. skip_direct: the objects without overrides were already written. branch:
-    only the files of this branch of the tree view (targets.branch_matcher), or None for all of them."""
+    the worker opens a copy saved elsewhere. skip_direct: the objects without overrides were already written."""
     with open(path, 'w', encoding="utf-8") as f:
         json.dump({"scene": scene.name, "view_layer": view_layer.name, "preset_uid": preset.uid, "root_dir": root_dir,
-                   "base_dir": base_dir, "start_time": time.time(), "skip_direct": skip_direct,
-                   "branch": list(branch) if branch else None, "branch_kind": branch_kind}, f)
+                   "base_dir": base_dir, "start_time": time.time(), "skip_direct": skip_direct}, f)
 
 def run_headless_export(job_file_path):
     try:
@@ -236,7 +234,6 @@ def run_headless_export(job_file_path):
         scene_name, view_layer_name, preset_uid = job_data["scene"], job_data["view_layer"], job_data["preset_uid"]
         root_dir, start_time_unix, skip_direct = job_data["root_dir"], job_data["start_time"], job_data["skip_direct"]
         base_dir = job_data["base_dir"]
-        in_branch = branch_matcher(job_data.get("branch"), job_data.get("branch_kind", 'FOLDER'))
     except Exception as e:
         print(f"ERROR: Failed to load job manifest: {e}", flush=True)
         sys.exit(1)
@@ -268,8 +265,6 @@ def run_headless_export(job_file_path):
     live = live_collection_names(view_layer)
     targets = list(iter_export_objects(scene, preset))
     batches = group_by_signature(t for t in targets if not (skip_direct and is_direct(t[3], t[4], live)))
-    if in_branch:
-        with cached_menu_items(): batches, branch_counts = branch_batches(preset, batches, root_dir, base_dir, in_branch)
 
     if not batches:
         print("  └─ No active objects to export.\nBATCH_STL_DONE", flush=True)
@@ -295,8 +290,7 @@ def run_headless_export(job_file_path):
         for sig, (ovrs, _items) in batches.items():
             batch_variants[sig] = count_and_keep_combinations(ovrs, keep)
             keep -= len(batch_variants[sig][1] or ())
-    if in_branch: total_ops = sum(branch_counts.values())
-    else: total_ops = sum(len(items) * batch_variants[sig][0] for sig, (_ovrs, items) in batches.items())
+    total_ops = sum(len(items) * batch_variants[sig][0] for sig, (_ovrs, items) in batches.items())
     print(f"BATCH_STL_TOTAL:{total_ops}", flush=True)
 
     current_op_step, batch_counter, first_export_started = 0, 1, False
@@ -311,9 +305,6 @@ def run_headless_export(job_file_path):
 
         try:
             for combo_idx, (combo, tags_by_level, paths_by_level) in enumerate(variants):
-                # The paths come from the names alone: a variant with no file in the branch is skipped before it is built
-                files = branch_files(preset, batch_items, tags_by_level, paths_by_level, root_dir, base_dir, in_branch)
-                if not files: continue
                 t_perm_start = time.perf_counter()
                 if not first_export_started:
                     print(f"=== Headless init took {time.time() - start_time_unix:.2f} s to start first export ===", flush=True)
@@ -328,7 +319,11 @@ def run_headless_export(job_file_path):
                 depsgraph = view_layer.depsgraph
                 instance_arrays = collect_instance_arrays(depsgraph, batch_objects)
 
-                for c, obj_prop, bl_obj, filepath in files:
+                for c, obj_prop, bl_obj in batch_items:
+                    full_dir_parts, filename = export_file_parts(preset, c, obj_prop, bl_obj, tags_by_level, paths_by_level)
+                    out_dir = export_dir(root_dir, full_dir_parts, base_dir)
+                    filepath = os.path.join(out_dir, filename)
+
                     result_text = export_object_stl(filepath, bl_obj, depsgraph, instance_arrays.get(bl_obj.name_full, ()))
 
                     print(f"{preset.name} | {c.collection_name} | {bl_obj.name} | Permutation {combo_idx + 1}/{num_combinations} | Batch {batch_counter}/{len(batches)}\n  └─ {result_text} | {time.perf_counter() - t_perm_start:.2f} s", flush=True)
