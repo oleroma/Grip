@@ -122,6 +122,16 @@ def clear(paths):
     return gone
 
 
+def forget_changed(copy, state, steps):
+    """Forgets what a step was built from when its files aren't the ones it made any more, so running it
+    again really makes them again instead of skipping them as unchanged."""
+    for step in steps:
+        if state.get(step) and changed_since(copy, step) != []:
+            state[step] = {}
+            save_state(copy, state)
+            print("The %s changed since the %s step made them: all are made again" % (NAMES[step], step), flush=True)
+
+
 def built_from(files, step):
     """What a scene's STLs or 3MFs are made from in the repo, as one hash."""
     return digest(*("%s %s" % item for item in sorted(files.items())
@@ -216,6 +226,7 @@ def build(steps, words):
         if changed:
             return "%d %s changed since the %s step made them: %s. Run that step again." % (
                 len(changed), NAMES[step], step, ", ".join(changed[:5]) + (" ..." if len(changed) > 5 else ""))
+    forget_changed(COPY, state, steps)
     clear(list_path(COPY, step) for step in STEPS[STEPS.index(steps[0]):])
 
     in_blender = [s for s in steps if s != "zips"]

@@ -114,6 +114,17 @@ class Pipeline(unittest.TestCase):
         write(self.copy, "orca_slicer/GripV/c.stl", "added")
         self.assertEqual(pipeline.changed_since(self.copy, "stls"), ["orca_slicer/GripV/%s.stl" % n for n in "abc"])
 
+    def test_a_step_with_changed_files_runs_again(self):
+        self.update()
+        self.state["stls"] = {"GripV": {"files": "x", "addons": "y"}}
+        pipeline.write_list(self.copy, "stls")
+        pipeline.forget_changed(self.copy, self.state, ["stls"])
+        self.assertIn("GripV", self.state["stls"])
+        write(self.copy, "orca_slicer/GripV/a.stl", "edited")
+        pipeline.forget_changed(self.copy, self.state, ["stls"])
+        self.assertEqual(self.state["stls"], {})
+        self.assertEqual(pipeline.load_state(self.copy)["stls"], {})
+
     def test_addon_behind_github(self):
         clone = Path(self.repo.parent, "clone")
         subprocess.run(["git", "clone", "-q", str(self.repo), str(clone)], check=True)
