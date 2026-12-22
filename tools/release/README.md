@@ -161,8 +161,10 @@ Blender is found like the render script does it (`BLENDER`, then `blender` on PA
 A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`: every controller's STLs, OrcaSlicer projects and release zips, with a progress bar for each in Pipe.
 
 - It builds the committed files, in a copy of the repo in `build/pipeline/`, so nothing in `orca_slicer/` or in `build/3mf_builds/` changes. Commit and push `Grip.blend` first.
-- The zips are in `build/pipeline/build/release/<controller>/`, named `...-dev.zip`, and the projects in `build/pipeline/build/3mf_builds/`. Each build replaces them. GitHub gets only the list of the zips with their SHA-256.
+- The zips are in `build/pipeline/build/release/<controller>/`, named `...-dev.zip`, and the projects in `build/pipeline/build/3mf_builds/`. Each build replaces them. GitHub gets only lists of the files with their SHA-256.
 - `python tools/release/pipeline.py take` copies the STLs that came out different into `orca_slicer/`, ready to commit.
+- The build has three steps: `stls`, `3mfs` and `zips`. `GRIP_STEPS=stls` runs only that one (`stls,3mfs` runs two), so you can check the STLs before the 3MFs are built. A step stops when the one before it is out of date.
+- It prints which version of our add-ons Blender loaded, and stops when one is behind its branch on GitHub.
 - When `Grip.blend`, the other files in `blender/`, `rebuild.py`, the projects in `orca_slicer/` and the two add-ons are the same as at the last build, only the zips are made again.
 - `python tools/release/pipeline.py build case` exports only the parts with "case" in the name (`rebuild.py`'s words).
 - Blender's threads and its RAM limits are set in Pipe, on Grip's Build settings page. Blender runs with your own add-ons, so Combi Export and Orca 3MF must be enabled.

@@ -1,4 +1,5 @@
 """Tests of pipeline.py's plain helpers (no Blender): python -m unittest test_pipeline"""
+import hashlib
 import os
 import subprocess
 import tempfile
@@ -78,11 +79,42 @@ class Pipeline(unittest.TestCase):
 
     def test_built_from(self):
         files = {"blender/Grip.blend": "1", "orca_slicer/GripV/p.3mf": "2", "orca_slicer/GripV/a.stl": "3"}
-        key = pipeline.built_from(files, "addons")
-        self.assertEqual(pipeline.built_from(dict(files, **{"orca_slicer/GripV/a.stl": "4"}), "addons"), key)
-        self.assertNotEqual(pipeline.built_from(dict(files, **{"blender/Grip.blend": "9"}), "addons"), key)
-        self.assertNotEqual(pipeline.built_from(dict(files, **{"orca_slicer/GripV/p.3mf": "9"}), "addons"), key)
-        self.assertNotEqual(pipeline.built_from(files, "other add-ons"), key)
+        for step in pipeline.ADDONS:
+            key = pipeline.built_from(files, step)
+            self.assertEqual(pipeline.built_from(dict(files, **{"orca_slicer/GripV/a.stl": "4"}), step), key)
+            self.assertNotEqual(pipeline.built_from(dict(files, **{"blender/Grip.blend": "9"}), step), key)
+            project = pipeline.built_from(dict(files, **{"orca_slicer/GripV/p.3mf": "9"}), step)
+            (self.assertEqual if step == "stls" else self.assertNotEqual)(project, key)
+
+    def test_out_of_date(self):
+        files = {"blender/Grip.blend": "1"}
+        state = {"files": files, "stls": {}, "3mfs": {}}
+        self.assertEqual(pipeline.out_of_date(state, "stls"), ["every scene"])
+        state["stls"]["GripV"] = {"files": pipeline.built_from(files, "stls"), "addons": "a"}
+        self.assertEqual(pipeline.out_of_date(state, "stls"), [])
+        self.assertEqual(pipeline.out_of_date(state, "stls", "b"), ["GripV"])
+        state["files"] = {"blender/Grip.blend": "2"}
+        self.assertEqual(pipeline.out_of_date(state, "stls"), ["GripV"])
+
+    def test_steps(self):
+        self.assertEqual(pipeline.parse_steps(""), ["stls", "3mfs", "zips"])
+        self.assertEqual(pipeline.parse_steps("zips, STLs"), ["stls", "zips"])
+        self.assertRaises(SystemExit, pipeline.parse_steps, "stl")
+
+    def test_write_list(self):
+        self.update()
+        pipeline.write_list(self.copy, "stls", (self.copy / "orca_slicer").rglob("*.stl"))
+        lines = (self.copy / "build/lists/stls.txt").read_text().splitlines()
+        self.assertEqual([line.split("  ")[1] for line in lines], ["orca_slicer/GripV/a.stl", "orca_slicer/GripV/b.stl"])
+        self.assertEqual(lines[0].split()[0], hashlib.sha256(b"a1").hexdigest())
+
+    def test_addon_behind_github(self):
+        clone = Path(self.repo.parent, "clone")
+        subprocess.run(["git", "clone", "-q", str(self.repo), str(clone)], check=True)
+        self.assertEqual(pipeline.check_addon("combi_export", clone), 0)
+        write(self.repo, "new.py", "x")
+        self.commit("second")
+        self.assertEqual(pipeline.check_addon("combi_export", clone), 1)
 
 
 if __name__ == "__main__":
