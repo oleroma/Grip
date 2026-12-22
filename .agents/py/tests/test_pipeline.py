@@ -196,6 +196,7 @@ class BuildSteps(RepoCase):
             b = build.Build(c, ["pc", "--replace", "--step", name])
             with self.assertRaises(core.Finish) as end:
                 b.build_pc()
+            c.finished = True  # ends its cancel watcher, which would go on into the next tests
             for cleanup in reversed(c.cleanups):
                 cleanup()
         return end.exception, c.record, out.getvalue()
