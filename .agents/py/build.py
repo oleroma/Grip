@@ -292,7 +292,10 @@ class Build:
                 if old.strip():
                     (c.build_dir / old.strip()).unlink(missing_ok=True)
         for f in self.files:
-            shutil.copy2(f, c.build_dir / f.name)
+            # From dest: a hook may have written the file right in build/, where it can't be copied onto itself.
+            kept = c.build_dir / f.name
+            if not (kept.exists() and kept.samefile(f)):
+                shutil.copy2(dest / f.name, kept)
         newest.write_text("".join(f"{f.name}\n" for f in self.files))
         (builds / ".newest-build").write_text(dest.name + "\n")
         c.git("fetch", "-q", "origin", "main", check=False)
@@ -376,11 +379,12 @@ class Build:
                 c.status(f"❌{what} Build failed at {commit}.")
                 c.checks_failed(f"Build failed at {commit}.", *c.tail)
             self.read_build_files()
-            self.close_steps()
         c.set_record(number=number, version=self.version)
 
         dest = c.build_dir / "builds" / f"{self.version}-{commit}"
         self.keep_builds(dest)
+        if built_here:
+            self.close_steps()
         rel_url = c.url(f"/releases/tag/build/{number}")
         if built_here:
             summary = [f"Built {self.version}-{commit}:"]

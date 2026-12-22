@@ -122,6 +122,18 @@ class OtherBuild(RepoCase):
         self.ends("other-build", lambda: self.guard(None))
 
 
+class KeepBuilds(RepoCase):
+    def test_a_build_file_already_in_the_build_folder(self):
+        b = build.Build(self.ctx("agent-build"), ["pc"])
+        file = self.repo / "build" / "list.txt"
+        b.files = [file]
+        for n in ("1", "2"):  # the second build replaces the first one's file, which has the same name
+            file.write_text(n)
+            b.keep_builds(self.repo / "build" / "builds" / f"0.1.{n}-abc1234")
+            self.assertEqual(file.read_text(), n)
+            self.assertEqual((self.repo / "build" / "builds" / f"0.1.{n}-abc1234" / "list.txt").read_text(), n)
+
+
 class Prune(RepoCase):
     def deleted(self, builds):
         """The builds prune-releases would delete. builds: {n: (sha, has files)}."""
