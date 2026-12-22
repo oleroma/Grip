@@ -116,14 +116,19 @@ def commit(c, args):
 
 class Merge:
     """Brings the latest main into the feature branch, then merges the branch into main.
-    --unbuilt: only when Olex says to merge without a build. It changes nothing for a branch with only
-    files no build uses, which needs no build anyway. The merge commit's title ends in
+    --unbuilt: only when Olex chooses to merge without the missing build or checks. It changes nothing
+    for a branch with only files no build uses, which needs neither. A branch that has its build only
+    skips the checks. Otherwise the merge commit's title ends in
     "(unbuilt)" and the branch is listed in .agents/unbuilt, so every build warns about it until a
-    later feature's build covers it."""
+    later feature's build covers it.
+    A repo whose build settings say "merge": "free" (repo_settings.py) merges without a build or checks,
+    never asks and lists nothing."""
 
     def __init__(self, c, args):
         self.c = c
         self.unbuilt = "--unbuilt" in args
+        self.unchecked = False
+        self.free = False
         c.require_feature_branch()
         base = c.git("rev-parse", "--path-format=absolute", "--git-path",
                      f"agent-merge-attempts-{c.branch.replace('/', '-')}")
@@ -221,12 +226,14 @@ class Merge:
         if not (c.hooks / "build").exists():
             return "✅ No build: library repo, full checks passed."
         sha = self.last_built()
+        if not sha and self.free:
+            return "✅ Not built: this repo merges without a build."
         if not sha:
             return "🔧 Not built: pipeline or docs changes only."
         b = c.newest_build_tag(sha)
         body = (c.release(b) or {}).get("body", "") or ""
         where = "🖥️" if "PC build of" in body else "☁️"
-        return f"🔨{where}{c.what_emoji()} [Build {b}]({c.url(f'/releases/tag/build/{b}')}) · 📦 published"
+        return f"🔨{where}{c.what_emoji()} [Build {b}]({c.url(f'/releases/tag/build/{b}')}) · 📦 published{' · ⚠️ full checks skipped' if self.unchecked else ''}"
 
     def merge_into_main(self):
         c = self.c
@@ -264,6 +271,7 @@ class Merge:
     def run(self):
         c = self.c
         c.git("fetch", "origin")
+        self.free = c.repo_settings().get("merge") == "free"
         # The main this feature started from: the merge says when AGENTS.md changed since.
         if not self.rules_file.exists() or not self.rules_file.read_text().strip():
             self.rules_file.write_text(c.git("merge-base", "HEAD", "origin/main") + "\n")
@@ -286,17 +294,22 @@ class Merge:
             c.git("commit", "--no-edit")
             c.git("push", "origin", c.branch)
             self.files_file.unlink(missing_ok=True)
-            raise Finish("needs-testing", "Conflicts resolved, committed and pushed.",
-                         "Build again (step 3). Once Olex says it still works, run agent-merge again.")
+            if not self.free:
+                raise Finish("needs-testing", "Conflicts resolved, committed and pushed.",
+                             "Build again (step 3). Once Olex says it still works, run agent-merge again.")
 
         only, _ = c.only_pipeline_changes()
-        if only:
+        if only or self.free:
             self.unbuilt = False
+        skip = self.unbuilt or self.free
         has_hook = (c.hooks / "build").exists()
-        if not self.unbuilt and has_hook and not (self.built(self.has_build) or only or self.built_but_pipeline(self.has_build)):
+        if self.unbuilt and has_hook and (self.built(self.has_build) or self.built_but_pipeline(self.has_build)):
+            self.unbuilt = False
+            self.unchecked = not (self.built(c.checked) or self.built_but_pipeline(c.checked))
+        if not skip and has_hook and not (self.built(self.has_build) or only or self.built_but_pipeline(self.has_build)):
             raise Finish("not-built", f"{c.git('rev-parse', '--short', 'HEAD')} has no published build (a PC build's upload may still be running).",
                          "Build it (step 3) and have Olex test it, then run agent-merge again.")
-        if not self.unbuilt and not (self.built(c.checked) or only or self.built_but_pipeline(c.checked)):
+        if not skip and not (self.built(c.checked) or only or self.built_but_pipeline(c.checked)):
             raise Finish("needs-checks", f"{c.git('rev-parse', '--short', 'HEAD')} is built but hasn't had its full checks.",
                          f"Run them with agent-check auto {c.branch} --pc-online|--pc-offline (AGENTS.md step 5), then run agent-merge again.")
 
@@ -308,9 +321,11 @@ class Merge:
         overlap = sorted(f for f in ours & theirs if f and not pipeline_file(f))
         if c.git_ok("merge", "--no-edit", "origin/main"):
             c.git("push", "origin", c.branch)
-            if overlap and not self.unbuilt:
+            if overlap and not skip:
                 raise Finish("needs-testing", "Merged the latest main. It changed files this feature also changed:", *overlap,
                              "Build again (step 3). Once Olex says it still works, run agent-merge again.")
+            if overlap and not self.free:
+                self.unbuilt = True  # its build doesn't hold main's changes to the same files
             self.merge_into_main()
         unmerged = c.git("diff", "--name-only", "--diff-filter=U", check=False).splitlines()
         if not unmerged:

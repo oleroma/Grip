@@ -7,6 +7,8 @@ pipe.json:
    "checks": "pc" | "ci" | "pc-or-ci",      where agent-check auto runs the full checks
    "publish": "pc" | "ci" | "pc-or-ci",     where agent-publish auto builds main
    "follow": {"build": ..., ...},           the same three, as set for every repo in Pipe's ⚙️ Settings
+   "merge": "free",                         agent-merge needs no build or full checks and doesn't ask;
+                                            without it, it stops and Olex chooses
    "targets": {"oryx-win.exe": {"install": false}, ...},
    "profiles": {"normal": {...}, "light": {...}}}
 "profiles" overrides single values of the PC build profiles for this repo (settings.py has the
@@ -58,6 +60,8 @@ def clean(data):
     for k in KINDS:
         if data.get(k) in WHERE:
             out[k] = data[k]
+    if data.get("merge") == "free":
+        out["merge"] = "free"
     follow = clean_follow(data.get("follow"))
     if follow:
         out["follow"] = follow
@@ -105,6 +109,8 @@ def _describe(old, new):
             parts.append(f"{k} on {new[k]}" if k in new else f"{k} follows every repo's setting")
         elif k not in new and where(old, k) != where(new, k):
             parts.append(f"{k} on {where(new, k)} (every repo's setting)")
+    if old.get("merge") != new.get("merge"):
+        parts.append("merge without a build or checks" if "merge" in new else "ask before merging without a build or checks")
     for name in ("normal", "light"):
         a, b = (old.get("profiles") or {}).get(name, {}), (new.get("profiles") or {}).get(name, {})
         for k in pc_settings.KEYS:

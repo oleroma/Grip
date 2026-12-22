@@ -21,6 +21,7 @@ import build  # noqa: E402
 import core  # noqa: E402
 import publish  # noqa: E402
 import releases  # noqa: E402
+import repo_settings  # noqa: E402
 
 GIT_ENV = {f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER")
            for what, value in (("NAME", "Test"), ("EMAIL", "test@example.com"))}
@@ -354,6 +355,47 @@ class MergeUnbuilt(RepoCase):
 
     def test_a_code_branch_is(self):
         self.assertTrue(self.merge("app.txt"))
+
+    def built(self, *args, checked=False):
+        self.git("switch", "-q", "-c", "feature")
+        self.commit("app.txt", "new")
+        hook = self.repo / ".agents" / "hooks" / "build"
+        hook.parent.mkdir(parents=True, exist_ok=True)
+        hook.write_text("")
+        c = self.ctx("agent-merge")
+        c.published_build = lambda sha: True
+        c.checked = lambda sha: checked
+        m = branch.Merge(c, list(args))
+        m.merge_into_main = lambda: core.die("reached the merge")
+        return m
+
+    def test_a_built_branch_without_checks_stops(self):
+        self.ends("needs-checks", self.built().run)
+
+    def test_a_built_branch_can_skip_its_checks_and_isnt_listed(self):
+        m = self.built("--unbuilt")
+        self.ends("failed", m.run)
+        self.assertEqual((m.unbuilt, m.unchecked), (False, True))
+
+    def test_a_checked_branch_isnt_called_unchecked(self):
+        m = self.built("--unbuilt", checked=True)
+        self.ends("failed", m.run)
+        self.assertEqual((m.unbuilt, m.unchecked), (False, False))
+
+    def test_a_repo_set_to_just_merge_needs_no_build_and_lists_nothing(self):
+        m = self.built()
+        m.c.published_build = lambda sha: False
+        self.ends("not-built", m.run)
+        m.c.repo_settings = lambda: {"merge": "free"}
+        m.merge_into_main = lambda: core.die("reached the merge")
+        self.ends("failed", m.run)
+        self.assertEqual((m.unbuilt, m.unchecked), (False, False))
+        self.assertIn("without a build", m.build_line())
+
+    def test_the_merge_setting_is_kept_and_described(self):
+        self.assertEqual(repo_settings.clean({"merge": "free"}), {"merge": "free"})
+        self.assertEqual(repo_settings.clean({"merge": "ask"}), {})
+        self.assertEqual(repo_settings._describe({}, {"merge": "free"}), "merge without a build or checks")
 
 
 class OncePerRun(RepoCase):
