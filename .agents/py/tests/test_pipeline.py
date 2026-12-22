@@ -239,6 +239,38 @@ class BuildSteps(RepoCase):
         self.assertEqual(self.step("stl")[0].word, "failed")
 
 
+class Checkout(RepoCase):
+    """What a build does to the branch the folder is on."""
+
+    def setUp(self):
+        super().setUp()
+        self.git("checkout", "-q", "-b", "work")
+        self.commit("app.txt", "two")
+        self.git("push", "-q", "-u", "origin", "work")
+
+    def on(self):
+        return self.git("branch", "--show-current"), self.git("rev-parse", "HEAD") == self.git("rev-parse", "origin/work")
+
+    def test_the_folder_stays_on_the_branch_it_builds(self):
+        self.git("reset", "-q", "--hard", "HEAD~1")
+        self.assertTrue(self.ctx().checkout_pushed("work"))
+        self.assertEqual(self.on(), ("work", True))
+
+    def test_commits_not_pushed_yet_arent_built(self):
+        tip = self.commit("app.txt", "three")
+        self.assertTrue(self.ctx().checkout_pushed("work"))
+        self.assertEqual(self.on(), ("", True))
+        self.assertEqual(self.git("rev-parse", "work"), tip)
+
+    def test_another_branch_stays_as_it_was_and_the_way_back_is_named(self):
+        self.git("checkout", "-q", "main")
+        self.assertTrue(self.ctx().checkout_pushed("work"))
+        self.assertEqual(self.on(), ("", True))
+        with self.assertRaises(core.Finish) as end:
+            self.ctx().require_feature_branch()
+        self.assertIn("Go back with: git switch main", end.exception.lines)
+
+
 class HandOn(RepoCase):
     """hand_on: the branch's own scripts run as a child, which here is a small stand-in."""
 
