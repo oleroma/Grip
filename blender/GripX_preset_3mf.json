@@ -24552,61 +24552,6 @@
                                 "modifiers": [],
                                 "modifier_index": 0,
                                 "own": false
-                            },
-                            {
-                                "name": "select_D_CD.stl",
-                                "use": true,
-                                "path": "select_D_CD.stl",
-                                "mark": "NONE",
-                                "mark_note": "",
-                                "up": [
-                                    0.0,
-                                    0.0,
-                                    -1.0
-                                ],
-                                "angle": 3.1415927410125732,
-                                "instances": [
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 123.5529556274414,
-                                        "y": 103.83976745605469,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 123.5529556274414,
-                                        "y": 117.93976593017578,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 100.18890380859375,
-                                        "y": 123.8460464477539,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 84.189208984375,
-                                        "y": 128.47918701171875,
-                                        "turn": 0.0
-                                    }
-                                ],
-                                "instance_index": 0,
-                                "copies": 4,
-                                "orca_object": {
-                                    "extruder": "1"
-                                },
-                                "orca_part": {},
-                                "mirror": false,
-                                "seam": null,
-                                "source": null,
-                                "modifiers": [],
-                                "modifier_index": 0,
-                                "own": false
                             }
                         ],
                         "part_index": 5

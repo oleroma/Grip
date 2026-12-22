@@ -951,39 +951,6 @@
                                     ]
                                 }
                             ]
-                        },
-                        {
-                            "group": "dpad stick parameters",
-                            "sub_path": "",
-                            "tag": "",
-                            "nodes": [
-                                {
-                                    "name": "Combine Bundle [NodeCombineBundle]",
-                                    "sub_path": "",
-                                    "tag": "",
-                                    "inputs": [
-                                        {
-                                            "name": "dpad stick",
-                                            "override_type": "BOOLEAN",
-                                            "values": [
-                                                {
-                                                    "value_string": "",
-                                                    "value_menu": "False",
-                                                    "use_tag": false,
-                                                    "tag": "",
-                                                    "use_dir": false,
-                                                    "dir_tag": "",
-                                                    "use_sweep": false,
-                                                    "sweep_range": "",
-                                                    "sweep_start": "0",
-                                                    "sweep_step": "1",
-                                                    "sweep_count": "2"
-                                                }
-                                            ]
-                                        }
-                                    ]
-                                }
-                            ]
                         }
                     ]
                 }
