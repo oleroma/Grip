@@ -160,8 +160,8 @@ Blender is found like the render script does it (`BLENDER`, then `blender` on PA
 
 A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`: every controller's STLs, OrcaSlicer projects and release zips, with a progress bar for each in Pipe.
 
-- It builds the committed files, in a copy of the repo in `build/pipeline/`, so nothing in `orca_slicer/` or in `build/3mf_builds/` changes. Commit and push `Grip.blend` first.
-- The zips are in `build/pipeline/build/release/<controller>/`, named `...-dev.zip`, and the projects in `build/pipeline/build/3mf_builds/`. Each build replaces them. GitHub gets only the list of the zips with their SHA-256.
+- It builds the committed files, in a copy of the repo in `build/pipeline/`, so nothing in `orca_slicer/` changes. Commit and push `Grip.blend` first.
+- The zips are in `build/release/<controller>/`, named `...-dev.zip`, and the projects in `build/3mf_builds/`. Each build replaces its last ones; zips with a version stay. GitHub gets only the list of the zips with their SHA-256.
 - `python tools/release/pipeline.py take` copies the STLs that came out different into `orca_slicer/`, ready to commit.
 - The build has three steps: `stls`, `3mfs` and `zips`. `agent-build pc <branch> --step stls` (or its button in Pipe) runs only that one, so you can check the STLs before the 3MFs are built. A step stops when an earlier one is out of date, or when its files changed since.
 - It prints which version of our add-ons Blender loaded, and stops when one is behind its branch on GitHub.

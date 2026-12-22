@@ -125,6 +125,20 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(self.state["stls"], {})
         self.assertEqual(pipeline.load_state(self.copy)["stls"], {})
 
+    def test_finished_files_go_to_the_repos_build_folder(self):
+        copy = self.repo / "build" / "pipeline"
+        write(copy, "build/3mf_builds/GripX/GripX_parts.3mf", "new")
+        write(self.repo, "build/3mf_builds/GripX/GripX_parts.3mf", "old")
+        pipeline.hand_over_3mfs(copy)
+        self.assertEqual((self.repo / "build/3mf_builds/GripX/GripX_parts.3mf").read_text(), "new")
+
+        write(self.repo, "build/release/GripX/GripX-a-dev/PRINT_LIST.md", "x")
+        write(self.repo, "build/release/GripX/GripX-a-dev.zip", "x")
+        kept = write(self.repo, "build/release/GripX/GripX-a-v0.1.0.zip", "x")
+        self.assertEqual([line.split("  ")[1] for line in pipeline.file_list(copy, "zips")], ["build/release/GripX/GripX-a-dev.zip"])
+        pipeline.remove_dev_zips(self.repo / "build/release")
+        self.assertEqual(list((self.repo / "build/release/GripX").iterdir()), [kept])
+
     def test_addon_behind_github(self):
         clone = Path(self.repo.parent, "clone")
         subprocess.run(["git", "clone", "-q", str(self.repo), str(clone)], check=True)

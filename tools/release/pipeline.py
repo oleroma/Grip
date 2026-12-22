@@ -11,7 +11,8 @@ The copy is build/pipeline/. A build
 2. runs Blender on its Grip.blend, with rebuild.py's steps for each scene with Combi Export presets:
    exports the STLs and builds the ticked OrcaSlicer projects. A scene is skipped when nothing its
    last build was made from (SOURCES, the add-ons) changed since;
-3. packs the zips into build/pipeline/build/release/<controller>/, named ...-dev.zip.
+3. packs the zips into build/release/<controller>/, named ...-dev.zip.
+The finished 3MFs are copied to build/3mf_builds/, so build/pipeline/ is only the build's work folder.
 
 The steps are stls, 3mfs and zips (.agents/hooks/build-steps); the pipeline gives the one to run as
 BUILD_STEP. A step stops when an earlier one is out of date, or its files aren't the ones it made. A build also stops when an add-on is behind its branch on GitHub.
@@ -156,21 +157,46 @@ def parse_steps(text):
 
 
 def step_files(copy, step):
-    """The files a step makes."""
-    folder, pattern = {"stls": ("orca_slicer", "*.stl"), "3mfs": ("build/3mf_builds", "*.3mf"),
-                       "zips": ("build/release", "*.zip")}[step]
+    """The files a step makes. The zips are in the repo, the others in its copy."""
+    if step == "zips":
+        return sorted((repo_of(copy) / "build" / "release").glob("*/*-%s.zip" % TAG))
+    folder, pattern = {"stls": ("orca_slicer", "*.stl"), "3mfs": ("build/3mf_builds", "*.3mf")}[step]
     return sorted((copy / folder).rglob(pattern))
 
 
+def repo_of(copy):
+    """The repo a copy (<repo>/build/pipeline) belongs to."""
+    return copy.parent.parent
+
+
+def hand_over_3mfs(copy):
+    """Copies the built 3MFs to the repo's own build/3mf_builds/, with rebuild.py's record of what they
+    were built from: it names the copy's STLs, so rebuild.py doesn't take them for its own builds."""
+    source, target = copy / "build" / "3mf_builds", repo_of(copy) / "build" / "3mf_builds"
+    for path in [*step_files(copy, "3mfs"), *source.rglob("stl_hashes.json")]:
+        to = target / path.relative_to(source)
+        to.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, to)
+    print("note: 3MFs are in %s" % target, flush=True)
+
+
+def remove_dev_zips(release):
+    """Removes the last build's zips and their folders (...-dev), so none of a variant that is gone
+    stays. Zips with a version are build_release.py's, and stay."""
+    for path in release.glob("*/*-" + TAG):
+        shutil.rmtree(path)
+    clear(release.glob("*/*-%s.zip" % TAG))
+
+
 def file_list(copy, step):
-    """The step's files as lines "<SHA-256>  <path in the copy>"."""
-    lines = []
+    """The step's files as lines "<SHA-256>  <path in the copy, or in the repo for the zips>"."""
+    lines, root = [], repo_of(copy) if step == "zips" else copy
     for path in step_files(copy, step):
         sha = hashlib.sha256()
         with open(path, "rb") as f:
             for block in iter(lambda: f.read(1 << 20), b""):
                 sha.update(block)
-        lines.append("%s  %s" % (sha.hexdigest(), path.relative_to(copy).as_posix()))
+        lines.append("%s  %s" % (sha.hexdigest(), path.relative_to(root).as_posix()))
     return lines
 
 
@@ -247,6 +273,7 @@ def build(steps, words):
                 len(differ), " To commit them: python tools/release/pipeline.py take" if differ else ""), flush=True)
         if "3mfs" in steps:
             write_list(COPY, "3mfs")
+            hand_over_3mfs(COPY)
     return pack(check="3mfs" not in steps) if "zips" in steps else 0
 
 
@@ -259,9 +286,8 @@ def pack(check):
         old = out_of_date(state, step)
         if old:
             return "No zips: the %s of %s are out of date. Run the %s step first." % (step, ", ".join(old), step)
-    out = COPY / "build" / "release"
-    if out.exists():
-        shutil.rmtree(out)  # only this script writes here: no zip of a variant that is gone stays
+    out = REPO / "build" / "release"
+    remove_dev_zips(out)
     scenes = build_release.load_scenes(str(COPY))
     releases = build_release.releases(scenes)
     progress(ZIPS, 0, len(releases))
@@ -272,6 +298,7 @@ def pack(check):
             return code
     progress(ZIPS, len(releases), len(releases))
     write_list(COPY, "zips")
+    print("note: Zips are in %s" % out, flush=True)
     return 0
 
 
