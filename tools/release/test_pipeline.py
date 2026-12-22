@@ -125,6 +125,24 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(self.state["stls"], {})
         self.assertEqual(pipeline.load_state(self.copy)["stls"], {})
 
+    def test_exported_stls_show_as_changes_and_the_next_step_goes_on_once_committed(self):
+        write(self.repo, ".gitignore", "build/")
+        self.commit("ignore")
+        self.copy = self.repo / "build" / "pipeline"
+        self.update()
+        write(self.copy, "orca_slicer/GripV/a.stl", "exported")
+        write(self.copy, "orca_slicer/GripX/new.stl", "exported")
+        pipeline.write_list(self.copy, "stls")
+        changed = ["orca_slicer/GripV/a.stl", "orca_slicer/GripX/new.stl"]
+        self.assertEqual(pipeline.hand_over_stls(self.copy), changed)
+        status = pipeline.git_out(self.repo, "status", "--porcelain", "-uall").splitlines()
+        self.assertEqual([line.split()[1] for line in status], changed)
+        self.assertEqual(pipeline.changed_since(self.copy, "stls"), [])
+        self.commit("STLs")
+        self.update()
+        self.assertEqual(pipeline.changed_since(self.copy, "stls"), [])
+        self.assertEqual(pipeline.hand_over_stls(self.copy), [])
+
     def test_finished_files_go_to_the_repos_build_folder(self):
         copy = self.repo / "build" / "pipeline"
         write(copy, "build/3mf_builds/GripX/GripX_parts.3mf", "new")

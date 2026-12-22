@@ -1,10 +1,10 @@
 """The build of the pipeline (.agents/hooks/build): every controller's STLs, OrcaSlicer projects and
-release zips, made in a copy of the repo so the checkout never changes.
+release zips, made in a copy of the repo, so a build that fails leaves the checkout as it was.
 
     python tools/release/pipeline.py build          what .agents/hooks/build runs
     python tools/release/pipeline.py build --steps stls       only that step, or several: stls,3mfs
     python tools/release/pipeline.py build case     only the STLs of parts with "case" in the name
-    python tools/release/pipeline.py take           copy the last build's STLs into orca_slicer/, to commit
+    python tools/release/pipeline.py take           copy the last build's STLs into orca_slicer/ again
 
 The copy is build/pipeline/. A build
 1. brings it up to date with the checked out files (only changed ones are copied);
@@ -12,7 +12,8 @@ The copy is build/pipeline/. A build
    exports the STLs and builds the ticked OrcaSlicer projects. A scene is skipped when nothing its
    last build was made from (SOURCES, the add-ons) changed since;
 3. packs the zips into build/release/<controller>/, named ...-dev.zip.
-The finished 3MFs are copied to build/3mf_builds/, so build/pipeline/ is only the build's work folder.
+The finished STLs that differ are copied to the repo's orca_slicer/, where git shows them as changes to
+commit, and the 3MFs to build/3mf_builds/, so build/pipeline/ is only the build's work folder.
 
 The steps are stls, 3mfs and zips (.agents/hooks/build-steps); the pipeline gives the one to run as
 BUILD_STEP. A step stops when an earlier one is out of date, or its files aren't the ones it made. A build also stops when an add-on is behind its branch on GitHub.
@@ -169,6 +170,19 @@ def repo_of(copy):
     return copy.parent.parent
 
 
+def hand_over_stls(copy):
+    """Copies the exported STLs that differ to the repo's orca_slicer/, where git shows them as changes.
+    It commits nothing. Returns their paths below the repo."""
+    repo = repo_of(copy)
+    differ = changed_stls(repo, copy)
+    for rel in differ:
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(copy / rel, repo / rel)
+    print("note: %d changed STLs copied to %s%s" % (
+        len(differ), repo / "orca_slicer", ": commit and push them before the next build" if differ else ""), flush=True)
+    return differ
+
+
 def hand_over_3mfs(copy):
     """Copies the built 3MFs to the repo's own build/3mf_builds/, with rebuild.py's record of what they
     were built from: it names the copy's STLs, so rebuild.py doesn't take them for its own builds."""
@@ -268,9 +282,7 @@ def build(steps, words):
             return code
         if "stls" in steps:
             write_list(COPY, "stls")
-            differ = changed_stls(REPO, COPY)
-            print("note: %d STLs differ from the committed ones.%s" % (
-                len(differ), " To commit them: python tools/release/pipeline.py take" if differ else ""), flush=True)
+            hand_over_stls(COPY)
         if "3mfs" in steps:
             write_list(COPY, "3mfs")
             hand_over_3mfs(COPY)
@@ -303,12 +315,8 @@ def pack(check):
 
 
 def take():
-    differ = changed_stls(REPO, COPY)
-    for rel in differ:
-        (REPO / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(COPY / rel, REPO / rel)
+    for rel in hand_over_stls(COPY):
         print(rel)
-    print("%d STLs copied to orca_slicer/." % len(differ))
     return 0
 
 
