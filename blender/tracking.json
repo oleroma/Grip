@@ -11301,8 +11301,6 @@
             "[Group Input.005] position -> Vector [Separate XYZ.005]",
             "[Group Input.005] rotation -> Z [Combine XYZ.004]",
             "[Group Input.006] screw end slot offset -> Z [Combine XYZ.012]",
-            "[Group Input.007] screw end slot offset -> Value[1] [Math.017]",
-            "[Group Input.008] screw end slot offset -> Value[1] [Math.009]",
             "[Group Input.009] nut height -> Value[1] [Math.016]",
             "[Group Input.010] nut pocket length -> Offset Scale [nut pocket]",
             "[Group Input.011] nut height -> Input[1] [nut pocket]",
@@ -11344,16 +11342,14 @@
             "[Math.005] Value -> Scale [Vector Math]",
             "[Math.006] Value -> Scale [Vector Math.002]",
             "[Math.007] Value -> Value[0] [Math.006]",
-            "[Math.008] Value -> Value[0] [Math.009]",
-            "[Math.009] Value -> Value[0] [Math.010]",
+            "[Math.008] Value -> Value[0] [Math.010]",
             "[Math.010] Value -> Input[1] [nut pocket.001]",
             "[Math.011] Value -> Radius [Mesh Circle.001]",
             "[Math.012] Value -> Value[0] [Math.011]",
             "[Math.013] Value -> Value[1] [Math.012]",
             "[Math.015] Value -> Value[0] [Math.016]",
-            "[Math.016] Value -> Value[0] [Math.017]",
+            "[Math.016] Value -> Offset Scale [Extrude Mesh.006]",
             "[Math.016] Value -> Value[0] [Math.022]",
-            "[Math.017] Value -> Offset Scale [Extrude Mesh.006]",
             "[Math.018] Value -> Offset Scale [Extrude Mesh.010]",
             "[Math.019] Value -> Value[1] [Math.020]",
             "[Math.021] Value -> X [Combine XYZ]",
@@ -14526,7 +14522,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -14684,7 +14680,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
