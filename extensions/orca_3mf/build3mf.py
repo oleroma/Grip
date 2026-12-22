@@ -2,8 +2,8 @@
 around it and its copies. Each copy stands where the tab says (its spot), or is nested on its plate with the plate's
 gap, around the placed ones.
 
-Everything comes from the tab: the meshes from the STLs, seams from seam lines, and the printer, process and
-filament settings, each plate's and each part's Orca settings as Import saved them. The old 3MF is never read, so
+Everything comes from the tab: the meshes from the STLs, seams from seam lines, supports from marked faces, and the printer,
+process and filament settings, each plate's and each part's Orca settings as Import saved them. The old 3MF is never read, so
 Orca's painting and layer height edits are not carried over. Modifiers (and negative parts, support enforcers
 and blockers) are STLs of their own, kept with their part (ModifierSpec) and placed where they stand next to it. A project that was never imported takes
 its settings from a template project: Orca opens a project without settings as bare geometry, without its plates,
@@ -30,6 +30,7 @@ except ImportError:  # run outside the add-on
 
 ReloadError = reload3mf.ReloadError
 SEAM_ATTR = reload3mf.SEAM_ATTR
+SUPPORT_ATTR = "paint_supports"
 
 SETTINGS = "Metadata/project_settings.config"
 APPLICATION = "BambuStudio-02.06.00.51"  # what OrcaSlicer 2.4 writes; it marks the file as an Orca project
@@ -71,7 +72,8 @@ CUSTOM_GCODE_FILE = "Metadata/custom_gcode_per_layer.xml"
 class PartSpec:
     """One part: the STL file (absolute path), the direction of the part that points up on the plate, the turn
     around it (radians), its copies, a mirror across the part's own X axis, an optional seam function
-    (stl_path, Mesh) -> None or (paint_seam strings by triangle index, note for the report), the STL path written
+    (stl_path, Mesh) -> None or (paint_seam strings by triangle index, note for the report), a support
+    function like it for paint_supports strings, the STL path written
     into the project as its source_file (default: the absolute path; relative paths start at the 3MF's folder),
     and the object's and part's own Orca settings ([(key, value)], saved by Import).
 
@@ -80,7 +82,7 @@ class PartSpec:
     Build nests around the placed ones. Build fills spots_out with where every copy went."""
 
     def __init__(self, name, stl, up=(0.0, 0.0, 1.0), angle=0.0, copies=1, seam=None, mirror=False, source=None,
-                 spots=None, object_meta=(), part_meta=(), modifiers=()):
+                 spots=None, object_meta=(), part_meta=(), modifiers=(), support=None):
         self.name = name or os.path.basename(stl)
         self.modifiers = list(modifiers)  # ModifierSpec
         self.stl = stl
@@ -90,6 +92,7 @@ class PartSpec:
         self.spots = list(spots) if spots else [None] * max(int(copies), 1)
         self.copies = len(self.spots)
         self.seam = seam
+        self.support = support
         self.mirror = bool(mirror)
         self.object_meta = [(k, v) for k, v in object_meta if k != "name"]
         self.part_meta = [(k, v) for k, v in part_meta if k not in PART_KEYS]
@@ -394,7 +397,7 @@ class _Object:
         self.plate_no = plate_no
         self.mesh = None  # the STL's mesh, centred on its bounding box like Orca stores it
         self.offset = None  # STL coordinates of the stored mesh's origin
-        self.extras = {}  # per-triangle seam painting
+        self.extras = {}  # per-triangle painting (seams, supports)
         self.rotation = None
         self.lo = self.hi = None
         self.transforms = []  # (rows, translation) of each copy
@@ -419,12 +422,13 @@ def _prepare(obj, stl_cache):
     obj.mesh = stl.translated(tuple(-c for c in center))
     obj.offset = center
     obj.extras = {}
-    seam = spec.seam(spec.stl, stl) if spec.seam else None
-    if seam is not None:
-        strings, note = seam
-        for i, value in strings.items():
-            obj.extras[i] = {SEAM_ATTR: value}
-        obj.notes.append(note)
+    for attr, paint in ((SUPPORT_ATTR, spec.support), (SEAM_ATTR, spec.seam)):
+        painting = paint(spec.stl, stl) if paint else None
+        if painting is not None:
+            strings, note = painting
+            for i, value in strings.items():
+                obj.extras.setdefault(i, {})[attr] = value
+            obj.notes.append(note)
     obj.rotation = layout.orientation(spec.up, spec.angle)
     if spec.mirror:
         obj.rotation = layout.matmul(obj.rotation, MIRROR)
