@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Runs the pipeline (.agents/py/, Python) with the first Python 3.10 or newer it finds: the py
+# launcher on Windows, else python3 or python. The agent-* scripts and the workflows call it.
+# Usage: bash .agents/python <command> [args]
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Hooks run with this same bash (Git Bash on the PC, never WSL's), and the build lock holds this
+# PID, which Git Bash keeps for the Python program it starts.
+export PIPE_SHIM_PID=$$
+export PIPE_BASH="$BASH"
+if command -v cygpath >/dev/null 2>&1; then
+  PIPE_BASH="$(cygpath -w "$BASH")"
+  dir="$(cygpath -w "$dir")"
+fi
+for py in "py -3" python3 python; do
+  if $py -c 'import sys; sys.exit(sys.version_info < (3, 10))' >/dev/null 2>&1; then
+    exec $py -B "$dir/py" "$@"
+  fi
+done
+echo "result: failed"
+echo "No Python 3.10 or newer found: install it from python.org, with \"Add python.exe to PATH\"."
+exit 1

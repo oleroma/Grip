@@ -1,0 +1,355 @@
+"""Build numbers and releases: build-number, release-notes, update-latest, prune-releases and
+upload-build. All but upload-build use git and GitHub only, so they also run in CI (fallback.yml,
+prune.yml)."""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from fnmatch import fnmatchcase
+from pathlib import Path
+
+NUMBER_TRIES = 5
+NOTES_LOOKBACK = 20
+NOTES_MAX_LINES = 30
+RECORD_WAIT_SECONDS = 30
+# The repo these helpers work on: the one holding this pipeline, or PIPE_REPO, which Pipe sets when
+# it asks its own (newest) copy about another repo (info, repo-settings).
+REPO = Path(os.environ.get("PIPE_REPO") or Path(__file__).resolve().parent.parent.parent)
+
+
+def sh(*args, check=False, quiet=False):
+    """Runs a program in the repo; its output goes to stderr unless captured. Returns (rc, stdout)."""
+    p = subprocess.run([str(a) for a in args], cwd=str(REPO), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    if not quiet and p.stderr.strip():
+        print(p.stderr.rstrip(), file=sys.stderr)
+    if check and p.returncode != 0:
+        print(f"{args[0]} {args[1]} failed: {p.stderr.strip()}", file=sys.stderr)
+        sys.exit(1)
+    return p.returncode, p.stdout
+
+
+def api(path, method=None, fields=None, paginate=False):
+    args = ["gh", "api"] + (["-X", method] if method else []) + [path]
+    for k, v in (fields or {}).items():
+        args += ["-f", f"{k}={v}"]
+    if paginate:
+        args.append("--paginate")
+    rc, out = sh(*args, quiet=True)
+    if rc != 0:
+        return None
+    out = out.strip()
+    if not out:
+        return {}
+    if paginate:
+        # --paginate prints one JSON array per page.
+        return [x for page in re.split(r"(?<=\])\s*(?=\[)", out) for x in json.loads(page)]
+    return json.loads(out)
+
+
+def slug():
+    if os.environ.get("GITHUB_REPOSITORY"):
+        return os.environ["GITHUB_REPOSITORY"]
+    _, url = sh("git", "remote", "get-url", "origin")
+    url = re.sub(r"\.git$", "", url.strip())
+    m = re.search(r"[:/]([^/:]+/[^/]+)$", url)
+    return m.group(1) if m else ""
+
+
+def build_tags():
+    """[(n, sha)] of the build/<n> tags on GitHub, newest first."""
+    _, out = sh("git", "ls-remote", "--tags", "origin", "refs/tags/build/*")
+    tags = []
+    for line in out.splitlines():
+        m = re.match(r"^([0-9a-f]+)\s+refs/tags/build/([0-9]+)$", line)
+        if m:
+            tags.append((int(m.group(2)), m.group(1)))
+    return sorted(tags, reverse=True)
+
+
+def on_main(sha):
+    return sh("git", "merge-base", "--is-ancestor", sha, "origin/main", quiet=True)[0] == 0
+
+
+# build-number
+
+def build_number(_args):
+    """Prints the repo's next build number and claims it by pushing a build/<n> tag on HEAD, so two
+    builds never get the same number. A repo's count starts at .agents/hooks/first-build-number, if
+    it has one."""
+    first_file = REPO / ".agents" / "hooks" / "first-build-number"
+    first = int(re.sub(r"\D", "", first_file.read_text()) or 1) if first_file.exists() else 1
+    for _ in range(NUMBER_TRIES):
+        _, out = sh("git", "ls-remote", "origin", "refs/tags/build/*")
+        nums = [int(m.group(1)) for m in re.finditer(r"refs/tags/build/([0-9]+)$", out, re.M)]
+        n = max(max(nums, default=0) + 1, first)
+        if sh("git", "push", "-q", "origin", f"HEAD:refs/tags/build/{n}")[0] == 0:
+            print(n)
+            return 0
+    print(f"Couldn't claim a build number on GitHub after {NUMBER_TRIES} tries.", file=sys.stderr)
+    return 1
+
+
+# release-notes
+
+def release_notes(args):
+    """Prints a build's pre-release notes: "What's new since build <m>", one line per commit since
+    the newest earlier build this build contains (merges, "Start <feature>" and rules-sync commits
+    left out), "Other: " commits under "Other features", then the footer line."""
+    sha, n = args[0], int(args[1])
+    footer = args[2] if len(args) > 2 else ""
+    s = slug()
+    refs = api(f"repos/{s}/git/matching-refs/tags/build", paginate=True) or []
+    tags = sorted(((int(r["ref"].rsplit("/", 1)[1]), r["object"]["sha"]) for r in refs
+                   if re.match(r"^refs/tags/build/\d+$", r["ref"])), reverse=True)
+    prev = None
+    for m, tsha in [t for t in tags if t[0] < n][:NOTES_LOOKBACK]:
+        cmp = api(f"repos/{s}/compare/{tsha}...{sha}") or {}
+        if cmp.get("status") in ("ahead", "identical"):
+            prev = (m, cmp)
+            break
+    out = []
+    if prev:
+        m, cmp = prev
+        lines = []
+        for commit in cmp.get("commits", []):
+            if len(commit.get("parents", [])) >= 2:
+                continue
+            first = commit["commit"]["message"].split("\n")[0]
+            if first.startswith(("Start ", "Sync shared agent rules")):
+                continue
+            lines.append(first)
+        lines = lines[-NOTES_MAX_LINES:]
+        feature = [f"- {line}" for line in lines if not line.startswith("Other: ")]
+        other = [f"- {line.removeprefix('Other: ')}" for line in lines if line.startswith("Other: ")]
+        if feature:
+            out += [f"**What's new since build {m}**", *feature, ""]
+        if other:
+            out += ["**Other features**", *other, ""]
+        if not lines:
+            out += [f"Same code as build {m}.", ""]
+    out.append(footer)
+    print("\n".join(out))
+    return 0
+
+
+# update-latest
+
+def part_key(name):
+    return re.sub(r"[0-9._-]", "", name)
+
+
+def excluded(name):
+    """True if the file matches .agents/hooks/latest-exclude (one glob per line, # for comments)."""
+    f = REPO / ".agents" / "hooks" / "latest-exclude"
+    if not f.exists():
+        return False
+    pats = [p.strip() for p in f.read_text().splitlines() if p.strip() and not p.strip().startswith("#")]
+    return any(fnmatchcase(name, p) for p in pats)
+
+
+def update_latest(_args):
+    """Keeps the "latest" release ("Development build") holding the newest file of every part from
+    main's builds. Its notes list the build of each file."""
+    s = slug()
+    sh("git", "fetch", "-q", "--force", "origin", "main", "--tags")
+    want = {}
+    for n, sha in build_tags():
+        if not on_main(sha):
+            continue
+        rel = api(f"repos/{s}/releases/tags/build/{n}")
+        if not rel:
+            continue
+        for a in rel.get("assets", []):
+            if excluded(a["name"]):
+                continue
+            want.setdefault(part_key(a["name"]), (n, a["name"]))
+    if not want:
+        print("No build on main has a pre-release yet.")
+        return 0
+    latest = api(f"repos/{s}/releases/tags/latest")
+    if not latest:
+        sh("gh", "release", "create", "latest", "-R", s, "--target", "main", "--title", "Development build",
+           "--latest", "--notes", "Filling in.", check=True)
+        latest = api(f"repos/{s}/releases/tags/latest") or {}
+    if latest.get("prerelease") or latest.get("name") != "Development build":
+        sh("gh", "release", "edit", "latest", "-R", s, "--prerelease=false", "--latest", "--title", "Development build")
+    # The tag follows main, so the page's source-code downloads are main's code too (CI only).
+    _, main_sha = sh("git", "rev-parse", "origin/main")
+    _, cur = sh("git", "ls-remote", "origin", "refs/tags/latest")
+    if cur.split("\t")[0].strip() != main_sha.strip():
+        if sh("gh", "api", "-X", "PATCH", f"repos/{s}/git/refs/tags/latest", "-f", f"sha={main_sha.strip()}",
+              "-F", "force=true", quiet=True)[0] != 0:
+            print("Couldn't move the latest tag to main.")
+    latest = api(f"repos/{s}/releases/tags/latest") or {}
+    body = latest.get("body") or ""
+    on_latest = [a["name"] for a in latest.get("assets", [])]
+    changed = False
+    for old in on_latest:
+        if excluded(old):
+            sh("gh", "release", "delete-asset", "latest", old, "-R", s, "-y")
+            print(f"latest: removed {old} (latest-exclude)")
+            changed = True
+    with tempfile.TemporaryDirectory() as tmp:
+        for key, (n, name) in want.items():
+            if name in on_latest and f"- {name}: build {n}" in body.splitlines():
+                continue
+            sh("gh", "release", "download", f"build/{n}", "-R", s, "-p", name, "-D", tmp, "--clobber", check=True)
+            for old in on_latest:
+                if old != name and part_key(old) == key:
+                    sh("gh", "release", "delete-asset", "latest", old, "-R", s, "-y")
+            sh("gh", "release", "upload", "latest", str(Path(tmp) / name), "-R", s, "--clobber", check=True)
+            print(f"latest: {name} from build {n}")
+            changed = True
+    if not changed and not body.startswith("Still in development"):
+        changed = True
+    if not changed:
+        print("latest is up to date.")
+        return 0
+    lines = [f"- {name}: build {n}" for n, name in want.values()]
+    for a in (api(f"repos/{s}/releases/tags/latest") or {}).get("assets", []):
+        old = a["name"]
+        if excluded(old) or part_key(old) in want:
+            continue
+        kept = next((line for line in body.splitlines() if line.startswith(f"- {old}: build")), f"- {old}: an older build")
+        lines.append(kept)
+    notes = ("Still in development, no stable release yet. Each file is the newest build from main; older "
+             "builds are on the build/<n> pre-releases.\n\n" + "\n".join(sorted(lines)))
+    sh("gh", "release", "edit", "latest", "-R", s, "--latest", "--notes", notes, check=True)
+    return 0
+
+
+# prune-releases
+
+def prune_releases(args):
+    """Deletes old builds: keeps the newest build, the newest on main and the newest of each open
+    PR's branch, and deletes the others' build/<n> tags and pre-releases. Only a build with files
+    counts as one of these: a failed build leaves its tag alone, and must not push out the last good
+    one. Tags newer than the newest build with files stay too (an upload may still be running, and
+    the newest tag holds the build count). Anything it can't read keeps everything."""
+    dry = "--dry-run" in args
+    s = slug()
+    sh("git", "fetch", "-q", "origin", "main")
+    prs = api(f"repos/{s}/pulls?state=open&per_page=100")
+    if prs is None:
+        print("Couldn't read the open PRs: nothing deleted.")
+        return 1
+    heads = []
+    for pr in prs:
+        sh("git", "fetch", "-q", "origin", f"refs/pull/{pr['number']}/head")
+        heads.append(sh("git", "rev-parse", "FETCH_HEAD")[1].strip())
+    rel = {}
+    published = set()
+    page = 1
+    while True:
+        more = api(f"repos/{s}/releases?per_page=100&page={page}")
+        if more is None:
+            print("Couldn't read the releases: nothing deleted.")
+            return 1
+        if not more:
+            break
+        for r in more:
+            m = re.match(r"^build/(\d+)$", r["tag_name"])
+            if m:
+                rel[int(m.group(1))] = r["id"]
+                if r.get("assets"):
+                    published.add(int(m.group(1)))
+        page += 1
+    tags = build_tags()
+    if not tags:
+        return 0
+    shas = sorted({sha for _, sha in tags})
+    if sh("git", "fetch", "-q", "origin", *shas, quiet=True)[0] != 0:
+        sh("git", "fetch", "-q", "--force", "origin", "--tags")
+    newest = max((n for n, _ in tags if n in published), default=0)
+    kept = {n for n, _ in tags if n >= newest}
+    main_done = False
+    pr_done = set()
+    for n, sha in tags:
+        if n not in published:
+            continue
+        if on_main(sha):
+            if not main_done:
+                kept.add(n)
+                main_done = True
+            continue
+        for h in heads:
+            if h not in pr_done and sh("git", "merge-base", "--is-ancestor", sha, h, quiet=True)[0] == 0:
+                kept.add(n)
+                pr_done.add(h)
+    gone = 0
+    for n, _ in tags:
+        if n in kept:
+            continue
+        if dry:
+            print(f"Would delete build {n}{' and its pre-release' if n in rel else ''}.")
+        else:
+            if n in rel:
+                api(f"repos/{s}/releases/{rel[n]}", method="DELETE")
+            api(f"repos/{s}/git/refs/tags/build/{n}", method="DELETE")
+        gone += 1
+    print(f"{'Would delete' if dry else 'Deleted'} {gone} old builds.")
+    return 0
+
+
+# upload-build
+
+def upload_build(args):
+    """Publishes a PC build's files as a pre-release on its build/<n> tag. agent-build pc runs it in
+    the background once the build is installed. Its log is build/logs/upload-build-*.log; in the
+    background, a failed upload is also posted on the feature's PR, and it ends the Publish step of
+    the build's run record."""
+    from core import Ctx, Finish, die
+
+    c = Ctx("upload-build")
+    c.sha, n, version, notes, *files = args
+    c.branch = os.environ.get("PIPE_BRANCH", "")
+    background = bool(os.environ.get("UPLOAD_BACKGROUND"))
+    record = Path(os.environ["PIPE_RUN_FILE"]) if os.environ.get("PIPE_RUN_FILE") else None
+
+    def report(text):
+        if background and not text.startswith("result: done"):
+            c.report_pr(f"Background upload of build {n}", text)
+        if record and record.exists():
+            end_publish(record, "done" if text.startswith("result: done") else "failed")
+
+    c.report = report
+
+    def body():
+        if not c.gh("release", "create", f"build/{n}", *files, "-R", c.slug, "--verify-tag", "--prerelease",
+                    "--title", version, "--notes", notes).ok:
+            die(f"Publishing build {n} failed: gh release create didn't finish.")
+        # A private repo runs prune.yml only by hand, to spend no CI minutes, so each PC build
+        # refreshes the latest release and deletes old builds here.
+        if (c.api(f"repos/{c.slug}") or {}).get("private"):
+            c.run([sys.executable, "-B", str(c.agents_dir / "py"), "update-latest"])
+            c.run([sys.executable, "-B", str(c.agents_dir / "py"), "prune-releases"])
+        raise Finish("done", f"Published build {n}: {c.url(f'/releases/tag/build/{n}')}")
+
+    c.main(body)
+
+
+def end_publish(record, state):
+    """Ends the Publish step in a build's run record, once the build itself has ended there."""
+    from core import now_iso, write_json
+    deadline = time.time() + RECORD_WAIT_SECONDS
+    while True:
+        try:
+            data = json.loads(record.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return
+        if data.get("state") not in ("running", "waiting") or time.time() > deadline:
+            break
+        time.sleep(1)
+    for s in data.get("steps", []):
+        if s["name"] == "Publish":
+            s["state"] = state
+            s["ended"] = now_iso()
+    data.pop("background", None)
+    if state == "failed":
+        data["status"] = data.get("status", []) + ["❌ Publishing the build failed (see the upload log)."]
+    write_json(record, data)

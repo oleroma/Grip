@@ -1,0 +1,111 @@
+"""agent-publish and agent-light.
+
+agent-publish publishes main as it is now, when Olex asks: builds main's newest commit with every
+part, publishes it as a pre-release on its build/<n> tag, and puts its files on the "latest" release.
+  agent-publish auto --pc-online|--pc-offline   in the cloud, with main checked out
+  agent-publish pc    on the PC, in D:\\dev\\<repo>: agent-build pc main --force --replace, then update-latest
+  agent-publish ci    in the cloud, with main checked out: builds in CI (fallback.yml), then prune.yml
+
+agent-light turns light builds on or off, for when Olex games or does other heavy work: every PC
+build and check, in every repo, runs at idle priority on half the cores with small memory, and stops
+its build daemons when it ends. Usage, on the PC: agent-light on | off | status
+"""
+
+import subprocess
+import sys
+import time
+from datetime import datetime
+
+from core import Ctx, Finish, die
+
+UPLOAD_WAIT_TRIES = 60
+UPLOAD_WAIT_SECONDS = 10
+
+
+def publish(c, args):
+    mode = args[0] if args else ""
+    usage = "Usage: agent-publish auto --pc-online|--pc-offline | agent-publish pc | agent-publish ci"
+    if not (c.hooks / "build").exists():
+        raise Finish("no-build", "This repo has no build to publish (no .agents/hooks/build).")
+    if mode == "auto":
+        mode = c.pick_mode("", args[1] if len(args) > 1 else "", "publish")
+        c.mode = mode
+    latest = c.url("/releases/tag/latest")
+    if mode == "pc":
+        # agent-build's own PC build of main. --replace: Olex asked for main, also when another open
+        # feature has the newest build. Its status lines show here as they come.
+        out = c.build_dir / "logs" / f"publish-build-{datetime.now().strftime('%Y%m%d-%H%M%S')}.txt"
+        word = ""
+        with open(out, "w", encoding="utf-8") as f:
+            p = subprocess.Popen([sys.executable, "-B", str(c.agents_dir / "py"), "build", "pc", "main", "--force", "--replace"],
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+            c.child = p
+            for raw in p.stdout:
+                line = raw.decode("utf-8", errors="replace").rstrip("\r\n")
+                f.write(line + "\n")
+                if line.startswith("status: "):
+                    print(line, flush=True)
+                if line.startswith("result: "):
+                    word = line[len("result: "):]
+            p.wait()
+            c.child = None
+        if word != "done":
+            die(f'The PC build of main ended "{word or "without a result"}": see {out}.')
+        c.git("fetch", "-q", "origin", "main")
+        sha = c.git("rev-parse", "origin/main")
+        n = c.newest_build_tag(sha)
+        if not n:
+            die(f"The PC build of main passed but no build/<n> tag is on main's commit (see {out}).")
+        # The upload may still be running in the background.
+        for _ in range(UPLOAD_WAIT_TRIES):
+            rel = c.release(n)
+            if rel and rel.get("assets"):
+                break
+            time.sleep(UPLOAD_WAIT_SECONDS)
+        if not c.run([sys.executable, "-B", str(c.agents_dir / "py"), "update-latest"]).ok:
+            die(f"Published build {n}, but updating the latest release failed.")
+        c.status(f"📦 Main published as build {n} with every part: [latest release]({latest})")
+        raise Finish("done", f"Published main as build {n}: {c.url(f'/releases/tag/build/{n}')}", f"Latest release: {latest}")
+    if mode != "ci":
+        die(usage)
+    # CI builds main as pushed: nothing needs checking out.
+    c.git("fetch", "-q", "origin", "main")
+    c.branch = "main"
+    c.head = "origin/main"
+    sha = c.git("rev-parse", c.head)
+    ok, run_id, url = c.run_fallback()
+    if not ok:
+        c.status(f"❌{c.what_emoji()} Publishing main failed in CI: [CI run]({url})")
+        die(f"The CI build of main failed: {url}", f"Failed: {c.failed_steps(run_id)}")
+    n = c.newest_build_tag(sha)
+    if not n:
+        die(f"The CI run passed but no build/<n> tag is on main's commit: {url}")
+    if not c.gh("workflow", "run", "prune.yml", "-R", c.slug, "--ref", "main").ok:
+        die(f"Published build {n}, but couldn't start prune.yml to update the latest release.")
+    c.status(f"📦 Main published as build {n} with every part; the [latest release]({latest}) updates in a minute.")
+    raise Finish("done", f"Published main as build {n}: {c.url(f'/releases/tag/build/{n}')}",
+                 f"prune.yml is updating the latest release: {latest}")
+
+
+def light(c, args):
+    what = args[0] if args else "status"
+    if what == "on":
+        c.light_file.write_text("")
+        c.status("🪶 Light builds on: idle priority, half the cores, small memory, no daemons left running.")
+    elif what == "off":
+        c.light_file.unlink(missing_ok=True)
+        c.status("🏎️ Full builds on: below normal priority, every core.")
+    elif what != "status":
+        die("Usage: agent-light on | off | status")
+    mode = "Light builds are on" if c.light_file.exists() else "Full builds are on"
+    raise Finish("done", f"{mode} (a running build keeps its settings until it ends).")
+
+
+def main_publish(args):
+    ctx = Ctx("agent-publish")
+    ctx.main(lambda: publish(ctx, args))
+
+
+def main_light(args):
+    ctx = Ctx("agent-light")
+    ctx.main(lambda: light(ctx, args))

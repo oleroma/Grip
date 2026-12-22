@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Keeps the latest release holding main's newest files.
+# The pipeline is Python: .agents/py/releases.py.
+exec bash "$(dirname "$0")/python" update-latest "$@"

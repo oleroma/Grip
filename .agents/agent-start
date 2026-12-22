@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Step 1: make the feature branch and open a draft PR.
+# The pipeline is Python: .agents/py/branch.py.
+exec bash "$(dirname "$0")/python" start "$@"

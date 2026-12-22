@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Prints a build's pre-release notes.
+# The pipeline is Python: .agents/py/releases.py.
+exec bash "$(dirname "$0")/python" release-notes "$@"

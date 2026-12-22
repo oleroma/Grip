@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Light builds on or off, while Olex games or does other heavy work.
+# The pipeline is Python: .agents/py/publish.py.
+exec bash "$(dirname "$0")/python" light "$@"

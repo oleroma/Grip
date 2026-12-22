@@ -1,0 +1,284 @@
+"""Tests for whole pipeline steps, each on a throwaway repo with a local remote; GitHub's answers are
+stubbed. One test per bug found in the 2026-12-22 review."""
+
+import contextlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import branch  # noqa: E402
+import build  # noqa: E402
+import core  # noqa: E402
+import publish  # noqa: E402
+import releases  # noqa: E402
+
+GIT_ENV = {f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER")
+           for what, value in (("NAME", "Test"), ("EMAIL", "test@example.com"))}
+PIPE_VARS = [v for v in os.environ if v.startswith(("PIPE_", "AGENT_")) and v != "PIPE_BASH"]
+
+
+class RepoCase(unittest.TestCase):
+    """A clone of a local remote with one commit on main. ctx() makes a run in it."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.repo = self.root / "app"
+        remote = self.root / "remote" / "olex" / "app.git"
+        env = mock.patch.dict(os.environ, {**GIT_ENV, "PIPE_REPO": str(self.repo)})
+        env.start()
+        self.addCleanup(env.stop)
+        for v in PIPE_VARS:
+            os.environ.pop(v, None)
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
+        subprocess.run(["git", "init", "-q", "-b", "main", str(self.repo)], check=True)
+        self.git("remote", "add", "origin", remote.as_posix())
+        self.commit("app.txt", "one")
+        self.git("push", "-q", "-u", "origin", "main")
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.repo, check=True, capture_output=True, text=True).stdout.strip()
+
+    def commit(self, name, text):
+        path = self.repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        (self.repo / ".gitignore").write_text("build/\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", f"Change {name}")
+        return self.git("rev-parse", "HEAD")
+
+    def ctx(self, script="agent-test"):
+        c = core.Ctx(script)
+        self.addCleanup(c._log.close)
+        return c
+
+    def ends(self, word, fn):
+        with self.assertRaises(core.Finish) as end:
+            fn()
+        self.assertEqual(end.exception.word, word, end.exception.lines)
+        return end.exception
+
+
+class Start(RepoCase):
+    def start(self, name="feature"):
+        c = self.ctx("agent-start")
+        c.api = lambda path, method=None, **_: {"html_url": "https://pr"} if method == "POST" else []
+        return branch.start(c, [name])
+
+    def test_from_a_cloud_threads_own_branch(self):
+        self.git("switch", "-q", "-c", "claude/thread")
+        self.ends("done", self.start)
+        self.assertEqual(self.git("branch", "--show-current"), "feature")
+
+    def test_from_no_branch(self):
+        self.git("checkout", "-q", "--detach")
+        self.ends("done", self.start)
+
+    def test_not_from_a_branch_with_work_of_its_own(self):
+        self.git("switch", "-q", "-c", "other-feature")
+        self.commit("app.txt", "two")
+        self.assertIn("other-feature", self.ends("failed", self.start).lines[0])
+
+
+class OtherBuild(RepoCase):
+    """guard_other_build, with build 5 of an open feature and build 6, which failed (a tag alone)."""
+
+    def guard(self, published, newest=6):
+        c = self.ctx("agent-build")
+        b = build.Build(c, ["pc"])
+        c.build_tags = lambda: [(6, "f" * 40), (5, "a" * 40)][6 - newest:]
+        c.published_numbers = lambda: published
+        c.api = lambda path, **_: [{"number": 1, "head": {"sha": "b" * 40, "ref": "theirs"}}]
+        owners = {"a" * 40: "b" * 40, "f" * 40: "b" * 40}
+        b.contains = lambda old, new: owners[old] == new
+        return b.guard_other_build("c" * 40)
+
+    def test_an_open_features_build_stops_it(self):
+        self.assertIn("build/5", self.ends("other-build", lambda: self.guard({5}, newest=5)).lines[0])
+
+    def test_a_failed_build_doesnt_count(self):
+        self.assertIn("build/5", self.ends("other-build", lambda: self.guard({5})).lines[0])
+        self.assertIsNone(self.guard(set()))
+
+    def test_an_installed_build_still_uploading_counts(self):
+        builds = self.repo / "build" / "builds"
+        builds.mkdir(parents=True)
+        (builds / ".newest-build").write_text(f"0.1-6-{'f' * 7}\n")
+        self.assertIn("build/6", self.ends("other-build", lambda: self.guard({5})).lines[0])
+
+    def test_no_answer_from_github_stops_it(self):
+        self.ends("other-build", lambda: self.guard(None))
+
+
+class Prune(RepoCase):
+    def deleted(self, builds):
+        """The builds prune-releases would delete. builds: {n: (sha, has files)}."""
+        def api(path, **_):
+            if "/pulls" in path:
+                return [{"number": 1}]
+            if path.endswith("page=1"):
+                return [{"tag_name": f"build/{n}", "id": n, "assets": [1]} for n, (_, files) in builds.items() if files]
+            return []
+
+        real = releases.sh
+
+        def sh(*args, **kw):
+            if args[:2] == ("git", "fetch"):
+                return 0, ""
+            if args[:3] == ("git", "rev-parse", "FETCH_HEAD"):
+                args = ("git", "rev-parse", "feature")
+            return real(*args, **kw)
+
+        out = io.StringIO()
+        with mock.patch.multiple(releases, REPO=self.repo, api=api, sh=sh,
+                                 build_tags=lambda: sorted(((n, s) for n, (s, _) in builds.items()), reverse=True)), \
+                contextlib.redirect_stdout(out):
+            releases.prune_releases(["--dry-run"])
+        return [int(line.split()[3].rstrip(".")) for line in out.getvalue().splitlines() if line.startswith("Would delete build ")]
+
+    def test_a_failed_build_doesnt_push_out_the_last_good_one(self):
+        main = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "-c", "feature")
+        old, good, bad = (self.commit("app.txt", t) for t in ("a", "b", "c"))
+        self.assertEqual(self.deleted({3: (main, True), 4: (old, True), 5: (good, True), 6: (bad, False)}), [4])
+
+    def test_an_old_failed_build_goes(self):
+        main = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "-c", "feature")
+        bad, good = (self.commit("app.txt", t) for t in ("a", "b"))
+        self.assertEqual(self.deleted({3: (main, True), 4: (bad, False), 5: (good, True)}), [4])
+
+
+class Publish(RepoCase):
+    def test_pc_replaces_another_features_build(self):
+        (self.repo / ".agents" / "hooks").mkdir(parents=True)
+        (self.repo / ".agents" / "hooks" / "build").write_text("")
+        c = self.ctx("agent-publish")
+        with mock.patch.object(publish.subprocess, "Popen") as popen:
+            popen.return_value.stdout = [b"result: failed\n"]
+            self.ends("failed", lambda: publish.publish(c, ["pc"]))
+        self.assertIn("--replace", popen.call_args[0][0])
+
+
+class HandOn(RepoCase):
+    """hand_on: the branch's own scripts run as a child, which here is a small stand-in."""
+
+    def hand_on(self, child, cancel=False):
+        own = self.repo / ".agents" / "py"
+        own.mkdir(parents=True)
+        (own / "__main__.py").write_text(child)
+        c = self.ctx("agent-build")
+        c.branch = "feature"
+        reports = []
+        c.report = reports.append
+        out = io.StringIO()
+        # Stops the stand-in alone, as taskkill does on Windows: it has no process group of its own.
+        with contextlib.redirect_stdout(out), mock.patch.object(core, "kill_tree", lambda p: p.kill()):
+            c.start_record("build", ["Build"], window=False)
+            if cancel:
+                threading.Timer(0.5, c.cancel_file.touch).start()
+            with self.assertRaises(SystemExit):
+                c.hand_on("build", "pc")
+        return out.getvalue(), json.loads(c.record_file.read_text(encoding="utf-8")), reports
+
+    def test_a_cancelled_child_gets_time_to_end_itself(self):
+        out, record, reports = self.hand_on(
+            "import json, os, pathlib, time\n"
+            "f = pathlib.Path(os.environ['PIPE_RUN_FILE'])\n"
+            "while not f.with_suffix('.cancel').exists(): time.sleep(0.1)\n"
+            "time.sleep(2)\n"
+            "r = json.loads(f.read_text(encoding='utf-8')); r['state'] = 'cancelled'\n"
+            "f.write_text(json.dumps(r), encoding='utf-8')\n"
+            "print('result: cancelled')\n", cancel=True)
+        self.assertEqual(out.count("result: cancelled"), 1)
+        self.assertEqual(record["state"], "cancelled")
+        self.assertEqual(reports, [], "the child posts its own report")
+
+    def test_a_child_that_dies_without_a_result_still_ends_the_run(self):
+        out, record, reports = self.hand_on("import os\nos._exit(1)\n")
+        self.assertIn("result: failed", out)
+        self.assertEqual(record["state"], "failed")
+        self.assertEqual(len(reports), 1)
+
+
+class ReportPr(RepoCase):
+    def test_posts_on_the_branchs_pr_when_the_branch_moved_on(self):
+        c = self.ctx()
+        c.branch, c.sha = "feature", "a" * 40
+        posted = []
+
+        def api(path, method=None, **_):
+            if method == "POST":
+                posted.append(path)
+            return [{"number": 7, "head": {"sha": "b" * 40, "ref": "feature"}}]
+
+        c.api = api
+        c.report_pr("PC build", "result: done")
+        self.assertEqual(posted, ["repos/olex/app/issues/7/comments"])
+
+
+class MergeUnbuilt(RepoCase):
+    def merge(self, file):
+        self.git("switch", "-q", "-c", "feature")
+        self.commit(file, "new")
+        m = branch.Merge(self.ctx("agent-merge"), ["--unbuilt"])
+        m.merge_into_main = lambda: core.die("reached the merge")
+        self.ends("failed", m.run)
+        return m.unbuilt
+
+    def test_a_docs_only_branch_isnt_listed(self):
+        self.assertFalse(self.merge("README.md"))
+
+    def test_a_code_branch_is(self):
+        self.assertTrue(self.merge("app.txt"))
+
+
+class OncePerRun(RepoCase):
+    def test_the_merge_asks_for_the_build_tags_once(self):
+        c = self.ctx()
+        asked = []
+        c.build_tags = lambda: asked.append(1) or [(1, "a" * 40)]
+        for sha in ("b" * 40, "c" * 40, "d" * 40):
+            self.assertFalse(c.published_build(sha))
+        self.assertEqual(len(asked), 1)
+
+    def test_a_builds_own_steps_make_no_run_record(self):
+        def records(**env):
+            with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+                self.ctx().main(lambda: None)
+            return len(list((self.root / ".pipe" / "runs").glob("*.json")))
+
+        self.assertEqual(records(PIPE_APP="1", PIPE_IN_BUILD="1"), 0)
+        self.assertEqual(records(PIPE_APP="1"), 1)
+
+
+class PruneLogs(RepoCase):
+    def test_keeps_the_newest_logs_and_every_other_file(self):
+        logs = self.repo / "build" / "logs"
+        logs.mkdir(parents=True)
+        (logs / "build-output.txt").write_text("")
+        for i in range(core.KEPT_LOGS + 5):
+            f = logs / f"agent-build-20260101-{i:06d}.log"
+            f.write_text("")
+            os.utime(f, (time.time() - 1000 + i,) * 2)
+        core.prune_logs(logs)
+        left = sorted(f.name for f in logs.iterdir())
+        self.assertEqual(len(left), core.KEPT_LOGS + 1)
+        self.assertIn("build-output.txt", left)
+        self.assertNotIn("agent-build-20260101-000004.log", left)
+
+
+if __name__ == "__main__":
+    unittest.main()
