@@ -1,0 +1,48 @@
+name: Fallback build
+
+# Started by agent-check ci on a feature branch when the PC is off:
+#   gh workflow run fallback.yml --ref <branch> -f checks=true
+# It runs the full checks (.agents/hooks/full-check) and marks the commit checked, as agent-check pc
+# does. Grip builds only on the PC (AGENTS.md), so without checks=true it stops with a message.
+# It never runs on a push. Keep its actions on the Node 24 runtime.
+on:
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: Run only the full checks (before the merge), no build
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  statuses: write # marks the commit checked
+
+concurrency:
+  group: fallback-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  grip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Only the PC builds Grip
+        if: ${{ !inputs.checks }}
+        run: |
+          echo "Grip builds only on the PC: it needs Blender with its add-ons." >&2
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+
+      - name: Full checks
+        run: bash .agents/hooks/full-check
+
+      - name: Mark the commit checked
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA"
+          -f state=success -f context=full-check -f description="Passed in CI"
+          -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

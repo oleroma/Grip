@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Full checks, run once per feature before the merge: every Python and JSON file parses, and the
+# release zips can be made from the committed files (it works on Git LFS pointer files too).
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+for py in "py -3" python3 python; do
+  if $py -c 'import sys; sys.exit(sys.version_info < (3, 10))' >/dev/null 2>&1; then break; fi
+done
+$py -B - <<'PY'
+import ast, json, subprocess, sys
+files = subprocess.run(["git", "ls-files", "-z", "*.py", "*.json"], capture_output=True, check=True).stdout.decode("utf-8")
+bad = 0
+for name in filter(None, files.split("\0")):
+    try:
+        with open(name, encoding="utf-8-sig") as f:
+            text = f.read()
+        ast.parse(text, name) if name.endswith(".py") else json.loads(text)
+    except (SyntaxError, ValueError) as e:
+        print(f"{name}: {e}")
+        bad += 1
+sys.exit(1 if bad else 0)
+PY
+$py -B tools/release/build_release.py --check
