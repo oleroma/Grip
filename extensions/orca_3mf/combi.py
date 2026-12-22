@@ -1,9 +1,11 @@
 """What Combi Export writes, asked from Combi itself in this Blender: its presets, and for a preset every file it
-exports with the Blender object it comes from. Nothing here changes Combi's data.
+exports with the Blender object it comes from and the version (node values) it is exported in. Nothing here changes
+Combi's data; at_version sets a version's values in the scene only while it reads, and puts them back.
 
 Combi is another add-on (its package is bl_ext.<repo>.combi_export when installed as an extension, combi_export
 when loaded as a plain add-on). Its functions are used as Combi's own export_manifest uses them; when Combi is not
 installed, or it changed so that they are gone, every function here answers as if there were no Combi."""
+import contextlib
 import os
 import sys
 
@@ -40,9 +42,54 @@ def find_preset(scene, key):
     return found[0] if found else next((p for p in scene.batch_stl_presets if p.name == key), None)
 
 
+class Version:
+    """The node values Combi exports a file in. key: the same for two files exported in the same values."""
+
+    def __init__(self, combo):
+        self.combo = combo or ()
+        self.key = tuple(sorted((o.override_target, o.parent_group_ptr.name if o.parent_group_ptr else "",
+                                 o.node_name or "", i.input_name, repr(_value(i))) for o, i in self.combo))
+
+
+def _value(inp):
+    return inp.value_menu if inp.override_type in ('MENU', 'BOOLEAN') else inp.value_string
+
+
+def _worker():
+    """Combi's module that sets a version's values for the export and puts the old ones back, or None."""
+    t = module()
+    mod = sys.modules.get(t.__name__[:-len("targets")] + "headless") if t is not None else None
+    names = ("reconstruct_overrides_for_combo", "capture_baseline_states", "apply_overrides", "revert_overrides")
+    return mod if mod is not None and all(hasattr(mod, f) for f in names) else None
+
+
+@contextlib.contextmanager
+def at_version(context, version, obj):
+    """The scene with the version's values set, as Combi exports obj, then back as it was. Nothing changes without a
+    version."""
+    worker = _worker() if version is not None and version.combo else None
+    if worker is None:
+        yield
+        return
+    overrides = worker.reconstruct_overrides_for_combo(version.combo)
+    states = worker.capture_baseline_states(overrides, [obj])
+    try:
+        worker.apply_overrides(overrides, [obj])
+        context.view_layer.update()
+        yield
+    finally:
+        worker.revert_overrides(*states, [obj])
+        context.view_layer.update()
+
+
 def files(scene, preset):
     """[(absolute STL path, Blender object)] of every file the preset writes, each path once, sorted by path; at most
     LIMIT. Empty without Combi."""
+    return [(path, obj) for path, obj, _version in versions(scene, preset)]
+
+
+def versions(scene, preset):
+    """[(absolute STL path, Blender object, Version)], as files."""
     t = module()
     if t is None or preset is None:
         return []
@@ -53,12 +100,13 @@ def files(scene, preset):
         global_ovrs = t.get_flat_overrides(getattr(scene, "batch_stl_global_nodegroups", ()), "GLOBAL")
         batches = t.group_by_signature(t.iter_export_objects(scene, preset, global_ovrs))
         for ovrs, items in batches.values():
-            for _combo, tags_by_level, paths_by_level in t.generate_named_combinations(ovrs):
+            for combo, tags_by_level, paths_by_level in t.generate_named_combinations(ovrs):
+                version = Version(combo)
                 for c, obj_prop, bl_obj in items:
                     dir_parts, file_name = t.export_file_parts(preset, c, obj_prop, bl_obj, tags_by_level,
                                                                paths_by_level)
                     path = os.path.normpath(os.path.join(t.export_dir(root, dir_parts, base), file_name))
-                    found.setdefault(os.path.normcase(path), (path, bl_obj))
+                    found.setdefault(os.path.normcase(path), (path, bl_obj, version))
                     if len(found) >= LIMIT:
                         return sorted(found.values(), key=lambda f: f[0])
     return sorted(found.values(), key=lambda f: f[0])

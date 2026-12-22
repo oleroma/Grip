@@ -777,24 +777,11 @@ def link_unlinked(scene, project, cache):
     if not parts or not combi.available(scene):
         return []
     lines, linked = [], {}
-
-    def files(key, name):
-        if key not in cache:
-            cache[key] = {}
-            try:
-                for path, obj in combi.files(scene, combi.find_preset(scene, key)):
-                    cache[key][os.path.normcase(os.path.normpath(path))] = obj
-            except Exception as e:  # Combi's own code: whatever goes wrong there must not stop the build
-                lines.append("  Combi could not list the files of its preset %s: %s" % (name, e))
-        return cache[key]
-
-    own = [p for p in combi.presets(scene) if p[0] == project.combi_preset]
-    others = [p for p in combi.presets(scene) if p[0] != project.combi_preset]
-    for presets in (own, others):
+    for presets in _own_first(scene, project):
         left = []
         for plate, part in parts:
             path = os.path.normcase(os.path.normpath(props.part_path(scene, project, plate, part)))
-            found = {obj.name: obj for obj in (files(*p).get(path) for p in presets) if obj is not None}
+            found = {f[0].name: f[0] for f in (_combi_files(scene, *p, cache, lines).get(path) for p in presets) if f}
             if len(found) != 1:
                 if found:
                     lines.append("  %s: Combi's presets write it from different objects (%s), so it is not linked"
@@ -807,6 +794,35 @@ def link_unlinked(scene, project, cache):
             linked.setdefault(name, []).append(part.label())
         parts = left
     return ["  linked to object %s: %s" % (name, _some(labels)) for name, labels in linked.items()] + lines
+
+
+def _own_first(scene, project):
+    """Combi's presets in two lists: the project's own, then the others."""
+    presets = combi.presets(scene)
+    return ([p for p in presets if p[0] == project.combi_preset], [p for p in presets if p[0] != project.combi_preset])
+
+
+def _combi_files(scene, key, name, cache, lines):
+    """{STL path: (object, combi.Version)} of a Combi preset, kept in cache."""
+    if key not in cache:
+        cache[key] = {}
+        try:
+            for path, obj, version in combi.versions(scene, combi.find_preset(scene, key)):
+                cache[key][os.path.normcase(os.path.normpath(path))] = (obj, version)
+        except Exception as e:  # Combi's own code: whatever goes wrong there must not stop the build
+            lines.append("  Combi could not list the files of its preset %s: %s" % (name, e))
+    return cache[key]
+
+
+def _version(scene, project, stl, obj, cache):
+    """The combi.Version obj is exported in to write this STL, or None when no Combi preset writes it from obj."""
+    path = os.path.normcase(os.path.normpath(stl))
+    for presets in _own_first(scene, project):
+        for preset in presets:
+            found = _combi_files(scene, *preset, cache, []).get(path)
+            if found and found[0] == obj:
+                return found[1]
+    return None
 
 
 def _some(names):
@@ -1194,13 +1210,15 @@ def _source_path(scene, project, plate, source, project_dir):
     return source.replace("\\", "/")  # a path from the other system (C:\\... on Linux): kept as Orca stored it
 
 
-def project_spec(context, project, painted):
-    """build3mf.ProjectSpec of a project, and problem lines."""
+def project_spec(context, project, painted, combi_files=None):
+    """build3mf.ProjectSpec of a project, and problem lines. painted, combi_files: what the projects of one build
+    share: the painting done, with the support marks read, and the files of Combi's presets."""
+    combi_files = {} if combi_files is None else combi_files
     scene = context.scene
     settings = scene.orca_reload
     problems = []
     lines = {}
-    marks = {}
+    marks = painted.setdefault("marks", {})
     plates = []
     used = [(i, p) for i, p in enumerate(project.plates) if p.use]
     for plate_no, (plate_index, plate) in enumerate(used):
@@ -1223,13 +1241,24 @@ def project_spec(context, project, painted):
                                                                   problem))
                 else:
                     seam = _seam_function(line, settings, painted, who)
+            stl = props.part_path(scene, project, plate, part)
             painters = []  # a helper's marks go over the ones on the object itself
             for marked, helper in ((setup.support, True), (part.source, False)):
-                if marked is None or (not helper and marked == setup.support):
+                if not helper and marked is not None and marked == setup.support:
                     continue
-                who = (marked.as_pointer(), helper)
+                saved = None if helper else _saved_marks(stl, marks)
+                if saved is not None:  # Combi Export saved the marks in the STL: no need to look at the object
+                    if saved.trees:
+                        painters.append((saved, os.path.basename(stl), "saved"))
+                    continue
+                if marked is None or (not helper and marked.name_full not in _markable(marks)):
+                    continue
+                # An object with several versions has other faces and marks in each: read them in the one of this STL
+                version = _version(scene, project, stl, part.source, combi_files) if part.source is not None else None
+                who = (marked.as_pointer(), helper, None if version is None else version.key)
                 if who not in marks:
-                    faces, problem = blender_supports.support_faces(marked, context, helper)
+                    with combi.at_version(context, version, part.source):
+                        faces, problem = blender_supports.support_faces(marked, context, helper)
                     marks[who] = (supports.SupportPainter(faces, settings.snap_distance) if faces else None, problem)
                 painter, problem = marks[who]
                 if problem:
@@ -1238,7 +1267,6 @@ def project_spec(context, project, painted):
                 elif painter is not None:
                     painters.append((painter, marked.name, who))
             support = _support_function(painters, painted, _supports_off(project, setup)) if painters else None
-            stl = props.part_path(scene, project, plate, part)
             modifiers = []
             for modifier in part.modifiers:
                 if not modifier.use:
@@ -1300,6 +1328,20 @@ def _seam_function(line, settings, painted, who):
     return paint
 
 
+def _saved_marks(stl, marks):
+    """supports.saved_marks of an STL, read once per build."""
+    key = ("saved", os.path.normcase(stl))
+    if key not in marks:
+        marks[key] = supports.saved_marks(stl)
+    return marks[key]
+
+
+def _markable(marks):
+    if "markable" not in marks:
+        marks["markable"] = blender_supports.markable()
+    return marks["markable"]
+
+
 def _support_function(painters, painted, off):
     def paint(path, mesh):
         total, notes = None, []
@@ -1322,7 +1364,8 @@ def _support_function(painters, painted, off):
 def _unlinked(scene, project):
     """Report line naming the ticked parts that Build has no object to read support marks from, if there are any."""
     names = [part.label() for plate in project.plates if plate.use for part in plate.parts
-             if part.use and part.source is None and part.support is None]
+             if part.use and part.source is None and part.support is None
+             and supports.saved_marks(props.part_path(scene, project, plate, part)) is None]
     if not names:
         return []
     why = ("their object is not known from Combi's presets" if combi.available(scene)
@@ -1468,7 +1511,7 @@ def _build_steps(operator, context, projects):
             continue
         props.name_untitled_plates(project)
         links = link_unlinked(scene, project, combi_files)
-        spec, problems = project_spec(context, project, painted)
+        spec, problems = project_spec(context, project, painted, combi_files)
         if problems:
             jobs.append((project.name, None, [spec.shown(spec.path)] + links +
                          ["  problem: %s" % p for p in problems] + ["  not written"]))
