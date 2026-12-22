@@ -24,7 +24,7 @@
    - A branch that changes only files no build uses (pipeline, docs, rules) isn't built: Olex tests those himself.
    - If checks fail in code this feature didn't change, tell Olex instead of fixing it in the feature.
 4. **Check.** Wait for Olex. If he asks for changes, go back to 2. When he says "check", run the full checks now (`agent-check`, as in step 5) and post their result. A small new feature goes on the open branch; a big one gets its own branch after this one merges. Before a big feature merges, offer Olex a `/code-review`.
-5. **Merge.** Only when Olex says "merge": `bash .agents/agent-merge`. Its `next:` says when to run the full checks first (`agent-check auto <branch> --pc-online|--pc-offline`). When Olex says to merge without building ("skip build", then "merge"), run `agent-merge --unbuilt`. It prints the end report's 🔀 and build lines: post them as one message with, between them, one ✏️ line on what the feature does and one "✏️ Other:" line per other feature:
+5. **Merge.** Only when Olex says "merge": `bash .agents/agent-merge`. When it stops because the build or the full checks are missing, ask Olex with a decision card: build and check first, or merge now (`agent-merge --unbuilt`). Don't ask when he already said which. It prints the end report's 🔀 and build lines: post them as one message with, between them, one ✏️ line on what the feature does and one "✏️ Other:" line per other feature:
    ```
    🔀 Merged tilt deadzone: <PR link>
    ✏️ Deadzone slider in Settings, saved per device.
