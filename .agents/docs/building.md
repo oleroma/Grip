@@ -38,6 +38,12 @@ A hook whose step takes long can show how far it is. It prints these lines, flus
 
 Pipe shows a bar for each part under the step, and works out the time left from the last builds' parts.
 
+## Building in steps
+A repo whose build takes long can list steps in `.agents/hooks/build-steps`, one `<id> <name>` per line, in order (`stls STLs`). `agent-build pc <branch> --step <id>`, or the step's button in Pipe's New run, then runs one, so Olex can check its files before the next. The build hook gets the id as `BUILD_STEP` (empty for a whole build) and leaves the step's files in `build/`, where the next step finds them.
+- Every step but the last only makes files: no build number, no install, nothing published, and no `build-file:` line needed. The last one ends like a whole build.
+- A step starts only after the step before it finished on the same branch, and says which run it goes on from. Running a step again means running the ones after it again. The hook checks that the files it goes on from are still the ones that run made.
+- A hook's `note: <text>` lines show in the run's summary.
+
 ## Blender
 A hook starts Blender with `bash .agents/python blender <Blender arguments>` (`BLENDER` names the program when it isn't on the `PATH`). That applies the run's Blender settings from Pipe: threads, how much RAM must be free before it starts, the RAM above which it's stopped, and for Cycles renders the device (CPU, GPU or both) and tile size. EEVEE always renders on the GPU. It also puts Blender's memory in the run record, with that of any program it starts (an add-on may export in a second Blender). Blender can't be made to use less RAM: with a hard limit it crashes. Priority and cores apply to it as to everything a run starts.
 

@@ -172,6 +172,72 @@ class Publish(RepoCase):
         self.assertIn("--replace", popen.call_args[0][0])
 
 
+class BuildSteps(RepoCase):
+    """agent-build pc --step: a repo with three build steps on branch big."""
+
+    def setUp(self):
+        super().setUp()
+        self.git("checkout", "-q", "-b", "big")
+        self.commit(build.STEPS_FILE, "# in order\nstls STLs\n3mfs 3MFs\nzips Release zips\n")
+        self.commit(".agents/hooks/build", 'echo "step=$BUILD_STEP number=${BUILD_NUMBER:-none}"\n'
+                    'echo "note: made by $BUILD_STEP"\n[ ! -e fail ]\n')
+        self.commit("app.txt", "two")
+        self.git("push", "-q", "-u", "origin", "big")
+
+    def step(self, name, branch_name="big"):
+        """Runs one step like the branch's own scripts do, and returns how it ended."""
+        with mock.patch.dict(os.environ, {"PIPE_BRANCH": branch_name}), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            c = self.ctx("agent-build")
+            c.mode = "pc"
+            c.report_pr = lambda *a: None
+            c.warn_unbuilt = c.warn_own_checks = lambda *a: None
+            c.open_window = lambda *a: None
+            b = build.Build(c, ["pc", "--replace", "--step", name])
+            with self.assertRaises(core.Finish) as end:
+                b.build_pc()
+            for cleanup in reversed(c.cleanups):
+                cleanup()
+        return end.exception, c.record, out.getvalue()
+
+    def test_an_early_step_only_makes_files(self):
+        end, record, _ = self.step("stls")
+        self.assertEqual(end.word, "done", end.lines)
+        self.assertEqual([s["name"] for s in record["steps"]], ["Queue", "Prepare", "Quick tests", "STLs"])
+        self.assertIn("made by stls", end.lines)
+        self.assertNotIn("number", record)
+        self.assertEqual(self.git("tag"), "")
+
+    def test_the_next_step_names_the_run_it_uses(self):
+        _, first, _ = self.step("stls")
+        end, record, out = self.step("3mfs")
+        self.assertEqual(end.word, "done", end.lines)
+        self.assertEqual(record["uses"]["run"], first["id"])
+        self.assertIn("3MFs uses STLs from the run that ended", out)
+
+    def test_a_step_needs_the_one_before(self):
+        self.assertEqual(self.step("3mfs")[0].word, "step-missing")
+        self.step("stls")
+        self.assertEqual(self.step("zips")[0].word, "step-missing")
+        self.assertEqual(self.step("3mfs", "other")[0].word, "step-missing")
+
+    def test_a_step_run_again_undoes_the_ones_after_it(self):
+        self.step("stls")
+        self.step("3mfs")
+        self.step("stls")
+        self.assertEqual(self.step("zips")[0].word, "step-missing")
+
+    def test_a_failed_step_isnt_gone_on_from(self):
+        self.step("stls")
+        (self.repo / "fail").write_text("")
+        self.assertEqual(self.step("stls")[0].word, "checks-failed")
+        (self.repo / "fail").unlink()
+        self.assertEqual(self.step("3mfs")[0].word, "step-missing")
+
+    def test_an_unknown_step_stops(self):
+        self.assertEqual(self.step("stl")[0].word, "failed")
+
+
 class HandOn(RepoCase):
     """hand_on: the branch's own scripts run as a child, which here is a small stand-in."""
 
