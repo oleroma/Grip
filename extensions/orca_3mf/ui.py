@@ -15,6 +15,7 @@ ICONS = {
     'CHECK_OFF': 'CHECKBOX_DEHLT', 'ADD': 'ADD', 'DEL': 'TRASH', 'UP': 'TRIA_UP', 'DOWN': 'TRIA_DOWN',
     'COPY': 'COPYDOWN', 'PASTE': 'PASTEDOWN', 'RIGHT': 'TRIA_RIGHT', 'OPEN': 'TRIA_DOWN', 'ERROR': 'ERROR',
     'BLANK': 'BLANK1', 'CANCEL': 'CANCEL', 'TURN': 'DRIVER_ROTATIONAL_DIFFERENCE', 'UPAXIS': 'EMPTY_SINGLE_ARROW',
+    'SUPPORT': 'FACESEL', 'SELECT_SUPPORT': 'RESTRICT_SELECT_OFF', 'SELECT_BLOCKER': 'RESTRICT_SELECT_ON',
 }
 
 # Width of the copies column in the parts list (room for "x999"), in UI units
@@ -311,13 +312,21 @@ GUIDE = (
         "Import saves the printer, plate and part settings in the .blend: the 3MF is not read again",
         "Update from 3MF: takes changes made in Orca back (start: the newest build)",
         "Without an import, the settings come from Settings from",
-        "Meshes come from the STLs: Orca's painting, modifiers and layer heights are not kept",
+        "Meshes come from the STLs: Orca's own painting and layer heights are not kept",
     )),
     ("Seams:", 'SEAM', (
         "Pick a curve or mesh in a part's Seam field, drawn on the part's surface",
         "Curve: its splines · Mesh: edges marked as seam, or all edges of an edges-only mesh",
         "The line snaps onto the part within Snap, so one line serves tight, default and loose",
         "Orca puts the seam on the painted strip, Width wide, on every layer it crosses",
+    )),
+    ("Supports:", 'SUPPORT', (
+        "In Edit Mode, select faces of the part's object and press Support or Blocker; Clear removes the mark",
+        "The arrows select the faces already marked",
+        "Build paints the marks on the parts exported from that object, within Snap",
+        "Or pick a helper mesh lying on the part in its Support field: all its faces, or only the marked ones",
+        "Marks are the face attribute orca_support: 1 support, 2 blocker (Geometry Nodes can write it)",
+        "Supports must be on in the process settings, or Orca does not print them",
     )),
 )
 
@@ -474,6 +483,17 @@ class VIEW3D_PT_orca_reload_parts(_OrcaPanel, bpy.types.Panel):
         row.prop(setup, "mirror", text="")
         row = draw_label_row(box, "Seam:")
         row.prop(setup, "seam", text="")
+        row = draw_label_row(box, "Support:")
+        row.prop(setup, "support", text="")
+        if part.source is None and part.support is None:
+            draw_label_row(box, "").label(text="No linked object yet: Build asks Combi for it", icon=ICONS['INFO'])
+        row = draw_label_row(box, "")
+        for mark, text in (('SUPPORT', "Support"), ('BLOCKER', "Blocker"), ('NONE', "Clear")):
+            op = row.operator("orca_reload.mark_support", text=text)
+            op.mark, op.select = mark, False
+        for mark in ('SUPPORT', 'BLOCKER'):
+            op = row.operator("orca_reload.mark_support", text="", icon=ICONS['SELECT_' + mark])
+            op.mark, op.select = mark, True
         row = draw_label_row(box, "Orca:")
         op = row.operator("orca_reload.object_setting", text="Add setting", icon=ICONS['ADD'])
         op.action = 'SET'

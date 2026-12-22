@@ -63,7 +63,7 @@ def _set_copies(self, value):
         self.instances.remove(len(self.instances) - 1)
 
 
-SETUP_KEYS = ("up", "angle", "mirror", "seam", "orca_object", "orca_part")  # what a part shares with its object
+SETUP_KEYS = ("up", "angle", "mirror", "seam", "support", "orca_object", "orca_part")  # shared by an object's parts
 
 
 class OrcaSetup(bpy.types.PropertyGroup):
@@ -83,6 +83,11 @@ class OrcaSetup(bpy.types.PropertyGroup):
         name="Seam", type=bpy.types.Object, poll=_seam_poll,
         description="Curve or mesh that marks the seam of every part exported from this object. It is snapped "
                     "onto each part's surface, so one line serves every tolerance")
+    support: bpy.props.PointerProperty(
+        name="Support", type=bpy.types.Object, poll=_seam_poll,
+        description="Helper mesh lying on the surface where every part exported from this object needs support: "
+                    "all its faces, or only the ones marked Support and Blocker. It goes on top of the faces marked "
+                    "on this object itself")
     orca_object: bpy.props.StringProperty(options={'HIDDEN'})  # Orca object settings (JSON pairs)
     orca_part: bpy.props.StringProperty(options={'HIDDEN'})  # Orca part settings (JSON pairs)
 
@@ -143,16 +148,21 @@ class OrcaPart(bpy.types.PropertyGroup):
         name="Seam", type=bpy.types.Object, poll=_seam_poll,
         description="Curve or mesh that marks this part's seam: a curve's splines, the edges of a mesh made of edges "
                     "only, or the edges marked as seam of a mesh with faces. Draw it on the part's surface")
+    support: bpy.props.PointerProperty(
+        name="Support", type=bpy.types.Object, poll=_seam_poll,
+        description="Helper mesh lying on the part's surface where it needs support: all its faces, or only the ones "
+                    "marked Support and Blocker. It goes on top of the faces marked on the object the part is "
+                    "exported from")
     source: bpy.props.PointerProperty(
         name="Object", type=bpy.types.Object,
         description="The Blender object this part's STL is exported from (Combi Export says which). Up, Turn, "
-                    "Mirror, Seam and the Orca part settings are then the object's, shared by every part "
+                    "Mirror, Seam, Support and the Orca part settings are then the object's, shared by every part "
                     "exported from it, unless Own setup is ticked")
     modifiers: bpy.props.CollectionProperty(type=OrcaModifier)
     modifier_index: bpy.props.IntProperty()
     own: bpy.props.BoolProperty(
         name="Own setup", default=False,
-        description="This part keeps its own Up, Turn, Mirror, Seam and Orca part settings instead of its "
+        description="This part keeps its own Up, Turn, Mirror, Seam, Support and Orca part settings instead of its "
                     "object's")
 
     def label(self):
@@ -304,7 +314,8 @@ class OrcaSettings(bpy.types.PropertyGroup):
                     "perimeter crosses the strip, in its middle; about one line width is enough")
     snap_distance: bpy.props.FloatProperty(
         name="Snap", subtype='DISTANCE', default=1.0, min=0.0, soft_max=5.0, precision=2,
-        description="How far a seam line may be from its part's surface and still be painted onto it. "
+        description="How far a seam line or a support face may be from its part's surface and still be painted onto "
+                    "it. "
                     "Variants with other tolerances move the surface a little")
 
 
@@ -465,8 +476,8 @@ def name_plate_from_parts(scene, project, plate, fallback=None, whole=False):
 
 
 def setup(part):
-    """Where the part's Up, Turn, Mirror, Seam and Orca part settings live: its object's setup when it is linked
-    to one and not set to Own setup, else the part itself (both have the SETUP_KEYS)."""
+    """Where the part's Up, Turn, Mirror, Seam, Support and Orca part settings live: its object's setup when it is
+    linked to one and not set to Own setup, else the part itself (both have the SETUP_KEYS)."""
     if part.source is not None and not part.own:
         return part.source.orca_reload_setup
     return part
@@ -474,7 +485,7 @@ def setup(part):
 
 def _setup_values(item):
     return {"up": tuple(round(v, 6) for v in item.up), "angle": round(item.angle, 6), "mirror": item.mirror,
-            "seam": item.seam, "orca_object": item.orca_object, "orca_part": item.orca_part}
+            "seam": item.seam, "support": item.support, "orca_object": item.orca_object, "orca_part": item.orca_part}
 
 
 def copy_setup(source, target):
