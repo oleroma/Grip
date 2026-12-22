@@ -61,4 +61,4 @@ When Olex says "sup", reply with one line per piece of current work, the ones th
 ## Pipeline
 - A build runs `tools/release/pipeline.py` right in the repo: it needs Blender with the Combi Export and Orca 3MF add-ons enabled, so it runs only on the PC. How it works: `tools/release/README.md`.
 - The pipeline checks out the branch it builds in `D:\dev\Grip`, and stops when tracked files there have changes: commit and push first, with `Grip.blend` closed in Blender.
-- The STL step exports into `orca_slicer/` and doesn't commit. Commit and push the changed STLs before the next step.
+- The STL step exports into `orca_slicer/` and doesn't commit.
