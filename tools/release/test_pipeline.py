@@ -71,6 +71,11 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(gone, ["orca_slicer/GripV/renamed.stl"])
         self.assertTrue((self.copy / "orca_slicer/GripV/new.stl").exists())
 
+    def test_clear(self):
+        old = write(self.copy, "build/3mf_builds/GripV/GripV_parts.3mf", "old")
+        self.assertEqual(pipeline.clear([old, self.copy / "missing.3mf"]), [str(old)])
+        self.assertFalse(old.exists())
+
     def test_built_from(self):
         files = {"blender/Grip.blend": "1", "orca_slicer/GripV/p.3mf": "2", "orca_slicer/GripV/a.stl": "3"}
         key = pipeline.built_from(files, "addons")

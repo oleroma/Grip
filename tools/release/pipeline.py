@@ -105,6 +105,14 @@ def remove_stale(copy, files, folder, since):
     return gone
 
 
+def clear(paths):
+    """Removes files of an earlier build, so one that isn't made again can't pass for a new one."""
+    gone = [str(p) for p in paths if p.is_file()]
+    for path in gone:
+        os.remove(path)
+    return gone
+
+
 def built_from(files, addons):
     """What a scene's STLs and projects are made from, as one hash."""
     return digest(addons, *("%s %s" % item for item in sorted(files.items())
@@ -260,33 +268,28 @@ class ExportProgress:
             setattr(owner, name, old)
 
 
-class ProjectProgress:
-    """Counts the 3MFs: rebuild.py asks needs_build for each project first, then the add-on builds them."""
+def build_projects(rebuild, bpy, scene, part):
+    """Builds the scene's ticked OrcaSlicer projects one at a time: the support marks of many cases don't
+    fit in memory together. Returns the names of those that failed."""
+    wanted = [p.name for p in scene.orca_reload.projects if p.use]
+    failed = []
+    for done, name in enumerate(wanted):
+        progress(part, done, len(wanted), name)
+        for project in scene.orca_reload.projects:
+            project.use = project.name == name
+        if name not in rebuild.build_3mfs(bpy, scene):
+            failed.append(name)
+    for project in scene.orca_reload.projects:
+        project.use = project.name in wanted
+    progress(part, len(wanted), len(wanted))
+    return failed
 
-    def __init__(self, rebuild, part):
-        self.part, self.total, self.done = part, 0, 0
-        self.rebuild, self.build3mf = rebuild, rebuild.addon_module("orca_3mf.build3mf")
-        self.originals = rebuild.needs_build, self.build3mf.build
 
-    def __enter__(self):
-        needs_build, build_one = self.originals
-
-        def ask(*args):
-            answer = needs_build(*args)
-            self.total += answer[0]
-            return answer
-
-        def build_and_count(spec, *args, **kwargs):
-            name = os.path.basename(spec.path)
-            progress(self.part, self.done, self.total, name)
-            result = build_one(spec, *args, **kwargs)
-            self.done += 1
-            progress(self.part, self.done, self.total, name)
-            return result
-        self.rebuild.needs_build, self.build3mf.build = ask, build_and_count
-
-    def __exit__(self, *_):
-        self.rebuild.needs_build, self.build3mf.build = self.originals
+def project_files(rebuild, scenes, ticked=False):
+    """The 3MFs the scenes' OrcaSlicer projects (only the ticked ones) are built as."""
+    props = rebuild.addon_module("orca_3mf.props")
+    return [Path(props.builds_dir(s, p), os.path.basename(props.project_path(s, p)))
+            for s in scenes for p in s.orca_reload.projects if p.use or not ticked]
 
 
 def run_in_blender(bpy, words):
@@ -322,18 +325,18 @@ def run_in_blender(bpy, words):
             for folder in getattr(rebuild, "controllers", lambda name: [name])(scene.name):
                 for rel in remove_stale(copy, state["files"], folder, started):
                     print("Removed %s: no part writes it any more" % rel)
-        # The add-on builds a project again only when an STL changed; the .blend's own settings of it may have too.
-        record = Path(rebuild.addon_module("orca_3mf.props").builds_root(scene)) / rebuild.RECORD
-        record.unlink(missing_ok=True)
-        with ProjectProgress(rebuild, mf) as _:
-            built = rebuild.build_3mfs(bpy, scene)
-        wanted = [p.name for p in scene.orca_reload.projects if p.use]
-        missing = sorted(set(wanted) - set(built))
-        if missing:
-            raise SystemExit("Not built: %s (the reason is above)" % ", ".join(missing))
+        # rebuild.py builds a project whose 3MF is missing. Its own check looks only at the STLs, not at the
+        # settings and support marks in the .blend, and counts an old 3MF as built when the new one fails.
+        clear(project_files(rebuild, [scene]))
+        failed = build_projects(rebuild, bpy, scene, mf)
+        if failed:
+            raise SystemExit("Not built: %s (the reason is above)" % ", ".join(failed))
         if not words:
             state["scenes"][scene.name] = key
             save_state(copy, state)
+    ticked = {os.path.normcase(p) for p in project_files(rebuild, scenes, ticked=True)}
+    for path in clear(p for p in (copy / "build" / "3mf_builds").rglob("*.3mf") if os.path.normcase(p) not in ticked):
+        print("Removed %s: no ticked project makes it" % path)
     return 0
 
 
