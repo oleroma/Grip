@@ -28,9 +28,9 @@ GripX keeps several complete stick definitions in one preset group behind a *Men
 
 The same pattern works for any part, and it is the clean way to keep alternatives. Unconnected nodes in a frame look like settings but do nothing.
 
-## Add a style-specific value
+## Add a GripD-specific value
 
-Put two constructor nodes in frames "GripX" and "GripD" and switch between them on `gripD` from `global outputs`, as the trigger and bumper presets do.
+Add the value to the part's `GripD <part> parameters` group (a plain Combine): it wins over GripX's value when the variant is GripD. A new variant is a new item in the `variant` menu, its own layer group and a flag in `global parameters`.
 
 ## Add a new part
 
@@ -81,4 +81,4 @@ Follow the rules in [Case rig](08-case-rig.md#rules-every-handle-follows): one b
 
 ## Cleanup conventions
 
-The node group and input names were cleaned of typos with `scripts/fix_names.py`. The file still carries typos in collections, labels, menu items and bundle items (`Xbox syle`, `roker`, `caps fit Z olerance`, …), automatic `.001` names on real alternatives, and leftovers of GripR1 and older designs. The list is in [Known issues](07-known-issues.md#d-leftovers-and-naming). When fixing a name, rename it in the `.blend`, the export presets and `tracking.json` in one change, so the diff shows a rename and not a lost value.
+The node group and input names were cleaned of typos with `scripts/fix_names.py`. The file still carries typos in collections, labels, menu items and bundle items (`Xbox syle`, `roker`, `caps fit Z olerance`, …), automatic `.001` names on real alternatives, and leftovers of older designs. The list is in [Known issues](07-known-issues.md#d-leftovers-and-naming). When fixing a name, rename it in the `.blend`, the export presets and `tracking.json` in one change, so the diff shows a rename and not a lost value.

@@ -4,6 +4,8 @@
   },
   "drop": {
     "dpad_stick": ["dpad_*"],
+    "cap_plate": ["capacitive_knob.stl"],
+    "cap_knob": ["capacitive_plate.stl"],
     "stock_bumpers": ["*bumpers_tol*"]
   },
   "skip": [["hollow"], ["stock_bumpers", "dpad_stick"], ["stock_bumpers", "cap_plate"]]

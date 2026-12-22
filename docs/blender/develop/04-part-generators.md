@@ -10,6 +10,36 @@ modifier group on the object (flags: part / cutter, left / right, which piece)
 
 This page goes through the generators one by one. For each it gives the steps and what they achieve. The meaning of individual parameters is in the [customize guide](../customize/README.md#parts).
 
+## Placement on the board
+
+Parts are built in their own frame: the origin is the board top at the part's centre. The last modifier, `place on board`, moves the finished part onto its spot. So far the buttons, caps, sticks, triggers, D-pad stick, capacitive plate / knob, scroll wheel and their cutters work this way; their objects sit at 0,0,0.
+
+| Group | Role |
+|---|---|
+| `board alpakka` | board record: Import CSV of `blender/boards/alpakka.csv` (one point per part), each point moved to where the part sits in Grip (`board top edge Y` -12, `board top Z` 40); thickness from the file |
+| `board` | picks the board record by `board` in global parameters (`board index`): `board alpakka` or `board osumgp` |
+| `board outputs` | unpacks the board bundle: `parts` points, `outline` curves (the board edge and any cut-outs inside it), `board top Z`, `thickness` |
+| `place on board` | modifier: `part` menu (SDL name) picks the row, Sample Index gives position and footprint rotation; `rotation` is the part's own turn (for example the D-pad arrows); `use board rotation` adds the footprint's (off for buttons); `offset` moves the part from its footprint, in its own frame |
+| `place stick on board` | modifier for stick parts: `place on board` lifted by the part's `pivot height` (`stick` menu picks the parameters: stick L, stick R or dpad stick) |
+| `place capacitive on board` | modifier for the capacitive plate / knob and its cutter: on `abxy_center`, turned by `plate rotation` |
+| `place scrollwheel on board` | modifier for the scroll wheel parts: on `misc3` (the encoder), the wheel axis at `axis offset` from it |
+| `cluster centre` | average position of 4 board rows; `board part` uses it twice (rows 11-14 for `dpad_center`, 0-3 for `abxy_center`) |
+| `board part` | `part` menu (SDL name, plus `dpad_center` and `abxy_center`, the middle of the four D-pad / ABXY switches, rotation 0, each worked out by a `cluster centre` node) -> position on the board and footprint rotation; used by `place on board` and anything else that needs a part's spot (the trigger rig solve and arch widgets) |
+| `case top height` | case top Z above the board top; the button groups (`cutoff`, `caps`, `button base`, `dpad`) build heights from it |
+| `case top above pivot` | case top Z in a stick's own frame: `case top height` minus the stick's `pivot height` |
+
+**Board files.** `tools/board/kicad_board.py <board> <file.kicad_pcb>` reads a KiCad board and writes `blender/boards/<board>.csv`. Parts are named with SDL's gamepad button names (`south`, `east`, `west`, `north`, `back`, `guide`, `start`, `left_stick`, `right_stick`, `left_shoulder`, `right_shoulder`, `dpad_up/down/left/right`, `misc1`..`misc6`, `left/right_paddle1/2`, `touchpad`) plus `left_trigger`, `right_trigger` and `usb`. The file has one row per name, always in that order, so row N is always the same part (rows 0-25 are SDL3's button numbers). A part gets its name from a `Gamepad` field on its KiCad footprint, or from the board's translation in the tool (reference -> name) when the board has no such fields. Alpakka (inputlabs/alpakka_pcb 1.0.0) uses the translation: select_2 / start_2 are `misc1` / `misc2`, the scroll wheel `misc3`, the touch contact `misc4`, L4 / R4 the paddles. OSUMGP-RP2040 (NickGuyver) uses the same switch refs, sticks SW3 / SW4, USB-C J1 on the back; it has no scroll wheel or touch contact, and its 3D model is in `references` / `OSUMGP board`. Alpakka's USB-C sits on the Marmota module, not on the board, so the tool lists it as an off-board part in the top-edge notch.
+
+**SMD list.** Parts that stick up under the case top are marked `cutout` in the same field or translation, optionally with a height and a margin (`cutout`, `cutout 2.6`, `cutout 2.6 0.5`; a part that is also a button gets `name; cutout`). The tool writes them to `blender/boards/<board>_smds.csv`: the middle of the footprint, rot, width and length (the courtyard, or the pads and body outline when the footprint has none, as on Alpakka), height (the tag, else the top of the footprint's STEP model when the file is there, else -1) and margin (the tag, else -1). The board's edge goes to `<board>_outline.csv` (x, y, loop: 0 = the edge, counter-clockwise from the top; 1, 2, ... = cut-outs inside, clockwise); `board alpakka` turns it into one cyclic curve per loop (Points to Curves). Grip.blend does not read the SMD list yet: the SMD clearances stay the custom meshes in the `smd cutouts` collection, and the list is there for cutters that want a part's spot or size.
+
+**Sticks.** Stick parts are built around the stick module's tilt pivot, `pivot height` (5.2) above the board top, an advanced stick parameter. The stick groups (`stick hole`, `stick base`, `stick_math`, `convex top`, `top`, `stick top Z`, the cutout adjustments) take the case top from `case top above pivot`. StickL, StickR, their holes and fixed cutouts use `left_stick` / `right_stick` with `use board rotation` off and `rotation` 0: they follow the stick's spot, not its footprint angle, since boards draw the same module footprint at different angles (OSUMGP's right stick is 180 where Alpakka's is 90). Parts sit exactly where the KiCad footprint is; `offset` stays 0 and is only for fixing a soldering or print discrepancy.
+
+**D-pad stick, capacitive plate, scroll wheel.** The D-pad stick is built around its ball pivot (`pivot height` 3.5 in `dpad stick parameters`) and placed on `dpad_center`; `dpad stick`, `cap` and `stem base` take the case top from `case top above pivot`. The capacitive plate / knob is built around the ABXY centre and turned by `plate rotation` (45); `plate base` moves the ABXY cutters into the plate's frame before it subtracts them. The scroll wheel meshes are modelled around the wheel axis; `axis offset` in `scroll parameters` is where that axis sits from the encoder footprint.
+
+**Triggers.** The trigger groups build each trigger in its own frame (origin = its switch on the board top); there are no SMD reference objects. R2, R2 tip and R2 bool use `right_trigger`, R4, R4 tip and R4 bool `right_paddle1`, L2 / L4 and the L2 bool / L4 bool cutters the left rows. The `left` flag mirrors the shape in the part's own frame, so the left side follows the board's own left switch, not a mirror of the right one. The case rig (`trigger top control`, arch widgets) reads the switch position from `board part`.
+
+A part and its cutter use the same board part, so they cannot drift apart. `board part` also gives `present` (the board file's column); `place on board` outputs nothing for a part the board lacks, so the part and its cutters drop out of every boolean (OSUMGP: no scroll wheel). Fixed cutters that belong to one board get the `only on board` modifier (board menu): SMD, SMD.001 and JST-2P (B) are Alpakka-only. LED is not tagged yet: `top face` builds one SDF from LED with the select and home cutouts, and that SDF breaks without it. To move a button, change the board file, not the object.
+
 ## Buttons and caps
 
 **Groups:** `abxy button` / `dpad button` / `select button` / `home button` → `abxy` / `dpad` / … → `button and caps`.
@@ -53,7 +83,7 @@ The stick's height is taken from the top face of the basemesh (`basemesh top fac
 
 **Group:** `dpad stick` (`Menu` = which piece, `bool` = cutter).
 
-One group builds all six pieces from one preset, with subgroups `rocker`, `ball`, `ball support`, `rocker support`, `stem base` (the stick and its hook) and `cap`. The `Menu` input picks which piece the object shows. Because the pieces share the numbers, the stick, rocker, ball and cap always fit. The stick reaches up to the basemesh top face. The `dpad stick` switch lives in the shared constructor `dpad stick parameters`, which is why the export presets can switch it for both variants at once.
+One group builds all six pieces from one preset, with subgroups `rocker`, `ball`, `ball support`, `rocker support`, `stem base` (the stick and its hook) and `cap`. The `Menu` input picks which piece the object shows. Because the pieces share the numbers, the stick, rocker, ball and cap always fit. The stick reaches up to the case top (`case top above pivot`). The `dpad stick` switch lives in the shared constructor `dpad stick parameters`, which is why the export presets can switch it for both variants at once.
 
 ## Triggers
 
@@ -64,7 +94,7 @@ One group builds all six pieces from one preset, with subgroups `rocker`, `ball`
 3. **Press cut** (`final cut`): trims the part by `button press tolerance`.
 4. **Top face**: the front outline is filled and bevelled.
 5. **Marks.**
-6. **Placement** (`trigger align`): the part is built around the arc centre, then moved onto the board switch object given in the modifier (`SMD button`). It goes down by 1.6 + `button pressed height`, along the arc by `shift z`, away from the switch by `button radius offset`, sideways by `x offset`, and is turned by `button rotation`. With `action` on it is also rotated about the arc centre, which draws it pressed.
+6. **Placement** (`trigger align`): the part is built around the arc centre, in the switch's frame; `place on board` then moves it onto its board part. It goes down by 1.6 + `button pressed height`, along the arc by `shift z`, away from the switch by `button radius offset`, sideways by `x offset`, and is turned by `button rotation`. With `action` on it is also rotated about the arc centre, which draws it pressed.
 
 *Why this way:* the trigger is defined by where its switch is and by the path it moves along. The same definition then gives a part that presses the switch, and an opening that matches its motion. `left` mirrors the result for L2/L4.
 
@@ -83,7 +113,7 @@ One group builds all six pieces from one preset, with subgroups `rocker`, `ball`
 - **Stem** (`R1 stem`): the pivot.
 - **Press face:** the insert at the front and the press fit.
 - **Curved option:** the outline comes from a curve per variant and style (`custom shape  gripV`, `custom shape gripD`, `custom shape gripX`), picked with `part variant switching`.
-- **Placement** (`R1L1 xgrip position`): moves the result to `X`, `Y`, `Z`.
+- **Placement** (`R1L1 xgrip position`): moves the result to the shaft: the right shoulder switch from the board (`board part` `right_shoulder`) plus `shaft offset`. The left bumper is the mirror of the right across the middle, because the cutters are built as one piece across the centre line.
 - **Shell outputs:** `for sdf top`, `for sdf bottom` and `middle plate` give the shapes that shell bodies keep solid or clear around the bumper, grown by the constant `sdf thickness` = 2.
 
 ## Battery cover
@@ -137,7 +167,7 @@ The wheel, core and holder are hand-modelled meshes. The groups do not build geo
 
 ## PCB slot and cable holder
 
-- **PCB:** the object `pcb cutout` is half of the board outline. The group `GripX pcb` (used by both variants) calls `pcb`, which grows the outline by the tolerance, mirrors it, and builds the slot, the pocket below and the ledge. The `supports` collection is subtracted from this cutter, so the support blocks stay in the case.
+- **PCB:** the object `pcb cutout` is half of the board outline. The group `GripX pcb` (used by both variants) calls `pcb`, which grows the outline by the tolerance, mirrors it, and builds the slot, the pocket below and the ledge. The hand-drawn profile is what the case is tuned for and stays the default. For another board, tick `board outline` on the `extrude pcb` modifier: `GripX pcb` then takes the board file's edge (loop 0 of `outline`) instead, whole, and turns `mirror` off in `pcb`. The `supports` collection is subtracted from this cutter, so the support blocks stay in the case.
 - **Cable holder:** `MirrorX` → `cable hole`. The holder's own half mesh is mirrored, a box the size of the cable plug is subtracted (`cable holder usb bool`, reading `cable holder parameters`), the `cable holder teeth` object is added, and the current basemesh is subtracted so the part follows the outer shell. `cable holder parameters` is a plain group with no inputs, shared by all variants.
 
 ## Marks and logos

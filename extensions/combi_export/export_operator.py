@@ -1,6 +1,7 @@
 """The export operator: objects without overrides are written directly, the others by a headless worker process
 (headless_main.py). Both are driven by a modal timer, so Blender stays usable (ARCHITECTURE.md, Execution Pipelines)."""
 import collections
+import json
 import os
 import time
 import tempfile
@@ -10,10 +11,9 @@ import traceback
 import bpy
 
 from .common import blend_dir, redraw_sidebars, root_dir
-from .naming import export_dir
 from .nodes import cached_menu_items
-from .targets import (export_file_parts, find_export_clashes, is_direct, iter_export_objects, live_collection_names,
-    sync_collection_objects)
+from .targets import (BRANCH_KINDS, branch_files, branch_matcher, find_export_clashes, is_any_in_branch, is_direct,
+    iter_export_objects, live_collection_names, same_files, sync_collection_objects)
 from .stl import collect_instance_arrays, export_object_stl
 from .data import ensure_preset_uids, find_job, find_preset, get_job, log_to_console
 from .validation import is_preset_setup_valid
@@ -57,6 +57,11 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
     bl_description = "Start batch STL export"
     bl_options = {"REGISTER"}
     preset_index: bpy.props.IntProperty(name="Preset Index", description="Preset to export; -1 exports the active preset", default=-1, options={'SKIP_SAVE'})
+    # The tree view's export buttons: one branch of the tree (targets.branch_matcher), as a JSON list of the names from
+    # the top of the tree down to it. Empty exports the whole preset. Shift exports every folder of that name at that
+    # depth, or the file's counterparts in the other folders (targets.same_files).
+    branch: bpy.props.StringProperty(name="Branch", description="Names from the top of the tree to the folder or file to export (JSON list)", options={'SKIP_SAVE', 'HIDDEN'})
+    branch_kind: bpy.props.EnumProperty(name="Branch Kind", items=[(k, k.replace('_', ' ').title(), "") for k in BRANCH_KINDS], default='FOLDER', options={'SKIP_SAVE', 'HIDDEN'})
     echo = False  # print the log lines too (a scripted export, see execute)
     direct_budget = DIRECT_SLICE  # seconds of direct writing per poll; None writes everything queued at once (see execute)
     # Run state, set by _start; these are what an operator that did not start a worker or queue anything has.
@@ -68,7 +73,17 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
     @classmethod
     def poll(cls, context): return len(context.scene.batch_stl_presets) > 0
 
+    @classmethod
+    def description(cls, context, properties):
+        if not properties.branch: return cls.bl_description
+        try: name = json.loads(properties.branch)[-1]
+        except (ValueError, IndexError, TypeError): name = "?"
+        if properties.branch_kind == 'FILE': return f"Export only {name}.\nShift: also the same file in the other folders at this depth"
+        return f"Export only the files in {name}.\nShift: also every other folder named {name} at this depth"
+
     def invoke(self, context, event):
+        if self.branch and getattr(event, "shift", False):
+            self.branch_kind = {'FOLDER': 'SAME_NAME', 'FILE': 'SAME_FILE'}.get(self.branch_kind, self.branch_kind)
         result = self._start(context)
         if result == {'RUNNING_MODAL'}:
             self._timer = context.window_manager.event_timer_add(0.1, window=context.window)
@@ -120,16 +135,24 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
             self.report({'ERROR'}, "Improper setup: One or more override fields are missing or invalid.")
             return {"CANCELLED"}
 
+        try: branch = json.loads(self.branch) if self.branch else None
+        except ValueError: branch = None
+        if self.branch and not (isinstance(branch, list) and branch and all(isinstance(name, str) for name in branch)):
+            self.report({'ERROR'}, f"Invalid branch: {self.branch}")
+            return {"CANCELLED"}
+
         for c in preset.collections: sync_collection_objects(c)
         preset_root = root_dir(scene)
         with cached_menu_items():
             clashes = find_export_clashes(scene, preset, preset_root)
             targets = list(iter_export_objects(scene, preset))
+            wanted, kind = branch, self.branch_kind
+            if branch and kind == 'SAME_FILE' and not clashes:
+                wanted, kind = same_files(preset, targets, preset_root, blend_dir(), branch), 'FILES'
         if clashes:
             self.report({'ERROR'}, f"Export aborted: {len(clashes)} files would be written more than once (e.g. {next(iter(clashes.values()))}). Check the tree view.")
             return {"CANCELLED"}
 
-        context.window_manager.batch_stl_info_tab = 'LOG'
         job.console_logs.clear()
 
         for c in preset.collections:
@@ -143,18 +166,33 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
         live = live_collection_names(context.view_layer)
         objects_to_export_directly = [(c, obj_prop, bl_obj) for _c_idx, c, obj_prop, bl_obj, ovrs in targets if is_direct(bl_obj, ovrs, live)]
         needs_headless = len(objects_to_export_directly) < len(targets)
+        base = blend_dir()
+        in_branch = branch_matcher(wanted, kind)
+        if in_branch:
+            # The worker starts only when one of its files is in the branch
+            direct_files = branch_files(preset, objects_to_export_directly, None, None, preset_root, base, in_branch)
+            if needs_headless:
+                with cached_menu_items():
+                    worker_targets = [t for t in targets if not is_direct(t[3], t[4], live)]
+                    needs_headless = is_any_in_branch(preset, worker_targets, preset_root, base, in_branch)
+            if not direct_files and not needs_headless:
+                self.report({'WARNING'}, f"Nothing to export in {'/'.join(branch[1:]) or branch[0]}")
+                return {"CANCELLED"}
+            what = '/'.join(branch[1:]) or branch[0]
+            if kind == 'SAME_NAME': what = f"every folder named {branch[-1]} at its depth"
+            elif kind == 'FILES': what += f" and the same file in the other folders ({len(wanted)} files)"
+            self._log(job, f"=== EXPORTING ONLY {what} ===")
+        else:
+            direct_files = branch_files(preset, objects_to_export_directly, None, None, preset_root, base)
 
         # The worker goes first: it takes a second or more to boot, while the direct objects are written meanwhile.
         # Its snapshot is taken before the direct export touches the scene (it unhides eye-hidden objects for a moment).
-        if needs_headless and not self._start_worker(context, scene, preset, job, preset_root): return {'CANCELLED'}
+        if needs_headless and not self._start_worker(context, scene, preset, job, preset_root, wanted, kind): return {'CANCELLED'}
 
-        # Resolve every path now (the settings are the ones at the click); _export_direct finds the objects again by name.
-        base = blend_dir()
-        for c, obj_prop, bl_obj in objects_to_export_directly:
-            full_dir_parts, filename = export_file_parts(preset, c, obj_prop, bl_obj)
-            out_dir = export_dir(preset_root, full_dir_parts, base)
+        # The paths are resolved already (the settings are the ones at the click); _export_direct finds the objects again by name.
+        for c, obj_prop, bl_obj, filepath in direct_files:
             label = f"{preset.name} | {c.collection_name} | {bl_obj.name} | Permutation 1/1 | Batch 1/1"
-            self.direct_queue.append((c.collection_name, bl_obj.name, os.path.join(out_dir, filename), label))
+            self.direct_queue.append((c.collection_name, bl_obj.name, filepath, label))
         self.direct_total = len(self.direct_queue)
 
         if not self.direct_queue and not needs_headless:
@@ -168,7 +206,7 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
         job.is_exporting, job.cancel_export, job.export_progress = True, False, 0.0
         return {'RUNNING_MODAL'}
 
-    def _start_worker(self, context, scene, preset, job, preset_root):
+    def _start_worker(self, context, scene, preset, job, preset_root, branch=None, branch_kind='FOLDER'):
         """Save the snapshot the worker opens, write its job file and start it. False (reported) when it did not start."""
         job.export_status = "Spawning Worker... (0.0s)"
         t_spawn_start = time.perf_counter()
@@ -179,7 +217,8 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
         bpy.ops.wm.save_as_mainfile(filepath=self.temp_blend, copy=True, compress=False)
         # context.view_layer, as for `live` in _start: the worker skips the objects written directly by the same test
         # The worker opens a copy saved elsewhere: it gets the folders that relative paths start at from here.
-        write_job_file(self.job_json, scene, context.view_layer, preset, preset_root, blend_dir(), skip_direct=True)
+        write_job_file(self.job_json, scene, context.view_layer, preset, preset_root, blend_dir(), skip_direct=True,
+                       branch=branch, branch_kind=branch_kind)
 
         # The standby worker (when the preference keeps one ready) opens the snapshot as soon as it gets the job, so
         # Blender's boot is not part of the export. Otherwise a worker starts with WORKER_SCRIPT, which loads this package

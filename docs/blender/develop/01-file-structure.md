@@ -5,8 +5,10 @@
 | Scene | Role |
 |---|---|
 | `GripV` | what is exported for GripV: its basemesh, the case halves, the middle plate and all parts |
-| `GripX` | the same for GripX, with both style basemeshes (`basemesh_X_style`, `basemesh_D_style`) and `reinforcers` |
-| `source` | every object in the file, including about 230 that appear nowhere else: cutters, hand-modelled pieces, placement empties, logo curves, reference models, old variants (`basemesh GripR1`, `basemesh GripS`), tests and an archive |
+| `GripX` | the same for GripX, with `basemesh GripX` and `reinforcers` |
+| `GripD` | GripX's collections with `basemesh GripD` |
+| `GripS` | GripV's collections with `basemesh GripS` |
+| `source` | every object in the file, including about 230 that appear nowhere else: cutters, hand-modelled pieces, placement empties, logo curves, reference models, tests and an archive |
 
 The scenes share collections rather than copying them. `parts` is one collection linked into several scenes, so a part is the same object in GripV and GripX; only the variant setting makes it different. Each scene has a workspace of the same name, and the GripV and GripX workspaces have node editors open on their controls panels.
 
@@ -15,7 +17,7 @@ Units are millimetres (unit scale 0.001), so exported STL coordinates are millim
 ## Collections in the GripV and GripX scenes
 
 ```
-basemesh GripV / basemesh GripX     ← excluded from the view layer; the case reads it through Collection Info
+basemesh GripV / GripX / GripD / GripS ← excluded from the view layer; the case reads it through Collection Info
 case middle plate                   ← GripV; excluded from the view layer (see Known issues)
 case            case top, case bottom
 parts
@@ -40,7 +42,7 @@ Each printable object carries one Geometry Nodes modifier with its generator gro
 | `case_middle_plate` | `middle plate` | — | — |
 | `abxy button`, `abxy cap …` | `abxy button` (+ `logo` on the caps) | `button`, `cap`, `Collection` (cap outline curves) | `abxy cutout …` (`button` off) |
 | `dpad …`, `select …`, `home …` | `dpad button`, `select button`, `home button` | same pattern | `… cutout …` |
-| `L2`, `R2`, `L4`, `R4` | `trigger` | `part` = R2/R4, `SMD button` = the board switch object, `left` = mirror | `R2 bool` (`trigger`), `R4 bool` (old group `R4`) |
+| `L2`, `R2`, `L4`, `R4` | `trigger` | `part` = R2/R4, `left` = mirror; `place on board` on the switch's board part | `R2 bool`, `L2 bool` (`trigger`), `R4 bool`, `L4 bool` (old group `R4`) |
 | `L1`, `R1` | `lever R1L1` + a Bevel | `marks`, `left` | `R1L1 bool` (`lever R1L1 bool`) |
 | `capacitive` | `capacitive plate` | `plate` = on | `capacitive plate cutout` |
 | 6 D-pad stick pieces | `dpad stick` | `Menu` = which piece | `dpad stick bool` (`bool` on) |
@@ -54,7 +56,7 @@ Each printable object carries one Geometry Nodes modifier with its generator gro
 
 Fixed cutters, meshes that follow no parameter, also live in `source`: the GripV stick cutouts, the USB openings, wire channels, clearances for board components (`LED`, `SMD`, `JST-2P (B)`), `battery wire space`, `jst2p pass`, the stock bumper cutouts and the pillars. They are listed per case half in [Case pipeline](03-case-pipeline.md#what-is-cut-from-each-half).
 
-**Cutters must stay where they are.** Generated cutters are placed by their object transforms, like the parts, so moving a part means moving its cutter too.
+**Placement.** Buttons, caps, sticks, triggers, the D-pad stick, the capacitive plate / knob, the scroll wheel and their cutters sit at 0,0,0 and are placed by nodes (see [Placement on the board](04-part-generators.md#placement-on-the-board)), so a part and its cutter always land on the same spot. The other generated cutters are still placed by their object transforms, like their parts, so moving one of those parts means moving its cutter too.
 
 ## Hand-modelled inputs the generators read
 
@@ -67,7 +69,6 @@ Not everything is generated. Some of the nodes read hand-made objects and collec
 | `abxy logo …`, `home logo` | `logo` | cap symbols |
 | `R1 lever profile`, `R1 flex profile`, `R1 … bool profile` | `lever R1L1 base` | 2D bumper profiles |
 | `custom shape …` collections | `lever R1L1 base` | curved bumper outlines (the GripX xbox one is empty) |
-| `R2_pcb_button`, `R4_pcb_button` | `trigger` | where each trigger's switch is |
 | `scrollwheel` meshes | `scrollwheel`, `scrollwheel stem` | the wheel itself; the nodes only move tagged vertices |
 | `pcb cutout` | `GripX pcb` → `pcb` | half outline of the board |
 | `creases and curves` | `lattice` | the curves the lattice strips follow |

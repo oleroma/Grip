@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Install a build on the PC and the phone.
+# The pipeline is Python: .agents/py/install.py.
+exec bash "$(dirname "$0")/python" install "$@"

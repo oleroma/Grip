@@ -17,7 +17,7 @@ Usage:
     python tools/release/rebuild.py GripV                  export every part
     python tools/release/rebuild.py GripV case             only parts with "case" in the name
     python tools/release/rebuild.py GripV case button      "case" or "button"
-    python tools/release/rebuild.py GripV =cap case_top    exactly "cap" (not "abxy cap up"), and case_top
+    python tools/release/rebuild.py GripV =L4 case_top     exactly "L4" (not "L4R4 ..."), and case_top
     python tools/release/rebuild.py GripV case --bake      and rebake the changed case bakes
     python tools/release/rebuild.py GripV --no-export      only 3MFs and zips (STLs already exported)
     python tools/release/rebuild.py GripV case --list      only list the parts the words pick, and stop
@@ -82,7 +82,7 @@ def parse_args(argv):
 
 def matches(names, words):
     """True when no words are given, or any word is in any of the names (case ignored).
-    A word starting with = must be the whole name: =cap picks cap, not abxy cap up."""
+    A word starting with = must be the whole name: =stick picks stick, not dpad stick cap."""
     if not words:
         return True
     low = [n.lower() for n in names if n]
@@ -175,6 +175,7 @@ def export_stls(bpy, scene, words, list_only=False):
     and with list_only stops there. Returns the number of parts picked."""
     presets = scene.batch_stl_presets
     total = 0
+    unticked = []   # ticked again at the end: the 3MF build asks the ticked parts which object an STL comes from
     for index, preset in enumerate(presets):
         names, skipped = [], []
         for coll in preset.collections:
@@ -191,8 +192,10 @@ def export_stls(bpy, scene, words, list_only=False):
                 else:
                     skipped.append(label)
                     obj.export = False
+                    unticked.append(obj)
             if not keep:
                 coll.export = False
+                unticked.append(coll)
         picked = len(names)
         total += picked
         print("\n=== %s: %d of %d parts" % (preset.name, picked, picked + len(skipped)), flush=True)
@@ -204,6 +207,8 @@ def export_stls(bpy, scene, words, list_only=False):
             result = bpy.ops.export_scene.batch_stl_multi(preset_index=index)
         if 'FINISHED' not in result:
             raise SystemExit("Export of %s did not finish: %s" % (preset.name, result))
+    for item in unticked:
+        item.export = True
     if words and not total:
         raise SystemExit("No ticked part in the Combi Export presets of %s matches: %s"
                          % (scene.name, " ".join(words)))
@@ -294,12 +299,20 @@ def build_3mfs(bpy, scene):
     return built
 
 
+CONTROLLERS = {"GripX": ["GripX", "GripD"]}   # a scene that exports more than one controller
+
+
+def controllers(scene_name):
+    return CONTROLLERS.get(scene_name, [scene_name])
+
+
 def release(scene_name, version):
-    """build_release.py SCENE VERSION (zips only, never published here)."""
+    """build_release.py CONTROLLER ... VERSION (zips only, never published here)."""
     sys.path.insert(0, HERE)
     import build_release
-    print("\n=== Release zips of %s" % scene_name, flush=True)
-    return build_release.main([scene_name, version])
+    names = controllers(scene_name)
+    print("\n=== Release zips of %s" % ", ".join(names), flush=True)
+    return build_release.main(names + [version])
 
 
 def case_stls(scene_name):
@@ -308,6 +321,14 @@ def case_stls(scene_name):
     import itertools
     sys.path.insert(0, HERE)
     import build_release
+    out = {}
+    for name in controllers(scene_name):
+        out.update(_case_stls(build_release, name))
+    return out
+
+
+def _case_stls(build_release, scene_name):
+    import itertools
     baked = [v for v in load_record(BAKE_RECORD) if v.startswith(scene_name + "-")]
     if not baked:
         return {}

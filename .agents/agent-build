@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Step 3: build the feature branch (pc, ci, cloud or auto).
+# The pipeline is Python: .agents/py/build.py.
+exec bash "$(dirname "$0")/python" build "$@"

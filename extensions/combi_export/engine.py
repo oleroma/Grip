@@ -338,12 +338,13 @@ def _place_block(ovr, is_group, dir_branch, tag_branch, known):
     if b_dirs is None or b_tags is None: return None
     return b_dirs, b_tags
 
-def walk_override_branch(overrides, combo, known_before=None):
+def walk_override_branch(overrides, combo, known_before=None, named=None):
     """Walk overrides top-to-bottom for one (possibly partial) combo, tracking the branch's folders and filename
     tokens.
 
     Returns (active_input_ids, tags_by_level, paths_by_level). Both combination generation and export naming use this
-    walker, so they always agree on which overrides apply to which branch."""
+    walker, so they always agree on which overrides apply to which branch. `named`: a dict to fill with {parameter:
+    (input, new folders, new filename tokens)}, the names each active value adds (see variant_in_folder)."""
     if known_before is None: known_before = _known_branch_dirs(overrides)
     chosen = {}
     for ovr, inp in combo:
@@ -394,10 +395,19 @@ def walk_override_branch(overrides, combo, known_before=None):
             param_key = _param_key(ovr, input_name)
             if param_key in processed_params: continue
             processed_params.add(param_key)
+            if named is not None: named[param_key] = inp, new_dirs, new_tags
             dir_branch.extend(new_dirs); paths_by_level[level].extend(new_dirs)
             tag_branch.extend(new_tags); tags_by_level[level].extend(new_tags)
 
     return active, tags_by_level, paths_by_level
+
+def variant_in_folder(overrides, combo, known_before=None):
+    """What tells a variant from the others in its folder: {(parameter, value)} of the values that add a filename token
+    but no folder. Variants in two folders with the same set are each other's counterparts, whatever their files are
+    called: big/Box_big_red and small/Box_small_red, where the size also names the folder."""
+    named = {}
+    walk_override_branch(overrides, combo, known_before, named)
+    return frozenset((param, repr(get_input_value(inp))) for param, (inp, new_dirs, new_tags) in named.items() if new_tags and not new_dirs)
 
 def generate_named_combinations(overrides, known_before=None):
     """Yield (combo, tags_by_level, paths_by_level) for every variant. The naming comes from the same walk that decides

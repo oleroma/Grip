@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Publish main as it is now, on the latest release.
+# The pipeline is Python: .agents/py/publish.py.
+exec bash "$(dirname "$0")/python" publish "$@"

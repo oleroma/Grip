@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Prints the next build number and claims it on GitHub.
+# The pipeline is Python: .agents/py/releases.py.
+exec bash "$(dirname "$0")/python" build-number "$@"

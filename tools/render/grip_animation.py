@@ -1,4 +1,4 @@
-r"""Short turntable-free animation of GripX (DualSense style) being reshaped with the case rig handles.
+r"""Short turntable-free animation of GripD being reshaped with the case rig handles.
 
 Shows that Grip is customizable: the case gets wider, the handle ends go round a circle while they get longer,
 the handles get wider and their fronts tilt, then everything eases back to the original, so the clip loops. Standard body, no fill.
@@ -14,7 +14,7 @@ the handles get wider and their fronts tilt, then everything eases back to the o
       Writes build/render/animation/<date-time>/frame_0001.png ... (transparent PNGs).
 
 The scene "animation" links the same "render stage" and "render parts" collections as the scene
-"render" (built by grip_render.py -setup), plus the GripX DualSense rig armature, and has its own
+"render" (built by grip_render.py -setup), plus the GripD rig armature, and has its own
 camera "animation cam" (the 3/4 view, pulled back so the widest shape fits).
 
 The handle moves are an action "grip animation" on the armature "case rig X dualsense". It is only
@@ -52,7 +52,7 @@ SCENE = "animation"
 CAMERA = "animation cam"
 RIG = "case rig X dualsense"
 ACTION = "grip animation"
-VARIANT = "GripX-dualsense_style-cap_plate"
+VARIANT = "GripD-cap_plate"
 SECONDS = 5.0
 CAMERA_PULL_BACK = 1.15     # the 3/4 camera, this much further away, so the widest shape fits
 
@@ -173,7 +173,7 @@ def main():
         return
     sc = D.scenes.get(SCENE) or build_scene(D)
     R.set_bake_dirs(D)
-    controller = "GripX"
+    controller = "GripD"
     v = next(v for v in R.VARIANTS[controller] if v["name"] == VARIANT)
     gp = D.node_groups["global"].nodes["global parameters"]
     keep = {k: gp.inputs[k].default_value for k in ("subdivision level", "voxel resolution")}

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Publishes a PC build's files as its pre-release.
+# The pipeline is Python: .agents/py/releases.py.
+exec bash "$(dirname "$0")/python" upload-build "$@"

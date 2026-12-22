@@ -1,4 +1,5 @@
 """Drawing: UI lists, panels, the override table with its merge bars and value icons, and the directory tree."""
+import json
 import os
 
 import bpy
@@ -11,7 +12,7 @@ from .engine import get_sorted_values
 from .scope import _block_where, scope_dead, _value_steps
 from .data import get_active_collection, get_active_object, get_active_preset, get_job, is_any_exporting
 from .validation import is_override_group_valid, is_override_input_valid, is_override_node_valid, is_override_val_valid
-from .ui_cache import is_dir_collapsed, load_toggled_dirs
+from .ui_cache import TREE_LIMITED, is_dir_collapsed, load_toggled_dirs
 from .props import upstream_scope
 from .operators import _clipboard
 from .standby import get_preferences
@@ -29,7 +30,31 @@ ICONS = {
     'MERGE': 'AUTOMERGE_ON', 'PLAIN': 'DOT', 'STANDBY': 'FF', 'SAVE_JSON': 'FILE_TICK', 'BROWSE': 'FILEBROWSER'
 }
 
-def draw_tree_dict(layout, tree_node, current_path="", toggled_list=None, duplicates=None, actual_path=""):
+def draw_export_progress(layout, presets, show_names=False):
+    """A progress bar with a cancel button for each of `presets` that is exporting; nothing when none is."""
+    for preset in presets:
+        job = get_job(preset)
+        if not (job and job.is_exporting): continue
+        row = layout.row(align=True)
+        text = f"{preset.name}: {job.export_status}" if show_names else job.export_status
+        row.progress(factor=job.export_progress, text=text, type='BAR')
+        row.operator("batch_stl.cancel_export", text="", icon=ICONS['CANCEL']).preset_uid = preset.uid
+
+def draw_branch_export(row, preset_index, names, kind):
+    """The export button of a folder or file row of the tree: exports only that branch (Shift: every folder of
+    its name, or the same file in every folder, at its depth). Not drawn without a preset (the tree of every preset), greyed out while the
+    preset is exporting (it runs one export at a time)."""
+    if preset_index < 0: return
+    job = get_job(bpy.context.scene.batch_stl_presets[preset_index])
+    row = row.row(align=True)
+    row.enabled = not (job and job.is_exporting)
+    row.operator_context = 'INVOKE_DEFAULT'
+    op = row.operator("export_scene.batch_stl_multi", text="", icon=ICONS['EXPORT'], emboss=False)
+    op.preset_index, op.branch, op.branch_kind = preset_index, json.dumps(names), kind
+
+def draw_tree_dict(layout, tree_node, current_path="", toggled_list=None, duplicates=None, actual_path="", preset_index=-1, names=()):
+    """The folders and files of the tree view, a box per folder. `names`: the folder names from the top of the tree to
+    `tree_node`, for the export buttons of `preset_index` (-1: none)."""
     if toggled_list is None: toggled_list = load_toggled_dirs(bpy.context.window_manager)
     if duplicates is None: duplicates = set()
 
@@ -52,8 +77,9 @@ def draw_tree_dict(layout, tree_node, current_path="", toggled_list=None, duplic
             row.operator_context = 'EXEC_DEFAULT'
         row.scale_y = 0.8
         row.label(text=str(k), icon=ICONS['DIR'])
+        draw_branch_export(row, preset_index, [*names, k], 'FOLDER')
         if not is_collapsed and isinstance(tree_node[k], dict):
-            draw_tree_dict(box, tree_node[k], dir_path, toggled_list, duplicates, next_actual)
+            draw_tree_dict(box, tree_node[k], dir_path, toggled_list, duplicates, next_actual, preset_index, (*names, k))
 
     for f in tree_node.get('_files', []):
         split = layout.split(factor=0.12)
@@ -65,6 +91,7 @@ def draw_tree_dict(layout, tree_node, current_path="", toggled_list=None, duplic
         check_path = os.path.normpath(os.path.join(actual_path, f)) if actual_path else os.path.normpath(f)
         if clash_key(check_path) in duplicates: row.alert = True
         row.label(text=str(f), icon=ICONS['OBJECT'])
+        if f != TREE_LIMITED: draw_branch_export(row, preset_index, [*names, f], 'FILE')
 
 def merge_tooltip(hits, dead, scope):
     """`hits` / `dead` are lists of (kind, name) keys."""
@@ -564,13 +591,19 @@ class VIEW3D_PT_batch_export_stl_info(bpy.types.Panel):
             # Tree on the left, a vertical strip of icon buttons on the right (same layout as UIList side buttons).
             tree_row = layout.row()
             col = tree_row.column(align=True)
-            draw_tree_dict(col, tree_dict, duplicates=duplicates)
+            # The export buttons write a branch of the active preset's tree; the tree of every preset has none.
+            preset_index = -1 if wm.batch_stl_info_global else scene.batch_stl_preset_index
+            draw_tree_dict(col, tree_dict, duplicates=duplicates, preset_index=preset_index)
             expand_tools = tree_row.column(align=True)
             expand_tools.prop(wm, "batch_stl_info_global", text="", toggle=True, icon=ICONS['GLOBAL'])
             expand_tools.separator()
             expand_tools.operator("batch_stl.tree_expansion", text="", icon=ICONS['EXPAND_ALL']).mode = 'EXPAND_ALL'
             expand_tools.operator("batch_stl.tree_expansion", text="", icon=ICONS['COLLAPSE_ALL']).mode = 'COLLAPSE_ALL'
             expand_tools.operator("batch_stl.tree_expansion", text="", icon=ICONS['EXPAND_LAST']).mode = 'EXPAND_LAST'
+
+            is_global = wm.batch_stl_info_global
+            active = get_active_preset(scene)
+            draw_export_progress(layout, scene.batch_stl_presets if is_global else [active] if active else [], show_names=is_global)
 
         layout.separator()
 
@@ -599,6 +632,7 @@ class VIEW3D_PT_batch_export_stl_info(bpy.types.Panel):
             child_col = split.column()
             child_col.label(text="  • Shift + Add Input (+): Auto-populates all exposed inputs", icon=ICONS['ADD'])
             child_col.label(text="  • Shift + Up/Down: Move group to parent tier / copy to all child tiers", icon=ICONS['UP'])
+            child_col.label(text="  • Shift + Export in the tree: Exports the same folder / file everywhere at that depth", icon=ICONS['EXPORT'])
             child_col.label(text="  • Copy/Paste/Import/Export: Transfer configurations seamlessly", icon=ICONS['COPY'])
             child_col.label(text="  • Instant Deletion: Empty a field & submit, or click its X, to delete it", icon=ICONS['DEL'])
             child_col.label(text="  • Validation: Invalid inputs are rejected and reset safely", icon=ICONS['CHECK_ON'])

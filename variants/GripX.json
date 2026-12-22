@@ -7,28 +7,20 @@
     "show / case middle plate": false
   },
   "variants": {
-    "style": {
-      "xbox_style": {
-        "global / global parameters / style": "xbox"
-      },
-      "dualsense_style": {
-        "global / global parameters / style": "dualsense"
-      }
-    },
     "dpad": {
       "": {
-        "GripX dpad stick / dpad stick parameters / dpad stick": false
+        "GripX dpad stick parameters / GripX dpad stick parameters / dpad stick": false
       },
       "dpad_stick": {
-        "GripX dpad stick / dpad stick parameters / dpad stick": true
+        "GripX dpad stick parameters / GripX dpad stick parameters / dpad stick": true
       }
     },
     "cap": {
       "cap_plate": {
-        "GripX abxy / capacitive plate parameters / capacitive": "plate"
+        "GripX abxy parameters / GripX abxy parameters / knob": false
       },
       "cap_knob": {
-        "GripX abxy / capacitive plate parameters / capacitive": "knob"
+        "GripX abxy parameters / GripX abxy parameters / knob": true
       }
     }
   }

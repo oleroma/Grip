@@ -33,7 +33,7 @@ The files are picked by their names. Every file in a subfolder of the controller
 The OrcaSlicer projects (`.3mf`) come from `build/3mf_builds/` instead, which is gitignored: every `.3mf` there, in any subfolder, whose name starts with the controller name and `_` (`GripV_parts_cap_knob.3mf`). They are picked by the same rules below. `.3mf` files in the controller folder are never packed.
 
 1. **Choice words.** A file goes into a zip when every choice word in its path, folders included, is one of that zip's words. A file with no choice word goes into every zip. Words count as whole name pieces, split by `/ _ - .`, so `case_top_hollow_dpad_stick_cap_knob.stl` has `hollow`, `dpad_stick` and `cap_knob`, and `parts/dpad_stick/rocker.stl` has `dpad_stick`.
-2. **Every tolerance.** Tolerance folders (`default/`, `tight/`, `loose/`, or a word and a tolerance like `cap_default/`, `press_loose/`) are all packed, so the tolerance grid projects (`<controller>_..._tol_grid.3mf`, built into `build/3mf_builds/` like the other projects) can be re-sliced. Grids go into the zip's `tolerance_grids/` folder. A grid with no choice word (`GripX_buttons_tol_grid.3mf`) goes into every zip; one with a word (`GripX_xbox_style_triggers_tol_grid.3mf`) only into that word's zips.
+2. **Every tolerance.** Tolerance folders (`default/`, `tight/`, `loose/`, or a word and a tolerance like `cap_default/`, `press_loose/`) are all packed, so the tolerance grid projects (`<controller>_..._tol_grid.3mf`, built into `build/3mf_builds/` like the other projects) can be re-sliced. Grids go into the zip's `tolerance_grids/` folder. A grid with no choice word (`GripX_buttons_tol_grid.3mf`) goes into every zip; one with a choice word in its name only into that word's zips.
 3. **Plain choice (`""`).** A file with no word of a group that has `""` is still shared, unless the same name with one of the group's words added is another file. Then it is that file's plain version and goes only into the plain zips: `case_top_hollow_cap_knob.stl` is the plain version of `case_top_hollow_dpad_stick_cap_knob.stl`, and `GripV_parts_cap_knob.3mf` of `GripV_parts_dpad_stick_cap_knob.3mf`.
 4. **`only`.** Of the files whose name matches a pattern under `only` (`stick_*`), just the listed ones are taken, wherever they are. Use it where many versions of a part are exported and the zips should carry the chosen ones, like the sticks. It is needed because a file with no choice word goes into every zip, so the other versions have to be left out by name.
 
@@ -90,7 +90,7 @@ python tools/release/build_release.py                            build every con
 python tools/release/build_release.py --publish                  publish all of those as pre-releases
 python tools/release/build_release.py GripV                      build only GripV, next patch version
 python tools/release/build_release.py GripV minor                build them as the next minor version
-python tools/release/build_release.py GripV GripX 0.2.0          build both, as 0.2.0
+python tools/release/build_release.py GripV GripX GripD 0.2.0    build those three, as 0.2.0
 python tools/release/build_release.py --publish GripV minor      upload the built zips as pre-release gripv-v0.2.0
 python tools/release/build_release.py --publish --regular GripV GripX patch  both, as regular releases
 python tools/release/build_release.py GripV current              build GripV again as its last published version
@@ -144,7 +144,7 @@ python tools/release/rebuild.py GripV --no-export       only 3MFs and zips
 python tools/release/rebuild.py GripV case --list       only show which parts "case" picks
 ```
 
-A word matches any part of an object's name (or File Name), case ignored: `stick` picks StickL, StickR, stick and dpad stick cap. A word starting with `=` must be the whole name: `=cap` picks only the capacitive part `cap`, not the button caps. Every run prints the parts its words picked, per preset, before exporting. `--list` shows that and stops, so you can check the words first.
+A word matches any part of an object's name (or File Name), case ignored: `stick` picks StickL, StickR, stick and dpad stick cap. A word starting with `=` must be the whole name: `=stick` picks only the D-pad stick part `stick`, not StickL or `dpad stick cap`. `capacitive` picks the capacitive part and `cap` the button caps with it. Every run prints the parts its words picked, per preset, before exporting. `--list` shows that and stops, so you can check the words first.
 
 1. It opens Grip.blend in headless Blender, not saved, and exports the Combi Export parts of that scene whose object name (or File Name) contains one of the words, or every part with no words.
 2. It rebuilds the ticked Orca 3MF projects whose STLs changed since their last rebuild, compared by file content, into `build/3mf_builds/<scene>/<project>.3mf` (replacing the last one, no numbered copies). What each project was built from is kept in `stl_hashes.json` there, so the first run rebuilds every ticked project.
@@ -155,6 +155,24 @@ A word matches any part of an object's name (or File Name), case ignored: `stick
 When Grip.blend is saved with "case bake" ticked in the global parameters, the script unticks it for the export (the file is not changed), so the live case is exported, never an old bake.
 
 Blender is found like the render script does it (`BLENDER`, then `blender` on PATH, then the newest install). Combi Export and Orca 3MF must be enabled in that Blender.
+
+## The pipeline's build
+
+A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`: every controller's STLs, OrcaSlicer projects and release zips, with a progress bar for each in Pipe.
+
+- It works right in the repo, on what is checked out: `Grip.blend` is read and never saved. The pipeline starts only when no tracked file has changes, so commit and push first.
+- The zips are in `build/release/<controller>/`, named `...-dev.zip`, and the projects in `build/3mf_builds/`. Each build replaces its last ones; zips with a version stay. GitHub gets only the list of the zips with their SHA-256.
+- The STLs are exported into `orca_slicer/`, where git shows the ones that came out different as changes. The build doesn't commit them.
+- The build has three steps: `stls`, `3mfs` and `zips`. `agent-build pc <branch> --step stls` (or its button in Pipe) runs only that one, so you can check the STLs before the 3MFs are built. A step stops when an earlier one is out of date, stopped half way, or misses files it made.
+- An STL you replaced by hand is used as it is, with a note, and only the projects it is in are built again. Running the `stls` step on its own exports over it, and so does any build after a change in `Grip.blend`.
+- An export that stops half way leaves old and new STLs in `orca_slicer/`. The build says so, and the next `stls` step exports what wasn't finished.
+- What each step made, and from what, is kept in `build/lists/` and `build/pipeline.json`.
+- It prints which version of our add-ons Blender loaded, and stops when one is behind its branch on GitHub.
+- When `Grip.blend`, the other files in `blender/`, `rebuild.py`, the projects in `orca_slicer/` and the two add-ons are the same as at the last build, only the zips are made again.
+- `python tools/release/pipeline.py build case` exports only the parts with "case" in the name (`rebuild.py`'s words).
+- Blender's threads and its RAM limits are set in Pipe, on Grip's Build settings page. Blender runs with your own add-ons, so Combi Export and Orca 3MF must be enabled.
+
+It never publishes a release: that stays `build_release.py --publish`.
 
 ## What `--check` reports
 

@@ -31,11 +31,10 @@ Source: [oleroma/blender-tracking](https://github.com/oleroma/blender-tracking).
 
 *Why:* a `.blend` cannot be diffed. This file makes every value change and every relinking visible in git and in pull requests. Keys are names, so renames show up as removed and added keys. [`tools/tracking_diff`](../../../tools/tracking_diff/README.md) turns a change of the file into a readable list.
 
-`GripR1 controls` is not tracked.
 
 ## `grip_controls`: the Grip tab
 
-Source: [oleroma/grip_controls](https://github.com/oleroma/grip_controls), copied to [`extensions/grip_controls`](../../../extensions/grip_controls/README.md). It adds a **Grip** tab to the 3D Viewport sidebar with the settings people change most (variant, preview quality, the three tolerance menus, the feature switches and the main sizes of triggers, bumpers, sticks, buttons and the battery), and it keeps `variant` in step with the scene (next section). Its **Case rig** panel drives the [case rig](08-case-rig.md#the-grip-controls-panel). In the rig scenes (`GripV rig`, `GripX dualsense rig`, `GripX xbox rig`) it sets `variant` and, for GripX, `style` too, and its lookups skip the rig's copies, so the Parts sections always edit the manual nodes.
+Source: [oleroma/grip_controls](https://github.com/oleroma/grip_controls), copied to [`extensions/grip_controls`](../../../extensions/grip_controls/README.md). It adds a **Grip** tab to the 3D Viewport sidebar with the settings people change most (variant, preview quality, the three tolerance menus, the feature switches and the main sizes of triggers, bumpers, sticks, buttons and the battery), and it keeps `variant` in step with the scene (next section). Its **Case rig** panel drives the [case rig](08-case-rig.md#the-grip-controls-panel). In the rig scenes (`GripV rig`, `GripD rig`, `GripX rig`) it sets `variant` and, for GripX, `style` too, and its lookups skip the rig's copies, so the Parts sections always edit the manual nodes.
 
 *Why:* each controls panel holds hundreds of inputs, and a common edit means finding the right preset group, style node and constructor first. The tab is a shortcut, not a copy: every field is the real node input, so undo, `tracking.json` and the export presets see no difference.
 

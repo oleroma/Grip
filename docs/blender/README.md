@@ -15,7 +15,7 @@ The guides do not list current values. Every preset value is recorded in `blende
 
 | Term | Meaning |
 |---|---|
-| variant | a controller shape: **GripV** or **GripX**. GripR1 is an older variant that is still in the file but not released. |
+| variant | a controller shape: **GripV** or **GripX**. |
 | style | GripX only: the **xbox** or **dualsense** case shape |
 | global settings | the switches for the whole file (variant, body type, tolerances, …), on the node `global parameters` inside the group `global` |
 | preset group | the group that holds one part's numbers for one variant, for example `GripV abxy` or `GripX R2 parameters` |

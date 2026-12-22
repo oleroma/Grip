@@ -1,6 +1,6 @@
 # Printed parts
 
-<!-- tools/release/build_release.py copies the "## Print list" section below whose heading names the controller (GripV, GripX) into the PRINT_LIST.md of each of its zips. -->
+<!-- tools/release/build_release.py copies the "## Print list" section below whose heading names the controller (GripV, GripX, GripD) into the PRINT_LIST.md of each of its zips. -->
 
 Every printable part, exported from `blender/Grip.blend` as `.stl`, plus OrcaSlicer projects (`.3mf`). Easiest start: a [release zip](https://github.com/oleroma/Grip/releases), which holds one version with its files and projects.
 
@@ -9,6 +9,7 @@ Every printable part, exported from `blender/Grip.blend` as `.stl`, plus OrcaSli
 - [Tolerances](#tolerances)
 - [Print list: GripV](#print-list-gripv)
 - [Print list: GripX](#print-list-gripx)
+- [Print list: GripD](#print-list-gripd)
 - [Known gaps](#known-gaps)
 - [Release zips](#release-zips)
 
@@ -58,7 +59,7 @@ Paths start in `GripV/`, or in the top folder of a release zip, at `default` tol
 | 4 | D-pad cap | `parts/buttons/default/cap_default/dpad_D_CD.stl` | D-pad buttons only |
 | 4 | Select cap | `parts/buttons/default/cap_default/select_D_CD.stl` | |
 | 1 | Home cap | `parts/buttons/default/cap_default/home_D_CD.stl` | |
-| 1 | Capacitive part | `parts/capacitive/cap_knob.stl` or `cap_plate.stl` | the one the case top names |
+| 1 | Capacitive part | `parts/capacitive/capacitive_knob.stl` or `capacitive_plate.stl` | the one the case top names |
 | 1 each | Triggers L2, R2, back paddles L4, R4 | `parts/triggers/default/press_default/` | |
 | 1 each | Bumpers L1, R1 | `parts/bumpers/press_default/L1_PD.stl`, `R1_PD.stl` | `_stock_bumpers` files in the stock bumpers zip |
 | 2 | Stick | `parts/sticks/<top>/<curvature>/<texture>/` | any two; the number is the tilt range in degrees |
@@ -72,22 +73,51 @@ Paths start in `GripV/`, or in the top folder of a release zip, at `default` tol
 
 ## Print list: GripX
 
-Paths start in `GripX/`, or in the top folder of a release zip, at `default` tolerance. `<style>` is `xbox_style` or `dualsense_style`, `<s>` is `xbox` or `dualsense`. Projects: `<style>/GripX_<style>_case.3mf`, `<style>/GripX_<style>_bumpers.3mf`, `GripX_parts.3mf`.
+Paths start in `GripX/`, or in the top folder of a release zip, at `default` tolerance. Projects: `GripX_case.3mf`, `GripX_bumpers.3mf`, `GripX_parts.3mf`.
 
 | Qty | Part | File | Notes |
 | ---: | --- | --- | --- |
-| 1 | Case bottom | `<style>/case/case_bottom_<s>.stl` | |
-| 1 | Case top | `<style>/case/circle_holes/` or `hexagonal_holes/`, `case_top_<s>_<dpad>_<cap>_<holes>.stl` | the name says which D-pad and capacitive part it takes |
-| – | Reinforcers | `reinforcers_<s>.stl` from the same folder as the top | not a part: a slicer modifier on the case top that adds material around the screw holes. The case project has it set up. |
+| 1 | Case bottom | `case/case_bottom.stl` | |
+| 1 | Case top | `case/circle_holes/` or `hexagonal_holes/`, `case_top_<dpad>_<cap>_<holes>.stl` | the name says which D-pad and capacitive part it takes |
+| – | Reinforcers | `reinforcers.stl` from the same folder as the top | not a part: a slicer modifier on the case top that adds material around the screw holes. The case project has it set up. |
 | 9 | Button shaft (ABXY, Home, Select) | `parts/buttons/default/button_D.stl` | |
 | 4 | D-pad shaft | `parts/buttons/default/button_D.stl` | D-pad buttons only |
 | 1 each | Face button caps | `parts/buttons/default/cap_default/` `triangle_D_CD.stl`, `circle_D_CD.stl`, `cross_D_CD.stl`, `square_D_CD.stl` | |
 | 4 | D-pad cap | `parts/buttons/default/cap_default/dpad_D_CD.stl` | D-pad buttons only |
 | 4 | Select cap | `parts/buttons/default/cap_default/select_D_CD.stl` | |
 | 1 | Home cap | `parts/buttons/default/cap_default/home_D_CD.stl` | |
-| 1 | Capacitive part | `parts/capacitive/cap_knob.stl` or `cap_plate.stl` | the one the case top names |
-| 1 each | Triggers L2, R2, back paddles L4, R4 | `<style>/triggers/long/` or `short/`, then `default/press_default/` | |
-| 1 each | Bumpers L1, R1 | `<style>/bumpers/` | one fit only |
+| 1 | Capacitive part | `parts/capacitive/capacitive_knob.stl` or `capacitive_plate.stl` | the one the case top names |
+| 1 each | Triggers L2, R2, back paddles L4, R4 | `triggers/default/press_default/` | |
+| 1 each | Bumpers L1, R1 | `bumpers/` | one fit only |
+| 1 | Left stick | one file from `parts/sticks/StickL/` | left and right holes differ |
+| 1 | Right stick | one file from `parts/sticks/StickR/` or `StickR/normal/` | |
+| 1 each | Rocker D-pad | `parts/dpad_stick/` | `dpad_stick` tops only |
+| 1 each | Scroll wheel, core, holder | `parts/scrollwheel/` | |
+| 1 | Battery cover | `parts/battery_cover/battery_cover.stl` | |
+| 1 | Cable holder | `parts/cable_holder/cable_holder.stl` | |
+| 2 | Pin | `parts/pins/pin.stl` | |
+
+**Not printed:** see the [bill of materials](../docs/bom.md).
+
+## Print list: GripD
+
+Paths start in `GripD/`, or in the top folder of a release zip, at `default` tolerance. Projects: `GripD_case.3mf`, `GripD_bumpers.3mf`, `GripD_parts.3mf`.
+
+| Qty | Part | File | Notes |
+| ---: | --- | --- | --- |
+| 1 | Case bottom | `case/case_bottom.stl` | |
+| 1 | Case top | `case/circle_holes/` or `hexagonal_holes/`, `case_top_<dpad>_<cap>_<holes>.stl` | the name says which D-pad and capacitive part it takes |
+| – | Reinforcers | `reinforcers.stl` from the same folder as the top | not a part: a slicer modifier on the case top that adds material around the screw holes. The case project has it set up. |
+| 9 | Button shaft (ABXY, Home, Select) | `parts/buttons/default/button_D.stl` | |
+| 4 | D-pad shaft | `parts/buttons/default/button_D.stl` | D-pad buttons only |
+| 1 each | Face button caps | `parts/buttons/default/cap_default/` `triangle_D_CD.stl`, `circle_D_CD.stl`, `cross_D_CD.stl`, `square_D_CD.stl` | |
+| 4 | D-pad cap | `parts/buttons/default/cap_default/dpad_D_CD.stl` | D-pad buttons only |
+| 4 | Select cap | `parts/buttons/default/cap_default/select_D_CD.stl` | |
+| 1 | Home cap | `parts/buttons/default/cap_default/home_D_CD.stl` | |
+| 1 | Capacitive part | `parts/capacitive/capacitive_knob.stl` or `capacitive_plate.stl` | the one the case top names |
+| 1 each | Triggers L2, R2 | `triggers/default/press_default/` | |
+| 1 each | Back paddles L4, R4 | `triggers/default/press_default/L4R4_long/` or `L4R4_short/` | |
+| 1 each | Bumpers L1, R1 | `bumpers/` | one fit only |
 | 1 | Left stick | one file from `parts/sticks/StickL/` | left and right holes differ |
 | 1 | Right stick | one file from `parts/sticks/StickR/` or `StickR/normal/` | |
 | 1 each | Rocker D-pad | `parts/dpad_stick/` | `dpad_stick` tops only |
@@ -100,7 +130,7 @@ Paths start in `GripX/`, or in the top folder of a release zip, at `default` tol
 
 ## Known gaps
 
-- **GripX caps:** the three `cap_*` folders hold the same files for now.
+- **GripX and GripD caps:** the three `cap_*` folders hold the same files for now.
 
 Run `python tools/release/build_release.py --check` to list file problems.
 

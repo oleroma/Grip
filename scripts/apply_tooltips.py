@@ -58,7 +58,7 @@ SCREW_INDEX = "Which screw pair this preset returns: 0 FRONT, 1 BACK. The parts 
 
 TOOLTIPS = {
     "global parameters": {
-        "variant": "Controller shape to build: GripV or GripX (GripR1 is legacy). Match it to the scene you are in. The export presets set it themselves.",
+        "variant": "Controller shape to build: GripV or GripX. Match it to the scene you are in. The export presets set it themselves.",
         "style": "GripX only: xbox or dualsense case shape. It also picks that style's trigger, bumper and back screw settings.",
         "body type": "Inside of the case: standard (solid), indent (solid with a surface pattern), hollow (thin shell on a middle plate) or lattice (shell made of strips).",
         "subdivision level": "Smoothness of the case surface. Keep it low while editing; the case exports use very high.",

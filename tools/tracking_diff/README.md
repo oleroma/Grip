@@ -76,7 +76,7 @@ The report is only as complete as `tracking.json`. The add-on is set to track th
 
 - values of nodes that are not groups, such as the *Menu* node `stick menu` that picks a GripX stick preset (its link shows up under node wiring, its value does not);
 - values inside a constructor group, which every preset shares;
-- the `GripR1 controls` panel, object settings and the export presets (those have their own JSON files).
+- object settings and the export presets (those have their own JSON files).
 
 ## In pull requests and on `main`
 

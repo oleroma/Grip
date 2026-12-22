@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Before the merge: run the full checks once and mark the commit checked.
+# The pipeline is Python: .agents/py/check.py.
+exec bash "$(dirname "$0")/python" check "$@"

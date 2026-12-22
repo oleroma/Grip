@@ -6,7 +6,7 @@ Full docs: [Case rig, customize guide](../../docs/blender/customize/06-case-rig.
 
 ## Using it
 
-1. Open `blender/Grip.blend` and click the workspace tab **GripV rig** (or `GripX dualsense rig` / `GripX xbox rig`).
+1. Open `blender/Grip.blend` and click the workspace tab **GripV rig** (or `GripD rig` / `GripX rig`).
    It opens that rig scene in Pose Mode with the rig picked, so you can drag handles straight away.
 2. 3D view sidebar (**N**) > **Grip** tab > **Case rig** (the Grip Controls add-on in `extensions/`). Without
    the add-on the handles still work, only the panel is missing.
@@ -83,8 +83,8 @@ One rig per style, built by `build_case_rig_x.py` (run as part of `build_case_ri
 
 | style | scene | armature | basemesh |
 | --- | --- | --- | --- |
-| DualSense | `GripX dualsense rig` | `case rig X dualsense` | `basemesh_D_style` |
-| Xbox | `GripX xbox rig` | `case rig X xbox` | `basemesh_X_style` |
+| DualSense | `GripD rig` | `case rig X dualsense` | `basemesh GripD` |
+| Xbox | `GripX rig` | `case rig X xbox` | `basemesh GripX` |
 
 Set the global `style` to the one you are shaping: each rig drives only its own style. Both have the
 handles below plus the same stick and bumper handles as GripV. In each `(rig)` group, each style has

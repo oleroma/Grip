@@ -47,8 +47,9 @@ MESH_NOTES = {
     "basemesh GripV": "GripV shape",
     "basemesh_X_style": "GripX xbox shape",
     "basemesh_D_style": "GripX dualsense shape",
-    "basemesh GripR1": "old GripR1 shape",
-    "basemesh GripS": "old GripS shape",
+    "basemesh GripX": "GripX shape",  # basemesh_X_style before 2026-12-20
+    "basemesh GripD": "GripD shape",  # basemesh_D_style before 2026-12-20
+    "basemesh GripS": "GripS (SNES) shape",
 }
 # Notes printed after a change of these (node, input) pairs.
 HINTS = {
