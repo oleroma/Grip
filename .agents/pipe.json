@@ -1,4 +1,5 @@
 {
+  "merge": "free",
   "follow": {
     "build": "pc-or-ci",
     "checks": "pc-or-ci",
