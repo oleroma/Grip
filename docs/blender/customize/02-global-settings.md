@@ -6,8 +6,8 @@ The node `global parameters` inside the group `global` holds the switches that a
 
 | Setting | What it decides |
 |---|---|
-| `variant` | GripV or GripX. It picks the basemesh and the preset of every part. It must match the scene you are in; see [Getting started](01-getting-started.md#choose-the-controller). |
-| `style` | GripX only: `xbox` or `dualsense`. It changes the case shape and picks the style-specific trigger, bumper and back-screw settings. Buttons, sticks and small parts are the same for both styles. Ignored for GripV. |
+| `variant` | GripV, GripX (Xbox style), GripD (DualSense style) or GripS (SNES style). It picks the basemesh and the preset of every part. It must match the scene you are in; see [Getting started](01-getting-started.md#choose-the-controller). |
+| `board` | the controller board the case is made for: `alpakka` or `osumgp`. The parts move to that board's buttons, sticks and triggers. The export presets always use `alpakka`. |
 
 ## How the case is built
 

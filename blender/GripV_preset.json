@@ -30,6 +30,25 @@
                                     "sweep_count": "2"
                                 }
                             ]
+                        },
+                        {
+                            "name": "board",
+                            "override_type": "MENU",
+                            "values": [
+                                {
+                                    "value_string": "",
+                                    "value_menu": "alpakka",
+                                    "use_tag": false,
+                                    "tag": "*",
+                                    "use_dir": false,
+                                    "dir_tag": "*",
+                                    "use_sweep": false,
+                                    "sweep_range": "",
+                                    "sweep_start": "0",
+                                    "sweep_step": "1",
+                                    "sweep_count": "2"
+                                }
+                            ]
                         }
                     ]
                 }

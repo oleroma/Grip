@@ -31,6 +31,6 @@ Five design decisions explain most of the structure. Knowing them makes the node
 
 ## Reading the node trees
 
-- Group nodes are named after their group (the `rename.py` text block does that), so a node's name tells you which group it is.
+- Group nodes are named after their group, so a node's name tells you which group it is.
 - Frames inside preset groups are meaningful. In GripX they separate the xbox ("GripX") and dualsense ("GripD") settings; elsewhere they hold old alternatives.
 - Node group and input names were cleaned of typos on 2026-10-15. Collections, labels, menu items and bundle items still carry a few (`Xbox syle`, `roker`, `caps fit Z olerance`). Search for them as spelled.

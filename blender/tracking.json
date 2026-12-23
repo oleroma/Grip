@@ -5329,24 +5329,45 @@
             "[case base] Output -> Mesh [Set Shade Smooth]"
         ],
         "case bake": [
-            "[Boolean Math (GripV = not GripX layer)] Boolean -> Boolean[0] [GripV group 1: known (GripV group 1: known)]",
-            "[GripV cap_knob x1 (GripV cap_knob x1)] Value -> False [GripX index (GripX index)]",
+            "[GripD cap_knob x1 (GripD cap_knob x1)] Value -> False [GripV index (GripV index)]",
+            "[GripD dpad_stick x2 (GripD dpad_stick x2)] Value -> Value[2] [GripD cap_knob x1 (GripD cap_knob x1)]",
+            "[GripD: and (GripD: and)] Boolean -> Boolean[0] [GripD: and.001 (GripD: and)]",
+            "[GripD: and.001 (GripD: and)] Boolean -> False [GripV known (GripV known)]",
+            "[GripD: not OSUMGP layer (GripD: not OSUMGP layer)] Boolean -> Boolean[1] [GripD: and (GripD: and)]",
+            "[GripV cap_knob x1 (GripV cap_knob x1)] Value -> Value[0] [GripV offset 4 (GripV offset 4)]",
             "[GripV dpad_stick x2 (GripV dpad_stick x2)] Value -> Value[2] [GripV cap_knob x1 (GripV cap_knob x1)]",
-            "[GripV group 1: known (GripV group 1: known)] Boolean -> False [GripX known (GripX known)]",
+            "[GripV group 1: known (GripV group 1: known)] Boolean -> True [GripV known (GripV known)]",
             "[GripV group 1: or (GripV group 1: or)] Boolean -> Boolean[1] [GripV group 1: known (GripV group 1: known)]",
             "[GripV hollow x8 (GripV hollow x8)] Value -> Value[2] [GripV stock_bumpers x4 (GripV stock_bumpers x4)]",
+            "[GripV index (GripV index)] Output -> False [GripX index (GripX index)]",
+            "[GripV known (GripV known)] Output -> False [GripX known (GripX known)]",
+            "[GripV offset 4 (GripV offset 4)] Value -> True [GripV index (GripV index)]",
             "[GripV stock_bumpers x4 (GripV stock_bumpers x4)] Value -> Value[2] [GripV dpad_stick x2 (GripV dpad_stick x2)]",
-            "[GripX cap_knob x1 (GripX cap_knob x1)] Value -> Value[0] [GripX offset 16 (GripX offset 16)]",
+            "[GripV: and (GripV: and)] Boolean -> Boolean[0] [GripV: and.001 (GripV: and)]",
+            "[GripV: and.001 (GripV: and)] Boolean -> Boolean[0] [GripV group 1: known (GripV group 1: known)]",
+            "[GripV: and.001 (GripV: and)] Boolean -> Switch [GripV index (GripV index)]",
+            "[GripV: and.001 (GripV: and)] Boolean -> Switch [GripV known (GripV known)]",
+            "[GripV: not GripS layer (GripV: not GripS layer)] Boolean -> Boolean[1] [GripV: and (GripV: and)]",
+            "[GripV: not GripX layer (GripV: not GripX layer)] Boolean -> Boolean[0] [GripV: and (GripV: and)]",
+            "[GripV: not OSUMGP layer (GripV: not OSUMGP layer)] Boolean -> Boolean[1] [GripV: and.001 (GripV: and)]",
+            "[GripX cap_knob x1 (GripX cap_knob x1)] Value -> Value[0] [GripX offset 20 (GripX offset 20)]",
             "[GripX dpad_stick x2 (GripX dpad_stick x2)] Value -> Value[2] [GripX cap_knob x1 (GripX cap_knob x1)]",
-            "[GripX dualsense_style x4 (GripX dualsense_style x4)] Value -> Value[2] [GripX dpad_stick x2 (GripX dpad_stick x2)]",
             "[GripX index (GripX index)] Output -> Index [variant switch (variant switch)]",
             "[GripX known (GripX known)] Output -> Switch [known variant (known variant)]",
-            "[GripX offset 16 (GripX offset 16)] Value -> True [GripX index (GripX index)]",
-            "[GripX: and (GripX: and)] Boolean -> Switch [GripX index (GripX index)]",
-            "[GripX: and (GripX: and)] Boolean -> Switch [GripX known (GripX known)]",
-            "[GripX: and (GripX: and)] Boolean -> True [GripX known (GripX known)]",
+            "[GripX offset 20 (GripX offset 20)] Value -> True [GripX index (GripX index)]",
+            "[GripX: and (GripX: and)] Boolean -> Boolean[0] [GripX: and.001 (GripX: and)]",
+            "[GripX: and.001 (GripX: and)] Boolean -> Boolean[0] [GripX: and.002 (GripX: and)]",
+            "[GripX: and.002 (GripX: and)] Boolean -> Switch [GripX index (GripX index)]",
+            "[GripX: and.002 (GripX: and)] Boolean -> Switch [GripX known (GripX known)]",
+            "[GripX: and.002 (GripX: and)] Boolean -> True [GripX known (GripX known)]",
+            "[GripX: not GripD layer (GripX: not GripD layer)] Boolean -> Boolean[1] [GripX: and (GripX: and)]",
+            "[GripX: not OSUMGP layer (GripX: not OSUMGP layer)] Boolean -> Boolean[1] [GripX: and.001 (GripX: and)]",
             "[Group Input (Group Input)] Geometry -> False [baked or live (baked or live)]",
             "[Group Input (Group Input)] Geometry -> False [known variant (known variant)]",
+            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripD-cap_knob (case bake GripD-cap_knob)]",
+            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripD-cap_plate (case bake GripD-cap_plate)]",
+            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripD-dpad_stick-cap_knob (case bake GripD-dpad_stick-cap_knob)]",
+            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripD-dpad_stick-cap_plate (case bake GripD-dpad_stick-cap_plate)]",
             "[Group Input (Group Input)] Geometry -> Geometry [case bake GripV-hollow-cap_knob (case bake GripV-hollow-cap_knob)]",
             "[Group Input (Group Input)] Geometry -> Geometry [case bake GripV-hollow-cap_plate (case bake GripV-hollow-cap_plate)]",
             "[Group Input (Group Input)] Geometry -> Geometry [case bake GripV-hollow-dpad_stick-cap_knob (case bake GripV-hollow-dpad_stick-cap_knob)]",
@@ -5363,51 +5384,55 @@
             "[Group Input (Group Input)] Geometry -> Geometry [case bake GripV-standard-stock_bumpers-cap_plate (case bake GripV-standard-stock_bumpers-cap_plate)]",
             "[Group Input (Group Input)] Geometry -> Geometry [case bake GripV-standard-stock_bumpers-dpad_stick-cap_knob (case bake GripV-standard-stock_bumpers-dpad_stick-cap_knob)]",
             "[Group Input (Group Input)] Geometry -> Geometry [case bake GripV-standard-stock_bumpers-dpad_stick-cap_plate (case bake GripV-standard-stock_bumpers-dpad_stick-cap_plate)]",
-            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-dualsense_style-cap_knob (case bake GripX-dualsense_style-cap_knob)]",
-            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-dualsense_style-cap_plate (case bake GripX-dualsense_style-cap_plate)]",
-            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-dualsense_style-dpad_stick-cap_knob (case bake GripX-dualsense_style-dpad_stick-cap_knob)]",
-            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-dualsense_style-dpad_stick-cap_plate (case bake GripX-dualsense_style-dpad_stick-cap_plate)]",
-            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-xbox_style-cap_knob (case bake GripX-xbox_style-cap_knob)]",
-            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-xbox_style-cap_plate (case bake GripX-xbox_style-cap_plate)]",
-            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-xbox_style-dpad_stick-cap_knob (case bake GripX-xbox_style-dpad_stick-cap_knob)]",
-            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-xbox_style-dpad_stick-cap_plate (case bake GripX-xbox_style-dpad_stick-cap_plate)]",
+            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-cap_knob (case bake GripX-cap_knob)]",
+            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-cap_plate (case bake GripX-cap_plate)]",
+            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-dpad_stick-cap_knob (case bake GripX-dpad_stick-cap_knob)]",
+            "[Group Input (Group Input)] Geometry -> Geometry [case bake GripX-dpad_stick-cap_plate (case bake GripX-dpad_stick-cap_plate)]",
             "[baked or live (baked or live)] Output -> Geometry [Group Output (Group Output)]",
+            "[cap (cap)] knob -> Value[0] [GripD cap_knob x1 (GripD cap_knob x1)]",
             "[cap (cap)] knob -> Value[0] [GripV cap_knob x1 (GripV cap_knob x1)]",
             "[cap (cap)] knob -> Value[0] [GripX cap_knob x1 (GripX cap_knob x1)]",
-            "[case bake GripV-hollow-cap_knob (case bake GripV-hollow-cap_knob)] Geometry -> 9 [variant switch (variant switch)]",
-            "[case bake GripV-hollow-cap_plate (case bake GripV-hollow-cap_plate)] Geometry -> 8 [variant switch (variant switch)]",
-            "[case bake GripV-hollow-dpad_stick-cap_knob (case bake GripV-hollow-dpad_stick-cap_knob)] Geometry -> 11 [variant switch (variant switch)]",
-            "[case bake GripV-hollow-dpad_stick-cap_plate (case bake GripV-hollow-dpad_stick-cap_plate)] Geometry -> 10 [variant switch (variant switch)]",
-            "[case bake GripV-hollow-stock_bumpers-cap_knob (case bake GripV-hollow-stock_bumpers-cap_knob)] Geometry -> 13 [variant switch (variant switch)]",
-            "[case bake GripV-hollow-stock_bumpers-cap_plate (case bake GripV-hollow-stock_bumpers-cap_plate)] Geometry -> 12 [variant switch (variant switch)]",
-            "[case bake GripV-hollow-stock_bumpers-dpad_stick-cap_knob (case bake GripV-hollow-stock_bumpers-dpad_stick-cap_knob)] Geometry -> 15 [variant switch (variant switch)]",
-            "[case bake GripV-hollow-stock_bumpers-dpad_stick-cap_plate (case bake GripV-hollow-stock_bumpers-dpad_stick-cap_plate)] Geometry -> 14 [variant switch (variant switch)]",
-            "[case bake GripV-standard-cap_knob (case bake GripV-standard-cap_knob)] Geometry -> 1 [variant switch (variant switch)]",
-            "[case bake GripV-standard-cap_plate (case bake GripV-standard-cap_plate)] Geometry -> 0 [variant switch (variant switch)]",
-            "[case bake GripV-standard-dpad_stick-cap_knob (case bake GripV-standard-dpad_stick-cap_knob)] Geometry -> 3 [variant switch (variant switch)]",
-            "[case bake GripV-standard-dpad_stick-cap_plate (case bake GripV-standard-dpad_stick-cap_plate)] Geometry -> 2 [variant switch (variant switch)]",
-            "[case bake GripV-standard-stock_bumpers-cap_knob (case bake GripV-standard-stock_bumpers-cap_knob)] Geometry -> 5 [variant switch (variant switch)]",
-            "[case bake GripV-standard-stock_bumpers-cap_plate (case bake GripV-standard-stock_bumpers-cap_plate)] Geometry -> 4 [variant switch (variant switch)]",
-            "[case bake GripV-standard-stock_bumpers-dpad_stick-cap_knob (case bake GripV-standard-stock_bumpers-dpad_stick-cap_knob)] Geometry -> 7 [variant switch (variant switch)]",
-            "[case bake GripV-standard-stock_bumpers-dpad_stick-cap_plate (case bake GripV-standard-stock_bumpers-dpad_stick-cap_plate)] Geometry -> 6 [variant switch (variant switch)]",
-            "[case bake GripX-dualsense_style-cap_knob (case bake GripX-dualsense_style-cap_knob)] Geometry -> 21 [variant switch (variant switch)]",
-            "[case bake GripX-dualsense_style-cap_plate (case bake GripX-dualsense_style-cap_plate)] Geometry -> 20 [variant switch (variant switch)]",
-            "[case bake GripX-dualsense_style-dpad_stick-cap_knob (case bake GripX-dualsense_style-dpad_stick-cap_knob)] Geometry -> 23 [variant switch (variant switch)]",
-            "[case bake GripX-dualsense_style-dpad_stick-cap_plate (case bake GripX-dualsense_style-dpad_stick-cap_plate)] Geometry -> 22 [variant switch (variant switch)]",
-            "[case bake GripX-xbox_style-cap_knob (case bake GripX-xbox_style-cap_knob)] Geometry -> 17 [variant switch (variant switch)]",
-            "[case bake GripX-xbox_style-cap_plate (case bake GripX-xbox_style-cap_plate)] Geometry -> 16 [variant switch (variant switch)]",
-            "[case bake GripX-xbox_style-dpad_stick-cap_knob (case bake GripX-xbox_style-dpad_stick-cap_knob)] Geometry -> 19 [variant switch (variant switch)]",
-            "[case bake GripX-xbox_style-dpad_stick-cap_plate (case bake GripX-xbox_style-dpad_stick-cap_plate)] Geometry -> 18 [variant switch (variant switch)]",
+            "[case bake GripD-cap_knob (case bake GripD-cap_knob)] Geometry -> 1 [variant switch (variant switch)]",
+            "[case bake GripD-cap_plate (case bake GripD-cap_plate)] Geometry -> 0 [variant switch (variant switch)]",
+            "[case bake GripD-dpad_stick-cap_knob (case bake GripD-dpad_stick-cap_knob)] Geometry -> 3 [variant switch (variant switch)]",
+            "[case bake GripD-dpad_stick-cap_plate (case bake GripD-dpad_stick-cap_plate)] Geometry -> 2 [variant switch (variant switch)]",
+            "[case bake GripV-hollow-cap_knob (case bake GripV-hollow-cap_knob)] Geometry -> 13 [variant switch (variant switch)]",
+            "[case bake GripV-hollow-cap_plate (case bake GripV-hollow-cap_plate)] Geometry -> 12 [variant switch (variant switch)]",
+            "[case bake GripV-hollow-dpad_stick-cap_knob (case bake GripV-hollow-dpad_stick-cap_knob)] Geometry -> 15 [variant switch (variant switch)]",
+            "[case bake GripV-hollow-dpad_stick-cap_plate (case bake GripV-hollow-dpad_stick-cap_plate)] Geometry -> 14 [variant switch (variant switch)]",
+            "[case bake GripV-hollow-stock_bumpers-cap_knob (case bake GripV-hollow-stock_bumpers-cap_knob)] Geometry -> 17 [variant switch (variant switch)]",
+            "[case bake GripV-hollow-stock_bumpers-cap_plate (case bake GripV-hollow-stock_bumpers-cap_plate)] Geometry -> 16 [variant switch (variant switch)]",
+            "[case bake GripV-hollow-stock_bumpers-dpad_stick-cap_knob (case bake GripV-hollow-stock_bumpers-dpad_stick-cap_knob)] Geometry -> 19 [variant switch (variant switch)]",
+            "[case bake GripV-hollow-stock_bumpers-dpad_stick-cap_plate (case bake GripV-hollow-stock_bumpers-dpad_stick-cap_plate)] Geometry -> 18 [variant switch (variant switch)]",
+            "[case bake GripV-standard-cap_knob (case bake GripV-standard-cap_knob)] Geometry -> 5 [variant switch (variant switch)]",
+            "[case bake GripV-standard-cap_plate (case bake GripV-standard-cap_plate)] Geometry -> 4 [variant switch (variant switch)]",
+            "[case bake GripV-standard-dpad_stick-cap_knob (case bake GripV-standard-dpad_stick-cap_knob)] Geometry -> 7 [variant switch (variant switch)]",
+            "[case bake GripV-standard-dpad_stick-cap_plate (case bake GripV-standard-dpad_stick-cap_plate)] Geometry -> 6 [variant switch (variant switch)]",
+            "[case bake GripV-standard-stock_bumpers-cap_knob (case bake GripV-standard-stock_bumpers-cap_knob)] Geometry -> 9 [variant switch (variant switch)]",
+            "[case bake GripV-standard-stock_bumpers-cap_plate (case bake GripV-standard-stock_bumpers-cap_plate)] Geometry -> 8 [variant switch (variant switch)]",
+            "[case bake GripV-standard-stock_bumpers-dpad_stick-cap_knob (case bake GripV-standard-stock_bumpers-dpad_stick-cap_knob)] Geometry -> 11 [variant switch (variant switch)]",
+            "[case bake GripV-standard-stock_bumpers-dpad_stick-cap_plate (case bake GripV-standard-stock_bumpers-dpad_stick-cap_plate)] Geometry -> 10 [variant switch (variant switch)]",
+            "[case bake GripX-cap_knob (case bake GripX-cap_knob)] Geometry -> 21 [variant switch (variant switch)]",
+            "[case bake GripX-cap_plate (case bake GripX-cap_plate)] Geometry -> 20 [variant switch (variant switch)]",
+            "[case bake GripX-dpad_stick-cap_knob (case bake GripX-dpad_stick-cap_knob)] Geometry -> 23 [variant switch (variant switch)]",
+            "[case bake GripX-dpad_stick-cap_plate (case bake GripX-dpad_stick-cap_plate)] Geometry -> 22 [variant switch (variant switch)]",
+            "[dpad (dpad)] dpad stick -> Value[0] [GripD dpad_stick x2 (GripD dpad_stick x2)]",
             "[dpad (dpad)] dpad stick -> Value[0] [GripV dpad_stick x2 (GripV dpad_stick x2)]",
             "[dpad (dpad)] dpad stick -> Value[0] [GripX dpad_stick x2 (GripX dpad_stick x2)]",
-            "[globals (globals)] GripD layer -> Value[0] [GripX dualsense_style x4 (GripX dualsense_style x4)]",
-            "[globals (globals)] GripX layer -> Boolean [Boolean Math (GripV = not GripX layer)]",
+            "[globals (globals)] GripD layer -> Boolean [GripX: not GripD layer (GripX: not GripD layer)]",
+            "[globals (globals)] GripD layer -> Boolean[0] [GripD: and (GripD: and)]",
+            "[globals (globals)] GripS layer -> Boolean [GripV: not GripS layer (GripV: not GripS layer)]",
+            "[globals (globals)] GripX layer -> Boolean [GripV: not GripX layer (GripV: not GripX layer)]",
             "[globals (globals)] GripX layer -> Boolean[0] [GripX: and (GripX: and)]",
+            "[globals (globals)] OSUMGP layer -> Boolean [GripD: not OSUMGP layer (GripD: not OSUMGP layer)]",
+            "[globals (globals)] OSUMGP layer -> Boolean [GripV: not OSUMGP layer (GripV: not OSUMGP layer)]",
+            "[globals (globals)] OSUMGP layer -> Boolean [GripX: not OSUMGP layer (GripX: not OSUMGP layer)]",
             "[globals (globals)] case bake -> Switch [baked or live (baked or live)]",
             "[globals (globals)] hollow -> Boolean[1] [GripV group 1: or (GripV group 1: or)]",
             "[globals (globals)] hollow -> Value[0] [GripV hollow x8 (GripV hollow x8)]",
             "[globals (globals)] solid -> Boolean[0] [GripV group 1: or (GripV group 1: or)]",
-            "[globals (globals)] solid -> Boolean[1] [GripX: and (GripX: and)]",
+            "[globals (globals)] solid -> Boolean[1] [GripD: and.001 (GripD: and)]",
+            "[globals (globals)] solid -> Boolean[1] [GripX: and.002 (GripX: and)]",
             "[globals (globals)] stock R1L1 -> Value[0] [GripV stock_bumpers x4 (GripV stock_bumpers x4)]",
             "[known variant (known variant)] Output -> True [baked or live (baked or live)]",
             "[selector abxy (selector abxy)] selected bundle -> Bundle [cap (cap)]",
@@ -14343,9 +14368,616 @@
     },
     "modifiers": {},
     "tracked_inputs": {
+        "GripD layer controls": {
+            "GripD R1L1 parameters": {
+                "nodes": {
+                    "GripD R1L1 parameters": {
+                        "inputs": {
+                            "bevel inner": 4.0,
+                            "bumper button height": 2.4,
+                            "bumper top bevel": 2.7,
+                            "button front shift X": 18.0,
+                            "height": 10.6,
+                            "overlap": -3.6
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
+            "GripD R2 parameters": {
+                "nodes": {
+                    "GripD R2 parameters": {
+                        "inputs": {
+                            "button rotation": -0.0244,
+                            "tip angle offset": -0.2007,
+                            "tip shear": -0.1047,
+                            "trigger length": 30.15,
+                            "width": 10.8
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
+            "GripD R4 parameters": {
+                "nodes": {
+                    "GripD R4 parameters": {
+                        "inputs": {
+                            "button rotation": 1.3439,
+                            "shift z": 2.5,
+                            "trigger radius": 37.5,
+                            "trigger top bevel": 0.9,
+                            "width": 10.9
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripD R4 parameters: long (long)": {
+                        "inputs": {
+                            "tip angle offset": -0.4363,
+                            "tip shear": 0.0349,
+                            "trigger length": 27.4
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripD R4 parameters: short (short)": {
+                        "inputs": {
+                            "tip angle offset": -0.48,
+                            "tip shear": 0.0698,
+                            "trigger length": 25.8
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu Switch (Menu Switch)": {
+                        "inputs": {
+                            "Menu": "short"
+                        },
+                        "properties": {
+                            "data_type": "BUNDLE"
+                        }
+                    }
+                }
+            },
+            "GripD screw parameters": {
+                "inputs": {
+                    "part index": 0
+                },
+                "nodes": {
+                    "GripD screw parameters: 0 (GripD screw parameters: 0)": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripD screw parameters: 1 (GripD screw parameters: 1)": {
+                        "inputs": {
+                            "position": [
+                                59.0,
+                                -75.0,
+                                43.76
+                            ],
+                            "reinforcer top offset": -0.1,
+                            "screw length": 25.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Index (Index)": {
+                        "inputs": {
+                            "Index": 0
+                        },
+                        "properties": {
+                            "data_type": "BUNDLE"
+                        }
+                    }
+                }
+            },
+            "global (global)": {
+                "nodes": {
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "global parameters": {
+                        "inputs": {
+                            "R4 wire cutouts": false,
+                            "board": "alpakka",
+                            "body type": "standard",
+                            "button logo": true,
+                            "cable holder": true,
+                            "cap tolerance": "default",
+                            "case bake": false,
+                            "fill type": "Gyroid",
+                            "hollow top": false,
+                            "horizontal buttons": true,
+                            "marks": false,
+                            "pillars": false,
+                            "press tolerance": "default",
+                            "ribs": true,
+                            "screws": true,
+                            "screws hollow": false,
+                            "stock bumpers": false,
+                            "subdivision level": "low",
+                            "tolerance": "default",
+                            "top wire cutouts": false,
+                            "use rig": false,
+                            "variant": "GripX",
+                            "voxel resolution": "low"
+                        }
+                    }
+                }
+            }
+        },
+        "GripS layer controls": {
+            "GripS R2 parameters": {
+                "nodes": {
+                    "GripS R2 parameters": {
+                        "inputs": {
+                            "bevel": 4.2,
+                            "bevel subd": 2,
+                            "button rotation": 1.5708,
+                            "stopper length": 10.0,
+                            "tip angle offset": 1.5708,
+                            "tip shear": 0.0,
+                            "trigger height": 9.0,
+                            "trigger length": 17.0,
+                            "trigger top bevel": 0.4,
+                            "width": 11.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripS R2 parameters marks (marks)": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
+                    "tolerance set (button tolerance)": {
+                        "inputs": {
+                            "default": 0.7,
+                            "loose": 0.8,
+                            "tight": 0.6,
+                            "tolerance": 0
+                        }
+                    },
+                    "tolerance set.001 (button tolerance)": {
+                        "inputs": {
+                            "default": 0.24,
+                            "loose": 0.32,
+                            "tight": 0.16,
+                            "tolerance": 0
+                        }
+                    }
+                }
+            },
+            "GripS R4 parameters": {
+                "nodes": {
+                    "GripS R4 parameters": {
+                        "inputs": {
+                            "bevel": 4.2,
+                            "bevel subd": 2,
+                            "button pressed height": 1.65,
+                            "button rotation": 1.5708,
+                            "stopper length": 10.0,
+                            "tip angle offset": 1.5708,
+                            "tip shear": 0.0,
+                            "trigger length": 16.0,
+                            "trigger top bevel": 0.4,
+                            "width": 11.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripS R4 parameters marks (marks)": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
+                    "tolerance set (button tolerance)": {
+                        "inputs": {
+                            "default": 0.85,
+                            "loose": 0.95,
+                            "tight": 0.75,
+                            "tolerance": 0
+                        }
+                    },
+                    "tolerance set.001 (button tolerance)": {
+                        "inputs": {
+                            "default": 0.24,
+                            "loose": 0.32,
+                            "tight": 0.16,
+                            "tolerance": 0
+                        }
+                    }
+                }
+            },
+            "GripS screw parameters": {
+                "inputs": {
+                    "part index": 0
+                },
+                "nodes": {
+                    "GripS screw parameters": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripS screw parameters: 0 (0)": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripS screw parameters: 1 (1)": {
+                        "inputs": {
+                            "position": [
+                                50.0,
+                                -68.0,
+                                46.6
+                            ],
+                            "rotation": 3.1416
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Index (Index)": {
+                        "inputs": {
+                            "Index": 0
+                        },
+                        "properties": {
+                            "data_type": "BUNDLE"
+                        }
+                    }
+                }
+            },
+            "GripS stick L parameters": {
+                "nodes": {
+                    "GripS stick L parameters": {
+                        "inputs": {
+                            "FDM Z correction": 1.6,
+                            "FDM shield thickness": 0.1,
+                            "base height": 8.8,
+                            "grid curvature offset": 10.6,
+                            "hole radius": 7.0,
+                            "range degrees": 10.0,
+                            "shaft Z offset": 0.0,
+                            "sheild": false,
+                            "sheild height": 12.3,
+                            "sheild radius": 0.85,
+                            "shield cutoff height": 4.45,
+                            "square texture subdivisions": 4,
+                            "stick top radius": 6.5,
+                            "swap stick rotation": false,
+                            "swap top rotation": false,
+                            "texture height": 0.2,
+                            "texture type": 1
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "texture type (texture type)": {
+                        "inputs": {
+                            "Menu": "icosahedron",
+                            "grid": 0,
+                            "icosahedron": 1
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    },
+                    "top curvature (top curvature)": {
+                        "inputs": {
+                            "Menu": "concave",
+                            "concave": 0,
+                            "convex": 1,
+                            "flat": 2
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    },
+                    "top shape (top shape)": {
+                        "inputs": {
+                            "Menu": "circle",
+                            "circle": 0,
+                            "square": 1
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    }
+                }
+            },
+            "GripS stick R parameters": {
+                "nodes": {
+                    "GripS stick R parameters": {
+                        "inputs": {
+                            "FDM Z correction": 3.0,
+                            "FDM shield thickness": 0.5,
+                            "X correction": 0.2,
+                            "Y correction": 0.0,
+                            "base height": 8.8,
+                            "base size": 5.0,
+                            "contact angle": 18.0,
+                            "contact bottom offset": 1.4,
+                            "flat texture type": 1,
+                            "grid curvature offset": 0.0,
+                            "hole radius": 7.0,
+                            "icosahedron curvature offset": -8.2,
+                            "middle bevel": 0.3,
+                            "range degrees": 10.0,
+                            "shaft Z offset": 0.0,
+                            "sheild": false,
+                            "sheild height": 10.6,
+                            "sheild radius": -1.0,
+                            "shield cutoff height": 8.8,
+                            "square morph": 0.1,
+                            "stick heght": 6.0,
+                            "stick top radius": 6.0,
+                            "swap top rotation": false,
+                            "texture height": 0.2,
+                            "texture type": 1,
+                            "topmost offset": 1.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "texture type (texture type)": {
+                        "inputs": {
+                            "Menu": "grid",
+                            "grid": 0,
+                            "icosahedron": 1
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    },
+                    "top curvature (top curvature)": {
+                        "inputs": {
+                            "Menu": "concave",
+                            "concave": 0,
+                            "convex": 1,
+                            "flat": 2
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    },
+                    "top shape (top shape)": {
+                        "inputs": {
+                            "Menu": "circle",
+                            "circle": 0,
+                            "square": 1
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    }
+                }
+            },
+            "global (global)": {
+                "nodes": {
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "global parameters": {
+                        "inputs": {
+                            "R4 wire cutouts": false,
+                            "board": "alpakka",
+                            "body type": "standard",
+                            "button logo": true,
+                            "cable holder": true,
+                            "cap tolerance": "default",
+                            "case bake": false,
+                            "fill type": "Gyroid",
+                            "hollow top": false,
+                            "horizontal buttons": true,
+                            "marks": false,
+                            "pillars": false,
+                            "press tolerance": "default",
+                            "ribs": true,
+                            "screws": true,
+                            "screws hollow": false,
+                            "stock bumpers": false,
+                            "subdivision level": "low",
+                            "tolerance": "default",
+                            "top wire cutouts": false,
+                            "use rig": false,
+                            "variant": "GripX",
+                            "voxel resolution": "low"
+                        }
+                    }
+                }
+            }
+        },
         "GripV layer controls": {
             "GripV R1L1 parameters": {
                 "nodes": {
+                    "GripV R1L1 parameters": {
+                        "inputs": {
+                            "R1L1 flex": true,
+                            "X tolerance": 1.0,
+                            "bevel inner": 3.0,
+                            "bevel inner sbdiv": 2,
+                            "bumper Z tolerance": 0.52,
+                            "bumper button height": 0.0,
+                            "bumper smd height": 5.07,
+                            "bumper top bevel": 2.5,
+                            "button front shift X": 18.0,
+                            "button inset offset": 1.0,
+                            "button press tol": 0.0,
+                            "curved R1L1": false,
+                            "curved button bevel": 1.0,
+                            "curved button depth tolerance": 1.0,
+                            "curved button slant": -1.0,
+                            "curved button thickness": 6.1,
+                            "depth": 2.0,
+                            "height": 8.16,
+                            "insert depth": 5.0,
+                            "overlap": -5.16,
+                            "overlap slant": 2.9,
+                            "overlap tolerance": 0.48,
+                            "shaft offset": [
+                                -10.5,
+                                1.7,
+                                0.0
+                            ],
+                            "stem radius": 2.0,
+                            "stem tolerance": -0.025,
+                            "wdith": 20.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV R1L1 parameters marks (marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": true,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": false,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "",
+                            "translate": [
+                                22.0,
+                                0.0,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
                     "tolerance set (button tolerance)": {
                         "inputs": {
                             "default": 0.0,
@@ -14358,6 +14990,92 @@
             },
             "GripV R2 parameters": {
                 "nodes": {
+                    "GripV R2 parameters": {
+                        "inputs": {
+                            "action": false,
+                            "bevel": 2.6,
+                            "bevel subd": 1,
+                            "button press tolerance": 0.0,
+                            "button pressed height": 1.29,
+                            "button radius offset": 5.0,
+                            "button rotation": 1.0472,
+                            "radius tolerance": 0.0,
+                            "shift z": 5.0,
+                            "stopper length": 15.0,
+                            "subdivision length": 0.5,
+                            "tip angle offset": -0.3491,
+                            "tip shear": -0.3491,
+                            "trigger bevel cutoff": 0.5,
+                            "trigger height": 11.0,
+                            "trigger length": 28.0,
+                            "trigger radius": 30.0,
+                            "trigger stopper height": 2.0,
+                            "trigger top bevel": 1.0,
+                            "trigger x tolerance": 0.0,
+                            "width": 12.96,
+                            "x offset": 0.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV R2 parameters marks (marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": true,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                1.0,
+                                0.0,
+                                0.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": true,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "",
+                            "translate": [
+                                -4.0,
+                                -3.0,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
                     "tolerance set (button tolerance)": {
                         "inputs": {
                             "default": 0.7,
@@ -14378,6 +15096,92 @@
             },
             "GripV R4 parameters": {
                 "nodes": {
+                    "GripV R4 parameters": {
+                        "inputs": {
+                            "action": false,
+                            "bevel": 2.6,
+                            "bevel subd": 1,
+                            "button press tolerance": 0.0,
+                            "button pressed height": 1.29,
+                            "button radius offset": 2.0,
+                            "button rotation": 0.6545,
+                            "radius tolerance": 0.0,
+                            "shift z": 25.0,
+                            "stopper length": 20.0,
+                            "subdivision length": 0.5,
+                            "tip angle offset": -0.5236,
+                            "tip shear": 0.1745,
+                            "trigger bevel cutoff": 0.5,
+                            "trigger height": 11.0,
+                            "trigger length": 40.0,
+                            "trigger radius": 80.0,
+                            "trigger stopper height": 2.0,
+                            "trigger top bevel": 1.0,
+                            "trigger x tolerance": 0.0,
+                            "width": 12.96,
+                            "x offset": 0.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV R4 parameters marks (marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": true,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                1.0,
+                                0.0,
+                                0.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": false,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "",
+                            "translate": [
+                                -8.0,
+                                -4.0,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
                     "tolerance set (button tolerance)": {
                         "inputs": {
                             "default": 0.85,
@@ -14398,6 +15202,113 @@
             },
             "GripV abxy parameters": {
                 "nodes": {
+                    "GripV abxy parameters": {
+                        "inputs": {
+                            "SMD height": 4.4,
+                            "base fillet": 1.6,
+                            "base width": 12.0,
+                            "bevel cutoff": 0.9599,
+                            "bottom bevel": 1.0,
+                            "button cap": true,
+                            "button cap travel distance": 1.92,
+                            "button height": 2.56,
+                            "button height offset": -0.5,
+                            "button tolerance": 0.0,
+                            "cap base fillet": 2.85,
+                            "cap base fillet subd": 16,
+                            "cap bevel": 1.6,
+                            "cap bevel cutoff": true,
+                            "cap bevel subd": 16,
+                            "cap case tolerance": 0.6,
+                            "capacitive": true,
+                            "capacitive plate stem tolerance": -0.1,
+                            "capacitive plate tolerance": 0.4,
+                            "caps additional size": 0.3,
+                            "caps depth": 2.08,
+                            "caps fit XY tolerance": 0.0,
+                            "caps fit Z": 2.08,
+                            "caps fit Z olerance": 0.0,
+                            "caps flex cut": 1.0,
+                            "caps hook height": 1.12,
+                            "caps hook inset": 0.3,
+                            "caps offset": 2.08,
+                            "case bool bevel": 1.0,
+                            "case middle bevel": 0.2,
+                            "custom cap": false,
+                            "even fillet": true,
+                            "fillet subdiv": 16,
+                            "fillet tolerance": 1.0,
+                            "knob": true,
+                            "middle bevel": 0.2,
+                            "plate button offset": 1.4,
+                            "plate rotation": 0.7854,
+                            "screw hole": true,
+                            "stopper height": 1.6,
+                            "stopper offset": 0.6,
+                            "stopper position": 11.0,
+                            "top bevel": 0.8
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV abxy parameters marks (marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": false,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                0.0,
+                                1.0,
+                                0.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": false,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "T",
+                            "translate": [
+                                -0.2,
+                                5.6,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
                     "tolerance set (button tolerance)": {
                         "inputs": {
                             "default": 0.16,
@@ -14412,12 +15323,148 @@
                             "loose": -0.1,
                             "tight": 0.1,
                             "tolerance": 0
+                        }
+                    }
+                }
+            },
+            "GripV cover parameters": {
+                "nodes": {
+                    "GripV cover parameters": {
+                        "inputs": {
+                            "appendix": false,
+                            "appendix gap": 2.7,
+                            "appendix height": 0.95,
+                            "appendix length": 31.6,
+                            "battery height": 4.8,
+                            "battery length": 63.3,
+                            "battery width": 35.4,
+                            "battery wire cut": 0.0,
+                            "compression offset": 0.0,
+                            "cover base overlap": 0.5,
+                            "cover base thickness": 1.0,
+                            "curved cover": true,
+                            "flex width": 1.0,
+                            "lip height": 2.6,
+                            "lip hook height": 2.0,
+                            "lip width": 0.7,
+                            "shift Y": -48.0,
+                            "test parameter": 0.0,
+                            "x tolerance": 0.2,
+                            "y tolerance": 0.15
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
                         }
                     }
                 }
             },
             "GripV dpad parameters": {
                 "nodes": {
+                    "GripV dpad parameters": {
+                        "inputs": {
+                            "SMD height": 4.4,
+                            "base fillet": 1.6,
+                            "base width": 12.0,
+                            "bevel cutoff": 0.9599,
+                            "bottom bevel": 1.0,
+                            "button cap": true,
+                            "button cap travel distance": 1.92,
+                            "button height": 2.56,
+                            "button height offset": -0.5,
+                            "button tolerance": 0.0,
+                            "cap base fillet": 3.5,
+                            "cap base fillet subd": 16,
+                            "cap bevel": 1.6,
+                            "cap bevel cutoff": true,
+                            "cap bevel subd": 16,
+                            "cap case tolerance": 0.6,
+                            "caps additional size": 0.0,
+                            "caps depth": 2.08,
+                            "caps fit XY tolerance": 0.0,
+                            "caps fit Z": 2.08,
+                            "caps fit Z olerance": 0.0,
+                            "caps flex cut": 0.0,
+                            "caps hook height": 1.12,
+                            "caps hook inset": 0.3,
+                            "caps offset": 2.08,
+                            "case bool bevel": 1.0,
+                            "case middle bevel": 0.2,
+                            "custom cap": true,
+                            "even fillet": true,
+                            "fillet subdiv": 16,
+                            "fillet tolerance": 1.0,
+                            "middle bevel": 0.2,
+                            "stopper height": 1.6,
+                            "stopper offset": 0.6,
+                            "stopper position": 11.0,
+                            "top bevel": 0.8
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV dpad parameters marks (marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": false,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                0.0,
+                                1.0,
+                                0.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": false,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "T",
+                            "translate": [
+                                0.0,
+                                5.0,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
                     "tolerance set (button tolerance)": {
                         "inputs": {
                             "default": 0.16,
@@ -14436,8 +15483,189 @@
                     }
                 }
             },
+            "GripV dpad stick parameters": {
+                "nodes": {
+                    "GripV dpad stick parameters": {
+                        "inputs": {
+                            "action": false,
+                            "ball radius": 7.2,
+                            "ball stopper height": 1.4,
+                            "ball stopper position": 4.3,
+                            "ball support compression tolerance": 0.0,
+                            "ball support height": 4.0,
+                            "ball support radial tolerance": 0.1,
+                            "ball support radius": 2.2,
+                            "button center offset": 9.0,
+                            "button travel": 1.3,
+                            "cap height offset": 20.0,
+                            "cap oval offset": 0.7,
+                            "cap radius": 7.4,
+                            "cap subdivisions": 2,
+                            "chamber height": 11.04,
+                            "chamber size": 15.0,
+                            "cutout": 5.8,
+                            "dpad stick": false,
+                            "flex cut depth": 1.0,
+                            "flex cut width": 0.4,
+                            "hook extrude": 1.6,
+                            "hook z tolerance": 0.32,
+                            "inner hook tolerance": 0.6,
+                            "pivot height": 3.5,
+                            "rocker base thickness": 0.6,
+                            "rocker size": 14.0,
+                            "rocker support height": 4.7,
+                            "rocker support size": 14.4,
+                            "rocker support thickness": 5.7,
+                            "stick bottom offset": 1.4,
+                            "stick fit tolerance": 0.0,
+                            "stick hook depth": 1.12,
+                            "stick hook height": 2.72,
+                            "stick thickness": 2.2,
+                            "stick tolerance": 0.1,
+                            "stiick height": 1.0,
+                            "texture height": 0.6,
+                            "texture sharpness": 0.5
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
+            "GripV hollow parameters": {
+                "nodes": {
+                    "GripV hollow parameters": {
+                        "inputs": {
+                            "band remesh width": 3,
+                            "grid thickness": 1.2,
+                            "parts offset": 1.6,
+                            "protect geometry": 0.84,
+                            "shell thickness": 1.2,
+                            "smooth grid": 3,
+                            "smooth sdf": 3,
+                            "stick offset": 3.0,
+                            "top grid": false,
+                            "top thickness": 0.96,
+                            "voxel remesh size": 0.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
             "GripV home parameters": {
                 "nodes": {
+                    "GripV home parameters": {
+                        "inputs": {
+                            "SMD height": 4.4,
+                            "base fillet": 1.6,
+                            "base width": 12.0,
+                            "bevel cutoff": 0.9599,
+                            "bottom bevel": 1.0,
+                            "button cap": true,
+                            "button cap travel distance": 1.92,
+                            "button height": 2.56,
+                            "button height offset": -0.5,
+                            "button tolerance": 0.0,
+                            "cap base fillet": 3.6,
+                            "cap base fillet subd": 16,
+                            "cap bevel": 1.6,
+                            "cap bevel cutoff": true,
+                            "cap bevel subd": 16,
+                            "cap case tolerance": 0.6,
+                            "caps additional size": 1.0,
+                            "caps depth": 2.08,
+                            "caps fit XY tolerance": 0.0,
+                            "caps fit Z": 2.08,
+                            "caps fit Z olerance": 0.0,
+                            "caps flex cut": 1.4,
+                            "caps hook height": 1.12,
+                            "caps hook inset": 0.3,
+                            "caps offset": 2.08,
+                            "case bool bevel": 1.0,
+                            "case middle bevel": 0.4,
+                            "custom cap": false,
+                            "even fillet": true,
+                            "fillet subdiv": 16,
+                            "fillet tolerance": 1.0,
+                            "middle bevel": 0.2,
+                            "stopper height": 1.6,
+                            "stopper offset": 0.6,
+                            "stopper position": 11.0,
+                            "top bevel": 0.8
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV home parameters marks (marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": false,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                0.0,
+                                1.0,
+                                0.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": false,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "T",
+                            "translate": [
+                                0.0,
+                                5.0,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
                     "tolerance set (button tolerance)": {
                         "inputs": {
                             "default": 0.16,
@@ -14452,6 +15680,416 @@
                             "loose": -0.1,
                             "tight": 0.1,
                             "tolerance": 0
+                        }
+                    }
+                }
+            },
+            "GripV indent parameters": {
+                "nodes": {
+                    "GripV indent parameters": {
+                        "inputs": {
+                            "droop depth": 0.0,
+                            "droop height": 0.0,
+                            "droop multiplier": 1.0,
+                            "insert rim depth": 1.0,
+                            "insert rim height": 2.0,
+                            "insert rim smooth": 5.0,
+                            "protect geometry": 1.0,
+                            "protect sharp": 3.0,
+                            "scale axis": [
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "shell thickness": 2.7,
+                            "smooth pattern": 6.0,
+                            "smooth sharp": 5.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV indent parameters: 0 (0)": {
+                        "inputs": {
+                            "band remesh width": 2,
+                            "band width": 20,
+                            "boundary offset": 0.8,
+                            "boundary smooth": 3.7,
+                            "fill depth": 2.2,
+                            "fill depth smooth": 4.0,
+                            "limit geometry smooth": 6.0,
+                            "protect flat surface": 0.5,
+                            "rotate": [
+                                3.1416,
+                                0.0,
+                                0.0
+                            ],
+                            "scale": 0.4,
+                            "smooth flat surface": 5.0,
+                            "smooth meshed voxels": 5,
+                            "smooth sdf": 10,
+                            "thickness": 1.0,
+                            "translate": [
+                                6.0,
+                                0.0,
+                                40.0
+                            ],
+                            "voxel remesh size": 0.6,
+                            "voxel size": 0.38
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV indent parameters: 1 (1)": {
+                        "inputs": {
+                            "band width": 20,
+                            "boundary offset": 2.0,
+                            "boundary smooth": 3.4,
+                            "fill depth": 3.0,
+                            "fill depth smooth": 3.0,
+                            "limit geometry smooth": 6.0,
+                            "protect flat surface": 3.0,
+                            "rotate": [
+                                3.1416,
+                                0.0,
+                                0.0
+                            ],
+                            "scale": 0.14,
+                            "shell protect geometry": 3.0,
+                            "shell smooth protected": 3.0,
+                            "smooth flat surface": 3.0,
+                            "smooth meshed voxels": 0,
+                            "smooth protected geometry": 3.0,
+                            "smooth sdf": 10,
+                            "thickness": 0.4,
+                            "translate": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "voxel size": 1.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV indent parameters: 2 (2)": {
+                        "inputs": {
+                            "band width": 25,
+                            "boundary offset": 2.0,
+                            "boundary smooth": 3.0,
+                            "fill depth": 3.0,
+                            "fill depth smooth": 5.0,
+                            "limit geometry smooth": 6.0,
+                            "protect flat surface": 3.0,
+                            "rotate": [
+                                3.1416,
+                                0.0,
+                                0.0
+                            ],
+                            "scale": 0.18,
+                            "shell protect geometry": 3.0,
+                            "shell smooth protected": 3.0,
+                            "smooth flat surface": 3.0,
+                            "smooth meshed voxels": 0,
+                            "smooth protected geometry": 3.0,
+                            "smooth sdf": 10,
+                            "thickness": 0.5,
+                            "translate": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "voxel size": 1.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV indent parameters: 3 (3)": {
+                        "inputs": {
+                            "band width": 20,
+                            "boundary offset": 1.0,
+                            "boundary smooth": 1.7,
+                            "fill depth": 2.6,
+                            "fill depth smooth": 3.6,
+                            "limit geometry smooth": 6.5,
+                            "protect flat surface": 0.5,
+                            "rotate": [
+                                3.927,
+                                0.7854,
+                                0.0
+                            ],
+                            "scale": 0.98,
+                            "shell protect geometry": 3.0,
+                            "shell smooth protected": 3.0,
+                            "smooth flat surface": 3.8,
+                            "smooth meshed voxels": 5,
+                            "smooth protected geometry": 3.0,
+                            "smooth sdf": 10,
+                            "thickness": 0.07,
+                            "translate": [
+                                6.0,
+                                0.0,
+                                40.0
+                            ],
+                            "voronoi randomness": 0.76,
+                            "voxel size": 0.38
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV indent parameters: 4 (4)": {
+                        "inputs": {
+                            "band width": 20,
+                            "boundary offset": 2.0,
+                            "boundary smooth": 3.4,
+                            "fill depth": 2.0,
+                            "fill depth smooth": 3.0,
+                            "limit geometry smooth": 6.0,
+                            "protect flat surface": 3.0,
+                            "rotate": [
+                                3.1416,
+                                0.0,
+                                0.0
+                            ],
+                            "scale": 0.2,
+                            "shell protect geometry": 3.0,
+                            "shell smooth protected": 3.0,
+                            "smooth flat surface": 3.0,
+                            "smooth meshed voxels": 0,
+                            "smooth protected geometry": 3.0,
+                            "smooth sdf": 10,
+                            "thickness": 0.5,
+                            "translate": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "voxel size": 1.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV indent parameters: 5 (5)": {
+                        "inputs": {
+                            "band width": 20,
+                            "boundary offset": 2.0,
+                            "boundary smooth": 3.0,
+                            "fill depth": 2.0,
+                            "fill depth smooth": 3.0,
+                            "limit geometry smooth": 6.0,
+                            "protect flat surface": 3.0,
+                            "rotate": [
+                                3.1416,
+                                0.0,
+                                0.0
+                            ],
+                            "scale": 0.35,
+                            "shell protect geometry": 3.0,
+                            "shell smooth protected": 3.0,
+                            "smooth flat surface": 3.0,
+                            "smooth meshed voxels": 0,
+                            "smooth protected geometry": 3.0,
+                            "smooth sdf": 10,
+                            "thickness": 0.5,
+                            "translate": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "voxel size": 0.8
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV indent parameters: 6 (6)": {
+                        "inputs": {
+                            "band width": 20,
+                            "boundary offset": 2.0,
+                            "boundary smooth": 3.0,
+                            "fill depth": 2.0,
+                            "fill depth smooth": 3.0,
+                            "limit geometry smooth": 6.0,
+                            "protect flat surface": 3.0,
+                            "rotate": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "scale": 0.4,
+                            "shell protect geometry": 3.0,
+                            "shell smooth protected": 3.0,
+                            "smooth flat surface": 3.0,
+                            "smooth meshed voxels": 0,
+                            "smooth protected geometry": 3.0,
+                            "smooth sdf": 0,
+                            "thickness": 1.5,
+                            "translate": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "voxel size": 1.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Index Switch.001 (Index Switch.001)": {
+                        "inputs": {
+                            "Index": 0
+                        },
+                        "properties": {
+                            "data_type": "BUNDLE"
+                        }
+                    }
+                }
+            },
+            "GripV lattice parameters": {
+                "nodes": {
+                    "GripV lattice parameters": {
+                        "inputs": {
+                            "band remesh width": 2,
+                            "band width": 5,
+                            "boundary offset": 10.0,
+                            "boundary smooth": 10.0,
+                            "droop depth": 0.0,
+                            "droop height": 0.0,
+                            "droop multiplier": 1.0,
+                            "fill depth": 20.0,
+                            "fill depth smooth": 0.0,
+                            "grid thickness": 1.2,
+                            "insert rim depth": -0.4,
+                            "insert rim height": 3.2,
+                            "insert rim smooth": 4.0,
+                            "limit geometry smooth": 5.0,
+                            "parts offset": 1.6,
+                            "protect flat surface": 0.0,
+                            "protect geometry": 0.81,
+                            "protect sharp": 3.0,
+                            "rotate": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "scale": 3.0,
+                            "scale axis": [
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "shell thickness": 2.7,
+                            "smooth flat surface": 0.0,
+                            "smooth grid": 3,
+                            "smooth meshed voxels": 0,
+                            "smooth pattern": 3.0,
+                            "smooth sdf": 0,
+                            "smooth sharp": 5.0,
+                            "stick offset": 3.0,
+                            "thickness": 1.6,
+                            "top grid": true,
+                            "top thickness": 2.4,
+                            "translate": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ],
+                            "voxel remesh size": 0.6,
+                            "voxel size": 0.6
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
+            "GripV middle plate parameters": {
+                "nodes": {
+                    "GripV middle plate parameters": {
+                        "inputs": {
+                            "Z tolerance": 0.32,
+                            "fit Z tolerance": 0.1,
+                            "hook height": 0.64,
+                            "hook inset": 0.6,
+                            "hook to top": 0.32,
+                            "inner Z tolerance": 0.32,
+                            "inner xy tolerance": 0.4,
+                            "insert height": 1.92,
+                            "inset width": 3.0,
+                            "pcb pocket thickness": 1.28,
+                            "pcb pocket tolerance": 0.32,
+                            "plate inset width": 2.6,
+                            "rim slant height": 7.0,
+                            "rim slant outset": 6.0,
+                            "slant height": 0.92,
+                            "xy tolerance": 0.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
+            "GripV pcb parameters": {
+                "nodes": {
+                    "GripV pcb parameters": {
+                        "inputs": {
+                            "PCB below height": 3.84,
+                            "PCB offset support": 1.4,
+                            "PCB thickness": 2.08,
+                            "PCB tolerance XY": 0.2
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
+            "GripV pin parameters": {
+                "nodes": {
+                    "GripV pin parameters": {
+                        "inputs": {
+                            "X": 69.0,
+                            "Y": -43.0119,
+                            "Z": 40.0,
+                            "bevel": 1.0,
+                            "pin height": 8.1,
+                            "pin width": 4.0,
+                            "xy tol": 0.1,
+                            "z tol": 0.6
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
                         }
                     }
                 }
@@ -14459,10 +16097,199 @@
             "GripV screw parameters": {
                 "inputs": {
                     "part index": 0
+                },
+                "nodes": {
+                    "GripV screw parameters": {
+                        "inputs": {
+                            "nut height": 2.0,
+                            "nut lock height": 3.0,
+                            "nut pocket length": 7.0,
+                            "nut width": 5.1,
+                            "reinforcer offset": 3.0,
+                            "reinforcer top offset": 0.0,
+                            "screw head hole diameter": 5.2,
+                            "screw head hole height": 4.8,
+                            "screw hole diameter": 2.9,
+                            "screwdriver guide slant height": 5.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV screw parameters: 0 (0)": {
+                        "inputs": {
+                            "nut slot hideout depth": 1.8,
+                            "position": [
+                                26.0,
+                                -8.2,
+                                47.0
+                            ],
+                            "rotation": 3.1416,
+                            "screw length": 12.8,
+                            "screwdriver hole diameter": 5.2
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV screw parameters: 1 (1)": {
+                        "inputs": {
+                            "nut slot hideout depth": 3.2,
+                            "position": [
+                                69.8525,
+                                -62.8109,
+                                47.0
+                            ],
+                            "rotation": 2.7053,
+                            "screw length": 25.8,
+                            "screwdriver hole diameter": 8.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Index (Index)": {
+                        "inputs": {
+                            "Index": 0
+                        },
+                        "properties": {
+                            "data_type": "BUNDLE"
+                        }
+                    }
+                }
+            },
+            "GripV scrollwheel parameters": {
+                "nodes": {
+                    "GripV scrollwheel parameters": {
+                        "inputs": {
+                            "axis offset": [
+                                8.125,
+                                0.0,
+                                11.0
+                            ],
+                            "scroll radius offset": -1.15,
+                            "scroll wheel shift X": -3.6,
+                            "scroll wheel tolerance": 0.7,
+                            "scroll width offset": 0.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
                 }
             },
             "GripV select parameters": {
                 "nodes": {
+                    "GripV select parameters": {
+                        "inputs": {
+                            "SMD height": 4.4,
+                            "base fillet": 1.6,
+                            "base width": 8.96,
+                            "bevel cutoff": 0.9599,
+                            "bottom bevel": 1.0,
+                            "button cap": true,
+                            "button cap travel distance": 1.92,
+                            "button height": 2.56,
+                            "button height offset": -0.5,
+                            "button tolerance": 0.0,
+                            "cap base fillet": 3.0,
+                            "cap base fillet subd": 16,
+                            "cap bevel": 1.6,
+                            "cap bevel cutoff": true,
+                            "cap bevel subd": 16,
+                            "cap case tolerance": 0.6,
+                            "caps additional size": 1.2,
+                            "caps depth": 2.08,
+                            "caps fit XY tolerance": 0.0,
+                            "caps fit Z": 2.08,
+                            "caps fit Z olerance": 0.0,
+                            "caps flex cut": 0.6,
+                            "caps hook height": 1.12,
+                            "caps hook inset": 0.3,
+                            "caps offset": 0.56,
+                            "case bool bevel": 1.0,
+                            "case middle bevel": 0.2,
+                            "custom cap": false,
+                            "even fillet": true,
+                            "fillet subdiv": 8,
+                            "fillet tolerance": 1.0,
+                            "middle bevel": 0.2,
+                            "stopper height": 1.6,
+                            "stopper offset": 0.6,
+                            "stopper position": 11.0,
+                            "top bevel": 0.8
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV select parameters marks (marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": false,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                0.0,
+                                1.0,
+                                0.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": false,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "T",
+                            "translate": [
+                                0.0,
+                                5.0,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
                     "tolerance set (button tolerance)": {
                         "inputs": {
                             "default": 0.16,
@@ -14481,8 +16308,211 @@
                     }
                 }
             },
+            "GripV stick L parameters": {
+                "nodes": {
+                    "GripV stick L parameters": {
+                        "inputs": {
+                            "FDM Z correction": 1.8,
+                            "FDM shield thickness": 0.2,
+                            "X correction": 0.05,
+                            "Y correction": 1.0,
+                            "action": false,
+                            "action rotation": 0.0,
+                            "base height": 8.8,
+                            "base size": 4.2,
+                            "bottom xy correction": 0.0,
+                            "bottom z correction": 1.0,
+                            "case cutout thickness": 2.5,
+                            "contact angle": 23.0,
+                            "contact bottom offset": 1.2,
+                            "contact top offset": 0.4,
+                            "flat texture type": 1,
+                            "grid curvature offset": 0.0,
+                            "hole bevel": 1.0,
+                            "hole radius": 8.6,
+                            "icosahedron curvature offset": -10.2,
+                            "middle bevel": 1.2,
+                            "pivot height": 5.2,
+                            "range degrees": 18.0,
+                            "scale correction": 1.0,
+                            "shaft X correction": 0.0,
+                            "shaft Y correction": 0.0,
+                            "shaft Z offset": -0.5,
+                            "shaft tolerance": 0.2,
+                            "sheild": true,
+                            "sheild height": 12.4,
+                            "sheild radius": 0.0,
+                            "shield cutoff height": 6.8,
+                            "square morph": 0.08,
+                            "square texture height": 0.4,
+                            "square texture sharpness": 0.4,
+                            "square texture subdivisions": 5,
+                            "square top subd": 4,
+                            "stick XY correction": false,
+                            "stick heght": 7.0,
+                            "stick hole subdivision": 128,
+                            "stick subdivision": 128,
+                            "stick top radius": 7.0,
+                            "swap stick rotation": true,
+                            "swap top rotation": true,
+                            "texture": true,
+                            "texture height": 0.5,
+                            "texture sharpness": 0.4,
+                            "texture subdivisions": 3,
+                            "texture type": 1,
+                            "top bevel": 0.6,
+                            "top type": 0,
+                            "topmost offset": 1.3,
+                            "z offset": -0.1
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "texture type (texture type)": {
+                        "inputs": {
+                            "Menu": "icosahedron",
+                            "grid": 0,
+                            "icosahedron": 1
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    },
+                    "top curvature (top curvature)": {
+                        "inputs": {
+                            "Menu": "convex",
+                            "concave": 0,
+                            "convex": 1,
+                            "flat": 2
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    },
+                    "top shape (top shape)": {
+                        "inputs": {
+                            "Menu": "circle",
+                            "circle": 0,
+                            "square": 1
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    }
+                }
+            },
+            "GripV stick R parameters": {
+                "nodes": {
+                    "GripV stick R parameters": {
+                        "inputs": {
+                            "FDM Z correction": 1.8,
+                            "FDM shield thickness": 0.2,
+                            "X correction": 0.05,
+                            "Y correction": 1.0,
+                            "action": false,
+                            "action rotation": 0.0,
+                            "base height": 8.8,
+                            "base size": 4.2,
+                            "bottom xy correction": 0.0,
+                            "bottom z correction": 0.1,
+                            "case cutout thickness": 2.5,
+                            "contact angle": 23.0,
+                            "contact bottom offset": 1.2,
+                            "contact top offset": 0.4,
+                            "flat texture type": 1,
+                            "grid curvature offset": 10.0,
+                            "hole bevel": 1.0,
+                            "hole radius": 8.6,
+                            "icosahedron curvature offset": -10.2,
+                            "middle bevel": 1.2,
+                            "pivot height": 5.2,
+                            "range degrees": 18.0,
+                            "scale correction": 1.0,
+                            "shaft X correction": 0.0,
+                            "shaft Y correction": 0.0,
+                            "shaft Z offset": -0.5,
+                            "shaft tolerance": 0.2,
+                            "sheild": true,
+                            "sheild height": 12.4,
+                            "sheild radius": 0.0,
+                            "shield cutoff height": 6.8,
+                            "square morph": 0.08,
+                            "square texture height": 0.4,
+                            "square texture sharpness": 0.4,
+                            "square texture subdivisions": 5,
+                            "square top subd": 4,
+                            "stick XY correction": false,
+                            "stick heght": 7.0,
+                            "stick hole subdivision": 128,
+                            "stick subdivision": 128,
+                            "stick top radius": 7.0,
+                            "swap stick rotation": false,
+                            "swap top rotation": true,
+                            "texture": true,
+                            "texture height": 0.5,
+                            "texture sharpness": 0.4,
+                            "texture subdivisions": 3,
+                            "texture type": 1,
+                            "top bevel": 0.6,
+                            "top type": 0,
+                            "topmost offset": 1.3,
+                            "z offset": 0.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "texture type (texture type)": {
+                        "inputs": {
+                            "Menu": "icosahedron",
+                            "grid": 0,
+                            "icosahedron": 1
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    },
+                    "top curvature (top curvature)": {
+                        "inputs": {
+                            "Menu": "convex",
+                            "concave": 0,
+                            "convex": 1,
+                            "flat": 2
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    },
+                    "top shape (top shape)": {
+                        "inputs": {
+                            "Menu": "circle",
+                            "circle": 0,
+                            "square": 1
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    }
+                }
+            },
             "global": {
                 "nodes": {
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,
@@ -14514,8 +16544,93 @@
             }
         },
         "GripX layer controls": {
+            "GripX R1L1 parameters": {
+                "nodes": {
+                    "GripX R1L1 parameters": {
+                        "inputs": {
+                            "R1L1 flex": false,
+                            "bevel inner": 4.0,
+                            "bumper Z tolerance": 0.3,
+                            "bumper button height": 2.4,
+                            "button front shift X": 17.0,
+                            "button press tol": 0.0,
+                            "depth": 1.8,
+                            "height": 10.6,
+                            "insert depth": 2.5,
+                            "overlap": -4.0,
+                            "overlap slant": 3.0,
+                            "overlap tolerance": 0.3,
+                            "stem radius": 3.0,
+                            "stem tolerance": 0.1,
+                            "wdith": 21.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX R1L1 parameters marks (marks)": {
+                        "inputs": {
+                            "translate": [
+                                9.0,
+                                1.0,
+                                0.0
+                            ]
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
             "GripX R2 parameters": {
                 "nodes": {
+                    "GripX R2 parameters": {
+                        "inputs": {
+                            "bevel": 2.0,
+                            "button press tolerance": 0.0,
+                            "button radius offset": 1.0,
+                            "button rotation": 0.0,
+                            "radius tolerance": 0.0,
+                            "shift z": 20.6,
+                            "stopper length": 21.7,
+                            "subdivision length": 1.0,
+                            "tip angle offset": -0.1745,
+                            "tip shear": 0.0,
+                            "trigger height": 14.4,
+                            "trigger length": 30.5,
+                            "trigger radius": 40.7,
+                            "trigger stopper height": 1.0,
+                            "trigger x tolerance": 0.0,
+                            "width": 9.2
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX R2 parameters marks (marks)": {
+                        "inputs": {
+                            "Side mark": false,
+                            "text": "T",
+                            "translate": [
+                                0.0,
+                                0.0,
+                                0.0
+                            ]
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
                     "tolerance set (bp tol)": {
                         "inputs": {
                             "default": 0.61,
@@ -14536,6 +16651,49 @@
             },
             "GripX R4 parameters": {
                 "nodes": {
+                    "GripX R4 parameters": {
+                        "inputs": {
+                            "bevel": 2.0,
+                            "button press tolerance": 0.0,
+                            "button rotation": 1.4661,
+                            "radius tolerance": 0.0,
+                            "shift z": 4.2,
+                            "stopper length": 15.001,
+                            "subdivision length": 1.0,
+                            "tip angle offset": -0.5847,
+                            "tip shear": 0.0642,
+                            "trigger height": 12.0,
+                            "trigger length": 21.2,
+                            "trigger radius": 24.6,
+                            "trigger top bevel": 0.7,
+                            "trigger x tolerance": 0.0,
+                            "width": 11.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX R4 parameters marks (marks)": {
+                        "inputs": {
+                            "Line Spacing": 0.6,
+                            "Side mark": false,
+                            "min_max": true,
+                            "text": "T",
+                            "translate": [
+                                0.0,
+                                -1.0,
+                                4.0
+                            ]
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
                     "tolerance set (bp tol)": {
                         "inputs": {
                             "default": 0.65,
@@ -14556,6 +16714,49 @@
             },
             "GripX abxy parameters": {
                 "nodes": {
+                    "GripX abxy parameters": {
+                        "inputs": {
+                            "SMD height": 4.6,
+                            "base fillet": 2.2,
+                            "bevel cutoff": 0.8029,
+                            "button tolerance": 0.0,
+                            "cap bevel": 1.7,
+                            "cap case tolerance": 0.5,
+                            "caps additional size": 0.0,
+                            "caps fit XY tolerance": 0.0,
+                            "caps flex cut": 0.8,
+                            "caps offset": 1.48,
+                            "case middle bevel": 0.4,
+                            "fillet tolerance": 0.4,
+                            "knob": false,
+                            "middle bevel": 0.4,
+                            "plate button offset": 1.0,
+                            "screw hole": false,
+                            "stopper height": 2.0,
+                            "stopper offset": 1.0,
+                            "stopper position": 9.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX abxy parameters marks (marks)": {
+                        "inputs": {
+                            "translate": [
+                                0.0,
+                                5.0,
+                                0.0
+                            ]
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
                     "tolerance set (button tolerance)": {
                         "inputs": {
                             "default": 0.2,
@@ -14570,12 +16771,66 @@
                             "loose": -0.26,
                             "tight": -0.06,
                             "tolerance": 0
+                        }
+                    }
+                }
+            },
+            "GripX cover parameters": {
+                "nodes": {
+                    "GripX cover parameters": {
+                        "inputs": {
+                            "battery height": 5.2,
+                            "battery length": 62.85,
+                            "battery wire cut": 6.0,
+                            "compression offset": 0.1,
+                            "cover base overlap": 0.75,
+                            "cover base thickness": 1.5,
+                            "curved cover": false,
+                            "flex width": 1.05,
+                            "lip height": 3.2,
+                            "lip hook height": 1.9,
+                            "lip width": 0.35,
+                            "x tolerance": 0.15
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
                         }
                     }
                 }
             },
             "GripX dpad parameters": {
                 "nodes": {
+                    "GripX dpad parameters": {
+                        "inputs": {
+                            "SMD height": 4.6,
+                            "base fillet": 1.8,
+                            "bevel cutoff": 1.0472,
+                            "button tolerance": 0.0,
+                            "cap base fillet": 2.85,
+                            "cap case tolerance": 0.5,
+                            "caps fit XY tolerance": 0.0,
+                            "caps offset": 1.48,
+                            "case middle bevel": 0.4,
+                            "fillet tolerance": 0.4,
+                            "middle bevel": 0.4,
+                            "stopper height": 2.0,
+                            "stopper offset": 1.0,
+                            "stopper position": 9.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
                     "tolerance set (button tolerance)": {
                         "inputs": {
                             "default": 0.2,
@@ -14594,8 +16849,102 @@
                     }
                 }
             },
+            "GripX dpad stick parameters": {
+                "nodes": {
+                    "GripX dpad stick parameters": {
+                        "inputs": {
+                            "ball support compression tolerance": -0.4,
+                            "dpad stick": false,
+                            "hook z tolerance": 0.24,
+                            "stick fit tolerance": 0.15
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
+            "GripX hollow array parameters": {
+                "nodes": {
+                    "Combine Bundle": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Combine Bundle.001": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Combine Bundle.002": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX hollow array parameters": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
+            "GripX hollow parameters": {
+                "nodes": {
+                    "GripX hollow parameters": {
+                        "inputs": {
+                            "protect geometry": 0.81,
+                            "top grid": true,
+                            "top thickness": 2.4
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
             "GripX home parameters": {
                 "nodes": {
+                    "GripX home parameters": {
+                        "inputs": {
+                            "SMD height": 4.6,
+                            "base fillet": 2.5,
+                            "button tolerance": 0.0,
+                            "cap base fillet": 2.85,
+                            "cap case tolerance": 0.5,
+                            "caps additional size": 0.1,
+                            "caps fit XY tolerance": 0.0,
+                            "caps flex cut": 0.6,
+                            "caps offset": 1.48,
+                            "fillet tolerance": 0.4,
+                            "middle bevel": 0.4,
+                            "stopper height": 2.0,
+                            "stopper offset": 1.0,
+                            "stopper position": 9.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
                     "tolerance set (button tolerance)": {
                         "inputs": {
                             "default": 0.2,
@@ -14610,6 +16959,168 @@
                             "loose": -0.26,
                             "tight": -0.06,
                             "tolerance": 0
+                        }
+                    }
+                }
+            },
+            "GripX indent parameters": {
+                "nodes": {
+                    "GripX indent parameters: 0 (GripX indent parameters: 0)": {
+                        "inputs": {
+                            "shell protect geometry": 3.0,
+                            "shell smooth protected": 3.0,
+                            "smooth protected geometry": 3.0,
+                            "smooth sdf": 0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX indent parameters: 1 (GripX indent parameters: 1)": {
+                        "inputs": {
+                            "smooth sdf": 0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX indent parameters: 2 (GripX indent parameters: 2)": {
+                        "inputs": {
+                            "smooth sdf": 0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX indent parameters: 3 (GripX indent parameters: 3)": {
+                        "inputs": {
+                            "smooth sdf": 0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX indent parameters: 4 (GripX indent parameters: 4)": {
+                        "inputs": {
+                            "smooth sdf": 0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX indent parameters: 5 (GripX indent parameters: 5)": {
+                        "inputs": {
+                            "smooth sdf": 0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX indent parameters: 6 (GripX indent parameters: 6)": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Index Switch.001 (Index Switch.001)": {
+                        "inputs": {
+                            "Index": 0
+                        },
+                        "properties": {
+                            "data_type": "BUNDLE"
+                        }
+                    }
+                }
+            },
+            "GripX lattice parameters": {
+                "nodes": {
+                    "GripX lattice parameters": {
+                        "inputs": {
+                            "band width": 2,
+                            "insert rim height": 3.5,
+                            "protect flat surface": 3.0,
+                            "protect geometry": 1.0,
+                            "shell protect geometry": 3.0,
+                            "shell smooth protected": 3.0,
+                            "smooth protected geometry": 3.0,
+                            "thickness": 0.4,
+                            "voxel size": 0.5
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
+            "GripX middle plate parameters": {
+                "nodes": {
+                    "GripX middle plate parameters": {
+                        "inputs": {
+                            "Z tolerance": 0.16,
+                            "fit Z tolerance": -0.2,
+                            "hook height": 0.5,
+                            "hook inset": 0.4,
+                            "hook to top": 0.64,
+                            "inner Z tolerance": 0.16,
+                            "insert height": 1.76,
+                            "rim slant height": 3.0,
+                            "rim slant outset": 16.0,
+                            "xy tolerance": -0.1
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
+            "GripX pcb parameters": {
+                "nodes": {
+                    "GripX pcb parameters": {
+                        "inputs": {
+                            "PCB below height": 3.92,
+                            "PCB offset support": 1.0,
+                            "PCB thickness": 2.0,
+                            "PCB tolerance XY": 0.3
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    }
+                }
+            },
+            "GripX pin parameters": {
+                "nodes": {
+                    "GripX pin parameters": {
+                        "inputs": {
+                            "X": 70.418,
+                            "Y": -55.5119
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
                         }
                     }
                 }
@@ -14617,10 +17128,92 @@
             "GripX screw parameters": {
                 "inputs": {
                     "part index": 0
+                },
+                "nodes": {
+                    "GripX screw parameters": {
+                        "inputs": {
+                            "nut pocket length": 8.7
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX screw parameters: 0 (0)": {
+                        "inputs": {
+                            "nut slot hideout depth": 1.5,
+                            "position": [
+                                21.3032,
+                                -10.94,
+                                47.0
+                            ],
+                            "reinforcer top offset": -0.5,
+                            "screw length": 12.4
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX screw parameters: 1 (1)": {
+                        "inputs": {
+                            "nut slot hideout depth": 1.51,
+                            "position": [
+                                64.94,
+                                -80.54,
+                                44.16
+                            ],
+                            "rotation": 1.5708,
+                            "screw length": 25.4
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Index (Index)": {
+                        "inputs": {
+                            "Index": 0
+                        },
+                        "properties": {
+                            "data_type": "BUNDLE"
+                        }
+                    }
                 }
             },
             "GripX select parameters": {
                 "nodes": {
+                    "GripX select parameters": {
+                        "inputs": {
+                            "SMD height": 4.6,
+                            "base fillet": 1.5,
+                            "base width": 9.8,
+                            "bevel cutoff": 1.0472,
+                            "button tolerance": 0.0,
+                            "cap base fillet": 2.85,
+                            "cap case tolerance": 0.5,
+                            "caps additional size": 0.3,
+                            "caps fit XY tolerance": 0.0,
+                            "caps flex cut": 0.4,
+                            "caps offset": 0.38,
+                            "case middle bevel": 0.4,
+                            "fillet tolerance": 0.4,
+                            "middle bevel": 0.4,
+                            "stopper height": 2.0,
+                            "stopper offset": 1.0,
+                            "stopper position": 9.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
                     "tolerance set (button tolerance)": {
                         "inputs": {
                             "default": 0.2,
@@ -14639,8 +17232,914 @@
                     }
                 }
             },
+            "GripX stick L parameters": {
+                "nodes": {
+                    "GripX stick L parameters": {
+                        "inputs": {
+                            "FDM Z correction": 2.3,
+                            "Y correction": 0.8,
+                            "base height": 9.3,
+                            "bottom z correction": 0.1,
+                            "case cutout thickness": 2.0,
+                            "contact bottom offset": 2.6,
+                            "contact top offset": 1.9,
+                            "grid curvature offset": 10.6,
+                            "hole bevel": 0.0,
+                            "hole radius": 8.3,
+                            "sheild height": 13.195,
+                            "sheild radius": 1.34,
+                            "shield cutoff height": 5.75,
+                            "square morph": 0.25,
+                            "square texture height": 0.5,
+                            "stick hole subdivision": 8,
+                            "stick top radius": 8.3,
+                            "swap stick rotation": false,
+                            "swap top rotation": false,
+                            "texture": false,
+                            "texture height": 0.4,
+                            "top bevel": 0.4,
+                            "topmost offset": 4.9,
+                            "z offset": 0.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX stick L parameters: Octagonal 18d range (Octagonal 18d range)": {
+                        "inputs": {
+                            "contact angle": 18.0,
+                            "contact top offset": 1.5,
+                            "grid curvature offset": 9.0,
+                            "icosahedron curvature offset": -9.5,
+                            "square texture height": 0.6,
+                            "square texture sharpness": 0.5,
+                            "stick heght": 6.7,
+                            "stick top radius": 6.8,
+                            "texture": true,
+                            "texture height": 0.5,
+                            "top bevel": 0.2,
+                            "topmost offset": 0.5
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX stick L parameters: Xbox Elite2 stick base (Xbox Elite2 stick base)": {
+                        "inputs": {
+                            "contact angle": 20.0,
+                            "contact bottom offset": 5.0,
+                            "contact top offset": -3.5,
+                            "range degrees": 15.3,
+                            "stick heght": 4.0,
+                            "stick top radius": 2.98,
+                            "texture type": 2,
+                            "top bevel": 0.3
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX stick L parameters: Xbox Elite2 stick base short (Xbox Elite2 stick base short)": {
+                        "inputs": {
+                            "FDM Z correction": 1.6,
+                            "FDM shield thickness": 0.5,
+                            "contact angle": 14.0,
+                            "contact bottom offset": 3.9,
+                            "contact top offset": -3.2,
+                            "range degrees": 18.1,
+                            "sheild height": 12.39,
+                            "sheild radius": 0.0,
+                            "shield cutoff height": 6.0,
+                            "stick heght": 3.2,
+                            "stick top radius": 2.98,
+                            "texture type": 2,
+                            "top bevel": 0.3
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX stick L parameters: Xbox cap (Xbox cap)": {
+                        "inputs": {
+                            "contact angle": 16.0,
+                            "contact top offset": 3.1,
+                            "middle bevel": 0.0,
+                            "range degrees": 16.0,
+                            "stick heght": 9.2,
+                            "texture type": 2,
+                            "top bevel": 0.4,
+                            "topmost offset": 4.4
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX stick L parameters: Xbox cap easy print short (60%) (Xbox cap easy print short (60%))": {
+                        "inputs": {
+                            "contact angle": 11.0,
+                            "middle bevel": 1.0,
+                            "range degrees": 11.0,
+                            "stick heght": 8.9,
+                            "texture type": 2,
+                            "topmost offset": 3.9
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX stick L parameters: Xbox cap easy print tall (Xbox cap easy print tall)": {
+                        "inputs": {
+                            "Y correction": 0.7,
+                            "contact angle": 17.0,
+                            "middle bevel": 2.0,
+                            "range degrees": 17.0,
+                            "stick heght": 10.2,
+                            "texture type": 2,
+                            "topmost offset": 4.2
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Separate Bundle": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "stick menu (stick menu)": {
+                        "inputs": {
+                            "Menu": "Xbox cap"
+                        },
+                        "properties": {
+                            "data_type": "BUNDLE"
+                        }
+                    }
+                }
+            },
+            "GripX stick R parameters": {
+                "nodes": {
+                    "GripX stick R parameters": {
+                        "inputs": {
+                            "FDM Z correction": 2.3,
+                            "X correction": 0.2,
+                            "Y correction": -0.1,
+                            "base height": 9.3,
+                            "case cutout thickness": 2.0,
+                            "contact bottom offset": 2.48,
+                            "contact top offset": 1.1,
+                            "hole bevel": 2.0,
+                            "hole radius": 8.0,
+                            "middle bevel": 1.0,
+                            "sheild height": 13.195,
+                            "sheild radius": 1.34,
+                            "stick hole subdivision": 8,
+                            "top bevel": 0.4,
+                            "topmost offset": 0.6
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX stick R parameters: 8 dir (8 dir)": {
+                        "inputs": {
+                            "contact angle": 14.0,
+                            "flat texture type": 0,
+                            "grid curvature offset": -25.0,
+                            "icosahedron curvature offset": -7.4,
+                            "range degrees": 14.0,
+                            "scale correction": 0.95,
+                            "shield cutoff height": 8.4,
+                            "square texture height": 0.7,
+                            "square texture sharpness": 0.5,
+                            "square texture subdivisions": 4,
+                            "stick XY correction": true,
+                            "stick heght": 4.4,
+                            "stick subdivision": 8,
+                            "stick top radius": 4.5,
+                            "texture type": 2,
+                            "top type": 1
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX stick R parameters: normal (normal)": {
+                        "inputs": {
+                            "contact angle": 18.0,
+                            "grid curvature offset": 9.0,
+                            "icosahedron curvature offset": -9.6,
+                            "shield cutoff height": 7.5,
+                            "square texture height": 0.5,
+                            "square texture sharpness": 0.5,
+                            "stick heght": 5.6,
+                            "stick top radius": 5.75,
+                            "swap top rotation": false,
+                            "texture type": 1
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX stick R parameters: small round (small round)": {
+                        "inputs": {
+                            "contact angle": 18.0,
+                            "grid curvature offset": 10.0,
+                            "icosahedron curvature offset": -6.7,
+                            "shield cutoff height": 7.5,
+                            "square texture subdivisions": 4,
+                            "stick XY correction": true,
+                            "stick heght": 4.4,
+                            "stick top radius": 4.5,
+                            "swap top rotation": false
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripX stick R parameters: small square (small square)": {
+                        "inputs": {
+                            "contact angle": 18.0,
+                            "flat texture type": 0,
+                            "grid curvature offset": -25.0,
+                            "icosahedron curvature offset": -7.4,
+                            "scale correction": 0.95,
+                            "shield cutoff height": 7.5,
+                            "square texture height": 0.7,
+                            "square texture sharpness": 0.5,
+                            "square texture subdivisions": 4,
+                            "stick XY correction": true,
+                            "stick heght": 4.8,
+                            "stick subdivision": 256,
+                            "stick top radius": 4.5,
+                            "top type": 1
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (Menu)": {
+                        "inputs": {
+                            "Menu": "normal"
+                        },
+                        "properties": {
+                            "data_type": "BUNDLE"
+                        }
+                    },
+                    "Separate Bundle": {
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "top curvature (normal: top curvature)": {
+                        "inputs": {
+                            "Menu": "convex",
+                            "concave": 0,
+                            "convex": 1,
+                            "flat": 2
+                        },
+                        "properties": {
+                            "data_type": "INT"
+                        }
+                    }
+                }
+            },
             "global (global)": {
                 "nodes": {
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "global parameters": {
+                        "inputs": {
+                            "R4 wire cutouts": false,
+                            "board": "alpakka",
+                            "body type": "standard",
+                            "button logo": true,
+                            "cable holder": true,
+                            "cap tolerance": "default",
+                            "case bake": false,
+                            "fill type": "Gyroid",
+                            "hollow top": false,
+                            "horizontal buttons": true,
+                            "marks": false,
+                            "pillars": false,
+                            "press tolerance": "default",
+                            "ribs": true,
+                            "screws": true,
+                            "screws hollow": false,
+                            "stock bumpers": false,
+                            "subdivision level": "low",
+                            "tolerance": "default",
+                            "top wire cutouts": false,
+                            "use rig": false,
+                            "variant": "GripX",
+                            "voxel resolution": "low"
+                        }
+                    }
+                }
+            }
+        },
+        "OSUMGP layer controls": {
+            "OSUMGP R1L1 parameters (OSUMGP R1L1 parameters)": {
+                "nodes": {
+                    "GripV R1L1 parameters (GripV R1L1 parameters)": {
+                        "inputs": {
+                            "R1L1 flex": true,
+                            "X tolerance": 1.0,
+                            "bevel inner": 3.0,
+                            "bevel inner sbdiv": 2,
+                            "bumper Z tolerance": 0.52,
+                            "bumper button height": 2.4,
+                            "bumper smd height": 3.8,
+                            "bumper top bevel": 2.5,
+                            "button front shift X": 18.0,
+                            "button inset offset": 1.0,
+                            "button press tol": 0.0,
+                            "curved R1L1": false,
+                            "curved button bevel": 1.0,
+                            "curved button depth tolerance": 1.0,
+                            "curved button slant": -1.0,
+                            "curved button thickness": 6.1,
+                            "depth": 2.0,
+                            "height": 8.16,
+                            "insert depth": 5.0,
+                            "overlap": -5.16,
+                            "overlap slant": 2.9,
+                            "overlap tolerance": 0.48,
+                            "shaft offset": [
+                                -10.5,
+                                1.7,
+                                0.0
+                            ],
+                            "stem radius": 2.0,
+                            "stem tolerance": -0.025,
+                            "wdith": 20.0
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "GripV R1L1 parameters marks (GripV R1L1 parameters marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": true,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                0.0,
+                                0.0,
+                                1.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": false,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "",
+                            "translate": [
+                                22.0,
+                                0.0,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": ""
+                        }
+                    },
+                    "tolerance set (button tolerance)": {
+                        "inputs": {
+                            "default": 0.0,
+                            "loose": 0.1,
+                            "tight": -0.1,
+                            "tolerance": 0
+                        }
+                    }
+                }
+            },
+            "OSUMGP abxy parameters": {
+                "nodes": {
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
+                    "OSUMGP abxy parameters": {
+                        "inputs": {
+                            "SMD height": 4.4,
+                            "base fillet": 1.6,
+                            "base width": 12.0,
+                            "bevel cutoff": 0.9599,
+                            "bottom bevel": 1.0,
+                            "button cap": true,
+                            "button cap travel distance": 1.92,
+                            "button height": 2.56,
+                            "button height offset": -0.5,
+                            "button tolerance": 0.0,
+                            "cap base fillet": 2.85,
+                            "cap base fillet subd": 16,
+                            "cap bevel": 1.6,
+                            "cap bevel cutoff": true,
+                            "cap bevel subd": 16,
+                            "cap case tolerance": 0.6,
+                            "capacitive": true,
+                            "capacitive plate stem tolerance": -0.1,
+                            "capacitive plate tolerance": 0.4,
+                            "caps additional size": 0.3,
+                            "caps depth": 2.08,
+                            "caps fit XY tolerance": 0.0,
+                            "caps fit Z": 2.08,
+                            "caps fit Z olerance": 0.0,
+                            "caps flex cut": 1.0,
+                            "caps hook height": 1.12,
+                            "caps hook inset": 0.3,
+                            "caps offset": 2.08,
+                            "case bool bevel": 1.0,
+                            "case middle bevel": 0.2,
+                            "custom cap": false,
+                            "even fillet": true,
+                            "fillet subdiv": 16,
+                            "fillet tolerance": 1.0,
+                            "knob": true,
+                            "middle bevel": 0.2,
+                            "plate button offset": 1.4,
+                            "plate rotation": 0.7854,
+                            "screw hole": true,
+                            "stopper height": 1.6,
+                            "stopper offset": 0.6,
+                            "stopper position": 11.0,
+                            "top bevel": 0.8
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "OSUMGP abxy parameters marks (marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": false,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                0.0,
+                                1.0,
+                                0.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": false,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "T",
+                            "translate": [
+                                -0.2,
+                                5.6,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "tolerance set (button tolerance)": {
+                        "inputs": {
+                            "default": 0.16,
+                            "loose": 0.24,
+                            "tight": 0.12,
+                            "tolerance": 0
+                        }
+                    },
+                    "tolerance set.001 (button tolerance)": {
+                        "inputs": {
+                            "default": 0.0,
+                            "loose": -0.1,
+                            "tight": 0.1,
+                            "tolerance": 0
+                        }
+                    }
+                }
+            },
+            "OSUMGP dpad parameters": {
+                "nodes": {
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
+                    "OSUMGP dpad parameters": {
+                        "inputs": {
+                            "SMD height": 4.4,
+                            "base fillet": 1.6,
+                            "base width": 12.0,
+                            "bevel cutoff": 0.9599,
+                            "bottom bevel": 1.0,
+                            "button cap": true,
+                            "button cap travel distance": 1.92,
+                            "button height": 2.56,
+                            "button height offset": -0.5,
+                            "button tolerance": 0.0,
+                            "cap base fillet": 3.5,
+                            "cap base fillet subd": 16,
+                            "cap bevel": 1.6,
+                            "cap bevel cutoff": true,
+                            "cap bevel subd": 16,
+                            "cap case tolerance": 0.6,
+                            "caps additional size": 0.0,
+                            "caps depth": 2.08,
+                            "caps fit XY tolerance": 0.0,
+                            "caps fit Z": 2.08,
+                            "caps fit Z olerance": 0.0,
+                            "caps flex cut": 0.0,
+                            "caps hook height": 1.12,
+                            "caps hook inset": 0.3,
+                            "caps offset": 2.08,
+                            "case bool bevel": 1.0,
+                            "case middle bevel": 0.2,
+                            "custom cap": true,
+                            "even fillet": true,
+                            "fillet subdiv": 16,
+                            "fillet tolerance": 1.0,
+                            "middle bevel": 0.2,
+                            "stopper height": 1.6,
+                            "stopper offset": 0.6,
+                            "stopper position": 11.0,
+                            "top bevel": 0.8
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "OSUMGP dpad parameters marks (marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": false,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                0.0,
+                                1.0,
+                                0.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": false,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "T",
+                            "translate": [
+                                0.0,
+                                5.0,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "tolerance set (button tolerance)": {
+                        "inputs": {
+                            "default": 0.16,
+                            "loose": 0.24,
+                            "tight": 0.12,
+                            "tolerance": 0
+                        }
+                    },
+                    "tolerance set.001 (button tolerance)": {
+                        "inputs": {
+                            "default": 0.0,
+                            "loose": -0.1,
+                            "tight": 0.1,
+                            "tolerance": 0
+                        }
+                    }
+                }
+            },
+            "OSUMGP home parameters": {
+                "nodes": {
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
+                    "OSUMGP home parameters": {
+                        "inputs": {
+                            "SMD height": 4.4,
+                            "base fillet": 1.6,
+                            "base width": 12.0,
+                            "bevel cutoff": 0.9599,
+                            "bottom bevel": 1.0,
+                            "button cap": true,
+                            "button cap travel distance": 1.92,
+                            "button height": 2.56,
+                            "button height offset": -0.5,
+                            "button tolerance": 0.0,
+                            "cap base fillet": 3.6,
+                            "cap base fillet subd": 16,
+                            "cap bevel": 1.6,
+                            "cap bevel cutoff": true,
+                            "cap bevel subd": 16,
+                            "cap case tolerance": 0.6,
+                            "caps additional size": 1.0,
+                            "caps depth": 2.08,
+                            "caps fit XY tolerance": 0.0,
+                            "caps fit Z": 2.08,
+                            "caps fit Z olerance": 0.0,
+                            "caps flex cut": 1.4,
+                            "caps hook height": 1.12,
+                            "caps hook inset": 0.3,
+                            "caps offset": 2.08,
+                            "case bool bevel": 1.0,
+                            "case middle bevel": 0.4,
+                            "custom cap": false,
+                            "even fillet": true,
+                            "fillet subdiv": 16,
+                            "fillet tolerance": 1.0,
+                            "middle bevel": 0.2,
+                            "stopper height": 1.6,
+                            "stopper offset": 0.6,
+                            "stopper position": 11.0,
+                            "top bevel": 0.8
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "OSUMGP home parameters marks (marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": false,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                0.0,
+                                1.0,
+                                0.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": false,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "T",
+                            "translate": [
+                                0.0,
+                                5.0,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "tolerance set (button tolerance)": {
+                        "inputs": {
+                            "default": 0.16,
+                            "loose": 0.24,
+                            "tight": 0.12,
+                            "tolerance": 0
+                        }
+                    },
+                    "tolerance set.001 (button tolerance)": {
+                        "inputs": {
+                            "default": 0.0,
+                            "loose": -0.1,
+                            "tight": 0.1,
+                            "tolerance": 0
+                        }
+                    }
+                }
+            },
+            "OSUMGP select parameters": {
+                "nodes": {
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
+                    "Menu (type)": {
+                        "properties": {
+                            "value": "custom"
+                        }
+                    },
+                    "Menu Switch (type items)": {
+                        "inputs": {
+                            "Menu": "",
+                            "curve": false,
+                            "custom": false,
+                            "parameter": false
+                        },
+                        "properties": {
+                            "data_type": "BOOLEAN"
+                        }
+                    },
+                    "OSUMGP select parameters": {
+                        "inputs": {
+                            "SMD height": 4.4,
+                            "base fillet": 1.6,
+                            "base width": 8.06,
+                            "bevel cutoff": 0.9599,
+                            "bottom bevel": 1.0,
+                            "button cap": false,
+                            "button cap travel distance": 1.92,
+                            "button height": 2.56,
+                            "button height offset": -0.5,
+                            "button tolerance": 0.0,
+                            "cap base fillet": 3.0,
+                            "cap base fillet subd": 16,
+                            "cap bevel": 1.6,
+                            "cap bevel cutoff": true,
+                            "cap bevel subd": 16,
+                            "cap case tolerance": 0.6,
+                            "caps additional size": 1.2,
+                            "caps depth": 2.08,
+                            "caps fit XY tolerance": 0.0,
+                            "caps fit Z": 2.08,
+                            "caps fit Z olerance": 0.0,
+                            "caps flex cut": 0.6,
+                            "caps hook height": 1.12,
+                            "caps hook inset": 0.3,
+                            "caps offset": 0.56,
+                            "case bool bevel": 0.4,
+                            "case middle bevel": 0.2,
+                            "custom cap": false,
+                            "even fillet": true,
+                            "fillet subdiv": 8,
+                            "fillet tolerance": 1.0,
+                            "middle bevel": 0.2,
+                            "stopper height": 1.6,
+                            "stopper offset": 0.6,
+                            "stopper position": 11.0,
+                            "top bevel": 0.8
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "OSUMGP select parameters marks (marks)": {
+                        "inputs": {
+                            "Character Spacing": 1.1,
+                            "Line Spacing": 0.7,
+                            "Side mark": false,
+                            "Text Box Width": 0.1,
+                            "Word Spacing": 0.0,
+                            "axis": 0,
+                            "axis v": [
+                                0.0,
+                                1.0,
+                                0.0
+                            ],
+                            "bump": 0.16,
+                            "curve": false,
+                            "custom": true,
+                            "font": "Segoe UI Bold",
+                            "font size": 5.0,
+                            "insertion": false,
+                            "mark depth": 0.16,
+                            "min_max": false,
+                            "parameter": false,
+                            "rotate": 0.0,
+                            "rotate text": 0.0,
+                            "text": "T",
+                            "translate": [
+                                0.0,
+                                5.0,
+                                0.0
+                            ],
+                            "type": ""
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "tolerance set (button tolerance)": {
+                        "inputs": {
+                            "default": 0.16,
+                            "loose": 0.24,
+                            "tight": 0.12,
+                            "tolerance": 0
+                        }
+                    },
+                    "tolerance set.001 (button tolerance)": {
+                        "inputs": {
+                            "default": 0.0,
+                            "loose": -0.1,
+                            "tight": 0.1,
+                            "tolerance": 0
+                        }
+                    }
+                }
+            },
+            "global (global)": {
+                "nodes": {
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
+                        }
+                    },
                     "global parameters": {
                         "inputs": {
                             "R4 wire cutouts": false,

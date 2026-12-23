@@ -8,7 +8,8 @@ Plain Python, no Blender needed:
 It checks that every group and input in TOOLTIPS exists in tracking.json, and
 prints for every tracked group how many of its inputs have a tooltip. An input
 exists when tracking.json records a value for it, or when the group's links
-(all_node_trees) read it from the Group Input node. Group names come from the
+(all_node_trees) read it from the Group Input node. Values that sit in other
+nodes, such as the Combine Bundle of a part, can't have a tooltip and are left out. Group names come from the
 tracked node names: "screw parameters.001 (BACK)" is the group
 "screw parameters".
 
@@ -63,7 +64,9 @@ def read_tracking(path):
         for preset, entry in presets.items():
             for input_name in entry.get("inputs", {}):
                 tracked.setdefault(preset, {}).setdefault(input_name, []).append(f"{panel} > {preset}")
-            for node_key, node in entry["nodes"].items():
+            for node_key, node in entry.get("nodes", {}).items():
+                if "properties" in node or "inputs" not in node:
+                    continue  # not a node group: the values of a part (Combine Bundle), which can't have a tooltip
                 group = group_of(node_key, trees)
                 if group is None:
                     unknown.append(f"{panel} > {preset} > {node_key}")

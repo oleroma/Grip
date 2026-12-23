@@ -8,7 +8,7 @@ and what else it would update. With DRY_RUN = False it applies the same table. T
 What it renames:
 - node group names: the words in WORD_FIXES, double spaces and spaces at the ends (a .001 suffix stays);
 - input names of node groups (what the modifier panel and group nodes show): the same fixes;
-- group nodes named after a renamed group, so they keep following their group (as scripts/rename.py names them).
+- group nodes named after a renamed group, so they keep following their group.
 A rename whose new name is already taken (another group, another input of the same group, another node in the same
 tree) is skipped and reported.
 
