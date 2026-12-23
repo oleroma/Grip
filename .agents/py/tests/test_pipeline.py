@@ -201,9 +201,9 @@ class Prune(RepoCase):
         self.assertEqual(self.deleted(builds), [5, 4])
         self.assertEqual(self.deleted(builds, unread="refs/pull/1/head"), [])
 
-    def test_old_drafts_go_and_real_releases_stay(self):
+    def test_the_last_3_drafts_and_real_releases_stay(self):
         self.git("switch", "-q", "-c", "feature")
-        shas = [self.commit("app.txt", t) for t in ("a", "b", "c")]
+        shas = [self.commit("app.txt", t) for t in ("a", "b", "c", "d", "e")]
         rels = [{"tag_name": f"build/{n}", "draft": True, "id": n, "target_commitish": sha, "assets": [1]}
                 for n, sha in enumerate(shas, 1)]
         rels += [{"tag_name": tag, "draft": draft, "id": 9, "target_commitish": "main", "assets": [1]}
