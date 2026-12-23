@@ -666,6 +666,14 @@ class ReportPr(RepoCase):
         self.assertEqual(posted, ["repos/olex/app/issues/7/comments"])
 
 
+class CiMain(RepoCase):
+    def test_where_ci_builds_are_published_main_goes_through_publish(self):
+        self.commit(".agents/hooks/build", "")
+        c = self.ctx("agent-build")
+        c.run_fallback = lambda: self.fail("started CI")
+        self.assertIn("agent-publish ci", self.ends("failed", build.Build(c, ["ci", "main"]).run).lines[0])
+
+
 class LocalBuilds(RepoCase):
     """A repo with .agents/hooks/local-builds on main: its PC builds put nothing on GitHub."""
 
@@ -749,6 +757,17 @@ class LocalBuilds(RepoCase):
         self.assertEqual(c.pick_mode("feature", "--pc-offline"), "ci")
         self.assertEqual(c.pick_mode("feature", "--pc-offline", "checks"), "ci")
         self.ends("local-only", lambda: publish.publish(self.ctx("agent-publish"), ["pc"]))
+
+    def test_ci_builds_main_as_it_is_on_github(self):
+        main = self.git("rev-parse", "origin/main")
+        c = self.ctx("agent-build")
+        c.api = lambda path, **_: [{**self.draft(8), "target_commitish": main}]
+        ran = []
+        c.run_fallback = lambda: ran.append((c.branch, c.git("rev-parse", c.head))) or (True, 1, "the run")
+        end = self.ends("done", build.Build(c, ["ci", "main"]).run)
+        self.assertEqual(ran, [("main", main)])
+        self.assertIn("releases/tag/untagged-8", "\n".join(end.lines))
+        self.assertNotIn("merge", "\n".join(end.lines))
 
     def merge(self, *args, checked=True):
         c = self.ctx("agent-merge")

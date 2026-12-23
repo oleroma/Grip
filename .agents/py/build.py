@@ -16,7 +16,8 @@ nothing and publishes nothing; the last one ends like a whole build. A step star
 before it has finished, and running a step again means the ones after it have to run again too.
 
 A repo with .agents/hooks/local-builds keeps its PC builds on the PC: they put nothing on GitHub (no
-build/<n> tag, no pre-release). A CI build goes into a draft release, also without a tag.
+build/<n> tag, no pre-release). A CI build goes into a draft release, also without a tag, so there
+"agent-build ci main" builds main as it is on GitHub. Elsewhere agent-publish builds main.
 
 While on the go is on (agent-on-the-go), a PC build ends "use-ci"; with --anyway it builds.
 
@@ -492,8 +493,8 @@ class Build:
             c.git("fetch", "origin", c.branch)
             if c.git("rev-parse", "HEAD") != c.git("rev-parse", f"origin/{c.branch}"):
                 die(f"HEAD isn't what's pushed on origin/{c.branch}. Run agent-commit first.")
-        elif c.branch == "main":
-            die("On main: run this on a feature branch.")
+        elif c.branch == "main" and not c.local_builds():
+            die("CI publishes what it builds, so main is built with agent-publish ci, when Olex asks to publish.")
         self.guard_workflow_change()
         sha = c.git("rev-parse", c.head)
         self.guard_other_build(sha)
@@ -513,7 +514,8 @@ class Build:
         n = c.newest_build_tag(c.git("rev-parse", c.head))
         if not n:
             die(f"The fallback run passed but no build of this commit is on GitHub: {url}")
-        raise Finish("done", f"Built in CI: {url}", "Full checks: before the merge (agent-check).", *c.release_lines(n))
+        checks = [] if c.branch == "main" else ["Full checks: before the merge (agent-check)."]
+        raise Finish("done", f"Built in CI: {url}", *checks, *c.release_lines(n))
 
 
 def os_branch():
