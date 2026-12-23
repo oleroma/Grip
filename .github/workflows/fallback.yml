@@ -1,9 +1,11 @@
 name: Fallback build
 
-# Started by agent-check ci on a feature branch when the PC is off:
-#   gh workflow run fallback.yml --ref <branch> -f checks=true
-# It runs the full checks (.agents/hooks/full-check) and marks the commit checked, as agent-check pc
-# does. Grip builds only on the PC (AGENTS.md), so without checks=true it stops with a message.
+# The fallback for a PC build (AGENTS.md step 3), started by agent-build ci or agent-check ci on a branch:
+#   gh workflow run fallback.yml --ref <branch> -f checks=false
+# It does what a PC build does: quick tests, then every STL, 3MF and release zip (.agents/hooks/build).
+# The zips would be lost with the CI machine, so they go into a pre-release on the build/<n> tag; a PC
+# build publishes nothing. With parts it exports only those STLs, to try a change in minutes. With
+# checks=true it only runs the full checks and marks the commit checked, as agent-check pc does.
 # It never runs on a push. Keep its actions on the Node 24 runtime.
 on:
   workflow_dispatch:
@@ -13,30 +15,26 @@ on:
         type: boolean
         default: false
       parts:
-        description: "CI build test: only these parts, and one small 3MF, as a pre-release"
+        description: "Export only these STLs, no 3MFs or zips (words as in rebuild.py, such as: =L1 pin)"
         type: string
         default: ""
 
 permissions:
-  contents: write # the test pushes a build/<n> tag and publishes a pre-release
-  statuses: write # marks the commit checked
+  contents: read
 
 concurrency:
   group: fallback-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  grip:
-    if: ${{ !inputs.parts }}
+  checks:
+    if: ${{ inputs.checks }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      statuses: write # marks the commit checked
     steps:
-      - name: Only the PC builds Grip
-        if: ${{ !inputs.checks && !inputs.parts }}
-        run: |
-          echo "Grip builds only on the PC: it needs Blender with its add-ons." >&2
-          exit 1
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
@@ -52,22 +50,34 @@ jobs:
           -f state=success -f context=full-check -f description="Passed in CI"
           -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
-  # A test of building in CI, on a few small parts: exports them, builds one small 3MF, publishes both.
-  parts:
-    if: ${{ inputs.parts }}
+  build:
+    if: ${{ !inputs.checks }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 350 # GitHub stops a job after 6 hours
+    permissions:
+      contents: write # pushes the build/<n> tag and publishes the pre-release
     env:
       BLENDER_VERSION: 5.3.1
       BLENDER_SHA256: 32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
-      PROJECT: GripV_bumpers_tol.3mf
+      PARTS: ${{ inputs.parts }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
-      # Only what this test reads: downloads count against the account's 10 GiB of LFS traffic a month.
-      - name: Get Grip.blend
-        run: git lfs pull -I "blender/Grip.blend,orca_slicer/GripV/$PROJECT"
+      # pipeline.py fetches origin to see if the add-ons are up to date: only this branch, not the
+      # history of all of them.
+      - name: Fetch only this branch
+        run: git config remote.origin.fetch "+$GITHUB_REF:refs/remotes/origin/$GITHUB_REF_NAME"
+
+      # LFS downloads count against the account's 10 GiB a month: they are kept between builds, and the
+      # STLs, over 1 GB, aren't downloaded, since the build exports them.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('blender/Grip.blend', 'orca_slicer/**/*.3mf') }}
+          restore-keys: lfs-
+      - name: Get Grip.blend and the OrcaSlicer projects
+        run: git lfs pull -I "blender/Grip.blend,orca_slicer/**/*.3mf" && git lfs prune
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         id: blender
@@ -81,7 +91,7 @@ jobs:
           curl -fsSL -o "$file" "https://download.blender.org/release/Blender${BLENDER_VERSION%.*}/blender-$BLENDER_VERSION-linux-x64.tar.xz"
           echo "$BLENDER_SHA256  $file" | sha256sum -c
           mkdir -p ~/blender && tar xf "$file" -C ~/blender --strip-components 1
-      - name: Set up Blender
+      - name: Set up Blender with the add-ons in extensions/
         run: |
           sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends \
             libx11-6 libxrender1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libgl1 libegl1
@@ -98,35 +108,39 @@ jobs:
 
       - name: Quick tests
         run: bash .agents/hooks/quick-test
-      - name: Export the STLs
-        env:
-          PARTS: ${{ inputs.parts }}
+      - name: Build number
+        run: n="$(bash .agents/build-number)" && echo "BUILD_NUMBER=$n" >> "$GITHUB_ENV"
+
+      - name: Export only the chosen STLs
+        if: ${{ inputs.parts }}
         run: |
+          mkdir -p build && touch build/started
           read -ra words <<<"$PARTS"
           python3 -B tools/release/pipeline.py build --steps stls "${words[@]}"
-      - name: Build one 3MF
-        run: |
-          cat > "$RUNNER_TEMP/project.py" <<'PY'
-          import os, sys, bpy
-          sys.path.insert(0, "tools/release")
-          import rebuild
-          scene = bpy.data.scenes["GripV"]
-          for project in scene.orca_reload.projects:
-              project.use = project.name == os.environ["PROJECT"]
-          if rebuild.build_3mfs(bpy, scene) != [os.environ["PROJECT"]]:
-              raise SystemExit("The 3MF was not built")
-          PY
-          "$BLENDER" -b blender/Grip.blend --python-exit-code 1 --python "$RUNNER_TEMP/project.py"
-      - name: Pack
-        run: |
-          git ls-files -m -z orca_slicer | xargs -0 zip -q build/grip-ci-test.zip
-          find build/3mf_builds -name '*.3mf' -print0 | xargs -0 zip -q build/grip-ci-test.zip
-          unzip -l build/grip-ci-test.zip | tee -a "$GITHUB_STEP_SUMMARY"
+          find orca_slicer -name '*.stl' -newer build/started -print0 | xargs -0 zip -q "build/grip-parts-0.1.$BUILD_NUMBER.zip"
 
-      - name: Publish
+      - name: STLs
+        if: ${{ !inputs.parts }}
+        run: BUILD_STEP=stls bash .agents/hooks/build
+      - name: Get the STLs no part exports
+        if: ${{ !inputs.parts }}
+        run: |
+          left="$(find orca_slicer -name '*.stl' -size -2 -exec grep -lF 'https://git-lfs.github.com/spec/' {} + | paste -sd, || true)"
+          if [[ -n "$left" ]]; then echo "$left"; git lfs pull -I "$left"; fi
+      - name: 3MFs
+        if: ${{ !inputs.parts }}
+        run: BUILD_STEP=3mfs bash .agents/hooks/build
+      - name: Release zips
+        if: ${{ !inputs.parts }}
+        run: BUILD_STEP=zips bash .agents/hooks/build
+
+      - name: Publish the build
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          n="$(bash .agents/build-number)"
-          gh release create "build/$n" build/grip-ci-test.zip --verify-tag --prerelease \
-            --title "CI build test $n" --notes "A test of building in GitHub CI: a few small parts, not a full build."
+          shopt -s nullglob
+          files=(build/grip-parts-*.zip build/release/*/*-dev.zip build/grip-zips-*.txt)
+          footer="CI build of $GITHUB_REF_NAME ($GITHUB_SHA)${PARTS:+, only these STLs: $PARTS}"
+          (cd build && sha256sum "${files[@]#build/}") | tee -a "$GITHUB_STEP_SUMMARY"
+          gh release create "build/$BUILD_NUMBER" "${files[@]}" --verify-tag --prerelease --title "0.1.$BUILD_NUMBER" \
+            --notes "$(bash .agents/release-notes "$GITHUB_SHA" "$BUILD_NUMBER" "$footer")"
