@@ -23,6 +23,8 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path, PurePath
 
+import releases
+
 WINDOWS = os.name == "nt"
 CREATE_NEW_CONSOLE = 0x00000010
 CREATE_NO_WINDOW = 0x08000000
@@ -818,7 +820,10 @@ class Ctx:
             self.gh("pr", "ready", n, "-R", self.slug)
 
     def build_tags(self):
-        """[(n, sha)] of every build/<n> tag on GitHub, newest first."""
+        """[(n, sha)] of every build/<n> tag on GitHub, newest first. A repo whose PC builds stay on the PC
+        has no tags: its CI builds are drafts."""
+        if self.local_builds():
+            return sorted(((n, d["target_commitish"]) for n, d in self.drafts().items()), reverse=True)
         out = self.git("ls-remote", "--tags", "origin", "refs/tags/build/*", check=False)
         tags = []
         for line in out.splitlines():
@@ -839,7 +844,14 @@ class Ctx:
                 return str(n)
         return ""
 
+    def drafts(self):
+        """{n: release} of the draft releases named build/<n>. GitHub shows drafts only to who can push."""
+        rels = self.api(f"repos/{self.slug}/releases?per_page=100")
+        return releases.draft_builds(rels if isinstance(rels, list) else [])
+
     def release(self, n):
+        if self.local_builds():
+            return self.drafts().get(int(n))
         return self.api(f"repos/{self.slug}/releases/tags/build/{n}")
 
     def published_build(self, sha):
@@ -870,9 +882,13 @@ class Ctx:
                 return sha
         return ""
 
+    def build_url(self, n, rel):
+        """The page of build <n>. A draft has no tag, so GitHub gives its page another address."""
+        return rel["html_url"] if rel.get("draft") else self.url(f"/releases/tag/build/{n}")
+
     def release_lines(self, n):
         rel = self.release(n) or {}
-        lines = [f"Published build {rel.get('name', n)}: {self.url(f'/releases/tag/build/{n}')}"]
+        lines = [f"Published build {rel.get('name', n)}: {self.build_url(n, rel)}"]
         for a in rel.get("assets", []):
             lines.append(f"{a['name']}: direct download link {a['browser_download_url']}")
         return lines
@@ -1025,7 +1041,7 @@ class Ctx:
 
     def local_builds(self):
         """True if the repo's PC builds stay on the PC (.agents/hooks/local-builds on origin/main): no tag
-        or pre-release, so GitHub knows nothing of such a build. Its CI builds are published."""
+        or pre-release, so GitHub knows nothing of such a build. Its CI builds are draft releases, without tags."""
         if self._local_builds is None:
             self.git("fetch", "-q", "origin", "main", check=False)
             self._local_builds = self.git_ok("cat-file", "-e", "origin/main:.agents/hooks/local-builds")
@@ -1115,7 +1131,7 @@ class Ctx:
             published[0] = True
             n = self.newest_build_tag(sha)
             if n:
-                self.status(f"📦 Build {n} published: [build {n}]({self.url(f'/releases/tag/build/{n}')})")
+                self.status(f"📦 Build {n} published: [build {n}]({self.build_url(n, self.release(n) or {})})")
                 for line in self.release_lines(n):
                     self.out(line)
 

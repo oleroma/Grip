@@ -16,7 +16,7 @@ nothing and publishes nothing; the last one ends like a whole build. A step star
 before it has finished, and running a step again means the ones after it have to run again too.
 
 A repo with .agents/hooks/local-builds keeps its PC builds on the PC: they put nothing on GitHub (no
-build/<n> tag, no pre-release). A CI build is published as in any repo, or its files would be lost.
+build/<n> tag, no pre-release). A CI build goes into a draft release, also without a tag.
 
 Usage:
   agent-build pc <branch> [--replace] [--force] [--step <id>]   on the PC, in D:\\dev\\<repo>
@@ -502,7 +502,7 @@ class Build:
             c.checks_failed(f"The CI build failed: {url}", f"Failed: {failed}", *c.tail)
         n = c.newest_build_tag(c.git("rev-parse", c.head))
         if not n:
-            die(f"The fallback run passed but no build/<n> tag is on this commit: {url}")
+            die(f"The fallback run passed but no build of this commit is on GitHub: {url}")
         raise Finish("done", f"Built in CI: {url}", "Full checks: before the merge (agent-check).", *c.release_lines(n))
 
 

@@ -24,7 +24,7 @@ It then:
 7. installs the build: an APK on the phone over adb, a Windows app with the repo's `install` hook;
 8. publishes the files as a pre-release on the `build/<n>` tag, so the phone can get them from Obtainium.
 
-A repo with a `.agents/hooks/local-builds` file (Grip) keeps its PC builds on the PC: steps 4 and 8 put nothing on GitHub (no tag, no pre-release). Its build number is one after the highest of `build\builds\` and its CI builds. A build in CI is published as in any repo.
+A repo with a `.agents/hooks/local-builds` file (Grip) keeps its PC builds on the PC: steps 4 and 8 put nothing on GitHub (no tag, no pre-release). Its build number is one after the highest of `build\builds\` and its CI builds. A build in CI goes into a draft release, which only Olex sees and which has no tag.
 
 A PC build runs at low priority, so a game or other work gets the CPU first. While Olex games or does other heavy work, `bash .agents/agent-light on` makes every build, in every repo, run at idle priority on half the cores with less memory, and stop the build daemons it started when it ends, until `agent-light off`. Both profiles, normal and light, can be changed in Pipe's ⚙️ Settings (`D:\dev\.pipe\settings.json`, read by `.agents/py/settings.py`); a repo overrides single values in its own build settings (below), and the rest follow the PC's.
 

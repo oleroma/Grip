@@ -43,7 +43,7 @@ def main(_args):
         m = re.match(r"^build/(\d+)$", r.get("tag_name", ""))
         if m and r.get("assets"):
             out["builds"].append({"n": int(m.group(1)), "version": r.get("name", ""),
-                                  "published": r.get("published_at", ""),
+                                  "published": r.get("published_at") or r.get("created_at", ""),
                                   "files": [a["name"] for a in r["assets"]]})
     out["builds"] = sorted(out["builds"], key=lambda b: -b["n"])[:NEWEST_BUILDS]
     print(json.dumps(out))

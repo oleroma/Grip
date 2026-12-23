@@ -75,6 +75,13 @@ def on_main(sha):
     return sh("git", "merge-base", "--is-ancestor", sha, "origin/main", quiet=True)[0] == 0
 
 
+def draft_builds(rels):
+    """{n: release} of the draft releases named build/<n> in rels: the CI builds of a repo with
+    .agents/hooks/local-builds. A draft has no git tag; its target_commitish is the commit it was built from."""
+    named = ((re.match(r"^build/(\d+)$", r["tag_name"]), r) for r in rels if r.get("draft"))
+    return {int(m.group(1)): r for m, r in named if m}
+
+
 # build-number
 
 def build_number(_args):
@@ -106,6 +113,8 @@ def release_notes(args):
     refs = api(f"repos/{s}/git/matching-refs/tags/build", paginate=True) or []
     tags = sorted(((int(r["ref"].rsplit("/", 1)[1]), r["object"]["sha"]) for r in refs
                    if re.match(r"^refs/tags/build/\d+$", r["ref"])), reverse=True)
+    drafts = draft_builds(api(f"repos/{s}/releases?per_page=100") or [])
+    tags = sorted(tags + [(m, d["target_commitish"]) for m, d in drafts.items()], reverse=True)
     prev = None
     for m, tsha in [t for t in tags if t[0] < n][:NOTES_LOOKBACK]:
         cmp = api(f"repos/{s}/compare/{tsha}...{sha}") or {}
@@ -245,7 +254,7 @@ def update_latest(_args):
 
 def prune_releases(args):
     """Deletes old builds: keeps the newest build, the newest on main and the newest of each open
-    PR's branch, and deletes the others' build/<n> tags and pre-releases. Only a build with files
+    PR's branch, and deletes the others' build/<n> tags and pre-releases, or their drafts. Only a build with files
     counts as one of these: a failed build leaves its tag alone, and must not push out the last good
     one. Tags newer than the newest build with files stay too (an upload may still be running, and
     the newest tag holds the build count). Anything it can't read keeps everything."""
@@ -269,7 +278,8 @@ def prune_releases(args):
         print("Couldn't read the releases: nothing deleted.")
         return 1
     published = {n for n, r in rels.items() if r.get("assets")}
-    tags = build_tags()
+    drafts = [(n, r["target_commitish"]) for n, r in draft_builds(rels.values()).items()]
+    tags = sorted(build_tags() + drafts, reverse=True)
     if not tags:
         return 0
     shas = sorted({sha for _, sha in tags})
@@ -298,7 +308,7 @@ def prune_releases(args):
         if n in kept:
             continue
         if dry:
-            print(f"Would delete build {n}{' and its pre-release' if n in rels else ''}.")
+            print(f"Would delete build {n}{' and its release' if n in rels else ''}.")
         else:
             if n in rels:
                 api(f"repos/{s}/releases/{rels[n]['id']}", method="DELETE")

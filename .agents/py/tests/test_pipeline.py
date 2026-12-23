@@ -200,6 +200,29 @@ class Prune(RepoCase):
         self.assertEqual(self.deleted(builds), [5, 4])
         self.assertEqual(self.deleted(builds, unread="refs/pull/1/head"), [])
 
+    def test_old_drafts_go_and_real_releases_stay(self):
+        self.git("switch", "-q", "-c", "feature")
+        shas = [self.commit("app.txt", t) for t in ("a", "b", "c")]
+        rels = [{"tag_name": f"build/{n}", "draft": True, "id": n, "target_commitish": sha, "assets": [1]}
+                for n, sha in enumerate(shas, 1)]
+        rels += [{"tag_name": tag, "draft": draft, "id": 9, "target_commitish": "main", "assets": [1]}
+                 for tag, draft in (("gripv-v0.1.0", False), ("gripv-v0.2.0", True))]
+        gone = []
+
+        def api(path, method=None, **_):
+            if method == "DELETE":
+                gone.append(path)
+            if "/pulls" in path:
+                return [pr(1, "feature", shas[-1])]
+            return rels if path.endswith("page=1") else []
+
+        real = releases.sh
+        with mock.patch.multiple(releases, REPO=self.repo, api=api, build_tags=lambda: [],
+                                 sh=lambda *a, **k: (0, "") if a[:2] == ("git", "fetch") else real(*a, **k)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            releases.prune_releases([])
+        self.assertEqual([p.rsplit("/", 1)[1] for p in gone if "/releases/" in p], ["2", "1"])
+
 
 class UpdateLatest(RepoCase):
     def test_builds_it_cant_read_leave_latest_alone(self):
@@ -620,8 +643,21 @@ class LocalBuilds(RepoCase):
         for name in ("0.1.9-abc1234", "0.1.12-def5678", "odd"):
             (self.repo / "build" / "builds" / name).mkdir(parents=True)
         self.assertEqual(build.Build(self.ctx("agent-build"), ["pc"]).local_number(), 13)
-        self.git("push", "-q", "origin", "HEAD:refs/tags/build/20")
-        self.assertEqual(build.Build(self.ctx("agent-build"), ["pc"]).local_number(), 21)
+        c = self.ctx("agent-build")
+        c.api = lambda path, **_: [self.draft(20)]
+        self.assertEqual(build.Build(c, ["pc"]).local_number(), 21)
+
+    def draft(self, n, name="build/{}"):
+        return {"tag_name": name.format(n), "name": f"0.1.{n}", "draft": True, "target_commitish": f"{n:040}",
+                "html_url": f"https://github.com/olex/app/releases/tag/untagged-{n}",
+                "assets": [{"name": "a.zip", "browser_download_url": "https://github.com/a.zip"}]}
+
+    def test_a_ci_build_is_found_as_a_draft(self):
+        c = self.ctx("agent-build")
+        c.api = lambda path, **_: [self.draft(4), self.draft(5), self.draft(7, "gripv-v0.{}.0")]
+        self.assertEqual(c.newest_build_tag(f"{5:040}"), "5")
+        self.assertEqual(c.newest_build_tag(f"{7:040}"), "")
+        self.assertIn("releases/tag/untagged-5", c.release_lines("5")[0])
 
     def test_it_still_stops_over_another_features_build(self):
         (self.repo / "build" / "builds").mkdir(parents=True)
