@@ -122,7 +122,8 @@ class Merge:
     "(unbuilt)" and the branch is listed in .agents/unbuilt, so every build warns about it until a
     later feature's build covers it.
     A repo whose build settings say "merge": "free" (repo_settings.py) merges without a build or checks,
-    never asks and lists nothing."""
+    never asks and lists nothing. A repo whose builds stay on the PC (.agents/hooks/local-builds) needs
+    only the checks: GitHub, and so this script in the cloud, can't tell whether it was built."""
 
     def __init__(self, c, args):
         self.c = c
@@ -223,6 +224,8 @@ class Merge:
         c = self.c
         if self.unbuilt:
             return "⚠️ Not built: listed in .agents/unbuilt."
+        if c.local_builds():
+            return f"🖥️ Builds stay on the PC{' · ⚠️ full checks skipped' if self.unchecked else ''}."
         if not (c.hooks / "build").exists():
             return "✅ No build: library repo, full checks passed."
         sha = self.last_built()
@@ -302,7 +305,10 @@ class Merge:
         if only or self.free:
             self.unbuilt = False
         skip = self.unbuilt or self.free
-        has_hook = (c.hooks / "build").exists()
+        has_hook = (c.hooks / "build").exists() and not c.local_builds()
+        if self.unbuilt and c.local_builds():
+            self.unbuilt = False
+            self.unchecked = not (self.built(c.checked) or self.built_but_pipeline(c.checked))
         if self.unbuilt and has_hook and (self.built(self.has_build) or self.built_but_pipeline(self.has_build)):
             self.unbuilt = False
             self.unchecked = not (self.built(c.checked) or self.built_but_pipeline(c.checked))
@@ -310,7 +316,7 @@ class Merge:
             raise Finish("not-built", f"{c.git('rev-parse', '--short', 'HEAD')} has no published build (a PC build's upload may still be running).",
                          "Build it (step 3) and have Olex test it, then run agent-merge again.")
         if not skip and not (self.built(c.checked) or only or self.built_but_pipeline(c.checked)):
-            raise Finish("needs-checks", f"{c.git('rev-parse', '--short', 'HEAD')} is built but hasn't had its full checks.",
+            raise Finish("needs-checks", f"{c.git('rev-parse', '--short', 'HEAD')} hasn't had its full checks.",
                          f"Run them with agent-check auto {c.branch} --pc-online|--pc-offline (AGENTS.md step 5), then run agent-merge again.")
 
         if c.git_ok("merge-base", "--is-ancestor", "origin/main", "HEAD"):
@@ -324,7 +330,7 @@ class Merge:
             if overlap and not skip:
                 raise Finish("needs-testing", "Merged the latest main. It changed files this feature also changed:", *overlap,
                              "Build again (step 3). Once Olex says it still works, run agent-merge again.")
-            if overlap and not self.free:
+            if overlap and not self.free and not c.local_builds():
                 self.unbuilt = True  # its build doesn't hold main's changes to the same files
             self.merge_into_main()
         unmerged = c.git("diff", "--name-only", "--diff-filter=U", check=False).splitlines()

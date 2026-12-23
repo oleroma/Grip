@@ -27,6 +27,9 @@ def publish(c, args):
     usage = "Usage: agent-publish auto --pc-online|--pc-offline | agent-publish pc | agent-publish ci"
     if not (c.hooks / "build").exists():
         raise Finish("no-build", "This repo has no build to publish (no .agents/hooks/build).")
+    if c.local_builds():
+        raise Finish("local-only", "This repo's builds stay on the PC (.agents/hooks/local-builds), so there's nothing to publish.",
+                     "Its releases are a separate step of its own: see its README.")
     if mode == "auto":
         mode = c.pick_mode("", args[1] if len(args) > 1 else "", "publish")
         c.mode = mode

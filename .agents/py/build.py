@@ -15,6 +15,9 @@ PC: the build hook gets it as BUILD_STEP. Every step but the last takes no build
 nothing and publishes nothing; the last one ends like a whole build. A step starts only when the one
 before it has finished, and running a step again means the ones after it have to run again too.
 
+A repo with .agents/hooks/local-builds keeps its builds on the PC: they put nothing on GitHub (no
+build/<n> tag, no pre-release), count their numbers from build/builds/ and never run in CI.
+
 Usage:
   agent-build pc <branch> [--replace] [--force] [--step <id>]   on the PC, in D:\\dev\\<repo>
   agent-build ci <branch> [--replace] [--force]      in the cloud: builds <branch> in CI
@@ -96,6 +99,8 @@ class Build:
             c.mode = self.mode
         if self.mode not in ("pc", "ci"):
             die(USAGE)
+        if self.mode == "ci" and c.local_builds():
+            die("This repo's builds stay on the PC (.agents/hooks/local-builds): use agent-build pc.")
         if self.only and self.mode == "ci":
             die("A single step runs only on the PC, where the steps before it left their files.")
         if self.branch:
@@ -123,7 +128,8 @@ class Build:
             have = ", ".join(names) or "none"
             die(f"{self.branch or 'This branch'} has no build step {self.only} (it has: {have}).")
         self.partial = bool(self.only) and self.only != self.steps[-1][0]
-        c.start_record("build", PC_STEPS[:3] + [names[self.only]] if self.partial else PC_STEPS)
+        whole = [s for s in PC_STEPS if s != "Publish" or not c.local_builds()]
+        c.start_record("build", PC_STEPS[:3] + [names[self.only]] if self.partial else whole)
         if self.only:
             c.set_record(build_step=names[self.only])
 
@@ -191,10 +197,14 @@ class Build:
         c = self.c
         if self.replace:
             return
-        tags = c.build_tags()
+        if c.local_builds():
+            here = self.newest_here()
+            tags, published = [(self.local_number() - 1, here)] if here else [], set()
+        else:
+            tags = c.build_tags()
+            published = c.published_numbers() if tags else set()
         if not tags:
             return
-        published = c.published_numbers()
         if published is None:
             raise Finish("other-build", "Couldn't read the builds on GitHub, so it isn't clear whether the newest one belongs to another open feature. Not built.",
                          "Run agent-build again; if Olex says the newest build may be replaced, add --replace.")
@@ -223,6 +233,13 @@ class Build:
         """The short commit of the newest build made on this PC, which may not be published yet."""
         f = self.c.build_dir / "builds" / ".newest-build"
         return f.read_text().strip().rpartition("-")[2] if f.exists() else ""
+
+    def local_number(self):
+        """The next build number of a repo whose builds stay on the PC: one after the highest in
+        build/builds/, whose folders are named <version>-<commit> with the number ending the version."""
+        folders = (self.c.build_dir / "builds").glob("*-*")
+        numbers = [re.search(r"(\d+)-[0-9a-f]+$", d.name) for d in folders if d.is_dir()]
+        return max((int(m.group(1)) for m in numbers if m), default=0) + 1
 
     def guard_workflow_change(self):
         if self.force:
@@ -350,7 +367,8 @@ class Build:
             c.status(f"🔨🖥️{what} Building on the PC. Phone is offline: connect it before the build ends to have it installed.")
         c.step("Prepare", "done")
 
-        ci = None if self.steps else self.ci_build_release(c.sha)
+        local = c.local_builds()
+        ci = None if self.steps or local else self.ci_build_release(c.sha)
         built_here = ci is None
         number = ""
         if ci:
@@ -369,10 +387,13 @@ class Build:
             if self.partial:
                 self.build_step(commit)
             c.step("Build number")
-            r = c.run([sys.executable, "-B", str(c.agents_dir / "py"), "build-number"])
-            if not r.ok or not r.out.strip().isdigit():
-                die("Couldn't get a build number from GitHub. Not built.")
-            number = r.out.strip()
+            if local:
+                number = str(self.local_number())
+            else:
+                r = c.run([sys.executable, "-B", str(c.agents_dir / "py"), "build-number"])
+                if not r.ok or not r.out.strip().isdigit():
+                    die("Couldn't get a build number from GitHub. Not built.")
+                number = r.out.strip()
             c.set_record(number=number)
             c.step("Build number", "done")
             if not c.run_hook("build", self.out_file, env={"BUILD_NUMBER": number, "BUILD_STEP": self.only}, step="Build"):
@@ -412,6 +433,11 @@ class Build:
                 summary.append(line)
         c.step("Install", "done" if installed else "failed")
         emoji = "📲" if any(f.name.endswith(".apk") for f in self.files) else "🪟"
+
+        if local:
+            c.status(f"✅{what} Build {number} done, on the PC only.")
+            raise Finish("done", *summary, "On the PC only: nothing was tagged or published.",
+                         "Full checks: before the merge (agent-check).")
 
         c.step("Publish")
         c.link(f"build {number}", rel_url)

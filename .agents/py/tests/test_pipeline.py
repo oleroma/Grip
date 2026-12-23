@@ -179,6 +179,7 @@ class Publish(RepoCase):
         (self.repo / ".agents" / "hooks").mkdir(parents=True)
         (self.repo / ".agents" / "hooks" / "build").write_text("")
         c = self.ctx("agent-publish")
+        c.local_builds = lambda: False
         with mock.patch.object(publish.subprocess, "Popen") as popen:
             popen.return_value.stdout = [b"result: failed\n"]
             self.ends("failed", lambda: publish.publish(c, ["pc"]))
@@ -355,6 +356,89 @@ class ReportPr(RepoCase):
         c.api = api
         c.report_pr("PC build", "result: done")
         self.assertEqual(posted, ["repos/olex/app/issues/7/comments"])
+
+
+class LocalBuilds(RepoCase):
+    """A repo with .agents/hooks/local-builds on main: its builds put nothing on GitHub."""
+
+    def setUp(self):
+        super().setUp()
+        self.commit(".agents/hooks/local-builds", "")
+        self.commit(".agents/hooks/build", 'mkdir -p build\necho x > "build/list-0.1.$BUILD_NUMBER.txt"\n'
+                    'echo "build-file: build/list-0.1.$BUILD_NUMBER.txt 0.1.$BUILD_NUMBER"\n')
+        self.git("push", "-q", "origin", "main")
+        self.git("switch", "-q", "-c", "feature")
+        self.commit("app.txt", "two")
+        self.git("push", "-q", "-u", "origin", "feature")
+
+    def build(self):
+        """A whole PC build. Returns how it ended, its record, its output and its GitHub calls."""
+        calls = []
+        with mock.patch.dict(os.environ, {"PIPE_BRANCH": "feature"}), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            c = self.ctx("agent-build")
+            c.mode = "pc"
+            c.gh = lambda *a, **k: calls.append(a) or core.die("gh was called")
+            c.api = lambda path, method=None, **k: calls.append((method, path)) if method else {"status": "identical"}
+            c.report_pr = c.open_window = lambda *a: None
+            run = c.run
+            c.run = lambda args, **k: (mock.Mock(ok=True, out="") if "install" in args else run(args, **k))
+            b = build.Build(c, ["pc"])
+            with self.assertRaises(core.Finish) as end:
+                b.build_pc()
+            c.finished = True
+            for cleanup in reversed(c.cleanups):
+                cleanup()
+        return end.exception, c.record, out.getvalue(), calls
+
+    def test_a_build_leaves_nothing_on_github(self):
+        for n in ("1", "2"):
+            end, record, out, calls = self.build()
+            self.assertEqual(end.word, "done", end.lines)
+            self.assertEqual((record["number"], calls), (n, []))
+            self.assertNotIn("Publish", [s["name"] for s in record["steps"]])
+            self.assertIn(f"Build {n} done, on the PC only", out)
+        self.assertEqual(self.git("ls-remote", "--tags", "origin"), "")
+        self.assertEqual(self.git("tag"), "")
+
+    def test_the_number_goes_on_from_the_newest_build_there(self):
+        for name in ("0.1.9-abc1234", "0.1.12-def5678", "odd"):
+            (self.repo / "build" / "builds" / name).mkdir(parents=True)
+        self.assertEqual(build.Build(self.ctx("agent-build"), ["pc"]).local_number(), 13)
+
+    def test_it_still_stops_over_another_features_build(self):
+        (self.repo / "build" / "builds").mkdir(parents=True)
+        (self.repo / "build" / "builds" / ".newest-build").write_text("0.1.3-aaaaaaa\n")
+        c = self.ctx("agent-build")
+        b = build.Build(c, ["pc"])
+        c.api = lambda path, **_: [{"number": 1, "head": {"sha": "b" * 40, "ref": "theirs"}}]
+        b.contains = lambda old, new: new == "b" * 40
+        self.ends("other-build", lambda: b.guard_other_build("c" * 40))
+
+    def test_no_ci_build_and_no_publish(self):
+        c = self.ctx("agent-build")
+        c.run_fallback = lambda *a, **k: self.fail("started CI")
+        self.ends("failed", build.Build(c, ["ci", "feature"]).run)
+        c.repo_settings = lambda: {"follow": {"build": "pc-or-ci", "checks": "pc-or-ci"}}
+        self.ends("pc-offline", lambda: c.pick_mode("feature", "--pc-offline"))
+        self.assertEqual(c.pick_mode("feature", "--pc-offline", "checks"), "ci")
+        self.ends("local-only", lambda: publish.publish(self.ctx("agent-publish"), ["pc"]))
+
+    def merge(self, *args, checked=True):
+        c = self.ctx("agent-merge")
+        c.checked = lambda sha: checked
+        m = branch.Merge(c, list(args))
+        m.merge_into_main = lambda: core.die("reached the merge")
+        return m
+
+    def test_a_merge_asks_only_for_the_checks(self):
+        self.ends("needs-checks", self.merge(checked=False).run)
+        m = self.merge()
+        self.assertIn("reached the merge", self.ends("failed", m.run).lines[0])
+        m = self.merge("--unbuilt", checked=False)
+        self.assertIn("reached the merge", self.ends("failed", m.run).lines[0])
+        self.assertEqual((m.unbuilt, m.unchecked), (False, True))
+        self.assertIn("stay on the PC", m.build_line())
 
 
 class MergeUnbuilt(RepoCase):

@@ -66,6 +66,7 @@ NEXT_STEPS = {
     ("agent-merge", "stuck"): "Show Olex the files, ask what to do, stop.",
     ("*", "stuck"): "Tell Olex what keeps failing, stop.",
     ("*", "no-build"): "Nothing to build or publish in a library repo: run the full checks (agent-check) instead.",
+    ("*", "local-only"): "Nothing was published. A release is made only when Olex asks, the repo's own way.",
     ("agent-build", "step-missing"): "Tell Olex which step has to run first.",
     ("agent-light", "done"): "Tell Olex in one line which mode the PC builds in now.",
     ("*", "use-pc"): "Hand the feature's PC session the command above (.agents/docs/pc.md).",
@@ -202,6 +203,7 @@ class Ctx:
         self.light = False
         self.helpers_before = None
         self._repo_settings = None
+        self._local_builds = None
         self.record = None
         self.record_file = None
         self.cancel_file = None
@@ -943,6 +945,8 @@ class Ctx:
         return [line.rstrip() for line in r.out.splitlines() if line.strip()] if r.ok else []
 
     def warn_unbuilt(self, commit):
+        if self.local_builds():
+            return
         self.git("fetch", "-q", "origin", "main", check=False)
         parts = self.build_parts()
         pub = self.main_build()
@@ -991,11 +995,21 @@ class Ctx:
             self._repo_settings = repo_settings.read(lambda *a, **k: self.git(*a, **k))
         return self._repo_settings
 
+    def local_builds(self):
+        """True if the repo's builds stay on the PC (.agents/hooks/local-builds on origin/main): no tag,
+        pre-release or CI build. GitHub knows nothing of such a build."""
+        if self._local_builds is None:
+            self.git("fetch", "-q", "origin", "main", check=False)
+            self._local_builds = self.git_ok("cat-file", "-e", "origin/main:.agents/hooks/local-builds")
+        return self._local_builds
+
     def pick_mode(self, branch, pc_state, kind="build"):
         """For "auto" (AGENTS.md step 3): where the repo's build settings say (repo_settings.py: the
         repo's own choice, else the one for every repo, else the PC). Returns "ci" when this run goes on in CI; otherwise ends the run."""
         import repo_settings
         where = repo_settings.where(self.repo_settings(), kind)
+        if kind == "build" and self.local_builds():
+            where = "pc"
         if where == "ci" or (where == "pc-or-ci" and pc_state == "--pc-offline"):
             self.log(f"Build settings: {kind} {'in CI' if where == 'ci' else 'in CI while the PC is off'}.")
             return "ci"

@@ -66,7 +66,7 @@ class Install:
                 die("No build to install yet: run agent-build pc first.")
             self.build_id = newest.read_text().splitlines()[0].strip()
         n = self.build_id.removeprefix("build/")
-        if n.isdigit():
+        if n.isdigit() and not c.local_builds():
             rel = c.release(n)
             if not rel:
                 die(f"No build/{n} pre-release.")
