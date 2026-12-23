@@ -174,7 +174,7 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 - `python tools/release/pipeline.py build case` exports only the parts with "case" in the name (`rebuild.py`'s words).
 - Blender's threads and its RAM limits are set in Pipe, on Grip's Build settings page. Blender runs with your own add-ons, so Combi Export and Orca 3MF must be enabled.
 
-While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. What it made goes into a draft release named `build/<n>`, because the CI machine is gone after the build as one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in. It has no release zips: those are made only for a release, with `build_release.py`. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag. Its `parts` input exports only some STLs, such as `=L1 pin`.
+While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in. It has no release zips: those are made only for a release, with `build_release.py`. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag. Its `parts` input exports only some STLs, such as `=L1 pin`.
 
 To test a CI build, or keep its STLs in git:
 
