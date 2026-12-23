@@ -3,13 +3,16 @@
     python tools/release/ci_build.py get 7      download build 7 and unpack it into ci/7/
     python tools/release/ci_build.py get        the newest build
     python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/
+    python tools/release/ci_build.py pack x.zip     zip what the build here made; the workflow runs it
 
-A CI build (.github/workflows/fallback.yml) is a draft release named build/<n>. Its zips hold the same STL
-many times, once per variant. get puts them where a build on the PC leaves them, but in ci/<n>/:
+A CI build (.github/workflows/fallback.yml) is a draft release named build/<n>. Its grip-parts zip, which the
+workflow makes with pack, holds every STL and 3MF the build made, under the path a build on the PC writes it to.
+get unpacks it in ci/<n>/:
 
-    orca_slicer/<controller>/...     each STL once
-    3mf_builds/<controller>/...      each 3MF once
-    release/<controller>/...         the zips
+    orca_slicer/<controller>/...         the STLs
+    build/3mf_builds/<controller>/...    the 3MFs, or the Builds folder chosen in the Orca tab
+
+Release zips are made only for a release, by build_release.py.
 
 keep gets the build first. It only changes files in orca_slicer/ and lists them; it commits nothing. The STLs
 have to come from the Grip.blend that is checked out, so it stops when that one is another than the build's. Blender
@@ -27,22 +30,21 @@ import struct
 import subprocess
 import sys
 import zipfile
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from itertools import product
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pipeline  # noqa: E402
 from build_release import REPO_URL  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 SLUG = REPO_URL.split("github.com/")[1]
 MADE_FROM = ("blender/Grip.blend", "blender/boards", "blender/fonts")   # what the shape of an STL depends on
 STLS = "orca_slicer"
-PROJECTS = "3mf_builds"
-ZIPS = "release"
+PARTS_ZIP = "grip-parts-"   # the start of its name
 BUILDS = "ci"       # not in build/, so that a CI build is never taken for one made on the PC
 DONE = "build.json"   # in the folder of a build once all of it is unpacked: {"commit": ...}
-DOWNLOADS = 4         # at the same time
 
 # How far two exports of one shape may be apart. The same part exported on Windows and on Linux differs by up to
 # 0.00004 mm, 0.012 mm3, 0.12 mm2 and 11 vertices; one engraved letter changes 0.06 mm3 or 1 mm2.
@@ -110,7 +112,7 @@ def same_shape(old, new):
 
 
 # ---------------------------------------------------------------------------
-# get
+# pack and get
 
 def gh(*args, **options):
     r = subprocess.run(["gh", "api", *args], stderr=subprocess.PIPE, **options)
@@ -134,29 +136,24 @@ def find_build(number):
     return number, builds[number]
 
 
-def place(zip_name, member):
-    """Where a file of a build's zip goes in the build's folder, or None for one that isn't an STL or 3MF. A 3MF is
-    in the zip's top folder or its tolerance_grids/.
-    GripV-cap_knob-dev.zip has GripV-cap_knob-dev/case/x.stl; the zip of chosen parts has orca_slicer/GripV/case/x.stl."""
-    path = PurePosixPath(member)
-    if path.suffix not in (".stl", ".3mf") or ".." in path.parts or path.is_absolute():
-        return None
-    if path.parts[0] == STLS:
-        return Path(*path.parts)
-    controller = zip_name.split("-")[0]
-    return Path(PROJECTS, controller, path.name) if path.suffix == ".3mf" else Path(STLS, controller, *path.parts[1:])
+def pack(path):
+    """Zips the STLs and 3MFs the build made, each under its path in the repo."""
+    made = sorted({rel for files in pipeline.load_state(REPO)["made"].values() for rel in files})
+    if not made:
+        raise SystemExit("No build made any STL or 3MF here")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for rel in made:
+            z.write(REPO / rel, rel)
+    print("%d files, %d MB: %s" % (len(made), path.stat().st_size / 1e6, path))
 
 
-def unpack(path, folder, seen):
+def unpack(path, folder):
+    """Unpacks the STLs and 3MFs of a build's zip. Returns their paths."""
     with zipfile.ZipFile(path) as z:
-        for member in z.infolist():
-            target = place(path.name, member.filename)
-            if target is None or target in seen:
-                continue
-            seen.add(target)
-            (folder / target).parent.mkdir(parents=True, exist_ok=True)
-            with z.open(member) as src, open(folder / target, "wb") as out:
-                shutil.copyfileobj(src, out, 1 << 20)
+        names = [name for name in z.namelist() if name.endswith((".stl", ".3mf"))]
+        z.extractall(folder, names)
+    return names
 
 
 def download(asset, folder):
@@ -165,7 +162,6 @@ def download(asset, folder):
         gh("-H", "Accept: application/octet-stream", "repos/%s/releases/assets/%d" % (SLUG, asset["id"]), stdout=out)
     if path.stat().st_size != asset["size"]:
         raise SystemExit("%s came incomplete: run it again" % asset["name"])
-    print("  " + asset["name"], flush=True)
     return path
 
 
@@ -179,25 +175,20 @@ def get(number):
     folder = REPO / BUILDS / str(number)
     if (folder / DONE).is_file():
         return get(number)
+    asset = next((a for a in release["assets"] if a["name"].startswith(PARTS_ZIP)), None)
+    if asset is None:
+        raise SystemExit("Build %d has no %s zip: it is an old one. Build again." % (number, PARTS_ZIP.rstrip("-")))
     folder.mkdir(parents=True, exist_ok=True)
     # Ignores all of ci/ itself: the .gitignore of an older branch wouldn't.
     (REPO / BUILDS / ".gitignore").write_text("*\n", encoding="utf-8")
-    zips = [a for a in release["assets"] if a["name"].endswith(".zip")]
-    print("Build %d: %d zips, %d MB" % (number, len(zips), sum(a["size"] for a in zips) / 1e6), flush=True)
-    with ThreadPoolExecutor(DOWNLOADS) as pool:
-        paths = list(pool.map(lambda asset: download(asset, folder), zips))
-    seen = set()
-    for path in paths:
-        unpack(path, folder, seen)
-        if path.name.startswith("Grip"):   # not the zip of chosen parts, which a PC build doesn't make
-            (folder / ZIPS / path.name.split("-")[0]).mkdir(parents=True, exist_ok=True)
-            path.replace(folder / ZIPS / path.name.split("-")[0] / path.name)
-        else:
-            path.unlink()
+    print("Build %d: %d MB" % (number, asset["size"] / 1e6), flush=True)
+    path = download(asset, folder)
+    names = unpack(path, folder)
+    path.unlink()
     commit = release["target_commitish"]
     (folder / DONE).write_text(json.dumps({"commit": commit}), encoding="utf-8")
-    print("%d STLs and %d 3MFs are in %s" % (sum(p.suffix == ".stl" for p in seen),
-                                             sum(p.suffix == ".3mf" for p in seen), folder))
+    print("%d STLs and %d 3MFs are in %s" % (sum(n.endswith(".stl") for n in names),
+                                             sum(n.endswith(".3mf") for n in names), folder))
     return number, folder, commit
 
 
@@ -263,11 +254,16 @@ def keep(number):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("get", "keep"))
-    parser.add_argument("build", nargs="?", type=lambda text: int(text.removeprefix("build/")),
-                        help="its number (default: the newest)")
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("get", "keep"):
+        commands.add_parser(name).add_argument("build", nargs="?", type=lambda text: int(text.removeprefix("build/")),
+                                               help="its number (default: the newest)")
+    commands.add_parser("pack").add_argument("zip", type=Path)
     args = parser.parse_args()
-    {"get": get, "keep": keep}[args.command](args.build)
+    if args.command == "pack":
+        pack(args.zip)
+    else:
+        {"get": get, "keep": keep}[args.command](args.build)
 
 
 if __name__ == "__main__":

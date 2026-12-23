@@ -2,9 +2,11 @@ name: Fallback build
 
 # The fallback for a PC build (AGENTS.md step 3), started by agent-build ci or agent-check ci on a branch:
 #   gh workflow run fallback.yml --ref <branch> -f checks=false
-# It does what a PC build does: quick tests, then every STL, 3MF and release zip (.agents/hooks/build).
-# The zips would be lost with the CI machine, so they go into a draft release named build/<n>: only Olex
-# sees it, and it has no git tag. A PC build publishes nothing. With parts it exports only those STLs, to
+# It does what a PC build does: quick tests, then every STL and 3MF (.agents/hooks/build). The release zips
+# are made only for a release, with build_release.py.
+# All of it would be lost with the CI machine, so it goes into a draft release named build/<n>: only Olex
+# sees it, and it has no git tag. Its grip-parts zip holds every STL and 3MF where a PC build puts it, which
+# is what tools/release/ci_build.py loads. A PC build publishes nothing. With parts it exports only those STLs, to
 # try a change in minutes. With checks=true it only runs the full checks and marks the commit checked,
 # as agent-check pc does.
 # It never runs on a push. Keep its actions on the Node 24 runtime.
@@ -16,7 +18,7 @@ on:
         type: boolean
         default: false
       parts:
-        description: "Export only these STLs, no 3MFs or zips (words as in rebuild.py, such as: =L1 pin)"
+        description: "Export only these STLs, no 3MFs (words as in rebuild.py, such as: =L1 pin)"
         type: string
         default: ""
 
@@ -115,10 +117,8 @@ jobs:
       - name: Export only the chosen STLs
         if: ${{ inputs.parts }}
         run: |
-          mkdir -p build && touch build/started
           read -ra words <<<"$PARTS"
           python3 -B tools/release/pipeline.py build --steps stls "${words[@]}"
-          find orca_slicer -name '*.stl' -newer build/started -print0 | xargs -0 zip -q "build/grip-parts-0.1.$BUILD_NUMBER.zip"
 
       - name: STLs
         if: ${{ !inputs.parts }}
@@ -131,17 +131,16 @@ jobs:
       - name: 3MFs
         if: ${{ !inputs.parts }}
         run: BUILD_STEP=3mfs bash .agents/hooks/build
-      - name: Release zips
-        if: ${{ !inputs.parts }}
-        run: BUILD_STEP=zips bash .agents/hooks/build
+
+      - name: Pack every STL and 3MF
+        run: python3 -B tools/release/ci_build.py pack "build/grip-parts-0.1.$BUILD_NUMBER.zip"
 
       - name: Publish the build as a draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          shopt -s nullglob
-          files=(build/grip-parts-*.zip build/release/*/*-dev.zip build/grip-zips-*.txt)
+          file="grip-parts-0.1.$BUILD_NUMBER.zip"
           footer="CI build of $GITHUB_REF_NAME ($GITHUB_SHA)${PARTS:+, only these STLs: $PARTS}"
-          (cd build && sha256sum "${files[@]#build/}") | tee -a "$GITHUB_STEP_SUMMARY"
-          gh release create "build/$BUILD_NUMBER" "${files[@]}" --draft --target "$GITHUB_SHA" --title "0.1.$BUILD_NUMBER" \
+          (cd build && sha256sum "$file") | tee -a "$GITHUB_STEP_SUMMARY"
+          gh release create "build/$BUILD_NUMBER" "build/$file" --draft --target "$GITHUB_SHA" --title "0.1.$BUILD_NUMBER" \
             --notes "$(bash .agents/release-notes "$GITHUB_SHA" "$BUILD_NUMBER" "$footer")"

@@ -174,7 +174,7 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 - `python tools/release/pipeline.py build case` exports only the parts with "case" in the name (`rebuild.py`'s words).
 - Blender's threads and its RAM limits are set in Pipe, on Grip's Build settings page. Blender runs with your own add-ons, so Combi Export and Orca 3MF must be enabled.
 
-While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The zips go into a draft release named `build/<n>`, because the CI machine is gone after the build. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag. Its `parts` input exports only some STLs, such as `=L1 pin`.
+While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. What it made goes into a draft release named `build/<n>`, because the CI machine is gone after the build as one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in. It has no release zips: those are made only for a release, with `build_release.py`. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag. Its `parts` input exports only some STLs, such as `=L1 pin`.
 
 To test a CI build, or keep its STLs in git:
 
@@ -184,12 +184,12 @@ bash .agents/hooks/commit-stls 7            commit its STLs whose shape changed 
 python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/, to look at and commit
 ```
 
-- `ci/7/` looks like what a PC build makes, but it isn't in `build/`, so the two are never mixed up: `orca_slicer/`, `3mf_builds/` and `release/`. With `--latest` a build goes directly into `ci/` and replaces the one loaded there before.
+- `ci/7/` has the same folders as the repo after a PC build: the STLs are in `ci/7/orca_slicer/` and the 3MFs in `ci/7/build/3mf_builds/`, or where the Builds folder in the Orca tab points. With `--latest` a build goes directly into `ci/` and replaces the one loaded there before.
 - Pipe has a button for both, and loads new CI builds by itself unless "Load CI builds automatically" is off.
 - `commit-stls` runs `keep` on GitHub (`.github/workflows/commit-stls.yml`) and never commits to `main`. Only Olex starts it.
 - `keep` commits nothing, so tries never get into git by themselves. It stops when the build was made from another `Grip.blend` than the one checked out, or when STLs it would replace have changes that aren't committed.
 - Linux rounds a little differently, so most STLs of a CI build have other bytes than those from Windows. `keep` compares shapes and leaves those alone.
-- A full build's zips have only the released parts. To keep others, such as the hollow case, build them by name with the `parts` input.
+- A full build has every part, also those in no release zip, such as the hollow case.
 - GitHub keeps only the last 3 builds, the newest one of each open PR and the newest one of `main`, so `get` the ones you want to compare.
 
 It never publishes a release: that stays `build_release.py --publish`.
