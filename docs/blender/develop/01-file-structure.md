@@ -86,4 +86,4 @@ Not everything is generated. Some of the nodes read hand-made objects and collec
 
 ## Fonts and materials
 
-Fonts are loaded from Windows system paths and are not packed (see [Known issues](07-known-issues.md)). Materials (`case`, `button`, `stick`, `trigger`, …) only matter for rendering.
+The marks' font, Rubik Bold, is loaded from `blender/fonts`. Materials (`case`, `button`, `stick`, `trigger`, …) only matter for rendering.

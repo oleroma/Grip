@@ -39,4 +39,3 @@ Each preset lists collections and objects, and overrides at four levels (whole s
 |---|---|---|
 | GripX caps have one cap tolerance for all three settings | the three GripX `cap_*` folders are identical | give tight and loose their own values |
 | GripX triggers: `default` = `loose` | two identical folders | give loose its own value |
-| Text marks need the Windows font Segoe UI Bold | exports on macOS/Linux have no letters | see [Marks](parts/marks-and-logos.md) |

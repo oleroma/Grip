@@ -1,9 +1,11 @@
-"""Checks that every setting variants/*.json overrides exists in Grip.blend, read from blender/tracking.json (no
-Blender): a wrong path stops every render of that controller.
+"""Checks of Grip.blend's settings, read from blender/tracking.json (no Blender):
+- every setting variants/*.json overrides exists: a wrong path stops every render of that controller;
+- the fonts of the marks are in blender/fonts: without its font, a mark is silently left out.
 
     python -m unittest discover tools/render
 """
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -37,6 +39,12 @@ class VariantPaths(unittest.TestCase):
                         group, node = path.split(" / ")
                         links = tracking["all_node_trees"].get(group, [])
                         self.assertTrue(any("[%s (" % node in link and "] Value ->" in link for link in links), path)
+
+    def test_fonts_are_in_the_repo(self):
+        text = (REPO / "blender/tracking.json").read_text(encoding="utf-8")
+        fonts = set(re.findall(r'"font": "([^"]+)"', text))
+        self.assertTrue(fonts)
+        self.assertEqual(fonts - {path.stem.replace("-", " ") for path in (REPO / "blender/fonts").glob("*.ttf")}, set())
 
 
 if __name__ == "__main__":

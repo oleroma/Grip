@@ -77,7 +77,7 @@ Follow the rules in [Case rig](08-case-rig.md#rules-every-handle-follows): one b
 - **Renames.** Links and modifier values use socket identifiers and survive a rename. `tracking.json` keys, export-preset overrides and bundle keys use names and do not. Rename the bundle key on both sides, and update the export presets and their JSON copies.
 - **`horizontal buttons` off** gives unstable buttons. Do not develop against it.
 - **`fill type` = manual** destroys the case.
-- **Fonts** are Windows system fonts. Pack them before relying on text on other systems.
+- **Fonts** go in `blender/fonts`, with their licence, so text also works on other systems.
 
 ## Cleanup conventions
 
