@@ -145,7 +145,7 @@ python tools/release/rebuild.py GripV --no-export       only 3MFs and zips
 python tools/release/rebuild.py GripV case --list       only show which parts "case" picks
 ```
 
-A word matches any part of an object's name (or File Name), case ignored: `stick` picks StickL, StickR, stick and dpad stick cap. A word starting with `=` must be the whole name: `=stick` picks only the D-pad stick part `stick`, not StickL or `dpad stick cap`. `capacitive` picks the capacitive part and `cap` the button caps with it. Every run prints the parts its words picked, per preset, before exporting. `--list` shows that and stops, so you can check the words first.
+A word matches any part of an object's name (or File Name), case ignored: `stick` picks StickL, StickR, stick and dpad stick cap. A word starting with `=` must be the whole name: `=stick` picks only the D-pad stick part `stick`, not StickL or `dpad stick cap`. `capacitive` picks the capacitive part and `cap` the button caps with it. A word that is in no part's name picks single STLs by their file or folder name: `cap_plate` picks every case top with a cap plate, and `capacitive_plate` only the plate. Every run prints the parts its words picked, per preset, before exporting. `--list` shows that and stops, so you can check the words first.
 
 1. It opens Grip.blend in headless Blender, not saved, and exports the Combi Export parts of that scene whose object name (or File Name) contains one of the words, or every part with no words.
 2. It rebuilds the ticked Orca 3MF projects whose STLs (compared by file content) or settings in the Orca tab changed since their last rebuild, into `build/3mf_builds/<scene>/<project>.3mf` (replacing the last one, no numbered copies). What each project was built from is kept in `stl_hashes.json` there, so the first run rebuilds every ticked project.
@@ -172,10 +172,21 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 - What each step made, and from what, is kept in `build/lists/` and `build/pipeline.json`.
 - It prints which version of our add-ons Blender loaded, and stops when one is behind its branch on GitHub.
 - When `Grip.blend`, the other files in `blender/`, `rebuild.py`, the projects in `orca_slicer/` and the two add-ons are the same as at the last build, only the zips are made again.
-- `python tools/release/pipeline.py build case` exports only the parts with "case" in the name (`rebuild.py`'s words).
+- `python tools/release/pipeline.py build case` exports only the parts with "case" in the name (`rebuild.py`'s words), and builds only the 3MFs whose STLs or settings changed.
 - Blender's threads and its RAM limits are set in Pipe, on Grip's Build settings page. Blender runs with your own add-ons, so Combi Export and Orca 3MF must be enabled.
 
-While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. It has no release zips: those are made only for a release, with `build_release.py`. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag. Its `parts` input exports only some STLs, such as `=L1 pin`.
+While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. It has no release zips: those are made only for a release, with `build_release.py`. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag.
+
+A CI build can also make only some of it, to try a change in minutes. Its inputs:
+
+| Input | What it makes |
+| --- | --- |
+| `parts`: words as in `rebuild.py`, such as `cap_plate =L1` | Only the STLs the words pick, and only the 3MFs whose STLs or settings changed. The rest comes from an earlier build. |
+| `only`: `stls` | Only STLs: all of them, or those of `parts`. |
+| `only`: `3mfs` | All 3MFs, from the STLs of an earlier build. |
+| `from`: a build number | The earlier build. Without it, it's the newest one the branch has the commit of. |
+
+The draft is complete all the same, and `build.json` in it says which build it started from and which files are new. You choose what a change touches: a part you forget stays as it was. So such a build is marked as partial, and `keep` and `commit-stls` refuse it. What goes into git or a release always comes from a full build.
 
 To test a CI build, or keep its STLs in git:
 

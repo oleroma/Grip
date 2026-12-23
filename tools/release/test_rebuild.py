@@ -76,7 +76,7 @@ class Rebuild(unittest.TestCase):
             bpy = SimpleNamespace(data=SimpleNamespace(collections=["parts"]),
                                   context=SimpleNamespace(temp_override=lambda **_: contextlib.nullcontext()),
                                   ops=SimpleNamespace(export_scene=SimpleNamespace(batch_stl_multi=export)))
-            with mock.patch.multiple(rebuild, preset_files=files, REPO=d), \
+            with mock.patch.multiple(rebuild, preset_files=files, single_files=lambda *_: {}, REPO=d), \
                     contextlib.redirect_stdout(io.StringIO()):
                 return rebuild.export_stls(bpy, scene, words)
 
@@ -86,6 +86,26 @@ class Rebuild(unittest.TestCase):
         self.assertEqual(self.export("ab", ["middle"]), 0)
         with self.assertRaisesRegex(SystemExit, "b.stl"):
             self.export("a")
+
+    def test_words_pick_parts_or_single_files(self):
+        parts = [("case_top", ""), ("capacitive", "")]
+        self.assertEqual(rebuild.split_words(["=capacitive", "cap_plate"], parts), (["=capacitive"], ["cap_plate"]))
+        top, plate = (SimpleNamespace(name=n, export_name="") for n in ("case_top", "capacitive"))
+        targets = SimpleNamespace(
+            iter_export_objects=lambda *_: [], group_by_signature=lambda _: {"": ("ovrs", [(None, top, None), (None, plate, None)])},
+            export_file_parts=lambda _p, _c, obj, _o, tag, _paths: ([obj.name], "%s_%s.stl" % (obj.name, tag)),
+            tree_path=lambda _root, _base, folders, name: ["//", *folders, name])
+        modules = {"combi_export.targets": targets,
+                   "combi_export.common": SimpleNamespace(root_dir=lambda _: "r", blend_dir=lambda: "b"),
+                   "combi_export.naming": SimpleNamespace(export_dir=lambda root, folders, _b: os.path.join(root, *folders)),
+                   "combi_export.engine": SimpleNamespace(generate_named_combinations=lambda _: [
+                       (None, tag, None) for tag in ("cap_plate", "cap_knob")])}
+        with mock.patch.object(rebuild, "addon_module", modules.get):
+            top_file = {os.path.join("r", "case_top", "case_top_cap_plate.stl"): ["//", "case_top", "case_top_cap_plate.stl"]}
+            self.assertEqual(rebuild.single_files(None, None, ["=capacitive"], ["cap_plate"]), top_file)
+            self.assertEqual(len(rebuild.single_files(None, None, [], ["cap_plate"])), 2)
+            self.assertEqual(len(rebuild.single_files(None, None, [], ["=case_top"])), 2)   # its folder
+            self.assertEqual(rebuild.single_files(None, None, ["case_top"], []), {})
 
     def test_an_old_3mf_does_not_count_as_built(self):
         with tempfile.TemporaryDirectory() as d:

@@ -3,7 +3,8 @@ release zips, made right in the repo, so nothing is on the disk twice.
 
     python tools/release/pipeline.py build          what .agents/hooks/build runs
     python tools/release/pipeline.py build --steps stls       only that step, or several: stls,3mfs
-    python tools/release/pipeline.py build case     only the STLs of parts with "case" in the name
+    python tools/release/pipeline.py build case     only the STLs of parts with "case" in the name (rebuild.py's
+                                                    words), and only the 3MFs whose STLs or settings changed
 
 The steps (.agents/hooks/build-steps; the pipeline gives the one to run as BUILD_STEP):
   stls   exports every scene with Combi Export presets into orca_slicer/, where git shows the changes.
@@ -34,6 +35,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 SOURCES = ("blender/", "tools/release/rebuild.py")  # a change here builds every scene again; so do project files
 PROJECTS = "orca_slicer/"  # its .3mf files are the 3MFs' sources too
+# In place of what a scene's STLs were built from: they come from an earlier CI build (ci_build.py start).
+FROM_BUILD = "from build"
 # {"files": {source: git blob}, "stls" and "3mfs": {scene: {"files", "addons": what it was built from}},
 #  "made": {scene: [STLs its last export wrote], "3mfs": [3MFs the last build made]}}
 STATE = "build/pipeline.json"
@@ -364,8 +367,13 @@ def check_addons(rebuild):
 def count_files(rebuild, scene, words):
     """How many STLs the export writes for the scene, with the parts the words pick."""
     targets = rebuild.addon_module("combi_export.targets")
+    everything = not words
+    words, file_words = rebuild.split_words(words, rebuild.ticked_parts(scene))
     total = 0
     for preset in scene.batch_stl_presets:
+        total += len(rebuild.single_files(scene, preset, words, file_words))
+        if not everything and not words:
+            continue
         for ovrs, items in targets.group_by_signature(targets.iter_export_objects(scene, preset)).values():
             picked = sum(rebuild.matches([obj.name, obj.export_name], words) for _coll, obj, _bl in items)
             total += picked * sum(1 for _ in targets.generate_named_combinations(ovrs)) if picked else 0
@@ -475,7 +483,7 @@ def run_in_blender(bpy, steps, words):
         state[step] = {name: was for name, was in state[step].items() if name in names}
     now = {step: {"files": built_from(state["files"], step), "addons": addon_hash(rebuild, step)} for step in ADDONS}
     if "stls" not in steps:
-        old = [name for name in names if state["stls"].get(name) != now["stls"]]
+        old = [name for name in names if state["stls"].get(name) not in (now["stls"], FROM_BUILD)]
         if old:
             raise SystemExit("No 3MFs: the STLs of %s are out of date. Run the stls step first." % ", ".join(old))
     if "3mfs" in steps:
@@ -537,23 +545,25 @@ def make_3mfs(rebuild, bpy, scenes, words, repo, state, now):
     stale, redo = stale_projects(repo), {(repo / rel).resolve() for rel in changed or ()}
     for scene in scenes:
         wanted = [p.name for p in scene.orca_reload.projects if p.use]
+        # The projects whose STLs were replaced since, or whose 3MF was changed or is gone.
+        again = [n for n in wanted if n in stale or any(not p.is_file() or p.resolve() in redo
+                                                        for p in project_files(rebuild, [scene], [n]))]
         if state["3mfs"].get(scene.name) == now:  # an export of the scene, also of some parts, takes this out
-            # Only the projects whose STLs were replaced since, or whose 3MF was changed or is gone.
-            wanted = [n for n in wanted if n in stale or any(not p.is_file() or p.resolve() in redo
-                                                             for p in project_files(rebuild, [scene], [n]))]
+            wanted = again
         if wanted:
             progress(scene.name + " 3MFs", 0, len(wanted))
-            todo.append((scene, wanted))
+            todo.append((scene, wanted, again if words else wanted))
         else:
             print("%s 3MFs: nothing changed since the last build" % scene.name, flush=True)
             skipped(scene.name + " 3MFs")
     if todo:
         clear([list_path(repo, "3mfs")])
-    for scene, wanted in todo:
+    for scene, wanted, again in todo:
         state["3mfs"].pop(scene.name, None)
         save_state(repo, state)  # a build that stops half way is made again
         # rebuild.py builds a project whose 3MF is missing. Its own check doesn't see a new add-on version.
-        clear(project_files(rebuild, [scene], wanted))
+        # With words it decides about the others itself, from their settings in the Orca tab.
+        clear(project_files(rebuild, [scene], again))
         failed = build_projects(rebuild, bpy, scene, scene.name + " 3MFs", wanted)
         if failed:
             raise SystemExit("Not built: %s (the reason is above)" % ", ".join(failed))

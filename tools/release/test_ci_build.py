@@ -70,7 +70,7 @@ class PackTest(unittest.TestCase):
                 ci.pack(repo / "build/grip-parts-0.1.7.zip")
             ci.unpack(repo / "build/grip-parts-0.1.7.zip", out)
             with zipfile.ZipFile(repo / "build/grip-parts-0.1.7.zip") as z:
-                self.assertEqual(z.namelist(), ["3mf_builds/GripV/GripV_a.3mf", "orca_slicer/GripV/case_hollow/top.stl"])
+                self.assertEqual(z.namelist(), ["build.json", "3mf_builds/GripV/GripV_a.3mf", "orca_slicer/GripV/case_hollow/top.stl"])
             files = {p.relative_to(out).as_posix(): p.read_text() for p in out.rglob("*.*")}
         self.assertEqual(files, {name.removeprefix("build/"): name for name in made["GripV"] + made["3mfs"]})
 
@@ -81,6 +81,51 @@ class PackTest(unittest.TestCase):
                 z.writestr("build/3mf_builds/GripV/GripV_a.3mf", "x")
             self.assertEqual(ci.unpack(path, Path(tmp, "out")), ["3mf_builds/GripV/GripV_a.3mf"])
             self.assertTrue(Path(tmp, "out/3mf_builds/GripV/GripV_a.3mf").is_file())
+
+
+class StartTest(unittest.TestCase):
+    """A build that starts from build 7, which has two STLs and a 3MF."""
+    A, B, PROJECT, RECORD = ("orca_slicer/GripD/a.stl", "orca_slicer/GripV/b.stl", "3mf_builds/GripV/GripV_a.3mf",
+                             "3mf_builds/GripV/stl_hashes.json")
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.repo = Path(tmp.name).resolve()
+
+    def start(self, parts=False, no_3mfs=False, changed=(), about=None):
+        def download(_asset, folder):
+            with zipfile.ZipFile(folder / "x.zip", "w") as z:
+                for name in (self.A, self.B, self.PROJECT, self.RECORD):
+                    z.writestr(name, name)
+                z.writestr("build.json", json.dumps(about or {}))
+            return folder / "x.zip"
+        with mock.patch.multiple(ci, REPO=self.repo, download=download, changed_sources=lambda *_: list(changed),
+                                 find_build=lambda *_: (7, {"target_commitish": "c", "assets": [{"name": "grip-parts-0.1.7.zip"}]})), \
+                redirect_stdout(StringIO()):
+            ci.start(None, parts, no_3mfs)
+            (self.repo / self.B).write_text("changed")
+            ci.pack(self.repo / "out.zip")
+        return ci.about(self.repo / "out.zip")
+
+    def test_some_parts(self):
+        self.assertEqual(self.start(parts=True), {"from": 7, "partial": True, "new": [self.B]})
+        with zipfile.ZipFile(self.repo / "out.zip") as z:
+            self.assertEqual(sorted(z.namelist()), sorted(["build.json", self.A, self.B, self.PROJECT, self.RECORD]))
+        state = ci.pipeline.load_state(self.repo)
+        self.assertEqual(state["made"], {"GripX": [self.A], "GripV": [self.B], "3mfs": ["build/" + self.PROJECT]})
+        self.assertEqual(state["stls"], {"GripX": ci.pipeline.FROM_BUILD, "GripV": ci.pipeline.FROM_BUILD})
+
+    def test_only_stls_or_only_3mfs_take_no_old_3mfs(self):
+        self.start(parts=True, no_3mfs=True)
+        self.assertFalse((self.repo / "build" / self.PROJECT).exists())
+        self.start()
+        self.assertFalse((self.repo / "build" / self.PROJECT).exists())
+
+    def test_only_3mfs_is_partial_when_the_stls_may_be_old(self):
+        self.assertFalse(self.start()["partial"])
+        self.assertTrue(self.start(changed=["blender/Grip.blend"])["partial"])
+        self.assertTrue(self.start(about={"from": 6, "partial": True, "new": []})["partial"])
 
 
 class KeepTest(unittest.TestCase):
@@ -123,6 +168,12 @@ class KeepTest(unittest.TestCase):
         self.keep()
         self.assertEqual(sorted(self.git("status", "--porcelain", "-uall").splitlines()),
                          [" M orca_slicer/GripV/other.stl", "?? orca_slicer/GripV/new.stl"])
+
+    def test_a_partial_build(self):
+        self.write("ci/7/build.json", json.dumps({"commit": self.git("rev-parse", "HEAD").strip(), "partial": True}).encode())
+        with self.assertRaisesRegex(SystemExit, "Build 7 is partial"):
+            self.keep()
+        self.assertEqual(self.git("status", "--porcelain", "-uall"), "")
 
     def test_another_blend(self):
         self.write("blender/Grip.blend", b"2")
