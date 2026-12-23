@@ -11,15 +11,39 @@ build and check, in every repo, runs at idle priority on half the cores with sma
 its build daemons when it ends. Usage, on the PC: agent-light on | off | status
 """
 
+import json
+import os
 import subprocess
 import sys
 import time
 from datetime import datetime
 
-from core import Ctx, Finish, die
+from build import PC_STEPS
+from core import HANDED_ON_CANCEL_SECONDS, Ctx, Finish, die
 
 UPLOAD_WAIT_TRIES = 60
 UPLOAD_WAIT_SECONDS = 10
+
+
+def read_record(c):
+    """Takes over the run record as the build inside this publish, or its upload, left it."""
+    try:
+        c.record = json.loads(c.record_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        c.log("Couldn't read the run record again.")
+
+
+def wait_for_upload(c, n):
+    """Waits until build <n>'s files are on GitHub: the upload may still run in the background. False
+    when it failed or never came."""
+    for _ in range(UPLOAD_WAIT_TRIES):
+        if c.has_files(n):
+            return True
+        read_record(c)
+        if any(s["name"] == "Publish" and s["state"] == "failed" for s in c.record["steps"]):
+            return False
+        time.sleep(UPLOAD_WAIT_SECONDS)
+    return False
 
 
 def publish(c, args):
@@ -36,12 +60,17 @@ def publish(c, args):
     latest = c.url("/releases/tag/latest")
     if mode == "pc":
         # agent-build's own PC build of main. --replace: Olex asked for main, also when another open
-        # feature has the newest build. Its status lines show here as they come.
+        # feature has the newest build. Its status lines show here as they come. Both keep one run
+        # record: the build fills it in, and PIPE_PART_OF_RUN leaves its end to this run.
+        c.branch = "main"
+        c.start_record("build", PC_STEPS)
         out = c.build_dir / "logs" / f"publish-build-{datetime.now().strftime('%Y%m%d-%H%M%S')}.txt"
         word = ""
         with open(out, "w", encoding="utf-8") as f:
             p = subprocess.Popen([sys.executable, "-B", str(c.agents_dir / "py"), "build", "pc", "main", "--force", "--replace"],
+                                 env=dict(os.environ, PIPE_PART_OF_RUN=str(os.getpid())),
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+            c.child_grace = HANDED_ON_CANCEL_SECONDS
             c.child = p
             for raw in p.stdout:
                 line = raw.decode("utf-8", errors="replace").rstrip("\r\n")
@@ -52,6 +81,7 @@ def publish(c, args):
                     word = line[len("result: "):]
             p.wait()
             c.child = None
+        read_record(c)
         if word != "done":
             die(f'The PC build of main ended "{word or "without a result"}": see {out}.')
         c.git("fetch", "-q", "origin", "main")
@@ -59,14 +89,21 @@ def publish(c, args):
         n = c.newest_build_tag(sha)
         if not n:
             die(f"The PC build of main passed but no build/<n> tag is on main's commit (see {out}).")
-        # The upload may still be running in the background.
-        for _ in range(UPLOAD_WAIT_TRIES):
-            rel = c.release(n)
-            if rel and rel.get("assets"):
-                break
-            time.sleep(UPLOAD_WAIT_SECONDS)
+        uploaded = wait_for_upload(c, n)
+        read_record(c)
+        c.record.pop("background", None)
+        c.step("Publish", "done" if uploaded else "failed")
+        if not uploaded:
+            c.status(f"❌ Main's build {n} isn't published: its files didn't get to GitHub.")
+            die(f"Build {n} of main is made, but its files aren't on GitHub, so the latest release stays as it was.",
+                f"The upload's log is {c.build_dir}/logs/upload-build-*.log. Run agent-publish again.")
+        c.record["steps"].append({"name": "Latest release", "state": "pending"})
+        c.step("Latest release")
         if not c.run([sys.executable, "-B", str(c.agents_dir / "py"), "update-latest"]).ok:
             die(f"Published build {n}, but updating the latest release failed.")
+        if (c.api(f"repos/{c.slug}") or {}).get("private"):
+            # As after any PC build of a private repo (upload-build), whose prune.yml runs only by hand.
+            c.run([sys.executable, "-B", str(c.agents_dir / "py"), "prune-releases"])
         c.status(f"📦 Main published as build {n} with every part: [latest release]({latest})")
         raise Finish("done", f"Published main as build {n}: {c.url(f'/releases/tag/build/{n}')}", f"Latest release: {latest}")
     if mode != "ci":

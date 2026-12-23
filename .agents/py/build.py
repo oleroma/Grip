@@ -94,8 +94,7 @@ class Build:
         if self.mode == "auto":
             if not self.branch:
                 die(USAGE)
-            step = f" --step {self.only}" if self.only else ""
-            self.mode = c.pick_mode(self.branch + step, self.pc_state, "build")
+            self.mode = c.pick_mode(" ".join([self.branch, *self.flags]), self.pc_state, "build")
             c.mode = self.mode
         if self.mode not in ("pc", "ci"):
             die(USAGE)
@@ -215,8 +214,8 @@ class Build:
         n, last = newest
         if self.contains(last, sha) or self.contains(last, "main"):
             return
-        prs = c.api(f"repos/{c.slug}/pulls?state=open&per_page=100")
-        if not isinstance(prs, list):
+        prs = c.own_prs()
+        if prs is None:
             raise Finish("other-build",
                          f"Couldn't check whether the newest build, build/{n}, belongs to another open feature (GitHub didn't answer). Not built.",
                          "Run agent-build again; if Olex says build/{n} may be replaced, add --replace.".replace("{n}", str(n)))
@@ -418,7 +417,7 @@ class Build:
         # Install it; a failed install doesn't fail the build.
         c.step("Install")
         r = c.run([sys.executable, "-B", str(c.agents_dir / "py"), "install", dest.name],
-                  env={"PIPE_RUN_FILE": "", "PIPE_IN_BUILD": "1"})
+                  env={"PIPE_RUN_FILE": "", "PIPE_IN_BUILD": "1"}, cancel_grace=0)
         installed = r.ok
         away = []
         for line in r.out.splitlines():

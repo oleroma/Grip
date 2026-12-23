@@ -38,7 +38,9 @@ CANCEL_POLL_SECONDS = 1
 # How long a cancelled run waits for the branch's own scripts, which see the same cancel, to end the
 # run themselves (stop their step, write the record, post on the PR) before it stops them.
 HANDED_ON_CANCEL_SECONDS = 30
-KEPT_LOGS = 100
+# How long a cancelled run lets a command (git, gh, adb) finish, so git isn't stopped halfway.
+COMMAND_CANCEL_SECONDS = 15
+KEPT_LOGS = 100  # per script
 # What a hook prints to show how far its step is (.agents/docs/building.md, "Progress inside a step").
 PROGRESS_LINE = re.compile(r"^progress: (?P<part>.+?) (?:(?P<done>\d+)/(?P<total>\d+)(?: (?P<item>.+))?|(?P<skipped>skipped))$")
 RAM_LINE = re.compile(r"^progress-ram: (\d+)$")
@@ -195,9 +197,9 @@ class Ctx:
         self.cleanups = []
         self.report = None
         self.rounds_file = None
+        # The program running now, and how long a cancel lets it go on before it's stopped.
         self.child = None
-        # The branch's own scripts, when self.child is them (hand_on).
-        self.handed_on = False
+        self.child_grace = 0
         self._tags = None
         self.priority = 0
         self.light = False
@@ -232,18 +234,33 @@ class Ctx:
 
     # Running programs
 
-    def run(self, args, check=False, cwd=None, env=None, input=None, msg=None, log_output=True):
-        """Runs a program and returns its Cmd. check stops the run with msg (or the error) when it fails."""
+    def run(self, args, check=False, cwd=None, env=None, input=None, msg=None, log_output=True,
+            cancel_grace=COMMAND_CANCEL_SECONDS):
+        """Runs a program and returns its Cmd. check stops the run with msg (or the error) when it
+        fails. A cancel stops the program after cancel_grace seconds."""
+        self.check_cancel()
         self.log("+ " + shlex.join(str(a) for a in args))
         full_env = None
         if env:
             full_env = dict(os.environ)
             full_env.update(env)
         try:
-            p = subprocess.run([str(a) for a in args], cwd=str(cwd or self.repo), env=full_env,
-                               input=input, capture_output=True, text=True, encoding="utf-8",
-                               errors="replace", creationflags=self.priority if WINDOWS else 0)
-            result = Cmd(p.returncode, p.stdout, p.stderr)
+            # Its own process group outside Windows, so kill_tree stops it and not this script.
+            with subprocess.Popen([str(a) for a in args], cwd=str(cwd or self.repo), env=full_env,
+                                  stdin=None if input is None else subprocess.PIPE, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
+                                  creationflags=self.priority if WINDOWS else 0,
+                                  start_new_session=not WINDOWS) as p:
+                self.child_grace = cancel_grace
+                self.child = p
+                try:
+                    out, err = p.communicate(input)
+                except BaseException:
+                    kill_tree(p)
+                    raise
+                finally:
+                    self.child = None
+            result = Cmd(p.returncode, out, err)
         except FileNotFoundError:
             result = Cmd(127, "", f"{args[0]}: not found")
         if log_output:
@@ -515,7 +532,12 @@ class Ctx:
             if s["state"] == "running" and s["name"] != self.record.get("background"):
                 s["state"] = end_state
                 s["ended"] = now_iso()
-        self.record.update({"state": word, "result": word, "summary": lines, "ended": now_iso()})
+        part_of = os.environ.get("PIPE_PART_OF_RUN")
+        if part_of:
+            # The build inside a publish: the record goes on, and the publish (this pid) ends it.
+            self.record.update({"state": "running", "pid": int(part_of)})
+        else:
+            self.record.update({"state": word, "result": word, "summary": lines, "ended": now_iso()})
         if os.environ.get("PIPE_HANDED_ON"):
             # A run that handed on to the branch's own scripts: the child wrote the end.
             return
@@ -535,19 +557,18 @@ class Ctx:
             raise Finish("cancelled")
 
     def _watch_cancel(self):
+        while not self.finished and not self.cancelled():
+            time.sleep(CANCEL_POLL_SECONDS)
+        if self.finished:
+            return
+        self.log("Cancel asked for: stopping the running step.")
         while not self.finished:
-            if self.cancelled():
-                self.log("Cancel asked for: stopping the running step.")
-                child = self.child
-                if child is not None:
-                    if self.handed_on:
-                        try:
-                            child.wait(HANDED_ON_CANCEL_SECONDS)
-                            return
-                        except subprocess.TimeoutExpired:
-                            pass
+            child, grace = self.child, self.child_grace
+            if child is not None:
+                try:
+                    child.wait(grace)
+                except subprocess.TimeoutExpired:
                     kill_tree(child)
-                return
             time.sleep(CANCEL_POLL_SECONDS)
 
     # Hooks
@@ -572,6 +593,7 @@ class Ctx:
             kwargs["start_new_session"] = True
         lines = []
         with open(out_file, "w", encoding="utf-8", errors="replace") as f:
+            self.child_grace = 0
             self.child = subprocess.Popen(cmd, cwd=str(self.repo), env=full_env, stdout=subprocess.PIPE,
                                           stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **kwargs)
             for raw in self.child.stdout:
@@ -778,6 +800,12 @@ class Ctx:
 
     # Git and GitHub facts
 
+    def own_prs(self):
+        """The open PRs into main from this repo's own branches, or None when GitHub didn't answer. In a
+        public repo anyone can open one from a fork, with any branch name: those aren't Olex's."""
+        prs = self.api(f"repos/{self.slug}/pulls?base=main&state=open&per_page=100")
+        return [p for p in prs if own_pr(p, self.slug)] if isinstance(prs, list) else None
+
     def pr_number(self, branch):
         prs = self.api(f"repos/{self.slug}/pulls?head={self.owner}:{branch}&base=main&state=open")
         return str(prs[0]["number"]) if prs else ""
@@ -862,7 +890,7 @@ class Ctx:
         meanwhile, so the thread agent watching that PR wakes up even when the Remote Control report
         never reaches it. Without a known branch, it's the PR whose head is this commit."""
         sha = self.sha or self.git("rev-parse", "HEAD", check=False)
-        prs = self.api(f"repos/{self.slug}/pulls?state=open&per_page=100") or []
+        prs = self.own_prs() or []
         pr = next((p["number"] for p in prs if self.branch and p["head"]["ref"] == self.branch), None)
         if pr is None:
             pr = next((p["number"] for p in prs if p["head"]["sha"] == sha), None)
@@ -1219,7 +1247,7 @@ class Ctx:
         os.environ["PIPE_HANDED_ON"] = "1"
         # The child reports on the PR and writes the record's end; this run only passes on its result.
         report, self.report = self.report, None
-        self.handed_on = own.is_dir()
+        self.child_grace = HANDED_ON_CANCEL_SECONDS if own.is_dir() else 0
         self.child = subprocess.Popen(cmd, cwd=str(self.repo), env=env, stdout=subprocess.PIPE,
                                       stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         result, lines, ended = "failed", [], False
@@ -1235,7 +1263,6 @@ class Ctx:
                 lines.append(line)
         rc = self.child.wait()
         self.child = None
-        self.handed_on = False
         if not ended:
             # It was stopped before it could end the run: end it here, on the record as it left it.
             os.environ.pop("PIPE_HANDED_ON", None)
@@ -1260,6 +1287,11 @@ class Ctx:
         sys.exit(rc if rc in (0, 1, 3) else EXIT_CODES.get(result, 3))
 
 
+def own_pr(pr, slug):
+    """True for a PR from the repo's own branch, not from a fork (whose repo can be deleted: null)."""
+    return ((pr["head"].get("repo") or {}).get("full_name") or "").lower() == slug.lower()
+
+
 def pipeline_file(path):
     return any(fnmatch.fnmatchcase(path, p) for p in PIPELINE_PATTERNS)
 
@@ -1277,20 +1309,22 @@ def kill_tree(proc):
 
 
 def prune_logs(folder):
-    """Keeps the newest KEPT_LOGS run logs in build/logs/ (<script>-<date>-<time>.log or .txt)."""
-    logs = []
+    """Keeps the newest KEPT_LOGS run logs of each script in build/logs/ (<script>-<date>-<time>.log or
+    .txt), so one that runs all day (agent-park) doesn't push out the builds' logs."""
+    logs = {}
     for f in folder.iterdir():
         if LOG_NAME.search(f.name):
             try:
-                logs.append((f.stat().st_mtime, f))
+                logs.setdefault(LOG_NAME.sub("", f.name), []).append((f.stat().st_mtime, f))
             except OSError:
                 continue
-    for _, f in sorted(logs, key=lambda x: x[0])[:-KEPT_LOGS]:
-        try:
-            f.unlink()
-        except OSError:
-            # Still open in another run, or already gone.
-            continue
+    for of_script in logs.values():
+        for _, f in sorted(of_script, key=lambda x: x[0])[:-KEPT_LOGS]:
+            try:
+                f.unlink()
+            except OSError:
+                # Still open in another run, or already gone.
+                continue
 
 
 def pipe_app():

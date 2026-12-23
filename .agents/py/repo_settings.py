@@ -123,11 +123,28 @@ def _describe(old, new):
     return ", ".join(parts) or "no change"
 
 
+def on_main(slug):
+    """pipe.json on main as GitHub gives it, {} when the repo has none, None when GitHub didn't answer.
+    The folder is listed first: a file that isn't there and no answer look the same."""
+    folder, _, name = PATH.rpartition("/")
+    files = releases.api(f"repos/{slug}/contents/{folder}?ref=main")
+    if not isinstance(files, list):
+        return None
+    if not any(f["name"] == name for f in files):
+        return {}
+    return releases.api(f"repos/{slug}/contents/{PATH}?ref=main")
+
+
 def main(args):
     s = releases.slug()
     cmd = args[0] if args else ""
-    current = releases.api(f"repos/{s}/contents/{PATH}?ref=main")
-    sha = current.get("sha", "") if isinstance(current, dict) else ""
+    current = on_main(s)
+    if current is None:
+        # Without this, no answer would look like a repo with no settings, and saving would wipe them.
+        error = "Couldn't read the build settings from GitHub (is gh signed in?)."
+        print(json.dumps({"error": error}) if cmd == "get" else f"result: failed\n{error}")
+        return 0 if cmd == "get" else 1
+    sha = current.get("sha", "")
     old = {}
     if sha:
         try:
@@ -136,14 +153,14 @@ def main(args):
             old = {}
     if cmd == "get":
         rels = releases.api(f"repos/{s}/releases?per_page=10") or []
-        names = []
+        names = set()
         for r in rels:
             if re.match(r"^build/\d+$", r.get("tag_name", "")) and r.get("assets"):
-                names = sorted({target_name(a["name"]) for a in r["assets"]})
+                names = {target_name(a["name"]) for a in r["assets"]}
                 break
         releases.sh("git", "fetch", "-q", "origin", "main", quiet=True)
         rc, _ = releases.sh("git", "cat-file", "-e", f"origin/main:.agents/py/{Path(__file__).name}", quiet=True)
-        print(json.dumps({"settings": old, "targets": names, "sha": sha, "applies": rc == 0,
+        print(json.dumps({"settings": old, "targets": sorted(names | set(old.get("targets") or {})), "sha": sha, "applies": rc == 0,
                           "profile_keys": pc_settings.KEYS}))
         return 0
     if cmd in ("set", "follow"):

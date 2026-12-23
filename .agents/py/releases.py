@@ -137,6 +137,23 @@ def release_notes(args):
     return 0
 
 
+def build_releases(s):
+    """{n: pre-release} of every build/<n> on GitHub, or None when it didn't answer."""
+    found = {}
+    page = 1
+    while True:
+        more = api(f"repos/{s}/releases?per_page=100&page={page}")
+        if more is None:
+            return None
+        if not more:
+            return found
+        for r in more:
+            m = re.match(r"^build/(\d+)$", r["tag_name"])
+            if m:
+                found[int(m.group(1))] = r
+        page += 1
+
+
 # update-latest
 
 def part_key(name):
@@ -154,17 +171,18 @@ def excluded(name):
 
 def update_latest(_args):
     """Keeps the "latest" release ("Development build") holding the newest file of every part from
-    main's builds. Its notes list the build of each file."""
+    main's builds. Its notes list the build of each file. When it can't read main or the builds, it
+    changes nothing: an unread new build would put an older one back."""
     s = slug()
-    sh("git", "fetch", "-q", "--force", "origin", "main", "--tags")
+    rels = build_releases(s)
+    if rels is None or sh("git", "fetch", "-q", "--force", "origin", "main", "--tags")[0] != 0:
+        print("Couldn't read main or the builds: latest not changed.")
+        return 1
     want = {}
     for n, sha in build_tags():
         if not on_main(sha):
             continue
-        rel = api(f"repos/{s}/releases/tags/build/{n}")
-        if not rel:
-            continue
-        for a in rel.get("assets", []):
+        for a in rels.get(n, {}).get("assets", []):
             if excluded(a["name"]):
                 continue
             want.setdefault(part_key(a["name"]), (n, a["name"]))
@@ -233,38 +251,32 @@ def prune_releases(args):
     the newest tag holds the build count). Anything it can't read keeps everything."""
     dry = "--dry-run" in args
     s = slug()
-    sh("git", "fetch", "-q", "origin", "main")
+    if sh("git", "fetch", "-q", "origin", "main")[0] != 0:
+        print("Couldn't fetch main: nothing deleted.")
+        return 1
     prs = api(f"repos/{s}/pulls?state=open&per_page=100")
     if prs is None:
         print("Couldn't read the open PRs: nothing deleted.")
         return 1
     heads = []
     for pr in prs:
-        sh("git", "fetch", "-q", "origin", f"refs/pull/{pr['number']}/head")
-        heads.append(sh("git", "rev-parse", "FETCH_HEAD")[1].strip())
-    rel = {}
-    published = set()
-    page = 1
-    while True:
-        more = api(f"repos/{s}/releases?per_page=100&page={page}")
-        if more is None:
-            print("Couldn't read the releases: nothing deleted.")
+        if sh("git", "fetch", "-q", "origin", f"refs/pull/{pr['number']}/head")[0] != 0:
+            print(f"Couldn't fetch PR #{pr['number']}: nothing deleted.")
             return 1
-        if not more:
-            break
-        for r in more:
-            m = re.match(r"^build/(\d+)$", r["tag_name"])
-            if m:
-                rel[int(m.group(1))] = r["id"]
-                if r.get("assets"):
-                    published.add(int(m.group(1)))
-        page += 1
+        heads.append(pr["head"]["sha"])
+    rels = build_releases(s)
+    if rels is None:
+        print("Couldn't read the releases: nothing deleted.")
+        return 1
+    published = {n for n, r in rels.items() if r.get("assets")}
     tags = build_tags()
     if not tags:
         return 0
     shas = sorted({sha for _, sha in tags})
     if sh("git", "fetch", "-q", "origin", *shas, quiet=True)[0] != 0:
-        sh("git", "fetch", "-q", "--force", "origin", "--tags")
+        if sh("git", "fetch", "-q", "--force", "origin", "--tags")[0] != 0:
+            print("Couldn't fetch the builds' commits: nothing deleted.")
+            return 1
     newest = max((n for n, _ in tags if n in published), default=0)
     kept = {n for n, _ in tags if n >= newest}
     main_done = False
@@ -286,10 +298,10 @@ def prune_releases(args):
         if n in kept:
             continue
         if dry:
-            print(f"Would delete build {n}{' and its pre-release' if n in rel else ''}.")
+            print(f"Would delete build {n}{' and its pre-release' if n in rels else ''}.")
         else:
-            if n in rel:
-                api(f"repos/{s}/releases/{rel[n]}", method="DELETE")
+            if n in rels:
+                api(f"repos/{s}/releases/{rels[n]['id']}", method="DELETE")
             api(f"repos/{s}/git/refs/tags/build/{n}", method="DELETE")
         gone += 1
     print(f"{'Would delete' if dry else 'Deleted'} {gone} old builds.")
@@ -324,8 +336,8 @@ def upload_build(args):
                     "--title", version, "--notes", notes).ok:
             die(f"Publishing build {n} failed: gh release create didn't finish.")
         # A private repo runs prune.yml only by hand, to spend no CI minutes, so each PC build
-        # refreshes the latest release and deletes old builds here.
-        if (c.api(f"repos/{c.slug}") or {}).get("private"):
+        # refreshes the latest release and deletes old builds here. In a publish, agent-publish does.
+        if not os.environ.get("PIPE_PART_OF_RUN") and (c.api(f"repos/{c.slug}") or {}).get("private"):
             c.run([sys.executable, "-B", str(c.agents_dir / "py"), "update-latest"])
             c.run([sys.executable, "-B", str(c.agents_dir / "py"), "prune-releases"])
         raise Finish("done", f"Published build {n}: {c.url(f'/releases/tag/build/{n}')}")

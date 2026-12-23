@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import releases
 from build import STEPS_FILE, parse_steps
+from core import own_pr
 
 NEWEST_BUILDS = 12
 
@@ -24,6 +25,8 @@ def build_steps(slug, sha):
 def main(_args):
     s = releases.slug()
     prs = releases.api(f"repos/{s}/pulls?base=main&state=open&per_page=100")
+    if prs is not None:
+        prs = [p for p in prs if own_pr(p, s)]  # A fork's branch isn't here to build or merge.
     rels = releases.api(f"repos/{s}/releases?per_page=30")
     with ThreadPoolExecutor(8) as pool:
         steps = list(pool.map(lambda p: build_steps(s, p["head"]["sha"]), prs or []))

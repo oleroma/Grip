@@ -167,7 +167,7 @@ class Install:
                     c.out(f"phone-away: {p}")
             elif not has_hook:
                 self.notes.append(f"{p.name}: not an APK, ask Olex whether to install it.")
-        if has_hook:
+        if has_hook and paths:
             out = c.build_dir / "logs" / "install-output.txt"
             if not c.run_hook("install", out, self.build_id, *paths):
                 self.notes.append("The install hook failed; see the log.")
