@@ -97,6 +97,20 @@ def collect_tracked_collections():
         if item.collection_ptr
     }
 
+def belongs_to_other_file(filepath):
+    """True if this .blend tracks nothing, but the tracking file on disk holds tracked values.
+
+    Those values come from another .blend that shares the tracking file, so saving this one must not replace them.
+    """
+    if not os.path.exists(filepath) or collect_tracked_groups() or collect_tracked_collections():
+        return False
+    try:
+        with open(filepath, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return True  # unreadable, e.g. git conflict markers: nothing to gain from replacing it
+    return isinstance(data, dict) and any(data.get(key) for key in ("tracked_inputs", "modifiers", "meshes"))
+
 # ==============================================================================
 # CORE LOGIC
 # ==============================================================================
@@ -557,10 +571,10 @@ def diff_entries(old_entries, new_entries):
         changes.setdefault(parent, {}).setdefault(node_path, []).append(change)
     return changes
 
-def update_cached_diff(filepath):
+def set_cached_diff(status):
     global _cached_diff
     _cached_diff = {
-        "status": "OK",
+        "status": status,
         "msg": "",
         "has_changes": False,
         "meshes": [],
@@ -568,6 +582,9 @@ def update_cached_diff(filepath):
         "inputs": {},
         "modifiers": {},
     }
+
+def update_cached_diff(filepath):
+    set_cached_diff("OK")
 
     if not filepath or not os.path.exists(filepath):
         _cached_diff["status"] = "NO_FILE"
@@ -745,9 +762,12 @@ def auto_export_handler(dummy):
         return
 
     try:
-        export_nodes_to_json(filepath)
+        if belongs_to_other_file(filepath):
+            set_cached_diff("OTHER_FILE")
+        else:
+            export_nodes_to_json(filepath)
+            update_cached_diff(filepath)
         _export_error = None
-        update_cached_diff(filepath)
     except Exception as e:
         traceback.print_exc()
         _export_error = f"{type(e).__name__}: {e}"
@@ -765,7 +785,10 @@ def load_post_handler(dummy):
         return
     filepath = get_tracking_filepath(scene)
     if filepath:
-        update_cached_diff(filepath)
+        if belongs_to_other_file(filepath):
+            set_cached_diff("OTHER_FILE")
+        else:
+            update_cached_diff(filepath)
         trigger_ui_redraw()
 
 # ==============================================================================
@@ -905,6 +928,7 @@ def draw_links_section(box):
     budget.draw_remainder(section)
 
 DIFF_STATUS_MESSAGES = {
+    "OTHER_FILE": ("Not saved: this file tracks nothing, and the tracking file has another file's data.", 'INFO'),
     "NO_FILE": ("Tracking file not written yet.", 'INFO'),
     "NO_GIT": ("git executable not found.", 'ERROR'),
     "NO_REPO": ("Tracking file is not inside a git repository.", 'INFO'),
