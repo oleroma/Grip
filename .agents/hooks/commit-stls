@@ -7,4 +7,5 @@ cd "$(dirname "$0")/../.."
 for py in "py -3" python3 python; do
   if $py -c 'import sys; sys.exit(sys.version_info < (3, 10))' >/dev/null 2>&1; then break; fi
 done
-$py -B tools/release/ci_runs.py commit "${1:?Usage: commit-stls <build number>}"
+# Pipe has no console, so its standard input is no valid handle: gh would fail to start on Windows.
+$py -B tools/release/ci_runs.py commit "${1:?Usage: commit-stls <build number>}" < /dev/null

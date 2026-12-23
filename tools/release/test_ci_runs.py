@@ -1,4 +1,6 @@
 import os
+import shutil
+import subprocess
 import tempfile
 import time
 import unittest
@@ -13,6 +15,22 @@ def draft(number, draft=True):
 
 def run(number, conclusion="success"):
     return {"run_number": number, "conclusion": conclusion, "head_branch": "b%d" % number}
+
+
+class Hooks(unittest.TestCase):
+    def test_they_dont_pass_on_the_standard_input_of_pipe(self):
+        # Pipe has no console: with its invalid standard input, Python can't start gh on Windows (WinError 6).
+        hooks = Path(__file__).resolve().parents[2] / ".agents" / "hooks"
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder)
+            (repo / ".agents" / "hooks").mkdir(parents=True)
+            (repo / "tools" / "release").mkdir(parents=True)
+            (repo / "tools" / "release" / "ci_runs.py").write_text("import sys; print(repr(sys.stdin.read()))")
+            for hook in ("load-ci-builds", "commit-stls"):
+                shutil.copy(hooks / hook, repo / ".agents" / "hooks" / hook)
+                r = subprocess.run([os.environ.get("PIPE_BASH") or "bash", ".agents/hooks/" + hook, "5"], cwd=repo,
+                                   input="from Pipe", capture_output=True, text=True)
+                self.assertEqual(r.stdout.strip(), "''", hook + r.stderr)
 
 
 class Finished(unittest.TestCase):
