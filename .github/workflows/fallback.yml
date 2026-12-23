@@ -93,7 +93,12 @@ jobs:
         if: ${{ steps.blender.outputs.cache-hit != 'true' }}
         run: |
           file="$RUNNER_TEMP/blender.tar.xz"
-          curl -fsSL -o "$file" "https://download.blender.org/release/Blender${BLENDER_VERSION%.*}/blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          # blender.org sometimes refuses GitHub's machines (403): then one of its mirrors. The checksum covers them.
+          for site in https://download.blender.org https://mirrors.ocf.berkeley.edu/blender \
+              https://mirror.clarkson.edu/blender https://ftp.nluug.nl/pub/graphics/blender; do
+            curl -fsSL --connect-timeout 20 -o "$file" \
+              "$site/release/Blender${BLENDER_VERSION%.*}/blender-$BLENDER_VERSION-linux-x64.tar.xz" && break
+          done
           echo "$BLENDER_SHA256  $file" | sha256sum -c
           mkdir -p ~/blender && tar xf "$file" -C ~/blender --strip-components 1
       - name: Set up Blender with the add-ons in extensions/
