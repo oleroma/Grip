@@ -321,13 +321,17 @@ def main_branch(folder):
                  if b and git_out(folder, "rev-parse", "--verify", "-q", b + "^{commit}")), None)
 
 
-def check_addon(name, folder):
+def check_addon(name, folder, repo=REPO):
     """Prints which version of an add-on Blender loaded. Returns how many commits its checkout is
     behind its branch on GitHub, or behind the main branch when that has all of its commits (its branch
-    was merged). 0 when it isn't a git checkout, or GitHub can't be reached."""
+    was merged). 0 when it isn't a git checkout, GitHub can't be reached, or it is the copy in this repo
+    (extensions/, as in a CI build): its commits are the repo's own."""
     commit = git_out(folder, "log", "-1", "--format=%h %cs %s")
     if commit is None:
         print("Add-on %s: %s (not a git checkout, so not checked)" % (name, folder), flush=True)
+        return 0
+    if git_out(folder, "rev-parse", "--show-toplevel") == git_out(repo, "rev-parse", "--show-toplevel"):
+        print("note: Add-on %s: the copy in this repo" % name, flush=True)
         return 0
     notes = []
     if git_out(folder, "fetch", "-q", "origin") is None:

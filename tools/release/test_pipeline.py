@@ -163,6 +163,15 @@ class Pipeline(unittest.TestCase):
         self.commit("second")
         self.assertEqual(pipeline.check_addon("combi_export", clone), 1)
 
+    def test_addon_in_the_repo_itself(self):
+        write(self.repo, "extensions/combi_export/__init__.py", "x")
+        self.commit("add-on copy")
+        clone = Path(self.repo.parent, "clone")
+        subprocess.run(["git", "clone", "-q", str(self.repo), str(clone)], check=True)
+        write(self.repo, "new.py", "x")
+        self.commit("pushed while the build runs")
+        self.assertEqual(pipeline.check_addon("combi_export", clone / "extensions" / "combi_export", clone), 0)
+
     def test_addon_left_on_a_merged_branch(self):
         here, clone = ["git", "-C", str(self.repo)], Path(self.repo.parent, "clone")
         main = subprocess.run(here + ["branch", "--show-current"], capture_output=True, text=True, check=True).stdout.strip()

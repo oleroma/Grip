@@ -7,3 +7,4 @@ for py in "py -3" python3 python; do
 done
 $py -B -m unittest discover -s tools/release
 $py -B -m unittest discover -s tools/tracking_diff
+$py -B -m unittest discover -s tools/render
