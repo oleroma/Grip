@@ -6,12 +6,12 @@ import json
 import bpy
 from bpy_extras.io_utils import ExportHelper, ImportHelper
 
-from .common import blend_dir, inside_operator, mark_dirty, overrides_open_prop, raw_edits, root_dir, _held_keys, _ui_cache
+from .common import blend_dir, inside_operator, mark_dirty, overrides_open_prop, raw_edits, root_dir, scene_view, _held_keys
 from .nodes import clean_node_name, get_menu_switch_items, get_supported_inputs, get_target_node_names
 from .fields import add_value, name_permutations, same_fields, value_fields
 from .engine import MockInput, MockOverride, parse_sweep_values
-from .data import (copy_collection_to_dict, copy_ng_to_dict, copy_preset_to_dict, copy_setup_to_dict,
-    ensure_preset_uids, get_active_collection, get_active_object, get_active_preset, get_job,
+from .data import (can_move_ng, copy_collection_to_dict, copy_ng_to_dict, copy_preset_to_dict, copy_setup_to_dict,
+    ensure_preset_uids, get_active_collection, get_active_object, get_active_preset, get_job, move_ng_from_dict,
     paste_collection_from_dict, paste_ng_from_dict, paste_preset_from_dict, remove_job, upgrade_nodegroup_dicts)
 from .paths import nearest_existing_dir, picked_setting, resolve_path
 from .ui_cache import (expand_last_dirs, is_dir_collapsed, iter_tree_dirs, load_toggled_dirs, save_toggled_dirs,
@@ -292,6 +292,15 @@ class BATCH_STL_OT_table_action(bpy.types.Operator):
         """Open the table of this level, collapsed it would hide the group that was just added."""
         setattr(context.window_manager, overrides_open_prop(self.is_collection, self.is_preset, self.is_global), True)
 
+    def _move_group(self, ng_list, targets):
+        """Move the node group to every list of `targets` (another level), or nowhere when one of them cannot take it."""
+        data = copy_ng_to_dict(ng_list[self.ng_idx])
+        if not all(can_move_ng(target, data) for target in targets):
+            self.report({'WARNING'}, f"{data['group']} was not moved: the other level overrides it too, with the same inputs or another naming")
+            return
+        for target in targets: move_ng_from_dict(target, data)
+        ng_list.remove(self.ng_idx)
+
     def _handle_group_action(self, ng_list, context, preset):
         if self.action == 'ADD_GROUP':
             ng_list.add()
@@ -307,38 +316,23 @@ class BATCH_STL_OT_table_action(bpy.types.Operator):
             self._show_table(context)
         elif self.action == 'MOVE_GROUP_UP' and 0 <= self.ng_idx < len(ng_list):
             if self.shift_pressed:
-                src_ng = ng_list[self.ng_idx]
                 dst = None
                 if self.is_preset: dst = context.scene.batch_stl_global_nodegroups
                 elif self.is_collection: dst = preset.nodegroups
                 elif not self.is_global:
                     col = get_active_collection(preset)
                     dst = col.nodegroups if col else None
-                if dst is not None:
-                    paste_ng_from_dict(dst, copy_ng_to_dict(src_ng))
-                    ng_list.remove(self.ng_idx)
+                if dst is not None: self._move_group(ng_list, [dst])
             elif self.ng_idx > 0: ng_list.move(self.ng_idx, self.ng_idx - 1)
         elif self.action == 'MOVE_GROUP_DOWN' and 0 <= self.ng_idx < len(ng_list):
             if self.shift_pressed:
-                src_ng = ng_list[self.ng_idx]
-                copied_data = copy_ng_to_dict(src_ng)
-                pushed = False
-                if self.is_global:
-                    for p in context.scene.batch_stl_presets:
-                        paste_ng_from_dict(p.nodegroups, copied_data)
-                        pushed = True
-                elif self.is_preset:
-                    for c in preset.collections:
-                        paste_ng_from_dict(c.nodegroups, copied_data)
-                        pushed = True
+                targets = []
+                if self.is_global: targets = [p.nodegroups for p in context.scene.batch_stl_presets]
+                elif self.is_preset: targets = [c.nodegroups for c in preset.collections]
                 elif self.is_collection:
                     col = get_active_collection(preset)
-                    if col:
-                        for o in col.objects:
-                            paste_ng_from_dict(o.nodegroups, copied_data)
-                            pushed = True
-                if pushed:
-                    ng_list.remove(self.ng_idx)
+                    if col: targets = [o.nodegroups for o in col.objects]
+                if targets: self._move_group(ng_list, targets)
             elif self.ng_idx < len(ng_list) - 1:
                 ng_list.move(self.ng_idx, self.ng_idx + 1)
 
@@ -525,7 +519,7 @@ class BATCH_STL_OT_toggle_dir_tree(bpy.types.Operator):
         toggled = load_toggled_dirs(wm)
         subtree = []
         if self.recursive:
-            subtree = [(p, is_root) for p, _node, is_root in iter_tree_dirs(_ui_cache["tree"][0])
+            subtree = [(p, is_root) for p, _node, is_root in iter_tree_dirs(scene_view(context.scene)["tree"][0])
                        if p == self.dir_path or p.startswith(self.dir_path + "/")]
         clicked = next((is_root for p, is_root in subtree if p == self.dir_path), None)
         if clicked is not None:
@@ -551,7 +545,7 @@ class BATCH_STL_OT_tree_expansion(bpy.types.Operator):
 
     def execute(self, context):
         wm = context.window_manager
-        tree = _ui_cache["tree"][0]
+        tree = scene_view(context.scene)["tree"][0]
         toggled = load_toggled_dirs(wm)
         if self.mode == 'EXPAND_LAST':
             for p, _node, is_root in iter_tree_dirs(tree):

@@ -9,9 +9,10 @@ import traceback
 import bpy
 from bpy.app.handlers import persistent
 
-from .common import raw_edits
+from .common import mark_dirty, raw_edits
+from .nodes import clean_node_name
 from .naming import legacy_naming_template, sanitize_whole_name
-from .targets import export_manifest, live_collection_names, restamp_object_uids, sync_collection_objects, untick_unevaluated
+from .targets import export_manifest, live_collections, restamp_object_uids, sync_collection_objects, untick_unevaluated
 
 # --- Active items and export jobs -------------------------------------------------------------------------------------
 
@@ -189,6 +190,37 @@ def paste_ng_from_dict(ng_list, data):
         new_ng.tag = data.get("tag", "")
         for n_data in data.get("nodes", []): paste_node_from_dict(new_ng.nodes.add(), n_data)
 
+def _same_naming(item, data):
+    return all(getattr(item, k) == data.get(k, "") for k in ("sub_path", "tag"))
+
+def can_move_ng(ng_list, data):
+    """Whether a node group (copy_ng_to_dict) can move to `ng_list` (move_ng_from_dict). A list holds a group once, so it
+    joins the entry that is there. That needs the same folder and tag on the group and on the nodes both have, and no
+    input in both: one of the two would lose its values."""
+    group = data.get("group", "")
+    ng = next((ng for ng in ng_list if group and ng.group_name == group), None)
+    if ng is None: return True
+    if not _same_naming(ng, data): return False
+    nodes = {clean_node_name(n.name): n for n in ng.nodes}
+    for n_data in data.get("nodes", []):
+        node = nodes.get(clean_node_name(n_data.get("name", "")))
+        if node and not (_same_naming(node, n_data) and {i.name for i in node.inputs}.isdisjoint(i["name"] for i in n_data["inputs"])):
+            return False
+    return True
+
+def move_ng_from_dict(ng_list, data):
+    """Add a node group moved from another level to `ng_list`, joining the entry of the same group (can_move_ng)."""
+    group = data.get("group", "")
+    ng = next((ng for ng in ng_list if group and ng.group_name == group), None)
+    if ng is None: return paste_ng_from_dict(ng_list, data)
+    with raw_edits():
+        nodes = {clean_node_name(n.name): i for i, n in enumerate(ng.nodes)}
+        for n_data in data.get("nodes", []):
+            idx = nodes.get(clean_node_name(n_data.get("name", "")))
+            if idx is None: paste_node_from_dict(ng.nodes.add(), n_data)
+            else:
+                for i_data in n_data.get("inputs", []): paste_input_from_dict(ng.nodes[idx].inputs.add(), i_data)
+
 def paste_obj_from_dict(new_o, data):
     new_o.name = data.get("name", "")
     new_o.name_override = data.get("name_override", "")
@@ -216,7 +248,7 @@ def paste_preset_from_dict(new_p, data, view_layer=None):
     new_p.preset_prefix = data.get("preset_prefix", "")
     for c_data in data.get("collections", []): paste_collection_from_dict(new_p.collections.add(), c_data)
     for ng_data in data.get("nodegroups", []): paste_ng_from_dict(new_p.nodegroups, ng_data)
-    if version < 4 and view_layer is not None: untick_unevaluated(new_p, live_collection_names(view_layer))
+    if version < 4 and view_layer is not None: untick_unevaluated(new_p, live_collections(view_layer))
 
 
 # --- The JSON saved with the file -------------------------------------------------------------------------------------
@@ -230,8 +262,19 @@ def saves_json(scene):
     return scene.batch_stl_save_json and bool(scene.batch_stl_presets or scene.batch_stl_global_nodegroups)
 
 def saved_json_path(scene, blend_path):
-    """Next to the .blend file, named after the scene: `GripV_preset.json` for the scene GripV."""
-    return os.path.join(os.path.dirname(os.path.abspath(blend_path)), sanitize_whole_name(scene.name) + SAVED_JSON_SUFFIX)
+    """Next to the .blend file, named after the scene: `GripV_preset.json` for the scene GripV. Scenes that save a JSON
+    and give the same file name (`Grip V` and `Grip_V`, or on Windows `grip_v`) get a number: the plain name goes to the
+    scene that is called that, else to the first by name."""
+    def stem(s): return sanitize_whole_name(s.name)
+    others = [s for s in bpy.data.scenes if s == scene or (not s.library and saves_json(s))]
+    taken = {stem(s).casefold() for s in others}
+    rivals = sorted((s for s in others if stem(s).casefold() == stem(scene).casefold()), key=lambda s: (stem(s) != s.name, s.name))
+    names, number = [stem(rivals[0])], 2
+    while len(names) < len(rivals):
+        name = f"{stem(rivals[len(names)])}_{number}"
+        if name.casefold() not in taken: names.append(name)
+        number += 1
+    return os.path.join(os.path.dirname(os.path.abspath(blend_path)), names[rivals.index(scene)] + SAVED_JSON_SUFFIX)
 
 def saved_setup_dict(scene):
     data = copy_setup_to_dict(scene)
@@ -331,7 +374,7 @@ def migrate_scene_data(scene):
                     for entry in col.objects: del_stored_prop(entry, "obj_ptr")
             for key in OLD_SCENE_UI_PROPS: del_stored_prop(scene, key)
         if version < 4:
-            live = live_collection_names(migration_view_layer(scene))
+            live = live_collections(migration_view_layer(scene))
             for preset in scene.batch_stl_presets: untick_unevaluated(preset, live)
         scene.batch_stl_data_version = DATA_VERSION
 
@@ -392,6 +435,7 @@ def batch_stl_saved_handler(filepath="", *args):
     blend = bpy.data.filepath
     if not filepath or not blend or os.path.normcase(os.path.abspath(filepath)) != os.path.normcase(os.path.abspath(blend)):
         return
+    mark_dirty()  # `//` and relative folders start at the file, which may have moved (Save As, the first save)
     for scene in bpy.data.scenes:
         if scene.library or not saves_json(scene): continue
         try:

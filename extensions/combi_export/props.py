@@ -8,7 +8,7 @@ import bpy
 from .common import (DELETED, MAX_SWEEP_STEPS, ctrl_held, edit_callback, in_raw_edits, mark_dirty, nested_edits,
     push_search_undo, raw_edits)
 from .nodes import (clean_node_name, default_value_text, get_menu_switch_items, get_socket_default_value,
-    get_supported_inputs, get_target_node_names, infer_input_type)
+    get_supported_inputs, get_target_node_names, infer_input_type, is_geometry_group)
 from .naming import (SCOPE_KINDS, VALUE_SLOT, legacy_naming_template, split_path_parts, split_tag_parts, underscore_spaces,
     value_name_parts)
 from .fields import (add_value, compose_block_naming, compose_value_field, expr_text, fields_text, _is_open, lex_expr,
@@ -687,7 +687,7 @@ def on_group_name_update(self, context):
                 with raw_edits(): my_container.remove(i)
                 return DELETED
 
-    is_invalid = self.group_name != "" and not bpy.data.node_groups.get(self.group_name)
+    is_invalid = self.group_name != "" and not is_geometry_group(bpy.data.node_groups.get(self.group_name))
 
     if is_invalid or is_duplicate or (self.group_name == "" and self.prev_group_name != ""):
         with raw_edits(): self.group_name = self.prev_group_name
@@ -707,7 +707,7 @@ def on_group_name_update(self, context):
 def search_group_name_cb(self, context, edit_text):
     if not context or not getattr(context, "scene", None): return []
     if edit_text == getattr(self, "group_name", ""): edit_text = ""
-    res = [ng.name for ng in bpy.data.node_groups]
+    res = [ng.name for ng in bpy.data.node_groups if is_geometry_group(ng)]
     return [item for item in res if edit_text.lower() in item.lower()] if edit_text else res
 
 class BatchSTLNodeGroup(bpy.types.PropertyGroup):

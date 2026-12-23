@@ -151,17 +151,20 @@ def _dir_names(chars):
     return [nm for nm in (expr_strip(chars[s:e]) for s, e in _split_bare(chars, "\\/")) if nm]
 
 def _is_open(kind, chars, closed):
-    """Whether a section ends in its separator, so the value comes after its names ('\\B\\', '_B_')."""
-    return bool(chars) and not closed and bare(chars[-1], "\\/" if kind == "dir" else "_/")
+    """Whether a section ends in its separator, so the value comes after its names ('\\B\\', '_B_'). In a folder section
+    that a filename section closes, the last '\\' is the one that closes it: '\\B\\\\_x' is open, '\\B\\_x' is not."""
+    if closed: chars = expr_strip(chars[:-1]) if chars and bare(chars[-1], "\\") else []
+    return bool(chars) and bare(chars[-1], "\\/" if kind == "dir" else "_/")
 
 def _literal(chars, s, e):
     """Whether chars[s:e] of a name hold quoted text, which is never the value. Quotes around marks in a name that is
     not quoted whole only keep them chars: '{' and '}' ('\\a"{"b' can be the value a{b), and a '_' that starts the
-    name ('\\"_"x_mm' can be the value _x joined with mm), see _name_value."""
+    name ('\\"_"x_mm' can be the value _x joined with mm). So do quotes around what no typed name can hold, which can
+    only be part of the value ('\\a"/"b_mm' is the value a/b joined with mm). See _name_value."""
     quoted = [k for k in range(s, e) if chars[k][1]]
     if not quoted: return False
-    if all(ch[1] for ch in chars): return True
-    return not all(chars[k][0] in "{}" or (k == 0 and chars[k][0] == "_") for k in quoted)
+    if all(ch[1] and not _NAME_ERRORS.search(ch[0]) for ch in chars): return True
+    return not all(chars[k][0] in "{}" or _NAME_ERRORS.search(chars[k][0]) or (k == 0 and chars[k][0] == "_") for k in quoted)
 
 def _value_runs(chars, accept, seps="_"):
     """[(start, end)] of the runs of whole pieces of `chars` (between bare `seps`) without quoted text (_literal) that
@@ -231,16 +234,24 @@ def section_template(kind, chars, closed, is_value):
     if not run: return _typed_text(chars, "_/")
     return _typed_text(chars[:run[0]], "_/") + VALUE_SLOT + _typed_text(chars[run[1]:], "_/")
 
-def parse_number(text, override_type):
-    """The number in a FLOAT / INT field. ValueError for other text, and for nan and inf: a socket set to them gives no
-    usable geometry, and no file should be named after them."""
-    value = float(text) if override_type == 'FLOAT' else int(text)
-    if not math.isfinite(value): raise ValueError(f"{text} is not a finite number")
+# What a socket can hold: 32-bit integers and floats
+INT_RANGE = (-2**31, 2**31 - 1)
+FLOAT_MAX = (2 - 2**-23) * 2.0**127
+
+def check_number(value, override_type):
+    """ValueError for a number a socket cannot hold: outside its 32 bits, or nan and inf, which give no usable geometry.
+    No file should be named after them."""
+    low, high = (-FLOAT_MAX, FLOAT_MAX) if override_type == 'FLOAT' else INT_RANGE
+    if not low <= value <= high: raise ValueError(f"{value} is out of range")
     return value
 
+def parse_number(text, override_type):
+    """The number in a FLOAT / INT field. ValueError for other text and for numbers a socket cannot hold (check_number)."""
+    return check_number(float(text) if override_type == 'FLOAT' else int(text), override_type)
+
 def sweep_numbers(start, step, count, override_type):
-    """The values of a number sweep start:step:count (floats rounded to 8 decimals)."""
-    if override_type == 'FLOAT': return [round(start + i * step, 8) for i in range(count)]
+    """The values of a number sweep start:step:count (floats rounded to 8 decimals, `+ 0.0` turns -0.0 into 0.0)."""
+    if override_type == 'FLOAT': return [round(start + i * step, 8) + 0.0 for i in range(count)]
     return [int(start + i * step) for i in range(count)]
 
 def string_sweep_values(sweep_range):
@@ -254,10 +265,11 @@ def steps_differ(values):
 
 def number_sweep_values(start, step, count, override_type):
     """The values of the number sweep with the texts start:step:count. ValueError when they are not valid: numbers (see
-    parse_number), a count from 1 to MAX_SWEEP_STEPS, and values that all differ (steps_differ)."""
+    parse_number), a count from 1 to MAX_SWEEP_STEPS, and values that all fit the socket and differ (steps_differ)."""
     count = int(count)
     if not 1 <= count <= MAX_SWEEP_STEPS: raise ValueError(f"a sweep has 1 to {MAX_SWEEP_STEPS} steps")
     values = sweep_numbers(parse_number(start, override_type), parse_number(step, override_type), count, override_type)
+    for value in values: check_number(value, override_type)
     if not steps_differ(values): raise ValueError("every step of a sweep must be a different finite value")
     return values
 
@@ -431,16 +443,18 @@ def _render_section(kind, template, vtext, always=False, short=False):
             if name.startswith("_"): name = '"_' + name[2:] if name[1:2] == '"' else _quote("_") + name[1:]
             out.append(name)
         return "\\".join(out)
-    if VALUE_SLOT not in template: return _render_typed(template, "_/", False, always)
+    # A separator at the end would ask for the value there (see _is_open)
+    if VALUE_SLOT not in template: return _quote(template) if template[-1] in "_/" else _render_typed(template, "_/", False, always)
     prefix, suffix = template.split(VALUE_SLOT, 1)
     if short and not suffix: return _render_typed(prefix, "_/", False, always)
     return _render_typed(prefix, "_/", False, always) + vtext + _render_typed(suffix, "_/", False, always)
 
-def _name_value(vtext, fields):
+def _name_value(vtext, fields, marks=False):
     """The value as written in a name: '{' and '}' of a value that is no sweep are quoted, else they would start one
-    (see _literal)."""
+    (see _literal). `marks`: so is everything else that would end the name or be left out of it: separators, quotes, and
+    a space at an edge or before a '_'."""
     if fields is None or fields["use_sweep"]: return vtext
-    return re.sub(r"[{}]+", lambda m: _quote(m.group()), vtext)
+    return re.sub(r'(?:[{}\\/"]|^\s+|\s+(?=_|$))+' if marks else r"[{}]+", lambda m: _quote(m.group()), vtext)
 
 def _quote_value_part(vtext, fields, override_type, always=False):
     """The value written before the sections, quoted when it would not read back as typed."""
@@ -470,7 +484,9 @@ def compose_value_field(fields, templates, override_type, items=None, current=No
     def sections(always=False, short=False, value=_name_value(vtext, fields)):
         d, t = templates["dir"], templates["tag"]
         out = "\\" + _render_section("dir", d, value, always, short) if d is not None else ""
-        if t is not None: out += ("\\" if d is not None and not out.endswith("\\") else "") + "_" + _render_section("tag", t, value, always, short)
+        # The '\\' that closes the folder section; one that ends in its separator needs it too (see _is_open)
+        close = "\\" if len(out) > 1 else ""
+        if t is not None: out += close + "_" + _render_section("tag", t, value, always, short)
         return out
     norm = lambda tpl: None if tpl is None else tpl or VALUE_SLOT
     def reads_back(text):
@@ -501,6 +517,11 @@ def compose_value_field(fields, templates, override_type, items=None, current=No
                 secs = sections(always, short)
                 candidates.append(head + secs)
                 if secs.startswith("_"): candidates.append(head + " " + secs)
+        # A text value with separators, quotes or edge spaces, joined with other text in a name
+        marked = _name_value(vtext, fields, marks=True)
+        for always in (False, True):
+            secs = sections(always, value=marked)
+            candidates += [secs, _quote_value_part(vtext, fields, override_type) + (" " if secs.startswith("_") else "") + secs]
     text = next((c for c in candidates if reads_back(c)), None)
     if text is None: text = (_quote_value_part(vtext, fields, override_type) if fields else "") + sections(short=True)
     if key is not None:
