@@ -176,6 +176,18 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 
 While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The zips go into a draft release named `build/<n>`, because the CI machine is gone after the build. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag. Its `parts` input exports only some STLs, such as `=L1 pin`.
 
+To test a CI build, or keep its STLs in git:
+
+```
+python tools/release/ci_build.py get 7      download build 7 and unpack it into build/ci/7/ (without a number: the newest)
+python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/, to look at and commit
+```
+
+- `keep` commits nothing, so tries never get into git by themselves. It stops when the build was made from another `Grip.blend` than the one checked out, or when STLs it would replace have changes that aren't committed.
+- Linux rounds a little differently, so most STLs of a CI build have other bytes than those from Windows. `keep` compares shapes and leaves those alone.
+- A full build's zips have only the released parts. To keep others, such as the hollow case, build them by name with the `parts` input.
+- GitHub keeps only the newest build of each open PR, the newest one of `main` and the newest of all, so `get` the ones you want to compare.
+
 It never publishes a release: that stays `build_release.py --publish`.
 
 ## What `--check` reports
