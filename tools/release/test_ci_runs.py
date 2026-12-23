@@ -35,6 +35,33 @@ class ToLoad(unittest.TestCase):
         self.assertEqual(ci_runs.to_load({4: "a", 5: "a"}, [5]), [])
 
 
+class ReplaceLatest(unittest.TestCase):
+    def test_a_new_build_replaces_the_last_one_and_nothing_else(self):
+        with tempfile.TemporaryDirectory() as folder:
+            builds = Path(folder)
+
+            def put(name, text):
+                (builds / name).parent.mkdir(parents=True, exist_ok=True)
+                (builds / name).write_text(text)
+
+            def there():
+                return {p.relative_to(builds).as_posix(): p.read_text() for p in builds.rglob("*") if p.suffix != ".json" and p.is_file()}
+
+            put("5/GripV/case/a.stl", "a5")
+            put("5/GripV/old/b.stl", "b5")
+            ci_runs.replace_latest(builds, 5)
+            put("GripV/case/mine.gcode", "mine")
+            put("6/GripV/case/a.stl", "a6")
+            put("6/.temporary", "")
+            ci_runs.replace_latest(builds, 6)
+            self.assertEqual(there(), {"5/GripV/case/a.stl": "a5", "5/GripV/old/b.stl": "b5",
+                                       "GripV/case/a.stl": "a6", "GripV/case/mine.gcode": "mine"})
+            self.assertFalse((builds / "GripV" / "old").exists())
+            # Going back to an older build by hand doesn't make Pipe load the newer one again.
+            ci_runs.replace_latest(builds, 5)
+            self.assertEqual(ci_runs.read_latest(builds)["newest"], 6)
+
+
 class Marker(unittest.TestCase):
     def test_a_failed_download_is_tried_again_later(self):
         with tempfile.TemporaryDirectory() as folder:
