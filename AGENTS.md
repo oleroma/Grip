@@ -56,6 +56,7 @@ When Olex says "sup", reply with one line per piece of current work, the ones th
 
 ## Builds
 - All builds happen on Olex's PC. GitHub CI runs only lightweight checks (lint, quick tests); it never builds APKs, executables or other release files.
+- Builds stay on the PC: no tag, pre-release or release (`.agents/hooks/local-builds`). A release is a separate step, made with `tools/release/build_release.py --publish` only when Olex asks.
 - Every file made by building, testing or running the program (build outputs, APKs, logs, screenshots, caches, virtual environments, downloads) goes inside the repo's `build/` folder, which is gitignored. Nothing like that goes anywhere else in the repo.
 
 ## Pipeline
