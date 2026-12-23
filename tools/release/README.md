@@ -179,14 +179,18 @@ While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflo
 To test a CI build, or keep its STLs in git:
 
 ```
-python tools/release/ci_build.py get 7      download build 7 and unpack it into build/ci/7/ (without a number: the newest)
+bash .agents/hooks/load-ci-builds 7         download build 7 and unpack it into ci/7/ (without a number: the newest)
+bash .agents/hooks/commit-stls 7            commit its STLs whose shape changed to its feature branch, in CI
 python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/, to look at and commit
 ```
 
+- `ci/7/` looks like what a PC build makes, but it isn't in `build/`, so the two are never mixed up: `orca_slicer/`, `3mf_builds/` and `release/`. With `--latest` a build goes directly into `ci/` and replaces the one loaded there before.
+- Pipe has a button for both, and loads new CI builds by itself unless "Load CI builds automatically" is off.
+- `commit-stls` runs `keep` on GitHub (`.github/workflows/commit-stls.yml`) and never commits to `main`. Only Olex starts it.
 - `keep` commits nothing, so tries never get into git by themselves. It stops when the build was made from another `Grip.blend` than the one checked out, or when STLs it would replace have changes that aren't committed.
 - Linux rounds a little differently, so most STLs of a CI build have other bytes than those from Windows. `keep` compares shapes and leaves those alone.
 - A full build's zips have only the released parts. To keep others, such as the hollow case, build them by name with the `parts` input.
-- GitHub keeps only the newest build of each open PR, the newest one of `main` and the newest of all, so `get` the ones you want to compare.
+- GitHub keeps only the last 3 builds, the newest one of each open PR and the newest one of `main`, so `get` the ones you want to compare.
 
 It never publishes a release: that stays `build_release.py --publish`.
 

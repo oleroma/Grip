@@ -1,6 +1,6 @@
 """What Pipe and agents start for Grip's CI builds: load finished ones to this computer, or commit one's STLs.
 
-    python tools/release/ci_runs.py load          the newest finished CI build, into build/ci/<n>/
+    python tools/release/ci_runs.py load          the newest finished CI build, into ci/<n>/
     python tools/release/ci_runs.py load 12       build 12
     python tools/release/ci_runs.py load --new    every finished build that is newer than the ones here
     python tools/release/ci_runs.py commit 12     commit the STLs of build 12 to its feature branch, in CI
@@ -8,8 +8,8 @@
 Pipe runs load --new every few minutes while its "Load CI builds" switch is on (.agents/hooks/load-ci-builds). While
 no build is here it loads only the newest one, and it does nothing when there is nothing to load.
 
-With --latest a build goes directly into build/ci/ (build/ci/GripV/...) and replaces the one that was loaded there
-before. Folders of single builds (build/ci/12/) and files that didn't come from a build stay.
+With --latest a build goes directly into ci/ (ci/orca_slicer/...) and replaces the one that was loaded there
+before. Folders of single builds (ci/12/) and files that didn't come from a build stay.
 
 commit runs only when Olex asks for it (.agents/hooks/commit-stls). It starts .github/workflows/commit-stls.yml,
 waits for it and says what it committed. The work is done on GitHub, so it doesn't matter which branch is checked
@@ -29,11 +29,11 @@ sys.path.insert(0, str(REPO / ".agents" / "py"))
 from core import Ctx, Finish, die  # noqa: E402
 
 CI_BUILD = REPO / "tools" / "release" / "ci_build.py"
-BUILDS = REPO / "build" / "ci"
+BUILDS = REPO / "ci"
 SLUG = "oleroma/Grip"
 BUILD_WORKFLOW = "fallback.yml"
 COMMIT_WORKFLOW = "commit-stls.yml"
-LATEST = "latest.json"  # in build/ci/, for --latest: {"build", "newest" ever loaded there, "files"}
+LATEST = "latest.json"  # in ci/, for --latest: {"build", "newest" ever loaded there, "files"}
 TEMPORARY = ".temporary"  # in the folder of a build that was only unpacked for --latest
 RETRY_SECONDS = 3600   # after a download that failed
 FIND_RUN_TRIES = 20
@@ -83,10 +83,10 @@ def read_latest(builds):
 
 
 def replace_latest(builds, number):
-    """Puts the files of build/ci/<number>/ directly into build/ci/, and deletes what the last build put there
+    """Puts the files of ci/<number>/ directly into ci/, and deletes what the last build put there
     and this one doesn't have."""
     folder, last = builds / str(number), read_latest(builds)
-    files = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.suffix in (".stl", ".3mf"))
+    files = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.suffix in (".stl", ".3mf", ".zip"))
     # Both lists while it works, so a try that stopped halfway leaves nothing behind that no list has.
     state = {"build": number, "newest": last["newest"], "files": sorted({*files, *last["files"]})}
     (builds / LATEST).write_text(json.dumps(state), encoding="utf-8")
@@ -155,9 +155,9 @@ def load(c, number, latest):
         except PermissionError as e:
             c.status("❌ Build %d couldn't replace the last one: a file is open." % number)
             die("Close the program that has %s open, then load it again." % e.filename)
-        c.status("📥 Build %d is on the PC, in build/ci." % number)
+        c.status("📥 Build %d is on the PC, in ci." % number)
         raise Finish("done", "%d files are in %s" % (len(read_latest(BUILDS)["files"]), BUILDS))
-    c.status("📥 Build %d is on the PC, in build/ci/%d." % (number, number))
+    c.status("📥 Build %d is on the PC, in ci/%d." % (number, number))
     raise Finish("done", r.out.strip().splitlines()[-1])
 
 

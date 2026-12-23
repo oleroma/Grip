@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Downloads and unpacks a finished CI build into build/ci/<n>/ (tools/release/ci_runs.py).
+# Downloads and unpacks a finished CI build into ci/<n>/ (tools/release/ci_runs.py).
 # Usage: load-ci-builds [<build number>]   the newest one without a number
 #        load-ci-builds --new              every one newer than those here; Pipe runs this every few
 #                                          minutes while its "Load CI builds" switch is on
-#        --latest with either one: directly into build/ci/, in place of the build loaded there before
+#        --latest with either one: directly into ci/, in place of the build loaded there before
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 for py in "py -3" python3 python; do

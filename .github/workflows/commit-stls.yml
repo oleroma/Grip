@@ -44,6 +44,8 @@ jobs:
           open="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$branch" --jq length)"
           [[ "$open" != 0 ]] || stop "The branch of build $BUILD, $branch, has no open PR anymore."
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq ".[] | select(.draft and .tag_name == \"build/$BUILD\") | \"commit=\" + .target_commitish" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -58,10 +60,14 @@ jobs:
           restore-keys: lfs-stls-
 
       - name: Pick the STLs whose shape changed
+        env:
+          COMMIT: ${{ steps.find.outputs.commit }}
         run: |
           stop() { echo "::error title=Commit STLs::$1"; exit 1; }
           [[ -f tools/release/ci_build.py ]] || stop "This branch has no tools/release/ci_build.py yet: merge main into it."
+          [[ -n "$COMMIT" ]] || stop "GitHub doesn't have the files of build $BUILD anymore: only the newest builds are kept."
           git lfs install --local
+          git fetch -q --depth 1 origin "$COMMIT"   # to compare its Grip.blend; without a depth, the whole history comes
           if ! python3 -B tools/release/ci_build.py keep "$BUILD" 2> "$RUNNER_TEMP/error.txt"; then
             cat "$RUNNER_TEMP/error.txt"
             stop "$(tail -n 1 "$RUNNER_TEMP/error.txt")"

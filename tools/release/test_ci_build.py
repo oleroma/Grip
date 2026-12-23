@@ -49,8 +49,10 @@ class ShapeTest(unittest.TestCase):
 
 class GetTest(unittest.TestCase):
     def test_place(self):
-        self.assertEqual(ci.place("GripV-cap_knob-dev.zip", "GripV-cap_knob-dev/case/top.stl"), Path("GripV/case/top.stl"))
-        self.assertEqual(ci.place("grip-parts-0.1.5.zip", "orca_slicer/GripX/L1.stl"), Path("GripX/L1.stl"))
+        self.assertEqual(ci.place("GripV-cap_knob-dev.zip", "GripV-cap_knob-dev/case/top.stl"), Path("orca_slicer/GripV/case/top.stl"))
+        self.assertEqual(ci.place("GripV-cap_knob-dev.zip", "GripV-cap_knob-dev/tolerance_grids/GripV_a_tol.3mf"),
+                         Path("3mf_builds/GripV/GripV_a_tol.3mf"))
+        self.assertEqual(ci.place("grip-parts-0.1.5.zip", "orca_slicer/GripX/L1.stl"), Path("orca_slicer/GripX/L1.stl"))
         self.assertIsNone(ci.place("GripV-cap_knob-dev.zip", "GripV-cap_knob-dev/LICENSE"))
         self.assertIsNone(ci.place("GripV-cap_knob-dev.zip", "GripV-cap_knob-dev/../../x.stl"))
 
@@ -64,7 +66,8 @@ class GetTest(unittest.TestCase):
                     z.writestr("GripV-%s-dev/%s.3mf" % (variant, variant), data)
                 ci.unpack(path, Path(tmp, "out"), seen)
             files = {p.relative_to(Path(tmp, "out")).as_posix(): p.read_text() for p in Path(tmp, "out").rglob("*.*")}
-        self.assertEqual(files, {"GripV/case/top.stl": "first", "GripV/a.3mf": "first", "GripV/b.3mf": "second"})
+        self.assertEqual(files, {"orca_slicer/GripV/case/top.stl": "first", "3mf_builds/GripV/a.3mf": "first",
+                                 "3mf_builds/GripV/b.3mf": "second"})
 
 
 class KeepTest(unittest.TestCase):
@@ -77,11 +80,11 @@ class KeepTest(unittest.TestCase):
         self.write("orca_slicer/GripV/other.stl", stl(holes(5)))
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
         self.commit()
-        self.write(".git/info/exclude", b"build/\n")
+        self.write(".git/info/exclude", b"ci/\n")
         build = {"same": stl(holes(5), shift=0.00003), "other": stl(holes(6)), "new": stl(holes(5))}
         for name, data in build.items():
-            self.write("build/ci/7/GripV/%s.stl" % name, data)
-        self.write("build/ci/7/build.json", json.dumps({"commit": self.git("rev-parse", "HEAD").strip()}).encode())
+            self.write("ci/7/orca_slicer/GripV/%s.stl" % name, data)
+        self.write("ci/7/build.json", json.dumps({"commit": self.git("rev-parse", "HEAD").strip()}).encode())
         patch = mock.patch.object(ci, "REPO", self.repo)
         patch.start()
         self.addCleanup(patch.stop)
