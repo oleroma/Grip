@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import zipfile
 from contextlib import redirect_stdout
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_release as br  # noqa: E402
@@ -205,6 +206,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(br.next_version("GripV", "minor", tags), (0, 2, 0))
         self.assertEqual(br.next_version("GripV", "major", tags), (1, 0, 0))
         self.assertEqual(br.next_version("GripD", "minor", tags), (0, 1, 0))
+        self.assertEqual(br.next_version("GripD", "current", tags), (0, 1, 0))  # never published
         self.assertEqual(br.next_version("GripV", "0.5.1", tags), (0, 5, 1))
         self.assertTrue(br.is_version("minor") and br.is_version("v1.2.3") and not br.is_version("GripV"))
 
@@ -238,6 +240,49 @@ class ReleaseTest(unittest.TestCase):
             br.publish(self.repo, scenes, rels, {"GripV": (0, 1, 0)}, out, run=run)
         with self.assertRaises(br.BuildError):  # not built
             br.publish(self.repo, scenes, rels, {"GripV": (0, 3, 0)}, out, run=run)
+
+    def test_publish_refuses_old_zips(self):
+        out = os.path.join(self.repo, "build", "release")
+
+        def run(cmd, **kw):
+            class R:
+                stdout = {"rev-parse": "abc123\n", "branch": "  origin/main\n"}.get(cmd[3] if cmd[0] == "git" else "", "")
+            return R()
+
+        def publish():
+            scenes = br.load_scenes(self.repo)
+            with redirect_stdout(io.StringIO()):
+                return br.publish(self.repo, scenes, br.releases(scenes), {"GripV": (0, 2, 0)}, out, run=run)
+        with redirect_stdout(io.StringIO()):
+            br.main(["--repo", self.repo, "--out", out, "GripV", "0.2.0"])
+        self.assertEqual(publish(), br.EXIT_OK)
+        stl = os.path.join(self.repo, br.ROOT, "GripV", "parts", "cap_knob", "cap_knob.stl")
+        with open(stl, "rb") as f:
+            was = f.read()
+        with open(stl, "wb") as f:
+            f.write(was[::-1])  # the same size
+        with self.assertRaisesRegex(br.BuildError, "changed since: parts/cap_knob/cap_knob.stl"):
+            publish()
+        with open(stl, "wb") as f:
+            f.write(was)
+        added = os.path.join(os.path.dirname(stl), "added.stl")
+        with open(added, "wb") as f:
+            f.write(b"x")
+        with self.assertRaisesRegex(br.BuildError, "not in it: parts/cap_knob/added.stl"):
+            publish()
+        os.remove(added)
+        builds = os.path.join(self.repo, *br.PROJECTS.split("/"))
+        with open(os.path.join(builds, "stl_hashes.json"), "w") as f:
+            json.dump({"GripV_parts_dpad_buttons_cap_knob.3mf": {"stls": {stl: "older"}, "settings": "s"}}, f)
+        with self.assertRaisesRegex(br.BuildError, "hold older STLs"):
+            publish()
+
+    def test_a_build_that_stopped_half_way_is_replaced(self):
+        args = ["--repo", self.repo, "GripV", "0.2.0"]
+        with redirect_stdout(io.StringIO()):
+            with mock.patch.object(br.shutil, "copyfile", side_effect=KeyboardInterrupt):
+                self.assertRaises(KeyboardInterrupt, br.main, args)
+            self.assertEqual(br.main(args), br.EXIT_OK)
 
     def test_release_notes(self):
         scenes = br.load_scenes(self.repo)

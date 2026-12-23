@@ -144,10 +144,10 @@ def stale_projects(repo):
     import rebuild
     hashes, stale = {}, set()
     for path in (repo / "build" / "3mf_builds").rglob(rebuild.RECORD):
-        for name, stls in rebuild.load_record(str(path)).items():
+        for name, entry in rebuild.load_record(str(path)).items():
             if not any(path.parent.rglob(name)):
                 continue
-            for stl, was in stls.items():
+            for stl, was in rebuild.recorded_stls(entry).items():
                 if stl not in hashes:
                     hashes[stl] = rebuild.file_hash(stl)
                 if hashes[stl] != was:
@@ -314,12 +314,24 @@ def git_out(folder, *args):
     return r.stdout.strip() if r.returncode == 0 else None
 
 
-def check_addon(name, folder):
+def main_branch(folder):
+    """The add-on's main branch on GitHub, as git names it here (origin/main), or None."""
+    named = git_out(folder, "rev-parse", "--abbrev-ref", "origin/HEAD")
+    return next((b for b in (named, "origin/main", "origin/master")
+                 if b and git_out(folder, "rev-parse", "--verify", "-q", b + "^{commit}")), None)
+
+
+def check_addon(name, folder, repo=REPO):
     """Prints which version of an add-on Blender loaded. Returns how many commits its checkout is
-    behind its branch on GitHub (0 when it isn't a git checkout, or GitHub can't be reached)."""
+    behind its branch on GitHub, or behind the main branch when that has all of its commits (its branch
+    was merged). 0 when it isn't a git checkout, GitHub can't be reached, or it is the copy in this repo
+    (extensions/, as in a CI build): its commits are the repo's own."""
     commit = git_out(folder, "log", "-1", "--format=%h %cs %s")
     if commit is None:
         print("Add-on %s: %s (not a git checkout, so not checked)" % (name, folder), flush=True)
+        return 0
+    if git_out(folder, "rev-parse", "--show-toplevel") == git_out(repo, "rev-parse", "--show-toplevel"):
+        print("note: Add-on %s: the copy in this repo" % name, flush=True)
         return 0
     notes = []
     if git_out(folder, "fetch", "-q", "origin") is None:
@@ -329,6 +341,11 @@ def check_addon(name, folder):
         notes.append("its branch isn't on GitHub")
     elif behind != "0":
         notes.append("%s commits behind GitHub" % behind)
+    main = main_branch(folder)
+    if not int(behind or 0) and main and git_out(folder, "merge-base", "--is-ancestor", "HEAD", main) is not None:
+        behind = git_out(folder, "rev-list", "--count", "HEAD.." + main)
+        if behind != "0":
+            notes.append("already merged, and %s commits behind %s" % (behind, main))
     if git_out(folder, "status", "--porcelain"):
         notes.append("with uncommitted changes")
     print("note: Add-on %s: %s, %s%s" % (name, git_out(folder, "branch", "--show-current") or "no branch", commit,
@@ -340,7 +357,8 @@ def check_addons(rebuild):
     loaded = [(name, rebuild.addon_module(name)) for name in CHECKED]
     old = [name for name, module in loaded if module and check_addon(name, Path(module.__file__).resolve().parent)]
     if old:
-        raise SystemExit("Not built: %s behind GitHub. Pull it, then build again." % ", ".join(old))
+        raise SystemExit("Not built: %s behind GitHub. Pull it (on its main branch if its own was merged), then "
+                         "build again." % ", ".join(old))
 
 
 def count_files(rebuild, scene, words):
@@ -414,8 +432,7 @@ def build_projects(rebuild, bpy, scene, part, wanted):
         progress(part, done, len(wanted), name)
         for project in scene.orca_reload.projects:
             project.use = project.name == name
-        if name not in rebuild.build_3mfs(bpy, scene):
-            failed.append(name)
+        failed += rebuild.build_3mfs(bpy, scene)[1]
     for project in scene.orca_reload.projects:
         project.use = project.name in ticked
     progress(part, len(wanted), len(wanted))
@@ -481,13 +498,19 @@ def make_stls(rebuild, bpy, scenes, words, repo, state, now, again):
         print("note: The last STL export stopped half way: what it didn't finish is exported again.", flush=True)
     if changed and (again or not all((repo / rel).is_file() for rel in changed)):
         state["stls"] = {}
+    counts = {scene.name: count_files(rebuild, scene, words) for scene in scenes}
+    if words and not any(counts.values()):
+        raise SystemExit("No ticked part in the Combi Export presets matches: %s" % " ".join(words))
     todo = []
     for scene in scenes:
-        if state["stls"].get(scene.name) == now and not words:
+        if words and not counts[scene.name]:
+            print("%s STLs: no part matches %s" % (scene.name, " ".join(words)), flush=True)
+            skipped(scene.name + " STLs")
+        elif state["stls"].get(scene.name) == now and not words:
             print("%s STLs: nothing changed since the last build" % scene.name, flush=True)
             skipped(scene.name + " STLs")
         else:
-            progress(scene.name + " STLs", 0, count_files(rebuild, scene, words))
+            progress(scene.name + " STLs", 0, counts[scene.name])
             todo.append(scene)
     folders = tuple("orca_slicer/%s/" % f for scene in todo for f in rebuild.controllers(scene.name))
     over = [rel for rel in changed or () if rel.startswith(folders)]
@@ -514,7 +537,7 @@ def make_3mfs(rebuild, bpy, scenes, words, repo, state, now):
     stale, redo = stale_projects(repo), {(repo / rel).resolve() for rel in changed or ()}
     for scene in scenes:
         wanted = [p.name for p in scene.orca_reload.projects if p.use]
-        if state["3mfs"].get(scene.name) == now and not words:
+        if state["3mfs"].get(scene.name) == now:  # an export of the scene, also of some parts, takes this out
             # Only the projects whose STLs were replaced since, or whose 3MF was changed or is gone.
             wanted = [n for n in wanted if n in stale or any(not p.is_file() or p.resolve() in redo
                                                              for p in project_files(rebuild, [scene], [n]))]
@@ -529,8 +552,7 @@ def make_3mfs(rebuild, bpy, scenes, words, repo, state, now):
     for scene, wanted in todo:
         state["3mfs"].pop(scene.name, None)
         save_state(repo, state)  # a build that stops half way is made again
-        # rebuild.py builds a project whose 3MF is missing. Its own check looks only at the STLs, not at the
-        # settings and support marks in the .blend, and counts an old 3MF as built when the new one fails.
+        # rebuild.py builds a project whose 3MF is missing. Its own check doesn't see a new add-on version.
         clear(project_files(rebuild, [scene], wanted))
         failed = build_projects(rebuild, bpy, scene, scene.name + " 3MFs", wanted)
         if failed:

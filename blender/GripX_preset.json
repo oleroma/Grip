@@ -1,7 +1,41 @@
 {
     "data_version": 4,
     "root_dir": "//../orca_slicer",
-    "global_nodegroups": [],
+    "global_nodegroups": [
+        {
+            "group": "global",
+            "sub_path": "",
+            "tag": "",
+            "nodes": [
+                {
+                    "name": "global parameters [global parameters]",
+                    "sub_path": "",
+                    "tag": "",
+                    "inputs": [
+                        {
+                            "name": "board",
+                            "override_type": "MENU",
+                            "values": [
+                                {
+                                    "value_string": "",
+                                    "value_menu": "alpakka",
+                                    "use_tag": false,
+                                    "tag": "*",
+                                    "use_dir": false,
+                                    "dir_tag": "*",
+                                    "use_sweep": false,
+                                    "sweep_range": "",
+                                    "sweep_start": "0",
+                                    "sweep_step": "1",
+                                    "sweep_count": "2"
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
     "presets": [
         {
             "name": "Case standard",

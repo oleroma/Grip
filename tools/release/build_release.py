@@ -40,8 +40,10 @@ Usage:
 
 VERSION is a number (0.2.0) or a step from the scene's last published version:
 patch, minor or major (the last version comes from the git tags <scene>-v1.2.3 on
-GitHub; the first is 0.1.0), or current: the last published version itself. Building with a version puts v0.2.0 in the zip
-names. --publish uploads those already built zips as a GitHub release
+GitHub; the first is 0.1.0), or current: the last published version itself (0.1.0 when there
+is none). Building with a version puts v0.2.0 in the zip
+names. --publish uploads those already built zips (it refuses them when the
+STLs or 3MFs changed since) as a GitHub release
 <scene>-v0.2.0 (one per scene) with the gh tool, as a pre-release unless --regular.
 --publish --replace uploads them into the existing pre-release of that version
 instead: zips of the same name are overwritten, zips that are no longer built
@@ -63,6 +65,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_REPO = os.path.dirname(os.path.dirname(HERE))
@@ -612,6 +615,43 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def crc32_file(path):
+    crc = 0
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            crc = zlib.crc32(chunk, crc)
+    return crc
+
+
+def zip_problem(repo, release, zip_file):
+    """Why a built zip isn't what a build would make now from the STLs and 3MFs on the disk, or None."""
+    now = {to: release.scene.path(repo, rel) for rel, to in layout(release).items()}
+    if not any(is_project(rel) for rel in release.files):
+        return "there are no OrcaSlicer projects for it in %s/" % PROJECTS
+    try:
+        with zipfile.ZipFile(zip_file) as z:
+            packed = {info.filename.partition("/")[2]: info for info in z.infolist()}
+    except (OSError, zipfile.BadZipFile) as e:
+        return "the zip can't be read (%s)" % e
+    for name in (MARKER, LICENSE):
+        packed.pop(name, None)
+    added, gone = sorted(set(now) - set(packed)), sorted(set(packed) - set(now))
+    changed = sorted(to for to in set(now) & set(packed) if packed[to].file_size != os.path.getsize(now[to])
+                     or packed[to].CRC != crc32_file(now[to]))
+    found = ["%s %s%s" % (what, ", ".join(names[:3]), ", ..." if len(names) > 3 else "")
+             for what, names in (("changed since:", changed), ("not in it:", added), ("no longer there:", gone)) if names]
+    return "; ".join(found) or None
+
+
+def old_projects(repo):
+    """The built 3MFs that hold older STLs than orca_slicer/ does now (rebuild.py's records say which)."""
+    import pathlib
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import pipeline
+    return pipeline.stale_projects(pathlib.Path(repo))
+
+
 def update_sums(out_dir):
     zips = sorted(n for n in os.listdir(out_dir) if n.endswith(".zip"))
     with open(os.path.join(out_dir, "SHA256SUMS.txt"), "w", encoding="utf-8", newline="\n") as f:
@@ -651,12 +691,13 @@ def build(repo, chosen, out_dir, tag=None, make_zip=True, allow_pointers=False, 
         name = "-".join(p for p in (release.id, tag) if p)
         dest = os.path.join(out_dir, name)
         prepare_folder(dest)
+        # First, so the folder of a build that stopped half way is known as ours and the next one replaces it.
+        with open(os.path.join(dest, MARKER), "w", encoding="utf-8", newline="\n") as f:
+            f.write(print_list(release, paths, print_section(repo, release.scene), source))
         for rel, to in paths.items():
             target = native(dest, to)
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copyfile(release.scene.path(repo, rel), target)
-        with open(os.path.join(dest, MARKER), "w", encoding="utf-8", newline="\n") as f:
-            f.write(print_list(release, paths, print_section(repo, release.scene), source))
         shutil.copyfile(license_path, os.path.join(dest, "LICENSE"))
         size = sum(os.path.getsize(native(dest, to)) for to in paths.values())
         line = "%-44s %4d files, %6.1f MB" % (name, len(paths), size / 1e6)
@@ -703,7 +744,7 @@ def remote_tags(repo, run=subprocess.run):
 
 def next_version(scene, spec, tags):
     """(major, minor, patch) for a scene: spec is a number or a step from the
-    highest <scene>-vX.Y.Z tag; the first version is 0.1.0."""
+    highest <scene>-vX.Y.Z tag; the first version is 0.1.0, also for "current"."""
     m = VERSION.match(spec)
     if m:
         return tuple(int(x) for x in m.groups())
@@ -712,8 +753,6 @@ def next_version(scene, spec, tags):
             for t in tags if t.lower().startswith(prefix) and VERSION.match(t[len(prefix):])]
     step = spec.lower()
     if not done:
-        if step == "current":
-            raise BuildError("%s has no published version yet" % scene)
         return FIRST_VERSION
     major, minor, patch = max(done)
     if step == "current":
@@ -828,9 +867,11 @@ def release_assets(tag, run):
 
 def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run, log=print, replace=False):
     """Upload the built zips of each scene as a GitHub release, or with replace
-    into its existing pre-release. Returns the exit code."""
+    into its existing pre-release. Refuses zips that don't hold the STLs and 3MFs on the disk now.
+    Returns the exit code."""
     tags = remote_tags(repo, run)
     plans = []
+    stale = set(old_projects(repo))
     for scene in scenes:
         version = versions[scene.folder]
         tag = tag_name(scene.folder, version)
@@ -846,6 +887,15 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
             raise BuildError("%s: not built yet (%s); build first: build_release.py %s %d.%d.%d"
                              % (tag, ", ".join(missing[:2]) + (", ..." if len(missing) > 2 else ""),
                                 scene.folder, *version))
+        old = sorted(stale & {rel.rsplit("/", 1)[-1] for r in mine for rel in r.files})
+        if old:
+            raise BuildError("%s: these 3MFs hold older STLs than orca_slicer/ does now: %s; build the 3MFs and zips "
+                             "again" % (tag, ", ".join(old)))
+        for release, name in zip(mine, names):
+            problem = zip_problem(repo, release, os.path.join(scene_dir, name))
+            if problem:
+                raise BuildError("%s: %s is out of date (%s); build it again: build_release.py %s %d.%d.%d"
+                                 % (tag, name, problem, scene.folder, *version))
         plans.append((scene, version, tag, mine, names, scene_dir))
     try:
         head = run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()

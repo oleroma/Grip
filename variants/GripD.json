@@ -1,9 +1,10 @@
 {
   "base": {
     "global / global parameters / variant": "GripD",
+    "global / global parameters / board": "alpakka",
     "global / global parameters / body type": "standard",
     "global / global parameters / hollow top": true,
-    "GripV hollow parameters / top grid": false,
+    "GripX hollow parameters / GripX hollow parameters / top grid": false,
     "show / case middle plate": false
   },
   "variants": {

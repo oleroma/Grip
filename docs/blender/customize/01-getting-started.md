@@ -5,7 +5,6 @@
 - **Blender 5.2 or newer.** The file was saved in 5.2 and uses Geometry Nodes features that older versions do not have.
 - **The extensions in [`extensions/`](../../../extensions/README.md)**: `combi_export` writes the STL files, `blender_tracking` records every parameter in `blender/tracking.json` when you save, and `grip_controls` adds the Grip tab ([below](#the-grip-tab)). Add the folder as a local extension repository (Preferences › Get Extensions › Repositories › Add Local Repository) and enable all three.
 - **Git LFS**, because `Grip.blend` and the exported files are stored with it.
-- **On macOS or Linux:** the text marks use the Windows font Segoe UI Bold. Without it the letters on parts are silently left out. Everything else works. See [Marks and logos](parts/marks-and-logos.md).
 
 ## The scenes
 

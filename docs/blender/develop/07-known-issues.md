@@ -28,7 +28,6 @@ Everything found while documenting the file that is wrong, fragile, misleading o
 | [ ] | B4 | The lattice curves are shrinkwrapped to `basemesh GripV` only. | GripX lattice cases do not follow the GripX shape. | Curve sets per basemesh, or project onto the current basemesh in the nodes. |  |
 | [ ] | B5 | `ribs` passes `ribs gripv top` to both its inputs; `ribs gripx` is unused. | GripX shells get ribs placed for GripV. | Connect `ribs gripx`. |  |
 | [ ] | B6 | `custom shape gripX` (curved bumper outline for xbox style) is empty. | Curved bumpers fail on GripX xbox. | Add an outline curve. |  |
-| [ ] | B7 | All fonts load from `C:\Windows\Fonts`. | On macOS and Linux all text marks are silently dropped. | Pack the fonts (File › External Data › Pack Resources). |  |
 | [ ] | B8 | The `logo` modifiers on `select button` and `home button` report "Font not specified". | No effect, but they show as errors. | Delete them or set a font. |  |
 | [ ] | B9 | The split height 40 is repeated as a constant in five groups, plus a 40 in `screw`. | Changing it in one place breaks shells, plate or screws. | One global value. |  |
 | [ ] | B10 | GripV with `hollow` and `screws hollow` on: the case top jumps by about 2,000 mm³ between the saved screw values and any nearby value of `screw end slot offset` or screw height. The difference is a thin layer over most of the top, not at the screws. | The shell wall may shift slightly with unrelated edits; volume checks can mislead. | Probably the SDF voxel grid shifting with the screw bosses; fix the grid's origin or size. |  |

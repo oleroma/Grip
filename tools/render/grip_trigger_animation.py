@@ -6,7 +6,7 @@ their press faces (turning them only a little), then go back so the clip loops. 
 
 It is grip_stick_animation.py with its own scene ("trigger animation"), camera and keys: the same light
 parts (grip with stick holes, caps, buttons, sticks, scroll wheel) plus triggers and bumpers, and only the
-GripV rig's "R2 button top" and "R4 button top" handles move (action "trigger animation rig", saved unassigned).
+parts rig's "R2 button top" and "R4 button top" handles move (action "trigger animation rig", saved unassigned).
 """
 import os
 import sys

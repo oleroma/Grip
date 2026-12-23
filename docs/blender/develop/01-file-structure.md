@@ -81,10 +81,9 @@ Not everything is generated. Some of the nodes read hand-made objects and collec
 ## Text blocks and add-on settings
 
 - `Auto sync workspaces` (embedded script): once run, it sets the global `variant` when you switch workspace. It is not registered, so it only works after it has been run in the session.
-- `rename.py` (external, `scripts/rename.py`): renames every group node after its node group.
 - `apply_tooltips.py` (external, `scripts/apply_tooltips.py`): writes the tooltips (input descriptions) of `global parameters` and of every constructor that `tracking.json` records. The texts are a table in the script; run it again after editing the table. Names that are not found are tried with their typos corrected, so the table survives the name cleanup. `scripts/check_tooltips.py` checks the table against `tracking.json` without Blender.
 - The scenes store settings of `combi_export` (export presets on GripV and GripX), `blender_tracking` (on `source`) and an external `w2g` add-on (workspace → variant mapping) that is not in the repository. See [Add-ons](05-add-ons.md).
 
 ## Fonts and materials
 
-Fonts are loaded from Windows system paths and are not packed (see [Known issues](07-known-issues.md)). Materials (`case`, `button`, `stick`, `trigger`, …) only matter for rendering.
+The marks' font, Rubik Bold, is loaded from `blender/fonts`. Materials (`case`, `button`, `stick`, `trigger`, …) only matter for rendering.

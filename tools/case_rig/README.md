@@ -126,8 +126,8 @@ one `handle labels` collection (hide it to hide them all), and `python tools/cas
 `R2/R4 arch` handles in place of the old `arch radius` custom property, and
 `python tools/case_rig/add_rig_workspaces.py` adds the three rig workspaces (save Grip.blend with the GripX workspace
 open first).
-`check_case_rig.py ... --use-rig on --pose test` moves and scales a few handles (on every rig) to compare posed
-results; `--edit manual` changes a few manual values first (rig on and off must then agree).
+`check_case_rig.py ... --use-rig on --pose test` moves and scales a few handles (on the variant's case rig and on
+the parts rig) to compare posed results; `--edit manual` changes a few manual values first (rig on and off must then agree).
 
 Check that nothing changed (every part of a scene fingerprinted):
 
