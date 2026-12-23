@@ -20,6 +20,7 @@
 3. **Build.** `bash .agents/agent-build auto <branch> --pc-online` when your device list shows the repo's folder (or `D:\dev`) with Remote Control state `served`, else `--pc-offline`. It builds on the PC or in CI, as Olex set in Pipe: do what its `next:` says. Only when Olex says "CI" for a feature, use `ci` instead of `auto`.
    - On the PC, a Remote Control session runs the commands you hand it (`.agents/docs/pc.md`). Don't open one before there's a commit to build or a build to install.
    - PC builds run at low priority, so they never slow down what Olex is doing. When he says "light builds" (while he games or does other heavy work) or "full builds", hand the PC session `bash .agents/agent-light on` or `off`: light builds also use half the cores and less memory, in every repo, until he says otherwise.
+   - When he says "on the go" (he's away, the PC on battery) or that he's back, hand the PC session `bash .agents/agent-on-the-go on` or `off`. While it's on, the PC only installs, in every repo: a build, check or publish handed to it ends `use-ci`. When he wants one on the PC all the same, add `--anyway`.
    - Run `agent-build` and `agent-install` in the background with output to a file, never through a pipe, and follow the file's `status:` and `result:` lines (with the Monitor tool on `tail -F <file>`, if you have it).
    - A branch that changes only files no build uses (pipeline, docs, rules) isn't built: Olex tests those himself.
    - If checks fail in code this feature didn't change, tell Olex instead of fixing it in the feature.

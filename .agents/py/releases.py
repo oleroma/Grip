@@ -82,6 +82,10 @@ def draft_builds(rels):
     return {int(m.group(1)): r for m, r in named if m}
 
 
+# How many of the newest draft builds prune-releases always keeps, to compare them.
+KEPT_DRAFTS = 3
+
+
 # build-number
 
 def build_number(_args):
@@ -254,7 +258,7 @@ def update_latest(_args):
 
 def prune_releases(args):
     """Deletes old builds: keeps the newest build, the newest on main and the newest of each open
-    PR's branch, and deletes the others' build/<n> tags and pre-releases, or their drafts. Only a build with files
+    PR's branch, and deletes the others' build/<n> tags and pre-releases, or their drafts. The last KEPT_DRAFTS drafts stay too. Only a build with files
     counts as one of these: a failed build leaves its tag alone, and must not push out the last good
     one. Tags newer than the newest build with files stay too (an upload may still be running, and
     the newest tag holds the build count). Anything it can't read keeps everything."""
@@ -289,6 +293,7 @@ def prune_releases(args):
             return 1
     newest = max((n for n, _ in tags if n in published), default=0)
     kept = {n for n, _ in tags if n >= newest}
+    kept.update(sorted(n for n, _ in drafts if n in published)[-KEPT_DRAFTS:])
     main_done = False
     pr_done = set()
     for n, sha in tags:

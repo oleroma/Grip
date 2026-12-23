@@ -73,6 +73,8 @@ NEXT_STEPS = {
     ("*", "local-only"): "Nothing was published. A release is made only when Olex asks, the repo's own way.",
     ("agent-build", "step-missing"): "Tell Olex which step has to run first.",
     ("agent-light", "done"): "Tell Olex in one line which mode the PC builds in now.",
+    ("agent-on-the-go", "done"): "Tell Olex in one line whether on the go is on.",
+    ("*", "use-ci"): "Run the command above yourself, not in the PC session.",
     ("*", "use-pc"): "Hand the feature's PC session the command above (.agents/docs/pc.md).",
     ("*", "pc-offline"): "Tell Olex the PC is offline and wait for it. Run it with ci instead only when he says so.",
 }
@@ -184,6 +186,7 @@ class Ctx:
         self.root = Path(os.environ.get("PIPE_ROOT") or self.repo.parent)
         self.lock_file = self.root / ".build-lock"
         self.light_file = self.root / ".build-light"
+        self.on_the_go_file = self.root / ".on-the-go"
         self.bash = os.environ.get("PIPE_BASH") or shutil.which("bash") or "bash"
         # The id this run writes into the build lock: the bash shim's PID under Git Bash, so old
         # bash pipelines in other repos see the lock holder alive while this run lasts.
@@ -417,7 +420,8 @@ class Ctx:
             opened = True
         if not inherited or "command" not in self.record:
             # What Pipe's "Run again" runs: the script and the arguments this run started with.
-            self.record["command"] = [self.script, *sys.argv[2:]]
+            # Not --anyway: a run Olex starts in Pipe goes on without it.
+            self.record["command"] = [self.script, *(a for a in sys.argv[2:] if a != "--anyway")]
             self.record["launch"] = os.environ.get("PIPE_LAUNCH_ID", "")
         self.record.update({
             "kind": kind, "pid": os.getpid(), "state": "running", "branch": self.branch or self.record.get("branch", ""),
@@ -1061,6 +1065,14 @@ class Ctx:
             cmd = f"bash .agents/{self.script} pc" + (f" {branch}" if branch else "")
             raise Finish("use-pc", f'This runs on the PC: hand the PC session "{cmd}".')
         raise Finish("pc-offline", "The PC is offline, so nothing ran.")
+
+    def stop_on_the_go(self, command, *lines):
+        """Ends a PC run with use-ci while on the go is on (agent-on-the-go): the PC is on battery and only
+        installs. <command> is the same run in CI. What Olex starts himself in Pipe goes on, and so does
+        a part of a run that already started: the branch's own scripts, or the build inside a publish."""
+        started = any(os.environ.get(v) for v in ("PIPE_APP", "PIPE_LOCKED", "PIPE_PART_OF_RUN"))
+        if self.on_the_go_file.exists() and not started:
+            raise Finish("use-ci", f'On the go is on, so the PC only installs. Run it in CI: "bash .agents/{command}".', *lines)
 
     # CI builds
 

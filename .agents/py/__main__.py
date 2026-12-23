@@ -1,7 +1,7 @@
 """The pipeline: python .agents/py <command> [args]. Agents run it through the bash scripts in
 .agents/ (agent-build and so on), which find Python on any machine.
 
-Commands: start, commit, build, check, install, merge, publish, light (the agent-* scripts), and
+Commands: start, commit, build, check, install, merge, publish, light, on-the-go (the agent-* scripts), and
 build-number, release-notes, update-latest, prune-releases, upload-build, watch, info,
 repo-settings and blender (their helpers, what Pipe asks, and what a hook starts Blender with).
 """
@@ -39,6 +39,7 @@ COMMANDS = {
     "install": install.main,
     "publish": publish.main_publish,
     "light": publish.main_light,
+    "on-the-go": publish.main_on_the_go,
     "build-number": releases.build_number,
     "release-notes": releases.release_notes,
     "update-latest": releases.update_latest,

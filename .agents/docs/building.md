@@ -28,6 +28,8 @@ A repo with a `.agents/hooks/local-builds` file (Grip) keeps its PC builds on th
 
 A PC build runs at low priority, so a game or other work gets the CPU first. While Olex games or does other heavy work, `bash .agents/agent-light on` makes every build, in every repo, run at idle priority on half the cores with less memory, and stop the build daemons it started when it ends, until `agent-light off`. Both profiles, normal and light, can be changed in Pipe's ⚙️ Settings (`D:\dev\.pipe\settings.json`, read by `.agents/py/settings.py`); a repo overrides single values in its own build settings (below), and the rest follow the PC's.
 
+While Olex is away with the PC on battery, `bash .agents/agent-on-the-go on` (the file `D:\dev\.on-the-go`) keeps builds, full checks and publishing off the PC in every repo, whatever the build settings say: an agent's run ends `use-ci` and runs in CI instead, and the PC only installs the result (`agent-install <n>`). `--anyway` runs it on the PC all the same, and so does starting it in Pipe. A build started with `--step` has no steps in CI: CI builds everything.
+
 Each repo's own steps are its hooks in `.agents/hooks/`: `quick-test`, `build`, `full-check` and, in some repos, `install`. The full checks run once before a merge, with `bash .agents/agent-check pc <branch>`. Everything a build makes stays in the repo's `build\` folder, which git ignores.
 
 ## Run records
