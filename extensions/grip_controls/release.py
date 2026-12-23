@@ -7,7 +7,9 @@ not in this add-on: the panel finds it next to the open file (blender/../tools/r
 """
 import os
 import shlex
+import signal
 import subprocess
+import sys
 
 import bpy
 
@@ -15,7 +17,7 @@ SCRIPT = ("tools", "release", "rebuild.py")
 LOG_TEXT = "Grip rebuild log"
 SCENES = ("GripV", "GripX")
 
-_run = {"process": None, "lines": [], "status": "", "file": None, "baked": False, "list": False}
+_run = {"process": None, "lines": [], "status": "", "file": None, "baked": False, "list": False, "stopped": False}
 
 
 def script_path():
@@ -85,6 +87,26 @@ def running():
     return _run["process"] is not None and _run["process"].poll() is None
 
 
+def start(cmd, cwd, log):
+    """Starts the rebuild. On Linux and macOS it leads a process group of its own, so stop can end all of it."""
+    return subprocess.Popen(cmd, cwd=cwd, stdout=log, stderr=subprocess.STDOUT,
+                            start_new_session=sys.platform != "win32")
+
+
+def stop(process):
+    """Ends the rebuild and every process it started: the bake runs in a Blender of its own, which would carry on
+    and save Grip.blend."""
+    if process.poll() is not None:
+        return
+    if sys.platform == "win32":
+        subprocess.run(["taskkill", "/F", "/T", "/PID", str(process.pid)], capture_output=True,
+                       creationflags=subprocess.CREATE_NO_WINDOW)
+        if process.poll() is None:        # taskkill missing or refused: at least the rebuild itself
+            process.terminate()
+    else:
+        os.killpg(process.pid, signal.SIGTERM)
+
+
 def _log_text():
     text = bpy.data.texts.get(LOG_TEXT) or bpy.data.texts.new(LOG_TEXT)
     return text
@@ -110,7 +132,9 @@ def _poll_output():
     code = _run["process"].returncode
     f.close()
     _run["file"] = None
-    if code == 0 and _run["list"]:
+    if _run["stopped"]:
+        _run["status"] = "Stopped: files already written stay"
+    elif code == 0 and _run["list"]:
         n = sum(1 for l in _run["lines"] if l.startswith("  + "))
         _run["status"] = "%d parts picked" % n
     elif code == 0:
@@ -160,12 +184,13 @@ class GRIP_OT_rebuild(bpy.types.Operator):
         os.makedirs(log_dir, exist_ok=True)
         log_path = os.path.join(log_dir, "rebuild.log")
         log = open(log_path, "w", encoding="utf-8")
-        _run["process"] = subprocess.Popen(cmd, cwd=repo, stdout=log, stderr=subprocess.STDOUT)
+        _run["process"] = start(cmd, repo, log)
         log.close()
         _run["file"] = open(log_path, encoding="utf-8", errors="replace")
         _run["lines"], _run["status"] = [], "Starting..."
         _run["baked"] = settings.bake and not self.list_only
         _run["list"] = self.list_only
+        _run["stopped"] = False
         text = _log_text()
         text.clear()
         text.write(" ".join(cmd[cmd.index("--") + 1:]) + "\n\n")
@@ -174,7 +199,7 @@ class GRIP_OT_rebuild(bpy.types.Operator):
 
 
 class GRIP_OT_rebuild_stop(bpy.types.Operator):
-    """Stop the running rebuild (files already written stay)"""
+    """Stop the running rebuild, its bake too (files already written stay)"""
     bl_idname = "grip.rebuild_stop"
     bl_label = "Stop"
 
@@ -183,7 +208,8 @@ class GRIP_OT_rebuild_stop(bpy.types.Operator):
         return running()
 
     def execute(self, context):
-        _run["process"].terminate()
+        _run["stopped"] = True
+        stop(_run["process"])
         return {'FINISHED'}
 
 
@@ -244,7 +270,7 @@ def register():
 
 def unregister():
     if running():
-        _run["process"].terminate()
+        stop(_run["process"])
     if bpy.app.timers.is_registered(_poll_output):
         bpy.app.timers.unregister(_poll_output)
     del bpy.types.WindowManager.grip_rebuild

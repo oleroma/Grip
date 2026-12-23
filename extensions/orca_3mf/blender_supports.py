@@ -11,7 +11,7 @@ import bmesh
 import bpy  # noqa: F401  (the add-on runs in Blender)
 import numpy as np
 
-from .blender_seams import eye_unhidden
+from .blender_seams import made_visible
 from .supports import Faces
 
 FACE_ATTRIBUTE = "orca_support"
@@ -49,7 +49,7 @@ def support_faces(obj, context, helper=False):
         return None, None
     if obj.mode == 'EDIT':
         obj.update_from_editmode()
-    with eye_unhidden(obj, context.view_layer):
+    with made_visible(obj, context.view_layer):
         ob = obj.evaluated_get(context.evaluated_depsgraph_get())
         mesh = ob.to_mesh()
         try:

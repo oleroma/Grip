@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "grip_controls"
-version = "1.0.0"
+version = "1.1.0"
 name = "Grip Controls"
 tagline = "Front panel for the most used settings of Grip.blend"
 maintainer = "Oleroma"

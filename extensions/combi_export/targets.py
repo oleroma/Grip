@@ -36,28 +36,37 @@ def is_group_used_by_object(group, obj, override_target):
 def filter_overrides_for_object(overrides, bl_obj):
     return [o for o in overrides if is_group_used_by_object(o.parent_group_ptr, bl_obj, getattr(o, "override_target", "NODE"))]
 
-def live_collection_names(view_layer):
-    """Names of the collections Blender evaluates in `view_layer`: not excluded and not disabled in viewports, and
+def live_collections(view_layer):
+    """The collections Blender evaluates in `view_layer`: not excluded and not disabled in viewports, and
     neither are their parents. A collection linked in several places is live if one occurrence is. Objects outside
     them are not evaluated (their mesh lacks its modifiers) until the worker switches their collections on, see
     is_direct and headless.isolate_batch."""
     live = set()
     def traverse(layer_collection):
         if layer_collection.exclude or layer_collection.collection.hide_viewport: return
-        live.add(layer_collection.collection.name)
+        live.add(layer_collection.collection)
         for child in layer_collection.children: traverse(child)
     if view_layer: traverse(view_layer.layer_collection)
     return live
 
 def is_object_live(obj, live):
-    """Whether Blender evaluates `obj` (see live_collection_names); hiding with the eye icon still evaluates."""
-    return not obj.hide_viewport and any(c.name in live for c in obj.users_collection)
+    """Whether Blender evaluates `obj` (see live_collections); hiding with the eye icon still evaluates."""
+    return not obj.hide_viewport and any(c in live for c in obj.users_collection)
 
 def is_direct(bl_obj, ovrs, live):
     """Whether the open Blender writes `bl_obj` itself (the direct path): no overrides, and evaluated in the view layer
     of the export (`live`). Everything else goes to the worker, which switches its collections on in its copy. The
     worker asks the same of the job's view layer, saved at the click, to skip what was written directly."""
     return not ovrs and is_object_live(bl_obj, live)
+
+# Objects in these modes are evaluated without the modifiers that are not shown in the mode
+EDITING_MODES = {'EDIT', 'SCULPT'}
+
+def is_any_object_edited():
+    """Whether an object is in Edit or Sculpt Mode. Its modifiers may be missing from what Blender evaluates then, and
+    from the objects that use it, so the worker exports everything, after leaving the mode in its copy
+    (headless.leave_edit_modes)."""
+    return any(obj.mode in EDITING_MODES for obj in bpy.data.objects)
 
 def untick_unevaluated(preset, live):
     """Untick what the view layer kept from exporting before the ticks alone decided (data version 4): collections
@@ -67,7 +76,7 @@ def untick_unevaluated(preset, live):
     for c in preset.collections:
         col = bpy.data.collections.get(c.collection_name)
         if col is None: continue
-        if col.name not in live:
+        if col not in live:
             c.export = False
             continue
         names = {entry.name for entry in c.objects}

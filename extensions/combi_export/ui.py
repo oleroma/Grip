@@ -4,7 +4,7 @@ import os
 
 import bpy
 
-from .common import _ui_cache, overrides_open_prop
+from .common import _ui_cache, overrides_open_prop, scene_view
 from .nodes import SUPPORTED_OVERRIDE_TYPES, cached_menu_items, clean_node_name, has_free_target
 from .naming import SCOPE_KINDS, clash_key, value_field_anchors, value_name_parts
 from .fields import value_specs
@@ -12,7 +12,7 @@ from .engine import get_sorted_values
 from .scope import _block_where, scope_dead, _value_steps
 from .data import get_active_collection, get_active_object, get_active_preset, get_job, is_any_exporting
 from .validation import is_override_group_valid, is_override_input_valid, is_override_node_valid, is_override_val_valid
-from .ui_cache import TREE_LIMITED, is_dir_collapsed, load_toggled_dirs
+from .ui_cache import FILES_KEY, TREE_LIMITED, is_dir_collapsed, load_toggled_dirs
 from .props import upstream_scope
 from .operators import _clipboard
 from .standby import get_preferences
@@ -58,7 +58,7 @@ def draw_tree_dict(layout, tree_node, current_path="", toggled_list=None, duplic
     if toggled_list is None: toggled_list = load_toggled_dirs(bpy.context.window_manager)
     if duplicates is None: duplicates = set()
 
-    dirs = [k for k in tree_node.keys() if k != '_files']
+    dirs = [k for k in tree_node.keys() if k != FILES_KEY]
     for k in dirs:
         dir_path = f"{current_path}/{k}"
         next_actual = os.path.normpath(os.path.join(actual_path, k)) if actual_path else os.path.normpath(k)
@@ -81,7 +81,7 @@ def draw_tree_dict(layout, tree_node, current_path="", toggled_list=None, duplic
         if not is_collapsed and isinstance(tree_node[k], dict):
             draw_tree_dict(box, tree_node[k], dir_path, toggled_list, duplicates, next_actual, preset_index, (*names, k))
 
-    for f in tree_node.get('_files', []):
+    for f in tree_node.get(FILES_KEY, []):
         split = layout.split(factor=0.12)
         split.column()
         col = split.column()
@@ -213,7 +213,7 @@ class BATCH_STL_UL_presets(bpy.types.UIList):
         prop_row.enabled = not is_any_exporting()
         prop_row.prop(item, "name", text="", emboss=False)
 
-        metrics = _ui_cache.get("preset_metrics", {}).get(index, {"has_ovr": False, "has_perm": False})
+        metrics = scene_view(context.scene)["preset_metrics"].get(index, {"has_ovr": False, "has_perm": False})
         icon_row = prop_row.row(align=True)
         icon_row.alignment = 'RIGHT'
         icon_row.label(text="", icon=ICONS['SWEEP'] if metrics["has_perm"] else ICONS['BLANK'])
@@ -582,7 +582,7 @@ class VIEW3D_PT_batch_export_stl_info(bpy.types.Panel):
                 clear_col.operator("batch_stl.clear_console", text="", icon=ICONS['DEL'])
 
         elif wm.batch_stl_info_tab == 'TREE':
-            tree_dict, duplicates = _ui_cache.get("tree", ({}, set()))
+            tree_dict, duplicates = scene_view(context.scene)["tree"]
             if duplicates:
                 warn_box = layout.box()
                 warn_row = warn_box.row()
@@ -719,7 +719,7 @@ class VIEW3D_PT_batch_export_stl_presets(bpy.types.Panel):
         scene = context.scene
         any_exporting = is_any_exporting()
         active_preset = get_active_preset(scene)
-        stats = _ui_cache.get("stats", {})
+        stats = scene_view(context.scene)["stats"]
 
         content_col = layout.column(align=True)
         list_row = content_col.box().row()
@@ -759,7 +759,7 @@ class VIEW3D_PT_batch_export_stl_collections(bpy.types.Panel):
         scene = context.scene
         any_exporting = is_any_exporting()
         active_preset = get_active_preset(scene)
-        stats = _ui_cache.get("stats", {})
+        stats = scene_view(context.scene)["stats"]
 
         layout.enabled = not any_exporting
         active_col = get_active_collection(active_preset)
@@ -800,7 +800,7 @@ class VIEW3D_PT_batch_export_stl_objects(bpy.types.Panel):
         scene = context.scene
         any_exporting = is_any_exporting()
         active_preset = get_active_preset(scene)
-        stats = _ui_cache.get("stats", {})
+        stats = scene_view(context.scene)["stats"]
 
         layout.enabled = not any_exporting
         active_col = get_active_collection(active_preset)

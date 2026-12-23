@@ -7,7 +7,7 @@ import bpy
 
 from .common import COUNT_LIMIT, MAX_SWEEP_STEPS
 from .nodes import clean_node_name, get_menu_switch_items
-from .naming import SCOPE_KINDS, segment_tags, split_path_parts, split_tag_parts, value_field_anchors, value_parts
+from .naming import SCOPE_KINDS, VALUE_SLOT, segment_tags, split_path_parts, split_tag_parts, value_field_anchors, value_parts
 from .fields import parse_number, string_sweep_values, sweep_numbers
 
 def get_input_value(inp):
@@ -181,7 +181,9 @@ def _build_override_pools(overrides):
         for ovr, inp in pairs:
             vals_to_process = parse_sweep_values(ovr, inp) if getattr(inp, "use_sweep", False) else [get_input_value(inp)]
             for val in vals_to_process:
-                value_groups.setdefault(val, []).append((ovr, MockInput(inp, val)))
+                # A value given twice with another naming (2 in folder A, and a sweep 1 to 3 in folder B) is two steps
+                naming = tuple((getattr(inp, field) or VALUE_SLOT) if getattr(inp, use) else None for use, field in (("use_dir", "dir_tag"), ("use_tag", "tag")))
+                value_groups.setdefault((val, naming), []).append((ovr, MockInput(inp, val)))
         if value_groups: pools.append(list(value_groups.values()))
     return pools
 
@@ -429,7 +431,7 @@ def generate_named_combinations(overrides, known_before=None):
                 yield combo, tags_by_level, paths_by_level
                 return
             final = [(o, i) for o, i in combo if id(i) in active]
-            key = tuple((id(o), getattr(i, "input_name", ""), repr(get_input_value(i))) for o, i in final)
+            key = tuple(id(i) for _o, i in final)
             if key not in seen:
                 seen.add(key)
                 yield final, tags_by_level, paths_by_level

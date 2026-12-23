@@ -7,6 +7,10 @@ import bpy
 
 from .common import bump_revision
 
+def is_geometry_group(group):
+    """Whether `group` is a Geometry Nodes group: the only ones a modifier uses, so the only ones to override."""
+    return group is not None and group.bl_idname == "GeometryNodeTree"
+
 def clean_node_name(name):
     if not name: return ""
     return name.split(" [")[0].strip()
@@ -58,9 +62,10 @@ def _scan_menu_switch_items(node_group, node_name, input_name):
         return items if items is not None else _linked_menu_switch_items(node_group.nodes, input_name)
     target_n = node_group.nodes.get(clean_node_name(node_name))
     if not target_n: return []
-    if target_n.type == 'MENU_SWITCH' and hasattr(target_n, 'enum_items'):
-        return [getattr(item, 'identifier', getattr(item, 'name', '')) for item in target_n.enum_items]
     sock = target_n.inputs.get(input_name)
+    # Only its first input chooses the item: one that switches menus has more menu inputs, each with items of its own
+    if target_n.type == 'MENU_SWITCH' and hasattr(target_n, 'enum_items') and sock == target_n.inputs[0]:
+        return [getattr(item, 'identifier', getattr(item, 'name', '')) for item in target_n.enum_items]
     items = socket_menu_items(target_n, sock) if sock else None
     if items is None and target_n.type == 'GROUP' and getattr(target_n, 'node_tree', None):
         items = _linked_menu_switch_items(target_n.node_tree.nodes, input_name)
@@ -70,10 +75,9 @@ def _linked_menu_switch_items(nodes, input_name):
     """Items of a Menu Switch fed directly by the group input `input_name` (no reroutes, no nested groups)."""
     for node in nodes:
         if node.type == 'MENU_SWITCH' and hasattr(node, 'enum_items'):
-            for sock in node.inputs:
-                for link in sock.links:
-                    if link.from_node.type == 'GROUP_INPUT' and link.from_socket.name == input_name:
-                        return [getattr(item, 'identifier', getattr(item, 'name', '')) for item in node.enum_items]
+            for link in node.inputs[0].links:
+                if link.from_node.type == 'GROUP_INPUT' and link.from_socket.name == input_name:
+                    return [getattr(item, 'identifier', getattr(item, 'name', '')) for item in node.enum_items]
     return []
 
 def modifier_menu_items(node_group, input_name):
@@ -100,9 +104,9 @@ def socket_menu_items(node, sock):
     key = (node.id_data.name_full, node.name, sock.identifier)
     try: sock.default_value = "\x01"
     except TypeError as e:
-        listed = re.search(r"not found in \((.*)\)\s*$", str(e))
+        listed = re.search(r"not found in \('(.*)'\)\s*$", str(e))
         if listed:
-            items = re.findall(r"'([^']*)'", listed.group(1))
+            items = listed.group(1).split("', '")  # names are not escaped: "3' pipe" holds a quote itself
             if _socket_menu_memo.get(key) != items: bump_revision()  # the merge predictions drawn with the old items
             _socket_menu_memo[key] = items
             return items
