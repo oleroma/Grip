@@ -30,6 +30,7 @@ import struct
 import subprocess
 import sys
 import zipfile
+from bisect import bisect_left
 from concurrent.futures import ProcessPoolExecutor
 from itertools import product
 from pathlib import Path
@@ -53,6 +54,10 @@ SAME_VOLUME = 0.03    # mm3
 SAME_AREA = 0.3       # mm2
 VERTEX_GRID = 0.01    # mm: a vertex this close to one of the other STL is the same one
 SAME_VERTICES = 30    # vertices the other STL doesn't have
+# A big part, such as the hollow case, has up to 92 more of those, but on the other's surface, up to 0.006 mm off: its flat
+# faces are only cut into other triangles. Those of an engraved letter are off it.
+SURFACE_GRID = 0.02   # mm: a vertex this close to the other STL's surface is on it
+MANY_VERTICES = 1000  # so many are another shape, without looking where they are
 
 TRIANGLE = struct.Struct("<12x9f2x")
 STL_HEADER = 84
@@ -93,9 +98,43 @@ def vertices(data):
 
 
 def missing(cells, others):
-    """How many of the vertices have none of the others in their cell or one next to it."""
-    return sum(not any((x + i, y + j, z + k) in others for i, j, k in product((-1, 0, 1), repeat=3))
-               for x, y, z in cells - others)
+    """The vertices that have none of the others in their cell or one next to it."""
+    return [(x, y, z) for x, y, z in cells - others
+            if not any((x + i, y + j, z + k) in others for i, j, k in product((-1, 0, 1), repeat=3))]
+
+
+def touches(point, t):
+    """Whether a point is on a triangle, or closer to it than SURFACE_GRID."""
+    corners = t[:3], t[3:6], t[6:]
+    if any(not min(c) - SURFACE_GRID <= p <= max(c) + SURFACE_GRID for p, c in zip(point, zip(*corners))):
+        return False
+
+    def minus(a, b):
+        return a[0] - b[0], a[1] - b[1], a[2] - b[2]
+
+    def cross(a, b):
+        return a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]
+
+    def distance(corner, normal):   # from the plane through the corner
+        return sum(a * b for a, b in zip(minus(point, corner), normal)) / math.hypot(*normal)
+
+    normal = cross(minus(corners[1], corners[0]), minus(corners[2], corners[0]))
+    if not any(normal) or abs(distance(corners[0], normal)) > SURFACE_GRID:
+        return False
+    return all(distance(a, cross(normal, minus(b, a))) >= -SURFACE_GRID
+               for a, b in zip(corners, corners[1:] + corners[:1]))
+
+
+def off_surface(cells, data):
+    """How many of the vertices aren't on the surface of an STL."""
+    left = sorted(tuple(v * VERTEX_GRID for v in cell) for cell in cells)
+    for t in triangles(data):
+        # Only the points as far along x as the triangle: there are up to a million triangles.
+        start = bisect_left(left, (min(t[::3]) - SURFACE_GRID,))
+        end = bisect_left(left, (max(t[::3]) + SURFACE_GRID,), start)
+        if start < end:
+            left[start:end] = [point for point in left[start:end] if not touches(point, t)]
+    return len(left)
 
 
 def same_shape(old, new):
@@ -108,7 +147,10 @@ def same_shape(old, new):
         return False
     # A hole that moved leaves all of that as it was, but not the vertices.
     a, b = vertices(old), vertices(new)
-    return max(missing(a, b), missing(b, a)) <= SAME_VERTICES
+    for cells, other in ((missing(a, b), new), (missing(b, a), old)):
+        if len(cells) > MANY_VERTICES or len(cells) > SAME_VERTICES and off_surface(cells, other) > SAME_VERTICES:
+            return False
+    return True
 
 
 # ---------------------------------------------------------------------------
