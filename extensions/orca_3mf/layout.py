@@ -84,6 +84,39 @@ def footprint(verts, rotation):
     return (min(xs), min(ys), min(zs)), (max(xs), max(ys), max(zs))
 
 
+def outline(verts, rotation, shift):
+    """Convex outline (counter-clockwise (x, y) corners) of flat x, y, z vertices after the rotation, moved by
+    shift (x, y)."""
+    (a, b, c), (d, e, f), _ = rotation
+    v = verts
+    points = sorted({(round(a * x + b * y + c * z + shift[0], 2), round(d * x + e * y + f * z + shift[1], 2))
+                     for x, y, z in zip(v[0::3], v[1::3], v[2::3])})
+
+    def half(points):
+        side = []
+        for p in points:
+            while len(side) > 1 and ((side[-1][0] - side[-2][0]) * (p[1] - side[-2][1])
+                                     - (side[-1][1] - side[-2][1]) * (p[0] - side[-2][0])) <= 0:
+                side.pop()
+            side.append(p)
+        return side[:-1]
+    return half(points) + half(points[::-1])
+
+
+def outlines_overlap(a, b, tolerance=0.2):
+    """True when two convex outlines overlap by more than tolerance (mm) in every direction."""
+    for shape in (a, b):
+        for (x0, y0), (x1, y1) in zip(shape, shape[1:] + shape[:1]):
+            nx, ny = y1 - y0, x0 - x1
+            size = math.hypot(nx, ny)
+            if size < EPS:
+                continue
+            pa, pb = ([(nx * x + ny * y) / size for x, y in s] for s in (a, b))
+            if min(max(pa) - min(pb), max(pb) - min(pa)) <= tolerance:
+                return False
+    return True
+
+
 # --------------------------------------------------------------------------
 # Nesting: rectangles on a bed (MaxRects free space), each put where the group stays most compact
 

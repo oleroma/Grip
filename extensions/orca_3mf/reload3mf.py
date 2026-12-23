@@ -352,6 +352,19 @@ def _split_path(path):
     return [p for p in re.split(r"[\\/]+", path) if p]
 
 
+def _share(path):
+    """(server, share) of a Windows network path (\\\\server\\share\\...), or None for any other path."""
+    path = path.replace("\\", "/")
+    return tuple((path[2:].lower().split("/") + [""])[:2]) if path.startswith("//") else None
+
+
+def foreign_network(stored, folders):
+    """True for a path stored in a 3MF that points at a network share none of folders is on. Only looking whether
+    such a file is there makes Windows sign in to that server, so a 3MF from someone else must not have it opened."""
+    share = _share(stored)
+    return share is not None and share not in {_share(os.path.abspath(f)) for f in folders}
+
+
 class SourceFinder:
     """Finds the STL a part was loaded from, even if the project or the STLs moved."""
 
@@ -376,7 +389,7 @@ class SourceFinder:
         """Returns (path or None, problem or None). by_name=False takes only paths: the stored path, or its trailing
         pieces with at least one folder (".../parts/R4.stl"), never a file found by its name alone."""
         direct = stored if os.path.isabs(stored) else os.path.join(project_dir, stored)
-        if os.path.isfile(direct):
+        if not foreign_network(stored, [project_dir] + self.search_dirs) and os.path.isfile(direct):
             return direct, None
         parts = [p for p in _split_path(stored) if not p.endswith(":")]
         if not parts:
@@ -482,10 +495,13 @@ class Project:
             oid = o.get("id")
             meta = {m.get("key"): m.get("value") for m in o.findall("metadata") if m.get("key")}
             obj = Obj(oid, meta.get("name", "object %s" % oid))
-            comps = {c[1]: c for c in self.components.get(oid, [])}
+            comps = {}  # a mesh used twice in one object is two components of the same id, in the parts' order
+            for c in self.components.get(oid, []):
+                comps.setdefault(c[1], []).append(c)
             for p in o.findall("part"):
                 pmeta = {m.get("key"): m.get("value") for m in p.findall("metadata") if m.get("key")}
-                comp = comps.get(p.get("id"))
+                same = comps.get(p.get("id"), [None])
+                comp = same.pop(0) if len(same) > 1 else same[0]
                 part = Part(obj, p.get("id"), p.get("subtype"), pmeta, comp or (None, None, None))
                 if comp is None:
                     part.status, part.detail = "skipped", "no mesh found for this part"
@@ -692,7 +708,8 @@ def _apply_edits(project):
         text = project.text(MODEL_SETTINGS)
         for part in updated:
             o_start, o_end = _block(text, "object", part.obj.id, 0, len(text))
-            p_start, p_end = _block(text, "part", part.id, o_start, o_end)
+            same = [p for p in part.obj.parts if p.id == part.id]
+            p_start, p_end = _block(text, "part", part.id, o_start, o_end, same.index(part))
             block = text[p_start:p_end]
             for axis, value in zip("xyz", part.new_offset):
                 block = re.sub(r'(<metadata key="source_offset_%s" value=")[^"]*(")' % axis,
@@ -701,8 +718,10 @@ def _apply_edits(project):
         project.edited[MODEL_SETTINGS] = text
 
 
-def _block(text, tag, block_id, start, end):
-    m = re.compile(r'<%s\s+id="%s"[^>]*>' % (tag, re.escape(block_id))).search(text, start, end)
+def _block(text, tag, block_id, start, end, number=0):
+    """Span of the element with that id (the one after `number` others of the same id)."""
+    found = list(re.compile(r'<%s\s+id="%s"[^>]*>' % (tag, re.escape(block_id))).finditer(text, start, end))
+    m = found[number] if number < len(found) else None
     if not m:
         raise ReloadError("%s id %s not found in %s" % (tag, block_id, MODEL_SETTINGS))
     close = text.find("</%s>" % tag, m.end(), end)
@@ -832,7 +851,7 @@ def collect_projects(inputs, suffix):
         if os.path.isdir(item):
             for dirpath, _, files in os.walk(item):
                 for f in sorted(files):
-                    if f.lower().endswith(".3mf") and not f[:-4].endswith(suffix):
+                    if f.lower().endswith(".3mf") and not (suffix and f[:-4].endswith(suffix)):
                         found.append(os.path.join(dirpath, f))
         else:
             found.append(item)
@@ -846,6 +865,21 @@ def output_path(project_path, args=None, suffix=DEFAULT_SUFFIX):
     base = os.path.splitext(os.path.basename(project_path))[0] + suffix + ".3mf"
     out_dir = args.out_dir if args is not None else None
     return os.path.join(out_dir or os.path.dirname(os.path.abspath(project_path)), base)
+
+
+def free_output_path(project_path, args, used):
+    """output_path, or in --out-dir when another project of this run already took that name: with the name of the
+    project's folder in front, then numbered. used: the paths taken, updated."""
+    path = first = output_path(project_path, args)
+    if args.out_dir:
+        folder = os.path.basename(os.path.dirname(os.path.abspath(project_path)))
+        number = 1
+        while os.path.normcase(os.path.abspath(path)) in used:
+            stem, ext = os.path.splitext(os.path.basename(first))
+            path = os.path.join(args.out_dir, "%s_%s%s%s" % (folder, stem, "_%d" % number if number > 1 else "", ext))
+            number += 1
+    used.add(os.path.normcase(os.path.abspath(path)))
+    return path
 
 
 def main(argv=None):
@@ -879,17 +913,18 @@ def main(argv=None):
 
     finder = SourceFinder(args.search)
     stl_cache = {}
-    status = EXIT_OK
+    status, failed, used = EXIT_OK, False, set()
     for path in projects:
         try:
-            lines, code = process(path, finder, output_path(path, args), anchor=args.anchor,
+            lines, code = process(path, finder, free_output_path(path, args, used), anchor=args.anchor,
                                   drop=not args.no_drop, stl_cache=stl_cache, dry_run=args.dry_run)
             print("\n".join(lines))
             status = max(status, code)
-        except (ReloadError, OSError, zipfile.BadZipFile, ET.ParseError) as e:
-            print("%s: %s\n" % (path, e), file=sys.stderr)
-            status = EXIT_ERROR
-    return status
+        except Exception as e:  # noqa: BLE001  (a damaged project must not stop the others)
+            text = str(e) if isinstance(e, (ReloadError, OSError)) else "cannot be read (%s: %s)" % (type(e).__name__, e)
+            print("%s: %s\n" % (path, text), file=sys.stderr)
+            failed = True
+    return EXIT_ERROR if failed else status
 
 
 if __name__ == "__main__":

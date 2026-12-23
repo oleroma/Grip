@@ -89,8 +89,9 @@ def value_name_parts(val, template, kind):
     return split_value_tag_parts(template[:max(at - 1, 0)]), [name] if name else []
 
 def value_name(val, kind, prefix="", suffix=""):
-    """File-safe folder name (kind "dir") or filename token of a value, between `prefix` and `suffix`."""
-    name = prefix + (f"{val:.10g}" if isinstance(val, float) else str(val).replace(" ", "_")) + suffix
+    """File-safe folder name (kind "dir") or filename token of a value, between `prefix` and `suffix`. `+ 0.0`: no folder is
+    called -0."""
+    name = prefix + (f"{val + 0.0:.10g}" if isinstance(val, float) else str(val).replace(" ", "_")) + suffix
     return sanitize_whole_name(name) if kind == "dir" else sanitize_name(name)
 
 def legacy_naming_template(spec, kind):

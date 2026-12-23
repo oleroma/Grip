@@ -22,10 +22,40 @@ TEMP_PREFIX = "fast_batch_stl_"
 _standby = None  # the StandbyWorker waiting for a job, if any
 
 def worker_args(autoexec, *args):
-    """Command line of a worker. --factory-startup disables Python auto-run, so mirror the user's setting to keep
-    scripted drivers working (`autoexec`). --python-exit-code: a Python error in the worker exits with code 1 instead
-    of 0. `args` go after the blend file and script options."""
+    """Command line of a worker. --factory-startup disables Python auto-run: `autoexec` enables it, for a file that may
+    run its scripts here too (scripts_allowed). --python-exit-code: a Python error in the worker exits with code 1
+    instead of 0. `args` go after the blend file and script options."""
     return [bpy.app.binary_path, "--factory-startup", "--python-exit-code", "1", *(["--enable-autoexec"] if autoexec else []), *args]
+
+def has_scripts():
+    """Whether the open file holds anything that needs the permission to run Python: a text block that is run on load,
+    or a scripted driver beyond the simple expressions Blender works out by itself."""
+    if any(text.use_module for text in bpy.data.texts): return True
+    for prop in bpy.data.bl_rna.properties:
+        if prop.type != 'COLLECTION': continue
+        for id_data in getattr(bpy.data, prop.identifier):
+            for owner in (id_data, getattr(id_data, "node_tree", None)):
+                animation = getattr(owner, "animation_data", None)
+                if animation and any(d.driver.type == 'SCRIPTED' and not d.driver.is_simple_expression for d in animation.drivers): return True
+    return False
+
+def scripts_allowed():
+    """Whether this Blender runs the scripts of the open file, so that the worker does the same with its copy: scripts of
+    a file that is not trusted here must not run there either. The preference does not tell: the file may have been
+    opened with its scripts allowed or not, or from an excluded folder. Blender has no property for it, so a scripted
+    driver on a temporary scene is asked. A blocked one shows Blender's warning about the file's scripts, so a file
+    without any is not asked."""
+    if not has_scripts(): return False
+    scene = bpy.data.scenes.new("Combi Export Script Check")
+    try:
+        scene["allowed"] = 0.0
+        driver = scene.driver_add('["allowed"]').driver
+        driver.type = 'SCRIPTED'
+        driver.expression = "float(bool(bpy.app.version))"  # reading an attribute needs the permission
+        view_layer = scene.view_layers[0]
+        view_layer.update()
+        return scene.evaluated_get(view_layer.depsgraph)["allowed"] == 1.0
+    finally: bpy.data.scenes.remove(scene)
 
 class WorkerOutput:
     """What a worker prints (stdout and stderr), which start_process sends to the file `path`. The export's modal timer
@@ -58,13 +88,14 @@ def start_process(args, output_path):
                                 encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONUNBUFFERED="1"), creationflags=flags)
 
 class StandbyWorker:
-    """A worker started without a job. It writes its output to a file in its own temp folder (`folder`); `output` reads
+    """A worker started without a job. It boots without Python auto-run; the job says whether the scripts of the file it
+    opens may run (send). It writes its output to a file in its own temp folder (`folder`); `output` reads
     the lines after READY_LINE (is_ready)."""
-    def __init__(self, autoexec):
-        self.autoexec, self.ready = autoexec, False
+    def __init__(self):
+        self.ready = False
         self.folder = tempfile.mkdtemp(prefix=TEMP_PREFIX)
         self.output = WorkerOutput(os.path.join(self.folder, "worker.log"))
-        try: self.process = start_process(worker_args(autoexec, "-b", "-P", WORKER_SCRIPT, "--", "--batch-stl-headless", "--standby"), self.output.path)
+        try: self.process = start_process(worker_args(False, "-b", "-P", WORKER_SCRIPT, "--", "--batch-stl-headless", "--standby"), self.output.path)
         except Exception:
             shutil.rmtree(self.folder, ignore_errors=True)
             raise
@@ -76,10 +107,11 @@ class StandbyWorker:
 
     def alive(self): return self.process.poll() is None
 
-    def send(self, blend_path, job_path):
-        """Hand the worker its job: it opens `blend_path` and runs `job_path`. False when it is gone."""
+    def send(self, blend_path, job_path, autoexec):
+        """Hand the worker its job: it opens `blend_path`, with its scripts allowed to run or not (`autoexec`), and runs
+        `job_path`. False when it is gone."""
         try:
-            self.process.stdin.write(json.dumps([blend_path, job_path]) + "\n")
+            self.process.stdin.write(json.dumps([blend_path, job_path, autoexec]) + "\n")
             self.process.stdin.flush()
             return True
         except OSError:
@@ -107,21 +139,23 @@ def ensure_standby():
     """Start the standby worker when the preference is on and none is running (or the last one died)."""
     global _standby
     if not standby_enabled(): return
-    if _standby is not None and _standby.alive(): return
-    try: _standby = StandbyWorker(bpy.context.preferences.filepaths.use_scripts_auto_execute)
+    if _standby is not None:
+        if _standby.alive(): return
+        stop_standby()  # it died: its temp folder goes
+    try: _standby = StandbyWorker()
     except Exception as e:
         _standby = None
         print(f"Combi Export: could not start the standby worker: {e}")
 
-def take_standby(autoexec):
-    """The standby worker for an export, once it is ready and was started with the `autoexec` setting the export needs;
-    None otherwise (the export starts its own worker). The caller owns what it returns (and its folder); a standby that
-    does not fit is stopped (a new one starts when the export ends). One whose output file is gone (another Blender
-    removed its folder as stale) does not fit: its export could not be followed."""
+def take_standby():
+    """The standby worker for an export, once it is ready; None otherwise (the export starts its own worker). The caller
+    owns what it returns (and its folder); a standby that cannot be used is stopped (a new one starts when the export
+    ends): a dead one, or one whose output file is gone (another Blender removed its folder as stale), as its export
+    could not be followed."""
     global _standby
     worker, _standby = _standby, None
     if worker is None: return None
-    if worker.alive() and worker.autoexec == autoexec and os.path.exists(worker.output.path):
+    if worker.alive() and os.path.exists(worker.output.path):
         if worker.is_ready(): return worker
         _standby = worker  # still booting: keep it for the next export
         return None

@@ -7,11 +7,12 @@ import sys
 
 import bpy
 
-from .nodes import (cached_menu_items, clean_node_name, get_modifier_input, get_modifier_socket_identifier,
-    set_modifier_input)
+from .nodes import (cached_menu_items, clean_node_name, find_interface_input, get_modifier_input,
+    get_modifier_socket_identifier, set_modifier_input)
+from .paths import resolve_path
 from .engine import MockOverride, count_and_keep_combinations, generate_named_combinations, get_input_value
-from .targets import (branch_batches, branch_files, branch_matcher, group_by_signature, is_direct, iter_export_objects,
-    live_collection_names)
+from .targets import (EDITING_MODES, branch_batches, branch_files, branch_matcher, group_by_signature, is_direct, iter_export_objects,
+    live_collections)
 from .stl import collect_instance_arrays, export_object_stl
 
 # Variants the worker keeps from counting for the export (about 2 KB each); past this many they are generated again
@@ -38,7 +39,8 @@ def capture_baseline_states(overrides, target_objects):
                 if not socket: continue
                 key = (parent_tree.name, target_node.name, inp.input_name)
                 if key not in processed_node_sockets:
-                    link_from = socket.links[0].from_socket if socket.is_linked else None
+                    link = socket.links[0] if socket.is_linked else None
+                    link_from = (link.from_socket, link.is_muted) if link else None
                     default_v = socket.default_value.copy() if hasattr(socket.default_value, "copy") else socket.default_value
                     global_states.append(('SOCKET', socket, default_v, link_from, parent_tree))
                     processed_node_sockets.add(key)
@@ -126,16 +128,40 @@ def restore_disabled(enabled):
     """Disable in viewports again what isolate_batch enabled."""
     for id_data in enabled: id_data.hide_viewport = True
 
+def leave_edit_modes():
+    """Put the objects the snapshot was saved with in Edit or Sculpt Mode back in Object Mode: in these modes Blender
+    leaves out the modifiers that are not shown in the mode. The edits so far are kept."""
+    for obj in [ob for ob in bpy.data.objects if ob.mode in EDITING_MODES]:
+        # The scene it was edited in may be another one than the exported one, which can still use the object
+        scene, view_layer = next(((s, vl) for s in bpy.data.scenes for vl in s.view_layers if vl.objects.get(obj.name) == obj), (None, None))
+        if scene is None: continue
+        view_layer.objects.active = obj
+        try:
+            with bpy.context.temp_override(scene=scene, view_layer=view_layer, object=obj, active_object=obj):
+                bpy.ops.object.mode_set(mode='OBJECT')
+        except RuntimeError as e: print(f"WARNING: could not leave {obj.mode.title()} Mode of '{obj.name}', some of its modifiers may be missing: {e}", flush=True)
+
 _reported_failures = set()
 
 def report_apply_failure(target, input_name, value, error):
     """Log a value Blender rejects (e.g. a menu item that no longer exists) once instead of exporting silently."""
-    msg = f"WARNING: could not set {target} > {input_name} to {value!r} ({error}); the file keeps its current value"
+    msg = f"WARNING: could not set {target} > {input_name} to {value!r} ({error}); the file has the value set in the scene"
     if msg not in _reported_failures:
         _reported_failures.add(msg)
         print(msg, flush=True)
 
-def apply_overrides(overrides, target_objects):
+def file_path_value(value, socket, base_dir):
+    """A string for `socket` (a node's socket or a group's interface socket). A `//` path in a file path socket starts
+    at the folder of the .blend file (`base_dir`), not at the worker's copy: Blender remaps the paths stored in the copy
+    when it saves it, but not the text of an override."""
+    if not base_dir or not isinstance(value, str) or not value.startswith("//"): return value
+    subtype = socket.subtype if hasattr(socket, "subtype") else socket.bl_rna.properties["default_value"].subtype
+    return resolve_path(value, base_dir) if subtype == 'FILE_PATH' else value
+
+def apply_overrides(overrides, target_objects, base_dir=""):
+    """Write the values of a variant to the sockets and modifiers. `base_dir`: see file_path_value. Returns the
+    override_targets() keys of the values Blender rejected: their sockets may still hold the previous variant's value."""
+    rejected = set()
     trees_to_update, objects_to_update = set(), set()
     for override in overrides:
         if override.override_target == 'NODE' and override.parent_group_ptr and override.node_name:
@@ -146,30 +172,35 @@ def apply_overrides(overrides, target_objects):
                 socket = target_node.inputs.get(inp.input_name)
                 if not socket: continue
                 if socket.is_linked: parent_tree.links.remove(socket.links[0])
-                val = get_input_value(inp)
+                val = file_path_value(get_input_value(inp), socket, base_dir)
                 if val is not None:
                     try:
                         if socket.default_value != val:
                             socket.default_value = val
                             trees_to_update.add(parent_tree)
-                    except (TypeError, ValueError) as e: report_apply_failure(f"{parent_tree.name} > {target_node.name}", inp.input_name, val, e)
+                    except (TypeError, ValueError) as e:
+                        report_apply_failure(f"{parent_tree.name} > {target_node.name}", inp.input_name, val, e)
+                        rejected.add(('NODE', parent_tree.name, target_node.name, inp.input_name))
 
         elif override.override_target == 'MODIFIER' and override.parent_group_ptr:
             for inp in override.inputs:
-                ident = get_modifier_socket_identifier(override.parent_group_ptr, inp.input_name)
+                item = find_interface_input(override.parent_group_ptr, inp.input_name)
                 val = get_input_value(inp)
-                if not ident or val is None: continue
+                if not item or val is None: continue
+                ident, val = item.identifier, file_path_value(val, item, base_dir)
                 for obj in target_objects:
                     for mod in obj.modifiers:
                         if mod.type == 'NODES' and mod.node_group == override.parent_group_ptr and get_modifier_input(mod, ident) != val:
                             try: set_modifier_input(mod, ident, val)
                             except (TypeError, ValueError) as e:
                                 report_apply_failure(f"{obj.name} > {mod.name}", inp.input_name, val, e)
+                                rejected.add(('MODIFIER', override.parent_group_ptr.name, ident))
                                 continue
                             objects_to_update.add(obj)
     for tree in trees_to_update: tree.update_tag()
     # Setting modifier inputs from Python does not reliably re-evaluate the object, so tag it explicitly.
     for obj in objects_to_update: obj.update_tag()
+    return rejected
 
 def override_targets(overrides):
     """Keys of the sockets an override list writes, matching the baseline states revert_overrides() restores."""
@@ -208,8 +239,8 @@ def revert_overrides(global_states, mod_states, target_objects, skip=frozenset()
                 if is_diff:
                     socket.default_value = original_val
                     trees_to_update.add(parent_tree)
-                if link_from and not any(l.from_socket == link_from for l in socket.links):
-                    parent_tree.links.new(link_from, socket)
+                if link_from and not any(l.from_socket == link_from[0] for l in socket.links):
+                    parent_tree.links.new(link_from[0], socket).is_muted = link_from[1]
                     trees_to_update.add(parent_tree)
             except Exception: pass
 
@@ -259,13 +290,15 @@ def run_headless_export(job_file_path):
         window.scene = scene
         window.view_layer = view_layer
 
+    leave_edit_modes()
+
     print("\n  [Phase 0] Evaluating Targets and Building Depsgraph Culling Maps...", flush=True)
     t_phase0_start = time.perf_counter()
 
     # Objects whose effective overrides are identical share one batch (one set of variants, one depsgraph pass). The
     # main process already wrote the objects without overrides that the job's view layer evaluates (skip_direct): the
     # same test, on the view layer as saved at the click, before isolate_batch changes it.
-    live = live_collection_names(view_layer)
+    live = live_collections(view_layer)
     targets = list(iter_export_objects(scene, preset))
     batches = group_by_signature(t for t in targets if not (skip_direct and is_direct(t[3], t[4], live)))
     if in_branch:
@@ -282,7 +315,7 @@ def run_headless_export(job_file_path):
     tree = layer_collection_tree(view_layer)
     needed = set().union(*(batch_collections(tree, [item[2] for item in items]) for _ovrs, items in batches.values()))
     linked_tree = {c.name for name in linked for c in (bpy.data.collections[name], *bpy.data.collections[name].children_recursive)}
-    switched_on = sorted(needed - live - linked_tree)
+    switched_on = sorted(needed - {c.name for c in live} - linked_tree)
     if switched_on:
         print(f"    ├─ Exporting collections the view layer excludes or disables: {', '.join(switched_on)}", flush=True)
 
@@ -322,8 +355,10 @@ def run_headless_export(job_file_path):
                 # A parameter left out of this variant (no value applies to its branch) must be back at its baseline,
                 # not keep what the previous variant set.
                 combo_overrides = reconstruct_overrides_for_combo(combo)
-                revert_overrides(baseline_global_states, baseline_mod_states, batch_objects, skip=override_targets(combo_overrides))
-                apply_overrides(combo_overrides, batch_objects)
+                written = override_targets(combo_overrides)
+                revert_overrides(baseline_global_states, baseline_mod_states, batch_objects, skip=written)
+                rejected = apply_overrides(combo_overrides, batch_objects, base_dir)
+                if rejected: revert_overrides(baseline_global_states, baseline_mod_states, batch_objects, skip=written - rejected)
                 view_layer.update()
                 depsgraph = view_layer.depsgraph
                 instance_arrays = collect_instance_arrays(depsgraph, batch_objects)

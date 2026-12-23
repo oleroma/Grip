@@ -8,7 +8,7 @@ A part's seam is a curve or mesh object picked in the part's Seam field:
 """
 import contextlib
 
-import bpy  # noqa: F401  (the add-on runs in Blender)
+import bpy
 from mathutils.geometry import interpolate_bezier
 
 from .seams import SeamLine
@@ -76,24 +76,38 @@ def curve_polylines(obj):
 
 
 @contextlib.contextmanager
-def eye_unhidden(obj, view_layer):
-    """Temporarily unhide an object hidden with the eye icon: the depsgraph does not evaluate it otherwise."""
-    hidden = obj.name in view_layer.objects and obj.hide_get(view_layer=view_layer)
-    if not hidden:
+def made_visible(obj, view_layer):
+    """Temporarily shows an object that is hidden with the eye icon, disabled in viewports, or in an excluded,
+    disabled or no collection of the scene: Blender does not evaluate it (its modifiers) otherwise."""
+    in_layer = view_layer.objects.get(obj.name) == obj
+    if in_layer and obj.visible_get(view_layer=view_layer):
         yield
         return
+    hidden = in_layer and obj.hide_get(view_layer=view_layer)
+    disabled = obj.hide_viewport
+    shelf = bpy.data.collections.new("orca_shown")
     try:
-        obj.hide_set(False, view_layer=view_layer)
+        shelf.objects.link(obj)
+        view_layer.id_data.collection.children.link(shelf)
+        if disabled:
+            obj.hide_viewport = False
         view_layer.update()
+        if hidden:
+            obj.hide_set(False, view_layer=view_layer)
+            view_layer.update()
         yield
     finally:
-        obj.hide_set(True, view_layer=view_layer)
+        if hidden:
+            obj.hide_set(True, view_layer=view_layer)
+        if disabled:
+            obj.hide_viewport = True
+        bpy.data.collections.remove(shelf)
         view_layer.update()
 
 
 def mesh_segments(obj, context):
     """World-space segments of a seam mesh object, and a problem text or None."""
-    with eye_unhidden(obj, context.view_layer):
+    with made_visible(obj, context.view_layer):
         depsgraph = context.evaluated_depsgraph_get()
         ob = obj.evaluated_get(depsgraph)
         mesh = ob.to_mesh()

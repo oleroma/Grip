@@ -3,13 +3,14 @@ directory tree preview with its expansion state (ARCHITECTURE.md, UI Cache Engin
 import os
 import json
 import itertools
+import time
 import traceback
 
 import bpy
 from bpy.app.handlers import persistent
 
 from .common import COUNT_LIMIT, blend_dir, bump_revision, root_dir, mark_dirty, redraw_sidebars, _ui_cache
-from .nodes import cached_menu_items, get_menu_switch_items
+from .nodes import cached_menu_items, get_menu_switch_items, is_geometry_group
 from .naming import clash_key
 from .engine import count_override_combinations, generate_named_combinations, get_flat_overrides, get_override_signature
 from .targets import SUPPORTED_OBJECT_TYPES, export_file_parts, tree_path, iter_export_objects, sync_collection_objects
@@ -39,21 +40,42 @@ def _get_preset_status(scene, preset, g_has_ovr=False, g_has_perm=False):
             return True, True
     return has_ovr, has_perm
 
+def shown_scenes(context):
+    """[(scene, view layer)] the windows show, the context's first. A window in background Blender may be missing."""
+    shown = [(getattr(context, "scene", None), getattr(context, "view_layer", None))]
+    shown += [(window.scene, window.view_layer) for window in getattr(getattr(context, "window_manager", None), "windows", ())]
+    return list(dict.fromkeys(pair for pair in shown if all(pair)))
+
 def window_target(context):
-    """What the cache is built for: the window's scene and view layer (None while there is none)."""
-    scene, view_layer = getattr(context, "scene", None), getattr(context, "view_layer", None)
-    return (scene.session_uid, view_layer.name) if scene and view_layer else None
+    """What the cache is built for: the scenes and view layers the windows show."""
+    return tuple((scene.session_uid, view_layer.name) for scene, view_layer in shown_scenes(context))
+
+def cached_scenes():
+    """[(scene, its cached view)] of the scenes the cache was built for."""
+    views = _ui_cache["views"]
+    return [(scene, views[scene.session_uid]) for scene in bpy.data.scenes if scene.session_uid in views]
+
+# A rebuild that failed is tried again after an edit, or after this many seconds: right away it would fail again
+RETRY_PAUSE = 5.0
+_failed = {"revision": -1, "time": 0.0}
 
 def rebuild_ui_cache_if_dirty():
     # Switching the window's scene or view layer fires no depsgraph update, so the timer looks for it
     if window_target(bpy.context) != _ui_cache.get("target"): mark_dirty()
+    if _ui_cache["check_nodes"]:
+        _ui_cache["check_nodes"] = False
+        if not _ui_cache["is_dirty"]:
+            with cached_menu_items():
+                if any(nodes_state(scene) != view["nodes_state"] for scene, view in cached_scenes()): mark_dirty()
     if not _ui_cache.get("is_dirty", False): return 0.1
+    if _failed["revision"] == _ui_cache["revision"] and time.monotonic() - _failed["time"] < RETRY_PAUSE: return 0.1
     _ui_cache["is_dirty"] = False
 
     try:
         with cached_menu_items(): return _rebuild_ui_cache()
     except Exception:
         _ui_cache["is_dirty"] = True  # retry, otherwise the UI shows stale data until the next unrelated edit
+        _failed.update(revision=_ui_cache["revision"], time=time.monotonic())
         try:
             if bpy.context.window_manager.batch_stl_verbose_console:
                 traceback.print_exc()
@@ -67,19 +89,24 @@ def _rebuild_ui_cache():
         _ui_cache["is_dirty"] = True
         return 0.1
 
-    scene, wm = context.scene, context.window_manager
     _ui_cache["target"] = window_target(context)
+    scenes = dict.fromkeys(scene for scene, _view_layer in shown_scenes(context))
+    _ui_cache["views"] = {scene.session_uid: _build_view(scene, context.window_manager) for scene in scenes}
+    redraw_sidebars(context)
+    return 0.1
+
+def _build_view(scene, wm):
+    """What the panels show of `scene` (see common.EMPTY_VIEW)."""
     stamp_data_version(scene)
     ensure_preset_uids(scene)
-    refresh_menu_items(scene)
-    _ui_cache["objects_state"] = mapped_objects_state(scene)
+    view = {"nodes_state": nodes_state(scene), "objects_state": mapped_objects_state(scene), "tree": ({}, set())}
 
     gho, ghp = check_ng_for_overrides(scene.batch_stl_global_nodegroups)
     preset_metrics = {}
     for p_idx, p in enumerate(scene.batch_stl_presets):
         ho, hp = _get_preset_status(scene, p, gho, ghp)
         preset_metrics[p_idx] = {"has_ovr": ho, "has_perm": hp}
-    _ui_cache["preset_metrics"] = preset_metrics
+    view["preset_metrics"] = preset_metrics
 
     # "capped": a count stopped at COUNT_LIMIT, so the number is a lower bound
     g_stats = {"presets": len(scene.batch_stl_presets), "cols": 0, "objs": 0, "exp": 0, "capped": False}
@@ -99,26 +126,30 @@ def _rebuild_ui_cache():
                 stats["capped"] |= n > COUNT_LIMIT
         g_stats["cols"] += p_stats["cols"]
 
-    _ui_cache["stats"] = {"global": g_stats, "presets": preset_stats, "cols": col_stats}
+    view["stats"] = {"global": g_stats, "presets": preset_stats, "cols": col_stats}
 
     if wm.batch_stl_info_tab == 'TREE':
         preset = get_active_preset(scene)
         is_global = wm.batch_stl_info_global
-        _ui_cache["tree"] = build_tree_dict(context, is_global) if (preset or is_global) else ({}, set())
+        if preset or is_global: view["tree"] = build_tree_dict(scene, is_global)
+    return view
 
-    redraw_sidebars(context)
-    return 0.1
-
-def refresh_menu_items(scene):
-    """Look up the items of every overridden menu socket outside of drawing: draw code cannot run the lookup of
-    socket_menu_items() and reuses what this finds."""
+def nodes_state(scene):
+    """What the counts and the tree take from the node trees: the items of every overridden menu socket, which overridden
+    groups exist, and which groups use which. Looking the menus up here, outside of drawing, also refreshes what draw code
+    shows: it cannot run the lookup of socket_menu_items() and reuses what was found last."""
+    state = {(tree.name, node.node_tree.name) for tree in bpy.data.node_groups if is_geometry_group(tree)
+             for node in tree.nodes if node.type == 'GROUP' and node.node_tree}
     for nodegroups in iter_scene_nodegroup_lists(scene):
         for ng in nodegroups:
             ng_ptr = bpy.data.node_groups.get(ng.group_name)
             if not ng_ptr: continue
+            state.add(ng.group_name)
             for node in ng.nodes:
                 for inp in node.inputs:
-                    if inp.override_type == 'MENU': get_menu_switch_items(ng_ptr, node.name, inp.name)
+                    if inp.override_type == 'MENU':
+                        state.add((ng.group_name, node.name, inp.name, tuple(get_menu_switch_items(ng_ptr, node.name, inp.name))))
+    return frozenset(state)
 
 def mapped_objects_state(scene):
     """(collection, object name) of every supported object in a mapped collection: renaming one changes the object
@@ -139,7 +170,9 @@ def batch_stl_depsgraph_handler(scene, depsgraph):
     """Runs after every depsgraph update, so it decides from the update's ID types first (cheap) and reads the add-on's
     data only for the updates that can change what the panels show."""
     # Menu items and node groups the merge predictions read can change in the node editor
-    if depsgraph.id_type_updated('NODETREE'): bump_revision()
+    if depsgraph.id_type_updated('NODETREE'):
+        bump_revision()
+        _ui_cache["check_nodes"] = True
     if _ui_cache.get("is_dirty", False): return
 
     # Objects linked to / unlinked from collections change the object lists, counts and tree.
@@ -155,16 +188,22 @@ def batch_stl_depsgraph_handler(scene, depsgraph):
                 for u in depsgraph.updates)):
             return
 
-    if not any(c.collection_name for p in scene.batch_stl_presets for c in p.collections): return
-    if collections_changed or mapped_objects_state(scene) != _ui_cache.get("objects_state"): mark_dirty()
+    # Every shown scene: a preset can map a collection that the updated scene has and its own does not
+    for shown, view in cached_scenes():
+        if not any(c.collection_name for p in shown.batch_stl_presets for c in p.collections): continue
+        if collections_changed or mapped_objects_state(shown) != view["objects_state"]:
+            mark_dirty()
+            return
 
 # --- Directory tree preview -------------------------------------------------------------------------------------------
+# Key of a folder's file list in the tree, next to its sub-folders: no folder name, which cannot hold a '/'
+FILES_KEY = "/files"
+
 TREE_LIMITED = f"Tree preview limited to {COUNT_LIMIT} files (the export still checks every file for collisions)"
 
-def build_tree_dict(context, is_global=False):
+def build_tree_dict(scene, is_global=False):
     """Folder tree of the files the active preset (or every preset) writes, and the clash keys of paths written more
     than once. Stops above COUNT_LIMIT files; the export runs its own collision check without a limit."""
-    scene = context.scene
     base = blend_dir()
     root = root_dir(scene)
     root_name = root or os.path.normpath("//")
@@ -185,14 +224,14 @@ def build_tree_dict(context, is_global=False):
             for tags_by_level, paths_by_level in variants:
                 file_count += 1
                 if file_count > COUNT_LIMIT:
-                    return {root_name: {"_files": [TREE_LIMITED]}}, set()
+                    return {root_name: {FILES_KEY: [TREE_LIMITED]}}, set()
                 full_dir_parts, filename = export_file_parts(preset, c, obj_prop, bl_obj, tags_by_level, paths_by_level)
                 # A folder a '..' or absolute sub-folder puts outside the root is a tree of its own, by its full path
                 top_name, *below, _filename = tree_path(root, base, full_dir_parts, filename)
                 combo_root = tree if top_name == root_name else outside.setdefault(top_name, {})
                 for part in below:
                     combo_root = combo_root.setdefault(part, {})
-                combo_root.setdefault('_files', []).append(filename)
+                combo_root.setdefault(FILES_KEY, []).append(filename)
 
                 full_path_key = clash_key(os.path.join(top_name, *below, filename))
                 if full_path_key in all_filepaths:
@@ -221,14 +260,14 @@ def set_dir_collapsed(toggled, dir_path, is_root, collapsed):
 def iter_tree_dirs(tree_node, current_path=""):
     """Yield (dir_path, node, is_root) for every directory, keyed exactly like draw_tree_dict."""
     for k, child in tree_node.items():
-        if k == '_files' or not isinstance(child, dict): continue
+        if k == FILES_KEY or not isinstance(child, dict): continue
         dir_path = f"{current_path}/{k}"
         yield dir_path, child, current_path == ""
         yield from iter_tree_dirs(child, dir_path)
 
 def expand_last_dirs(tree_node, toggled, current_path=""):
     """Expand the last subdirectory of every directory, recursively."""
-    subdirs = [k for k, v in tree_node.items() if k != '_files' and isinstance(v, dict)]
+    subdirs = [k for k, v in tree_node.items() if k != FILES_KEY and isinstance(v, dict)]
     is_root = current_path == ""
     if subdirs: set_dir_collapsed(toggled, f"{current_path}/{subdirs[-1]}", is_root, False)
     for k in subdirs:

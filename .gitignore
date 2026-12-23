@@ -15,3 +15,4 @@ desktop.ini
 
 # Build outputs, backups and local OrcaSlicer projects (AGENTS.md: never in git)
 build/
+ci/

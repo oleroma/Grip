@@ -1,4 +1,6 @@
 """Operators of the Orca tab: the list buttons, adding STLs, importing a project and Build."""
+import itertools
+import math
 import os
 import time
 import zipfile
@@ -81,7 +83,12 @@ class ORCA_OT_list_action(bpy.types.Operator):
         elif self.action == 'COPY' and 0 <= index < len(lst):
             _clipboard[self.level] = props.to_dict(lst[index])
         elif self.action == 'PASTE' and _clipboard.get(self.level):
-            props.from_dict(lst.add(), _clipboard[self.level])
+            item = lst.add()
+            props.from_dict(item, _clipboard[self.level])
+            if self.level == 'PROJECT':
+                props.free_name(context.scene, item)
+                if item.overwrite and os.path.isfile(props.project_path(context.scene, item)):
+                    item.overwrite = False
             new = len(lst) - 1
         setattr(owner, index_name, new)
         return {'FINISHED'}
@@ -131,11 +138,16 @@ def _new_project(scene, project, previous):
         project.folder = previous.folder
         project.stl_folder = previous.stl_folder
         project.profiles, project.orca_metadata = previous.profiles, previous.orca_metadata
-        project.profiles_from = previous.profiles_from
+        project.profiles_from, project.presets = previous.profiles_from, previous.presets
         if previous.template:
             project.template = previous.template
         elif os.path.isfile(props.project_path(scene, previous)):
             project.template = props.blend_relative(props.project_path(scene, previous))
+    number = len(scene.orca_reload.projects)
+    names = {p.name.lower() for p in scene.orca_reload.projects if p != project}
+    while project.name.lower() in names:  # after a removal the count is a name in use
+        number += 1
+        project.name = "project_%d" % number
 
 
 def _start_folder(scene, project, folder):
@@ -256,9 +268,9 @@ class ORCA_OT_load_profiles(bpy.types.Operator):
             return {'CANCELLED'}
         project.profiles = props.dump_json(profiles)
         project.orca_metadata = props.dump_json(metadata)
-        project.profiles_from = props.shown(scene, path)
+        project.profiles_from, project.presets = props.shown(scene, path), ""
         _show_log(context, ["Profiles loaded from %s" % props.shown(scene, path)] +
-                  ["  " + line for line in _profile_names(profiles)])
+                  ["  " + line for line in _profile_names(profiles) + build3mf.script_notes(profiles)])
         self.report({'INFO'}, "Profiles loaded from %s" % os.path.basename(path))
         return {'FINISHED'}
 
@@ -302,7 +314,7 @@ def _profile_names(profiles):
     except ValueError:
         return []
     lines = []
-    for key, kind, _slot in build3mf.PRESET_KINDS:
+    for key, kind in build3mf.PRESET_KINDS:
         value = settings.get(key)
         if value:
             lines.append("%s: %s" % (kind, ", ".join(v.strip() for v in value) if isinstance(value, list)
@@ -349,10 +361,18 @@ class ORCA_OT_apply_preset(bpy.types.Operator):
             self.report({'ERROR'}, "%s: %s" % (os.path.basename(path), e))
             return {'CANCELLED'}
         project.profiles = props.dump_json(profiles)
-        project.profiles_from = "%s + %s" % (project.profiles_from or "the import", os.path.basename(path))
-        _show_log(context, ["Preset %s applied" % props.shown(scene, path)] + ["  " + n for n in notes])
+        applied = [n for n in project.presets.split(" + ") if n and n != os.path.basename(path)]
+        project.presets = " + ".join(applied + [os.path.basename(path)])
+        _show_log(context, ["Preset %s applied" % props.shown(scene, path)] +
+                  ["  " + n for n in notes + build3mf.script_notes(_as_profiles(preset))])
         self.report({'WARNING'} if len(notes) > 1 else {'INFO'}, notes[0])
         return {'FINISHED'}
+
+
+def _as_profiles(preset):
+    """A preset as saved settings, for looking at what it brings along."""
+    import json
+    return {build3mf.SETTINGS: json.dumps(preset)}
 
 
 _key_cache = {"text": None, "keys": []}
@@ -1011,7 +1031,8 @@ class ORCA_OT_update_from_3mf(bpy.types.Operator):
     bl_label = "Update from 3MF"
     bl_description = ("Take what you changed in Orca back into this project: pick a 3MF (it starts at the newest "
                       "build) and its plates, parts, where each copy stands, and the printer, plate and part "
-                      "settings replace the tab's. Links, seams and Build ticks are kept. The project's own 3MF "
+                      "settings replace the tab's. Links, seams and Build ticks are kept, and so is what is not "
+                      "ticked, since Build did not write it. The project's own 3MF "
                       "path does not change")
     bl_options = {'UNDO'}
     filepath: bpy.props.StringProperty(subtype='FILE_PATH', options={'SKIP_SAVE'})
@@ -1056,24 +1077,29 @@ def import_3mf(operator, context, path, old, plate_paths, stl_folder):
         top = paths.join(stl_root, stl_folder)
     else:
         top = None
-    links = _tab_links(scene, old) if old is not None else {}
+    before = _tab_plates(scene, old) if old is not None else []
+    matches = []  # for each plate of the 3MF: (the tab's plate it is, or None; whether that is sure)
+
+    def link(number, file_name):
+        index, sure = matches[number]
+        if not sure or plate_paths and before[index]["name"] != names[number]:  # renamed: it names another folder
+            return None
+        return before[index]["links"].get(file_name.lower())
     try:
+        found_plates = build3mf.plate_files(path)
+        names = [name for name, _ in found_plates]
+        matches = build3mf.match_plates([(b["name"], b["files"], b["use"]) for b in before], found_plates)
         imported, problems = build3mf.read_project(
             path, finder, plate_paths=plate_paths, top=top if top and os.path.isdir(top) else None,
-            known=lambda plate, name: links.get((plate, name.lower())))
+            known=link)
     except (reload3mf.ReloadError, OSError, zipfile.BadZipFile, ET.ParseError) as e:
         operator.report({'ERROR'}, "%s: %s" % (os.path.basename(path), e))
         return {'CANCELLED'}
     plates = imported.plates
 
-    kept = {}  # (plate name, STL) -> what only the tab holds: Build ticks, gap, seams, supports
     if old is not None:
         project = old
         settings.project_index = list(settings.projects).index(old)
-        for plate in project.plates:
-            for part in plate.parts:
-                kept[(plate.name, os.path.normcase(os.path.normpath(props.part_path(scene, project, plate, part))))] = (
-                    plate.use, plate.gap, part.use, part.seam, part.support, part.source, part.own)
         project.plates.clear()
     else:
         project = settings.projects.add()
@@ -1087,7 +1113,7 @@ def import_3mf(operator, context, path, old, plate_paths, stl_folder):
     if imported.profiles:
         project.profiles = props.dump_json(imported.profiles)
         project.orca_metadata = props.dump_json(imported.metadata)
-        project.profiles_from = props.shown(scene, path)
+        project.profiles_from, project.presets = props.shown(scene, path), ""
     found = [p.stl for plate in plates for p in plate.parts if p.stl]
     rel = {p: props.relative_to(p, stl_root) for p in found}
     if old is None:
@@ -1100,31 +1126,45 @@ def import_3mf(operator, context, path, old, plate_paths, stl_folder):
     lines = ["%s %s" % ("Updated from" if old is not None else "Imported", props.shown(scene, path))]
     if not imported.profiles:
         lines.append("  no printer settings in it: Build takes them from Settings from")
-    for imported_plate in plates:
-        name = imported_plate.name
+    lines += ["  " + note for note in build3mf.script_notes(imported.profiles)]
+    unticked = []  # what the tab holds that no build writes: (plate index or None, what it was, its data)
+    for (index, _), imported_plate in zip(matches, plates):
+        was = before[index] if index is not None else None
         plate = project.plates.add()
-        plate.name = name
+        plate.name = imported_plate.name
+        if was is not None:
+            plate.use, plate.gap = was["use"], was["gap"]
+            if was["name"] != plate.name:
+                lines.append("  plate %s is the tab's plate %s, renamed" % (plate.name or len(project.plates),
+                                                                           was["name"]))
         plate.orca_meta = props.dump_json(imported_plate.meta)
         below = [build3mf.strip_folder(rel[p.stl], project.stl_folder) for p in imported_plate.parts if p.stl]
         plate.stl_folder = build3mf.common_folder([p for p in below if not os.path.isabs(p)])
-        for p in imported_plate.parts:
+        same_parts = _match_parts(was, imported_plate)
+        for p, same in zip(imported_plate.parts, same_parts):
             part = plate.parts.add()
             part.name = p.name
             if p.stl:
                 part.path = props.part_relative(scene, project, plate, p.stl)
-                same = kept.get((name, os.path.normcase(os.path.normpath(p.stl))))
-                if same is not None:
-                    plate.use, plate.gap, part.use, part.seam, part.support, part.source, part.own = same
             else:
                 part.path = _source_path(scene, project, plate, p.source, os.path.dirname(path))
                 problems.append("%s: %s not found below the STL root, %s" % (p.name, p.source, p.note))
                 props.set_mark(part, 'ERROR', p.note)
+            if same is not None:
+                part.use = same["use"]
+                part.seam, part.support, part.source, part.own = (same["data"][k] for k in (
+                    "seam", "support", "source", "own"))
             part.up = p.up
-            part.angle = p.angle
-            props.set_spots(part, p.spots or [None] * p.copies)
+            part.angle, spots = _keep_turn(p, same)
+            props.set_spots(part, spots or [None] * p.copies)
             part.mirror = p.mirror
             part.orca_object = props.dump_json(p.object_meta)
             part.orca_part = props.dump_json(p.part_meta)
+            if p.problem:
+                part.use = False
+                props.set_mark(part, 'WARNING', p.problem + ": not ticked, so Build leaves it out")
+                lines.append("  %s: %s, so it is not ticked" % (p.name, p.problem))
+            modifiers_before = list(same["modifiers"]) if same is not None else []
             for m in p.modifiers:
                 modifier = part.modifiers.add()
                 modifier.name = m.name
@@ -1132,13 +1172,26 @@ def import_3mf(operator, context, path, old, plate_paths, stl_folder):
                 modifier.orca_part = props.dump_json(m.meta)
                 if m.stl:
                     modifier.path = props.part_relative(scene, project, plate, m.stl)
+                    twin = next((b for b in modifiers_before if b["stl"] == _path_key(m.stl)), None)
+                    if twin is not None:
+                        modifiers_before.remove(twin)
+                        modifier.use = twin["use"]
                 else:
                     modifier.path = _source_path(scene, project, plate, m.source, os.path.dirname(path))
                     problems.append("%s, modifier %s: %s not found below the STL root, %s" % (
                         p.name, m.name, m.source, m.note))
+            for b in modifiers_before:
+                if not b["use"]:
+                    modifier = part.modifiers.add()
+                    props.from_dict(modifier, b["data"])
+                    modifier.path = _moved(scene, project, plate, b)
             if p.stl and p.note:
                 lines.append("  %s: %s" % (p.name, p.note))
-    lines += _settings_to_objects(project)
+        if was is not None:
+            matched = [id(s) for s in same_parts if s is not None]
+            unticked += [(len(project.plates) - 1, b) for b in was["parts"] if not b["use"] and id(b) not in matched]
+    lines += _settings_to_objects(scene, project)
+    lines += _put_back(scene, project, before, {index for index, _ in matches}, unticked)
     lines += ["  not kept: %s" % d for d in imported.dropped]
     lines += ["  problem: %s" % p for p in problems]
     _show_log(context, lines)
@@ -1149,7 +1202,122 @@ def import_3mf(operator, context, path, old, plate_paths, stl_folder):
     return {'FINISHED'}
 
 
-def _settings_to_objects(project):
+def _path_key(path):
+    return os.path.normcase(os.path.normpath(path)) if path else ""
+
+
+def _tab_plates(scene, project):
+    """What the tab holds of a project before Import or Update from 3MF replaces it, as plain data (the lists are
+    emptied then): each plate with its parts and their modifiers."""
+    plates = []
+    for plate in project.plates:
+        parts = []
+        for part in plate.parts:
+            setup = props.setup(part)
+            stl = props.part_path(scene, project, plate, part) if part.path else ""
+            parts.append({"use": part.use, "name": part.label(), "path": stl, "stl": _path_key(stl),
+                          "data": props.to_dict(part), "up": tuple(setup.up), "angle": setup.angle,
+                          "mirror": setup.mirror, "modifiers": [
+                              {"use": m.use, "path": p, "stl": _path_key(p), "data": props.to_dict(m)}
+                              for m in part.modifiers
+                              for p in [props.part_path(scene, project, plate, m) if m.path else ""]]})
+        links = {}
+        for part in parts:
+            links.setdefault(os.path.basename(part["path"]).lower(), {})[part["stl"]] = part["path"]
+        plates.append({"use": plate.use, "name": plate.name, "gap": plate.gap, "parts": parts,
+                       "data": props.to_dict(plate),
+                       "files": {os.path.basename(p["path"]).lower() for p in parts if p["use"] and p["path"]},
+                       # {file name: STL} of the file names that are one file on the plate, and there
+                       "links": {name: stl for name, stls in links.items() if len(stls) == 1
+                                 for stl in stls.values() if os.path.isfile(stl)}})
+    return plates
+
+
+def _match_parts(was, imported_plate):
+    """The tab's part (_tab_plates) each part of an imported plate is, or None: the same STL, else (the plate was
+    renamed, or the STL was not found) the same file name; a ticked one and one of the same name first."""
+    left = list(was["parts"]) if was is not None else []
+    renamed = was is not None and was["name"] != imported_plate.name
+    out = []
+    for p in imported_plate.parts:
+        file_name = os.path.basename((p.stl or p.source or "").replace("\\", "/")).lower()
+        found = [b for b in left if b["stl"] and (b["stl"] == _path_key(p.stl) or (renamed or not p.stl) and
+                                                  os.path.basename(b["path"]).lower() == file_name)]
+        found.sort(key=lambda b: (b["stl"] != _path_key(p.stl), not b["use"], b["name"] != p.name))
+        out.append(found[0] if found else None)
+        if found:
+            left = [b for b in left if b is not found[0]]
+    return out
+
+
+def _keep_turn(p, same):
+    """(Turn, spots) of an imported part. A part turned in Orca around the vertical keeps the Turn it had in the
+    tab, and its copies take the difference: Turn may be its object's, shared with other projects."""
+    if same is None or not p.spots or any(s is None for s in p.spots) or same["mirror"] != p.mirror \
+            or any(abs(a - b) > 1e-4 for a, b in zip(_unit(same["up"]), p.up)):
+        return p.angle, p.spots
+    more = p.angle - same["angle"]
+    spots = []
+    for x, y, turn in p.spots:
+        turn = math.remainder(turn + more, math.tau)
+        spots.append((x, y, turn if abs(turn) > 2e-5 else 0.0))
+    return same["angle"], spots
+
+
+def _unit(v):
+    size = math.sqrt(sum(c * c for c in v)) or 1.0
+    return tuple(c / size for c in v)
+
+
+def _moved(scene, project, plate, item):
+    """The path of a part or modifier kept from the tab, from the folder its plate has now."""
+    return props.part_relative(scene, project, plate, item["path"]) if item["path"] else item["data"]["path"]
+
+
+def _put_back(scene, project, before, matched, unticked):
+    """Puts back what was not ticked, which no build writes, so its absence from the 3MF says nothing: whole plates,
+    and parts of plates ([(plate index, part)]). Returns log lines."""
+    lines, plates = [], []
+    for index, was in enumerate(before):
+        if index in matched:
+            continue
+        parts = was["parts"] if not was["use"] else [b for b in was["parts"] if not b["use"]]
+        if not was["use"] or parts:
+            plates.append((index, was, parts))
+    for number, b in unticked:
+        plate = project.plates[number]
+        _add_back(scene, project, plate, b)
+        plate.parts.move(len(plate.parts) - 1, min(_index_of(before, b), len(plate.parts) - 1))
+        lines.append("  plate %s: kept %s, which is not ticked" % (plate.name or number + 1, b["name"]))
+    for index, was, parts in plates:
+        plate = project.plates.add()
+        props.from_dict(plate, dict(was["data"], parts=[]))
+        plate.use = False
+        for b in parts:
+            _add_back(scene, project, plate, b)
+        name = was["name"] or index + 1
+        project.plates.move(len(project.plates) - 1, min(index, len(project.plates) - 1))
+        lines.append("  kept plate %s, which is not ticked" % name if not was["use"] else
+                     "  plate %s is not in the 3MF: kept its parts that are not ticked" % name)
+    return lines
+
+
+def _index_of(before, part):
+    """Where a part of _tab_plates stood on its plate."""
+    return next(i for plate in before for i, b in enumerate(plate["parts"]) if b is part)
+
+
+def _add_back(scene, project, plate, b):
+    part = plate.parts.add()
+    props.from_dict(part, b["data"])
+    mark, note = part.mark, part.mark_note
+    part.path = _moved(scene, project, plate, b)
+    part.mark, part.mark_note = mark, note  # changing the path clears them
+    for modifier, m in zip(part.modifiers, b["modifiers"]):
+        modifier.path = _moved(scene, project, plate, m)
+
+
+def _settings_to_objects(scene, project):
     """After Update from 3MF: the parts that follow an object's setup came back with what Orca has. When all of an
     object's parts in the project agree, that becomes the object's setup (its seam and support stay); otherwise
     those parts keep what they came back with as their Own setup, marked. Returns log lines."""
@@ -1164,9 +1332,17 @@ def _settings_to_objects(project):
         values = {(tuple(round(v, 4) for v in p.up), round(p.angle, 4), p.mirror, p.orca_object, p.orca_part)
                   for p in parts}
         if len(values) == 1:
+            seam, support = parts[0].seam, parts[0].support
+            parts[0].seam, parts[0].support = shared.seam, shared.support
+            changed = not props.same_setup(parts[0], shared)
+            parts[0].seam, parts[0].support = seam, support
             for key in ("up", "angle", "mirror", "orca_object", "orca_part"):
                 setattr(shared, key, getattr(parts[0], key))
             shared.has = True
+            others = props.sharing(scene, obj) - len(parts)
+            if changed and others:
+                lines.append("  object %s: the change made in Orca is now its setup, also for %d part%s of other "
+                             "projects" % (obj.name, others, "" if others == 1 else "s"))
             continue
         for p in parts:
             p.seam = shared.seam
@@ -1179,35 +1355,19 @@ def _settings_to_objects(project):
     return lines
 
 
-def _tab_links(scene, project):
-    """{(plate name, file name in lower case): STL} of the project's parts whose STL is there, for the file names
-    found once on their plate; a plate name used twice gives nothing."""
-    names = [p.name for p in project.plates]
-    links = {}
-    for plate in project.plates:
-        if names.count(plate.name) != 1:
-            continue
-        by_name = {}
-        for part in plate.parts:
-            stl = props.part_path(scene, project, plate, part)
-            by_name.setdefault(os.path.basename(stl).lower(), []).append(stl)
-        for file_name, stls in by_name.items():
-            stls = {os.path.normcase(os.path.normpath(p)): p for p in stls}  # parts split from one STL: one link
-            if len(stls) == 1:
-                stl = next(iter(stls.values()))
-                if os.path.isfile(stl):
-                    links[(plate.name, file_name)] = stl
-    return links
-
-
 def _source_path(scene, project, plate, source, project_dir):
     """A part whose STL was not found keeps the path Orca stored, saved from its plate's folder like any other part
     when it is a path on this system (a relative one starts at the 3MF file's folder, as in Orca)."""
     if not source:
         return ""
+    if reload3mf.foreign_network(source, [project_dir, props.stl_root(scene)]):
+        return os.path.basename(source.replace("\\", "/"))  # never kept: looking for it would call that server
     if os.path.isabs(source) or not paths.is_absolute(source):
         return props.part_relative(scene, project, plate, os.path.normpath(os.path.join(project_dir, source)))
     return source.replace("\\", "/")  # a path from the other system (C:\\... on Linux): kept as Orca stored it
+
+
+_build_ids = itertools.count(1)
 
 
 def project_spec(context, project, painted, combi_files=None):
@@ -1217,13 +1377,13 @@ def project_spec(context, project, painted, combi_files=None):
     scene = context.scene
     settings = scene.orca_reload
     problems = []
+    out_path = props.build_path(scene, project)
     lines = {}
     marks = painted.setdefault("marks", {})
     plates = []
-    used = [(i, p) for i, p in enumerate(project.plates) if p.use]
-    for plate_no, (plate_index, plate) in enumerate(used):
+    for plate_no, plate in enumerate(p for p in project.plates if p.use):
         parts = []
-        for part_index, part in enumerate(plate.parts):
+        for part in plate.parts:
             if not part.use:
                 continue
             if not part.path:
@@ -1277,41 +1437,47 @@ def project_spec(context, project, painted, combi_files=None):
                     continue
                 m_stl = props.part_path(scene, project, plate, modifier)
                 modifiers.append(build3mf.ModifierSpec(modifier.label(), m_stl, modifier.kind,
-                                                       source=_source_file(scene, project, m_stl),
+                                                       source=_source_file(scene, out_path, m_stl),
                                                        meta=props.pairs(modifier.orca_part)))
             parts.append(build3mf.PartSpec(part.label(), stl, setup.up, setup.angle, part.copies, seam,
-                                           mirror=setup.mirror, source=_source_file(scene, project, stl),
+                                           mirror=setup.mirror, source=_source_file(scene, out_path, stl),
                                            spots=props.spots(part), object_meta=props.pairs(setup.orca_object),
                                            part_meta=props.pairs(setup.orca_part), modifiers=modifiers,
                                            support=support))
-            parts[-1].where = (plate_index, part_index)  # to mark the tab's part after the build
+            part.build_id = parts[-1].build_id = next(_build_ids)  # to find the tab's part after the build
         plates.append(build3mf.PlateSpec(plate.name, plate.gap, parts, meta=props.pairs(plate.orca_meta)))
     template = props.absolute(project.template)
     roots = props.roots(scene)
     return build3mf.ProjectSpec(props.project_path(scene, project), plates, template,
                                 shown=lambda p: paths.shown(p, *roots),
-                                out_path=props.build_path(scene, project),
+                                out_path=out_path,
                                 profiles=props.load_json(project.profiles, {}),
                                 metadata=props.load_json(project.orca_metadata, {}),
-                                profiles_from="the import of " + project.profiles_from), problems
+                                profiles_from="the import of " + props.saved_from(project)), problems
 
 
-def _record_spots(project, spec):
-    """Writes where each copy went into the tab's parts, so the next Build puts it there again."""
+def _record_spots(scene, spec):
+    """Writes where each copy went into the tab's parts, so the next Build puts it there again. The tab may have
+    changed while it built: a part is found by the number the build gave it, and one whose copies or spots were
+    changed meanwhile keeps them."""
+    parts = {}
+    for project in scene.orca_reload.projects:
+        for plate in project.plates:
+            for part in plate.parts:
+                parts.setdefault(part.build_id, []).append(part)
     for plate in spec.plates:
         for part_spec in plate.parts:
-            plate_index, part_index = getattr(part_spec, "where", (-1, -1))
-            if 0 <= plate_index < len(project.plates) and 0 <= part_index < len(project.plates[plate_index].parts):
-                if part_spec.spots_out:
-                    props.set_spots(project.plates[plate_index].parts[part_index], part_spec.spots_out)
+            found = parts.get(part_spec.build_id, [])
+            if len(found) == 1 and part_spec.spots_out and props.spots(found[0]) == part_spec.spots:
+                props.set_spots(found[0], part_spec.spots_out)
 
 
-def _source_file(scene, project, stl):
-    """The STL path written into the 3MF: from the 3MF's folder when the STL is below the STL root (Orca reads a
+def _source_file(scene, out_path, stl):
+    """The STL path written into the 3MF at out_path: from the 3MF's folder when the STL is below the STL root (Orca reads a
     relative source_file from there), else the full path."""
     if paths.relative_to(stl, props.stl_root(scene)) == stl:
         return stl
-    return paths.relative_form(stl, os.path.dirname(props.project_path(scene, project)))
+    return paths.relative_form(stl, os.path.dirname(out_path))
 
 
 def _seam_function(line, settings, painted, who):
@@ -1388,7 +1554,7 @@ def _show_log(context, lines):
         item.text = text
         low = text.lower()
         item.icon = ('ERROR' if "problem:" in low or "not written" in low or "not on this part" in low
-                     or "supports are off" in low
+                     or "supports are off" in low or "make orca run a script" in low
                      else 'FILE_3D' if not text.startswith(" ") else 'BLANK1')
     block = bpy.data.texts.get(REPORT_TEXT) or bpy.data.texts.new(REPORT_TEXT)
     block.clear()
@@ -1400,6 +1566,7 @@ class ORCA_OT_build(bpy.types.Operator):
     bl_label = "Build Orca Projects"
     bl_options = {'INTERNAL'}
     index: bpy.props.IntProperty(default=-1, options={'SKIP_SAVE'})
+    _quiet = False
 
     @classmethod
     def description(cls, context, properties):
@@ -1473,6 +1640,13 @@ class ORCA_OT_build(bpy.types.Operator):
         _redraw(context)
         return {'PASS_THROUGH'}
 
+    def cancel(self, context):
+        """Blender ends the build itself: a file is opened, or the window closes. Nothing is written to the log,
+        whose data may be going away."""
+        self._quiet = True
+        props.set_building(props.BUILD_IDLE)
+        self._steps.close()
+
     def _finish(self, context):
         wm = context.window_manager
         wm.event_timer_remove(self._timer)
@@ -1496,6 +1670,7 @@ def _build_steps(operator, context, projects):
     Each project then reads its parts' STLs and paints their seams one per step, and writes its 3MF in a step of
     its own. Stopped early (closed), it still writes the log of what it built."""
     scene = context.scene
+    scene_name = scene.name
     stl_cache, painted, combi_files = {}, {}, {}
     by_path = {}
     for project in projects:
@@ -1545,24 +1720,22 @@ def _build_steps(operator, context, projects):
                 text, ok = build3mf.build(spec, stl_cache)
             except (reload3mf.ReloadError, OSError, zipfile.BadZipFile, ET.ParseError, ValueError) as e:
                 text, ok = [spec.shown(spec.path), "  problem: %s" % e, "  not written"], False
-            # Looked up again: the tab may have changed while it built
-            now = [p for p in scene.orca_reload.projects
-                   if os.path.normcase(os.path.abspath(props.project_path(scene, p))) ==
-                   os.path.normcase(os.path.abspath(spec.path))]
-            if len(now) == 1 and ok:
-                _record_spots(now[0], spec)
+            scene = bpy.data.scenes.get(scene_name)  # looked up again: Undo replaces it
+            if ok and scene is not None:
+                _record_spots(scene, spec)
             lines += text + problem_lines + [""]
             written += ok
             done += 1
         stopped = False
     finally:
-        if stopped:
-            lines.append("Stopped: %d of %d projects written" % (written, len(projects)))
-        _show_log(context, lines)
-        failed = len(projects) - written
-        operator.report({'WARNING'} if failed else {'INFO'},
-                        "%d of %d projects written%s" % (written, len(projects),
-                                                         "; see the Info panel" if failed else ""))
+        if not getattr(operator, "_quiet", False):
+            if stopped:
+                lines.append("Stopped: %d of %d projects written" % (written, len(projects)))
+            _show_log(context, lines)
+            failed = len(projects) - written
+            operator.report({'WARNING'} if failed else {'INFO'},
+                            "%d of %d projects written%s" % (written, len(projects),
+                                                             "; see the Info panel" if failed else ""))
 
 
 class ORCA_OT_cancel_build(bpy.types.Operator):

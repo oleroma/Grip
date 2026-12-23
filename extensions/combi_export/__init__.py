@@ -104,6 +104,9 @@ def unregister():
     # A standby worker runs the code it booted with: Reload Scripts or an update must not hand it the next export
     standby.unschedule_standby()
     standby.stop_standby()
+    # Scenes made in this session hold current data: record it, so enabling the add-on again does not migrate them
+    for scene in getattr(bpy.data, "scenes", ()):
+        if not scene.library and hasattr(scene, "batch_stl_data_version"): data.stamp_data_version(scene)
     if reset_batch_stl_state in bpy.app.handlers.load_post: bpy.app.handlers.load_post.remove(reset_batch_stl_state)
     if batch_stl_import_handler in bpy.app.handlers.blend_import_post: bpy.app.handlers.blend_import_post.remove(batch_stl_import_handler)
     if batch_stl_save_handler in bpy.app.handlers.save_pre: bpy.app.handlers.save_pre.remove(batch_stl_save_handler)

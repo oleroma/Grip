@@ -2,13 +2,11 @@
 table and blocks the export."""
 import bpy
 
-from .nodes import SUPPORTED_OVERRIDE_TYPES, clean_node_name, find_interface_input, get_menu_switch_items
+from .nodes import SUPPORTED_OVERRIDE_TYPES, clean_node_name, find_interface_input, get_menu_switch_items, is_geometry_group
 from .fields import number_sweep_values, parse_number, steps_differ, string_sweep_values
 
 def is_override_group_valid(ng):
-    if not ng.group_name or not bpy.data.node_groups.get(ng.group_name):
-        return False
-    return True
+    return bool(ng.group_name) and is_geometry_group(bpy.data.node_groups.get(ng.group_name))
 
 def is_override_node_valid(ng_ptr, node):
     if not node.name or node.name == "<Modifier Interface>":
@@ -82,6 +80,7 @@ def is_preset_setup_valid(scene, preset):
     if not validate_overrides(preset.nodegroups):
         return False
     for c in preset.collections:
+        if not c.export: continue  # nothing of it is exported
         if not validate_overrides(c.nodegroups):
             return False
         for obj in c.objects:

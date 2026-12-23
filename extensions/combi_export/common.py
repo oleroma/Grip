@@ -23,15 +23,25 @@ def overrides_open_prop(is_collection=False, is_preset=False, is_global=False):
 
 _ui_cache = {
     "is_dirty": True,
-    "stats": {"global": {"presets": 0, "cols": 0, "objs": 0, "exp": 0}, "presets": {}, "cols": {}},
-    "tree": ({}, set()),
-    "preset_metrics": {},
-    # (scene session uid, view layer name) of the window the cache was built for, see ui_cache.window_target
+    # {scene session uid: what the panels show of it, see EMPTY_VIEW}, for the scenes the windows show
+    "views": {},
+    # What the windows showed when the cache was built, see ui_cache.window_target
     "target": None,
+    # A node tree was updated: the timer looks whether that changed what the counts and the tree are made of
+    "check_nodes": False,
     # Bumped whenever data the panels show may have changed: every edit (mark_dirty), node tree updates and menu items
     # found changed. Draw-time caches (the override tables' merge predictions) hold for one revision.
     "revision": 0,
 }
+
+# The cached data of one scene. "tree": (folder tree, clash keys), see ui_cache.build_tree_dict. "objects_state" and
+# "nodes_state": what the counts and the tree were made of, to notice a change (ui_cache.mapped_objects_state, nodes_state).
+EMPTY_VIEW = {"stats": {"global": {"presets": 0, "cols": 0, "objs": 0, "exp": 0}, "presets": {}, "cols": {}},
+              "tree": ({}, set()), "preset_metrics": {}, "objects_state": frozenset(), "nodes_state": frozenset()}
+
+def scene_view(scene):
+    """What the panels show of `scene`. Two windows can show two scenes. Empty until the cache timer built it."""
+    return _ui_cache["views"].get(scene.session_uid, EMPTY_VIEW)
 
 def blend_dir():
     """Folder relative path settings start at (paths.py): the .blend file's, or the current folder while the file is not
