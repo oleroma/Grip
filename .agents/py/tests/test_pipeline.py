@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import branch  # noqa: E402
 import build  # noqa: E402
+import check  # noqa: E402
 import core  # noqa: E402
 import info  # noqa: E402
 import install  # noqa: E402
@@ -319,6 +320,62 @@ class Auto(RepoCase):
         self.commit(".agents/hooks/build", "")
         b = build.Build(self.ctx("agent-build"), ["auto", "feature", "--pc-online", "--replace", "--force"])
         self.assertIn("agent-build pc feature --replace --force", self.ends("use-pc", b.run).lines[0])
+
+
+class OnTheGo(RepoCase):
+    """While on the go is on, the PC takes no build, check or publish from an agent."""
+
+    def setUp(self):
+        super().setUp()
+        self.commit(".agents/hooks/build", "exit 1\n")
+        self.git("push", "-q", "origin", "main")
+        self.git("push", "-q", "origin", "main:feature")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.ends("done", lambda: publish.on_the_go(self.ctx("agent-on-the-go"), ["on"]))
+
+    def build(self, *args):
+        return build.Build(self.ctx("agent-build"), ["pc", "feature", *args])
+
+    def goes_on(self, run):
+        """The run gets past the switch, to where it would check out the branch."""
+        with mock.patch.object(core.Ctx, "checkout_branch", side_effect=core.Finish("got-past")), \
+                mock.patch.object(core.Ctx, "open_window"), mock.patch.dict(os.environ):
+            self.ends("got-past", run)
+
+    def test_a_build_goes_to_ci_with_its_flags(self):
+        end = self.ends("use-ci", self.build("--replace").run)
+        self.assertIn('"bash .agents/agent-build ci feature --replace"', end.lines[0])
+        self.assertIn("agent-install", end.lines[1])
+
+    def test_a_build_with_nothing_to_install_doesnt_ask_for_it(self):
+        self.commit(".agents/hooks/local-builds", "")
+        self.commit(".agents/hooks/build-steps", "stls STLs\nzips Zips\n")
+        self.git("push", "-q", "origin", "main")
+        end = self.ends("use-ci", self.build("--step", "stls").run)
+        self.assertIn('"bash .agents/agent-build ci feature"', end.lines[0])
+        self.assertNotIn("agent-install", " ".join(end.lines))
+
+    def test_checks_and_publishing_go_to_ci(self):
+        end = self.ends("use-ci", lambda: check.run(self.ctx("agent-check"), ["pc", "feature"]))
+        self.assertIn("agent-check ci feature", end.lines[0])
+        end = self.ends("use-ci", lambda: publish.publish(self.ctx("agent-publish"), ["pc"]))
+        self.assertIn("agent-publish ci", end.lines[0])
+
+    def test_olex_can_still_run_on_the_pc(self):
+        self.goes_on(self.build("--anyway").run)
+        self.goes_on(lambda: check.run(self.ctx("agent-check"), ["pc", "feature", "--anyway"]))
+        with mock.patch.dict(os.environ, {"PIPE_APP": "1"}):
+            self.goes_on(self.build().run)
+
+    def test_a_run_that_already_started_goes_on(self):
+        for var in ("PIPE_LOCKED", "PIPE_PART_OF_RUN"):
+            with mock.patch.dict(os.environ, {var: "1"}):
+                self.goes_on(self.build().run)
+
+    def test_off_builds_on_the_pc_again(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.ends("done", lambda: publish.on_the_go(self.ctx("agent-on-the-go"), ["off"]))
+        self.goes_on(self.build().run)
 
 
 class Install(RepoCase):

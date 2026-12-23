@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# On the go on or off: while it is on, the PC only installs, and builds, checks and publishing run in CI.
+# The pipeline is Python: .agents/py/publish.py.
+exec bash "$(dirname "$0")/python" on-the-go "$@"

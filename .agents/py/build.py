@@ -18,8 +18,10 @@ before it has finished, and running a step again means the ones after it have to
 A repo with .agents/hooks/local-builds keeps its PC builds on the PC: they put nothing on GitHub (no
 build/<n> tag, no pre-release). A CI build goes into a draft release, also without a tag.
 
+While on the go is on (agent-on-the-go), a PC build ends "use-ci"; with --anyway it builds.
+
 Usage:
-  agent-build pc <branch> [--replace] [--force] [--step <id>]   on the PC, in D:\\dev\\<repo>
+  agent-build pc <branch> [--replace] [--force] [--step <id>] [--anyway]   on the PC, in D:\\dev\\<repo>
   agent-build ci <branch> [--replace] [--force]      in the cloud: builds <branch> in CI
   agent-build auto <branch> --pc-online|--pc-offline ends "use-pc", or "pc-offline" when the PC is off
 Without <branch> it builds what's checked out where it runs.
@@ -34,7 +36,7 @@ from pathlib import Path
 
 from core import Ctx, Finish, die, now_iso, spawn_detached, write_json
 
-USAGE = ("Usage: agent-build pc <branch> [--replace] [--force] [--step <id>] | agent-build ci <branch> [--replace] [--force] | "
+USAGE = ("Usage: agent-build pc <branch> [--replace] [--force] [--step <id>] [--anyway] | agent-build ci <branch> [--replace] [--force] | "
          "agent-build auto <branch> --pc-online|--pc-offline [--replace] [--force] [--step <id>]")
 PC_STEPS = ["Queue", "Prepare", "Quick tests", "Build number", "Build", "Install", "Publish"]
 STEPS_FILE = ".agents/hooks/build-steps"
@@ -58,6 +60,7 @@ class Build:
         self.c = ctx
         self.replace = False
         self.force = False
+        self.anyway = False
         self.pc_state = ""
         self.flags = []
         self.branch = ""
@@ -76,6 +79,8 @@ class Build:
             elif a == "--force":
                 self.force = True
                 self.flags.append(a)
+            elif a == "--anyway":
+                self.anyway = True
             elif a in ("--pc-online", "--pc-offline"):
                 self.pc_state = a
             elif a.startswith("-") or self.branch:
@@ -100,6 +105,11 @@ class Build:
             die(USAGE)
         if self.only and self.mode == "ci":
             die("A single step runs only on the PC, where the steps before it left their files.")
+        if self.mode == "pc" and not self.anyway:
+            flags = [f for f in ("--replace", "--force") if f in self.flags]
+            c.stop_on_the_go(" ".join(["agent-build ci", self.branch or os_branch(), *flags]),
+                             "CI builds every step at once." if self.only else "",
+                             "" if c.local_builds() else "Once its 📦 line shows, install it from the PC session: agent-install <n>.")
         if self.branch:
             c.git("fetch", "origin", self.branch, msg=f"Couldn't fetch {self.branch}.")
             if self.mode == "pc":

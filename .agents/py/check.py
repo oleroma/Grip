@@ -4,18 +4,20 @@ On the PC it checks out <branch> in the repo and posts its result on the feature
 agent-build pc; in CI it runs fallback.yml with checks only.
 
 Usage:
-  agent-check pc <branch>      on the PC, in D:\\dev\\<repo>
+  agent-check pc <branch> [--anyway]   on the PC, in D:\\dev\\<repo>; ends "use-ci" while on the go is on, without --anyway
   agent-check ci <branch>      in the cloud, in CI
   agent-check auto <branch> --pc-online|--pc-offline   ends "use-pc", or "pc-offline"
 """
 
 from core import Ctx, Finish, die
 
-USAGE = "Usage: agent-check pc|ci <branch> | agent-check auto <branch> --pc-online|--pc-offline"
+USAGE = "Usage: agent-check pc <branch> [--anyway] | agent-check ci <branch> | agent-check auto <branch> --pc-online|--pc-offline"
 PC_STEPS = ["Queue", "Prepare", "Full checks", "Mark checked"]
 
 
 def run(c, args):
+    anyway = "--anyway" in args
+    args = [a for a in args if a != "--anyway"]
     mode = args[0] if args else ""
     branch = args[1] if len(args) > 1 else ""
     c.mode = mode
@@ -53,6 +55,8 @@ def run(c, args):
 
     if mode != "pc":
         die(USAGE)
+    if not anyway:
+        c.stop_on_the_go(f"agent-check ci {branch}".rstrip())
     # First check out the branch in the repo (where the builds ran, so the checks reuse their
     # build outputs), then run the branch's own agent-check.
     if branch:
