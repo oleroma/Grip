@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Commits the STLs of a CI build whose shape changed to its feature branch, in CI
+# (tools/release/ci_runs.py). Only when Olex asks: "Commit STLs" in Pipe, or in words to an agent.
+# Usage: commit-stls <build number>
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+for py in "py -3" python3 python; do
+  if $py -c 'import sys; sys.exit(sys.version_info < (3, 10))' >/dev/null 2>&1; then break; fi
+done
+$py -B tools/release/ci_runs.py commit "${1:?Usage: commit-stls <build number>}"
