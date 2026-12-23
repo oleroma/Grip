@@ -29,6 +29,13 @@ def holes(at):
     return box(0, 0, 0, 50, 50, 20) + [t for i in range(10) for t in box(at, 4 * i + 2, 5, at + 1, 4 * i + 3, 6, True)]
 
 
+def cut_top(first):
+    """A box whose flat top is cut into 40 strips, the first one this wide."""
+    xs = [0, *(first + i for i in range(40)), 50]
+    strips = [t for a, b in zip(xs, xs[1:]) for t in (((a, 0, 20), (b, 0, 20), (b, 50, 20)), ((a, 0, 20), (b, 50, 20), (a, 50, 20)))]
+    return [t for t in box(0, 0, 0, 50, 50, 20) if any(z != 20 for _, _, z in t)] + strips
+
+
 class ShapeTest(unittest.TestCase):
     def test_measures(self):
         low_high, volume, area = ci.measures(stl(box(0, 0, 0, 2, 3, 4)))
@@ -40,6 +47,9 @@ class ShapeTest(unittest.TestCase):
         part = holes(5)
         self.assertTrue(ci.same_shape(stl(part), stl(part[::-1], shift=0.00003)))
 
+    def test_a_flat_face_cut_into_other_triangles_is_the_same_shape(self):   # the hollow case from Linux
+        self.assertTrue(ci.same_shape(stl(cut_top(1)), stl(cut_top(1.5))))
+
     def test_another_size_is_not(self):
         self.assertFalse(ci.same_shape(stl(box(0, 0, 0, 2, 3, 4)), stl(box(0, 0, 0, 2, 3, 4.1))))
 
@@ -47,27 +57,20 @@ class ShapeTest(unittest.TestCase):
         self.assertFalse(ci.same_shape(stl(holes(5)), stl(holes(5.2))))
 
 
-class GetTest(unittest.TestCase):
-    def test_place(self):
-        self.assertEqual(ci.place("GripV-cap_knob-dev.zip", "GripV-cap_knob-dev/case/top.stl"), Path("orca_slicer/GripV/case/top.stl"))
-        self.assertEqual(ci.place("GripV-cap_knob-dev.zip", "GripV-cap_knob-dev/tolerance_grids/GripV_a_tol.3mf"),
-                         Path("3mf_builds/GripV/GripV_a_tol.3mf"))
-        self.assertEqual(ci.place("grip-parts-0.1.5.zip", "orca_slicer/GripX/L1.stl"), Path("orca_slicer/GripX/L1.stl"))
-        self.assertIsNone(ci.place("GripV-cap_knob-dev.zip", "GripV-cap_knob-dev/LICENSE"))
-        self.assertIsNone(ci.place("GripV-cap_knob-dev.zip", "GripV-cap_knob-dev/../../x.stl"))
-
-    def test_each_file_is_unpacked_once(self):
+class PackTest(unittest.TestCase):
+    def test_a_build_unpacks_as_it_was_made(self):
+        made = {"GripV": ["orca_slicer/GripV/case_hollow/top.stl"], "3mfs": ["build/3mf_builds/GripV/GripV_a.3mf"]}
         with tempfile.TemporaryDirectory() as tmp:
-            seen = set()
-            for variant, data in (("a", "first"), ("b", "second")):
-                path = Path(tmp, "GripV-%s-dev.zip" % variant)
-                with zipfile.ZipFile(path, "w") as z:
-                    z.writestr("GripV-%s-dev/case/top.stl" % variant, data)
-                    z.writestr("GripV-%s-dev/%s.3mf" % (variant, variant), data)
-                ci.unpack(path, Path(tmp, "out"), seen)
-            files = {p.relative_to(Path(tmp, "out")).as_posix(): p.read_text() for p in Path(tmp, "out").rglob("*.*")}
-        self.assertEqual(files, {"orca_slicer/GripV/case/top.stl": "first", "3mf_builds/GripV/a.3mf": "first",
-                                 "3mf_builds/GripV/b.3mf": "second"})
+            repo, out = Path(tmp, "repo"), Path(tmp, "out")
+            for name in (made["GripV"][0], made["3mfs"][0], "orca_slicer/GripV/not_built.stl"):
+                (repo / name).parent.mkdir(parents=True, exist_ok=True)
+                (repo / name).write_text(name)
+            ci.pipeline.save_state(repo, {"made": made})
+            with mock.patch.object(ci, "REPO", repo), redirect_stdout(StringIO()):
+                ci.pack(repo / "build/grip-parts-0.1.7.zip")
+            ci.unpack(repo / "build/grip-parts-0.1.7.zip", out)
+            files = {p.relative_to(out).as_posix(): p.read_text() for p in out.rglob("*.*")}
+        self.assertEqual(files, {name: name for name in made["GripV"] + made["3mfs"]})
 
 
 class KeepTest(unittest.TestCase):
