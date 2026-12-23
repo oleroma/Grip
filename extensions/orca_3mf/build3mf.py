@@ -54,7 +54,7 @@ def _axis_aligned_rectangle(points):
     return len(corners) == 4 and all(p in corners for p in points)
 # Settings files that travel with the printer, process and filament settings
 SETTINGS_FILES = re.compile(r"Metadata/(project_settings\.config|print_profile\.config|"
-                            r"(print_setting|process_settings|filament_settings|machine_settings)_.*)$")
+                            r"(print_setting|process_settings|filament_settings|machine_settings)_[^/\\]*)$")
 # Part settings Orca writes itself; the others are the part's own settings and are kept
 PART_KEYS = {"name", "matrix", "source_file", "source_object_id", "source_volume_id", "source_offset_x",
              "source_offset_y", "source_offset_z", "source_in_inches", "source_in_meters"}
@@ -142,6 +142,7 @@ class ProjectSpec:
         self.profiles = dict(profiles or {})
         self.metadata = dict(metadata or {})
         self.profiles_from = profiles_from  # the 3MF they were imported from, for the report
+        self.warnings = []  # what plan found that does not stop the build
 
 
 def _numbered_builds(path, out_dir):
@@ -205,25 +206,43 @@ def read_profiles_file(path):
     return files, metadata
 
 
-# Which kind an exported Orca preset is, by the key naming it in the project's settings, and the slot of
-# inherits_group (process, filament, printer) that names the preset it builds on
-PRESET_KINDS = (("print_settings_id", "process", 0), ("filament_settings_id", "filament", 1),
-                ("printer_settings_id", "printer", 2))
+def script_notes(profiles):
+    """Lines naming the scripts the saved settings make Orca run on the exported G-code: they come along with a
+    3MF, a preset or a JSON from someone else."""
+    try:
+        scripts = json.loads(profiles.get(SETTINGS, "{}")).get("post_process")
+    except (ValueError, TypeError, AttributeError):
+        return []
+    scripts = [scripts] if isinstance(scripts, str) else scripts if isinstance(scripts, list) else []
+    return ["warning: these settings make Orca run a script on the G-code (post_process): %s" % str(s).strip()
+            for s in scripts if str(s).strip()]
+
+
+# Which kind an exported Orca preset is, by the key naming it in the project's settings
+PRESET_KINDS = (("print_settings_id", "process"), ("filament_settings_id", "filament"),
+                ("printer_settings_id", "printer"))
 PRESET_SKIP = {"name", "from", "inherits", "version", "setting_id", "instantiation", "filament_id", "type",
                "is_custom_defined", "base_id", "user_id", "updated_time", "compatible_printers",
                "compatible_printers_condition", "compatible_prints", "compatible_prints_condition"}
 
 
 def preset_kind(preset):
-    """("process" | "filament" | "printer", settings id key, inherits_group slot) of an exported preset."""
-    for key, kind, slot in PRESET_KINDS:
+    """("process" | "filament" | "printer", settings id key) of an exported preset."""
+    for key, kind in PRESET_KINDS:
         if key in preset:
-            return kind, key, slot
+            return kind, key
     kind = preset.get("type")
-    for key, k, slot in PRESET_KINDS:
+    for key, k in PRESET_KINDS:
         if kind == k or (kind == "machine" and k == "printer"):
-            return k, key, slot
+            return k, key
     raise ReloadError("not an Orca printer, process or filament preset")
+
+
+def _preset_slot(kind, filament, size):
+    """Where a preset stands in Orca's lists of all presets (inherits_group, different_settings_to_system) of that
+    size: process, each filament, printer. None when the list has no such place."""
+    slot = {"process": 0, "filament": 1 + filament, "printer": size - 1}[kind]
+    return slot if 0 <= slot < size and (kind != "filament" or slot < size - 1) else None
 
 
 def apply_preset(profiles, preset, filament=0):
@@ -233,19 +252,20 @@ def apply_preset(profiles, preset, filament=0):
     if SETTINGS not in profiles:
         raise ReloadError("no settings to lay the preset over: load profiles from a 3MF first")
     settings = json.loads(profiles[SETTINGS])
-    kind, id_key, group_slot = preset_kind(preset)
+    kind, id_key = preset_kind(preset)
     name = preset.get("name") or "preset"
     notes = []
     group = settings.get("inherits_group")
+    group_slot = _preset_slot(kind, filament, len(group)) if isinstance(group, list) else None
     current_id = settings.get(id_key)
     if isinstance(current_id, list):
         current_id = current_id[filament] if filament < len(current_id) else ""
-    base = (group[group_slot] if isinstance(group, list) and group_slot < len(group) else "") or current_id
+    base = (group[group_slot] if group_slot is not None else "") or current_id
     wanted = preset.get("inherits", "")
     if wanted and base and wanted != base and current_id != wanted:
         notes.append("%s builds on %s, but the loaded settings came from %s: settings it does not change are "
                      "%s's" % (name, wanted, base, base))
-    changed = 0
+    changed, applied = 0, set()
     for key, value in preset.items():
         if key in PRESET_SKIP or key == id_key:
             continue
@@ -260,6 +280,7 @@ def apply_preset(profiles, preset, filament=0):
         if old != value:
             changed += 1
         settings[key] = value
+        applied.add(key)
     if isinstance(settings.get(id_key), list):
         ids = list(settings[id_key])
         if filament < len(ids):
@@ -267,10 +288,20 @@ def apply_preset(profiles, preset, filament=0):
         settings[id_key] = ids
     else:
         settings[id_key] = name
-    if isinstance(group, list) and group_slot < len(group) and wanted:
+    if group_slot is not None and wanted:
         group = list(group)
         group[group_slot] = wanted
         settings["inherits_group"] = group
+    # What a preset file holds is what differs from the preset it builds on: listed the way Orca does, so the
+    # saved JSON keeps it as the project's own changes and not as the base preset's values
+    ids = settings.get("filament_settings_id", [])
+    size = (len(ids) if isinstance(ids, list) else 1) + 2
+    diffs = settings.get("different_settings_to_system")
+    diffs = list(diffs) if isinstance(diffs, list) and len(diffs) == size else [""] * size
+    slot = _preset_slot(kind, filament, size)
+    if slot is not None:
+        diffs[slot] = ";".join(sorted(applied | {k for k in (diffs[slot] or "").split(";") if k}))
+        settings["different_settings_to_system"] = diffs
     out = dict(profiles)
     out[SETTINGS] = json.dumps(settings, indent=4)
     notes.insert(0, "%s preset %s: %d setting%s changed" % (kind, name, changed, "" if changed == 1 else "s"))
@@ -332,7 +363,8 @@ class Base:
         self.files = {}  # zip entry -> bytes, written as they are
         self.metadata = {"Application": APPLICATION, "OrcaSlicer": ORCA_VERSION, "BambuStudio:3mfVersion": "1"}
         if profiles and SETTINGS in profiles:
-            self.files = {k: v.encode("utf-8") if isinstance(v, str) else v for k, v in profiles.items()}
+            self.files = {k: v.encode("utf-8") if isinstance(v, str) else v for k, v in profiles.items()
+                          if SETTINGS_FILES.match(k)}
             self.metadata.update(metadata or {})
             self.settings_from = profiles_from or "the saved settings"
         elif template:
@@ -441,13 +473,36 @@ def _prepare(obj, stl_cache):
                               tuple(a - b for a, b in zip(c, center))))
 
 
+OFF_PLATE = 0.1  # mm a copy may stand past the plate's edge (rounding)
+
+
+def _overlaps(placed):
+    """[(name, name)] of the placed copies whose outlines overlap, each pair of parts once. placed: (object, copy,
+    (x, y, width, depth))."""
+    outlines, found = {}, {}
+
+    def outline(i):
+        if i not in outlines:
+            obj, k, _ = placed[i]
+            rows, t = obj.transforms[k]
+            outlines[i] = layout.outline(obj.mesh.verts, rows, t[:2])
+        return outlines[i]
+    for i, (a, _, (ax, ay, aw, ad)) in enumerate(placed):
+        for j in range(i + 1, len(placed)):
+            b, _, (bx, by, bw, bd) = placed[j]
+            if ax < bx + bw and bx < ax + aw and ay < by + bd and by < ay + ad \
+                    and (id(a), id(b)) not in found and layout.outlines_overlap(outline(i), outline(j)):
+                found[id(a), id(b)] = (a.spec.name, "another copy of it" if a is b else b.spec.name)
+    return list(found.values())
+
+
 def plan(spec, base, stl_cache=None):
     """Works out every object of the project and where its copies go: a copy with a spot stands there, the
     others are nested around them. Returns (objects, problems, bed)."""
     stl_cache = {} if stl_cache is None else stl_cache
     bed = base.bed(spec.bed)
     x0, y0, width, depth = bed
-    objects, problems = [], []
+    objects, problems, warnings = [], [], []
     count = len(spec.plates)
     if count > MAX_PLATES:
         problems.append("%d plates; Orca takes at most %d" % (count, MAX_PLATES))
@@ -465,6 +520,7 @@ def plan(spec, base, stl_cache=None):
             plate_objects.append(obj)
         ox, oy = layout.plate_origin(plate_no, count, grid)
         blocked, sizes, owners = [], [], []
+        placed = []  # (object, copy, its rectangle) of the copies with a spot
         for obj in plate_objects:
             spots = obj.spec.spots
             obj.transforms = [None] * len(spots)
@@ -479,9 +535,16 @@ def plan(spec, base, stl_cache=None):
                 lo, hi = layout.footprint(obj.mesh.verts, rows) if turn else (obj.lo, obj.hi)
                 w, d = hi[0] - lo[0], hi[1] - lo[1]
                 blocked.append((x - w / 2.0, y - d / 2.0, w, d))
+                placed.append((obj, k, blocked[-1]))
+                if min(x - w / 2.0, y - d / 2.0) < -OFF_PLATE or x + w / 2.0 > width + OFF_PLATE \
+                        or y + d / 2.0 > depth + OFF_PLATE:
+                    problems.append("plate %d, %s: copy %d stands off the plate (%g x %g mm): move it, or let Build "
+                                    "nest it again (the round arrow beside Copies)"
+                                    % (plate_no + 1, obj.spec.name, k + 1, width, depth))
                 obj.transforms[k] = (rows, (ox + x0 + x - (lo[0] + hi[0]) / 2.0,
                                             oy + y0 + y - (lo[1] + hi[1]) / 2.0, -lo[2]))
                 obj.spec.spots_out[k] = (x, y, turn)
+        warnings += ["plate %d: %s and %s may overlap" % (plate_no + 1, a, b) for a, b in _overlaps(placed)]
         positions, left_out = layout.nest(sizes, (width, depth), plate.gap, blocked=blocked)
         for i in left_out:
             obj = owners[i][0]
@@ -497,6 +560,7 @@ def plan(spec, base, stl_cache=None):
         for obj in plate_objects:
             obj.transforms = [t for t in obj.transforms if t is not None]
         objects += [obj for obj in plate_objects if obj.transforms]
+    spec.warnings = warnings
     return objects, problems, bed
 
 
@@ -709,7 +773,7 @@ def build(spec, stl_cache=None, dry_run=False):
     else:
         problems.append("no printer settings: import an Orca 3MF, or set Settings from to an Orca project made "
                         "for your printer (Orca opens a project without them as bare parts, without plates)")
-    warnings = base.bed_warnings()
+    warnings = base.bed_warnings() + spec.warnings
     height = (base.settings() or {}).get("printable_height")
     if height is not None:
         try:
@@ -777,6 +841,7 @@ class ImportedPart:
         self.object_meta = list(object_meta)
         self.part_meta = list(part_meta)
         self.modifiers = []  # ImportedModifier
+        self.problem = ""  # why Build would not make it as it is in Orca: Import leaves it unticked
 
 
 class ImportedModifier:
@@ -813,6 +878,83 @@ def read_layout(path, finder, stl_cache=None, plate_paths=False, top=None, known
     return [(p.name, p.parts) for p in imported.plates], problems
 
 
+def _scaled(rows):
+    """Whether rows change the size: a column that is not one long."""
+    return any(abs(math.sqrt(sum(rows[r][c] ** 2 for r in range(3))) - 1.0) > 1e-3 for c in range(3))
+
+
+def _not_plain(obj, part, copies):
+    """Why the part's own STL is not what stands in Orca, or "". copies: the rows of each copy."""
+    if obj.cut:
+        return "cut in Orca, but its STL is the whole part"
+    if part.source and not part.source.lower().endswith(".stl"):
+        return "made from %s, which is not an STL: export it as one" % os.path.basename(part.source.replace("\\", "/"))
+    for unit in ("inches", "meters"):
+        if part.meta.get("source_in_" + unit) == "1":
+            return "converted from %s in Orca, but its STL is read as millimetres" % unit
+    if any(_scaled(rows) for rows in copies):
+        return "scaled in Orca, but its STL has the original size"
+    return ""
+
+
+def _file_key(source):
+    return os.path.basename((source or "").replace("\\", "/")).lower()
+
+
+def _plate_order(root):
+    """[(number, name, metadata pairs, object ids)] of the plates in model_settings.config, by number."""
+    plates = []
+    for plate in root.findall("plate"):
+        meta = [(m.get("key"), m.get("value")) for m in plate.findall("metadata") if m.get("key")]
+        pmeta = dict(meta)
+        ids = [{m.get("key"): m.get("value") for m in inst.findall("metadata")}.get("object_id")
+               for inst in plate.findall("model_instance")]
+        plates.append((int(pmeta.get("plater_id") or len(plates) + 1), pmeta.get("plater_name") or "", meta, ids))
+    return sorted(plates, key=lambda p: p[0])
+
+
+def plate_files(path):
+    """[(plate name, {file names of its parts, lower case})] of an Orca 3MF, in read_project's order."""
+    with zipfile.ZipFile(path) as z:
+        if reload3mf.MODEL_SETTINGS not in z.namelist():
+            raise ReloadError("not an OrcaSlicer/Bambu Studio project (no %s)" % reload3mf.MODEL_SETTINGS)
+        root = ET.fromstring(z.read(reload3mf.MODEL_SETTINGS))
+    files = {o.get("id"): {_file_key(m.get("value")) for p in o.findall("part") for m in p.findall("metadata")
+                           if m.get("key") == "source_file"} - {""} for o in root.findall("object")}
+    return [(name, set().union(*(files.get(i, ()) for i in ids))) for _, name, _, ids in _plate_order(root)]
+
+
+def match_plates(old, new):
+    """Which of the tab's plates each plate of a 3MF is: [(index in old or None, sure)]. old: [(name, file names,
+    ticked)], new: [(name, file names)] (plate_files). By name first; then, for a plate renamed in Orca, the ticked
+    plate that shares the most files with it. sure: no other plate could be meant."""
+    ticked = [i for i, o in enumerate(old) if o[2]]
+    pairs = []
+    for n, (name, files) in enumerate(new):
+        for o, (old_name, old_files, use) in enumerate(old):
+            shared = len(files & old_files)
+            if name == old_name or (use and shared):
+                place = ticked.index(o) if use else o
+                pairs.append(((name != old_name, -shared, abs(place - n)), n, o))
+    found, taken = {}, {}
+    for _, n, o in sorted(pairs):
+        if n not in found and o not in taken:
+            found[n], taken[o] = o, n
+    names, old_names = [n for n, _ in new], [o[0] for o in old]
+    out = []
+    for n, (name, files) in enumerate(new):
+        o = found.get(n)
+        if o is None:
+            sure = False
+        elif old_names[o] == name:
+            sure = names.count(name) == old_names.count(name) == 1
+        else:  # another plate with the same files, not found by its own name, could be meant as well
+            sure = not any(files & old_files for i, (old_name, old_files, _) in enumerate(old)
+                           if i != o and not (i in taken and names[taken[i]] == old_name))
+        out.append((o, sure))
+    return out
+
+
 def _unit_rows(rows):
     """The rotation of rows with any scale taken out (each column made unit length)."""
     cols = [[rows[r][c] for r in range(3)] for c in range(3)]
@@ -830,7 +972,7 @@ def read_project(path, finder, plate_paths=False, top=None, known=None, bed=(256
     finder: reload3mf.SourceFinder for the STLs. A file name found in several folders (a part exported with
     several tolerances) is taken from the folder the plate is named after when plate_paths is on (_find_source);
     plate_paths off: plate names are only names. top: the project's STL folder, where looking up stops.
-    known(plate name, file name): the STL the tab already links, or None (a re-import). bed: the bed size used
+    known(plate number from 0, file name): the STL the tab already links, or None (a re-import). bed: the bed size used
     when the 3MF has no printer settings.
 
     Each copy (build item) belongs to the plate it stands on; its spot is the centre of its footprint from that
@@ -854,15 +996,8 @@ def read_project(path, finder, plate_paths=False, top=None, known=None, bed=(256
                                      if m.get("key") and m.get("key") != "name"]
                        for o in root.findall("object")}
         project_dir = os.path.dirname(os.path.abspath(path))
-        plates = []
-        for plate in root.findall("plate"):
-            meta = [(m.get("key"), m.get("value")) for m in plate.findall("metadata") if m.get("key")]
-            pmeta = dict(meta)
-            ids = [{m.get("key"): m.get("value") for m in inst.findall("metadata")}.get("object_id")
-                   for inst in plate.findall("model_instance")]
-            plates.append((int(pmeta.get("plater_id") or len(plates) + 1), pmeta.get("plater_name") or "",
-                           [(k, v) for k, v in meta if k not in PLATE_KEYS], ids))
-        plates.sort(key=lambda p: p[0])
+        plates = [(number, name, [(k, v) for k, v in meta if k not in PLATE_KEYS], ids)
+                  for number, name, meta, ids in _plate_order(root)]
         count = len(plates)
         grid = (int(width), int(depth))
         corners = [layout.plate_origin(i, count, grid) for i in range(count)]
@@ -872,6 +1007,7 @@ def read_project(path, finder, plate_paths=False, top=None, known=None, bed=(256
             for oid in set(ids):
                 listed_on[oid] = listed_on.get(oid, 0) + 1
         folders = {}  # the folders below the STL root, read once
+        taken = {}  # object id -> how many of its copies were taken
         for plate_no, (_, name, plate_meta, ids) in enumerate(plates):
             parts, seen = [], {}
             for oid in ids:
@@ -886,7 +1022,8 @@ def read_project(path, finder, plate_paths=False, top=None, known=None, bed=(256
                     continue
                 part = models[0]
                 extra = [p for p in obj.parts if not p.is_model_part]
-                unknown = [p for p in extra if p.subtype not in MODIFIER_SUBTYPES or not p.source]
+                unknown = [p for p in extra if p.subtype not in MODIFIER_SUBTYPES
+                           or not p.source.lower().endswith(".stl")]
                 if unknown:
                     out.dropped.append("%s: %d modifier%s without a source STL not kept" % (
                         obj.name, len(unknown), "" if len(unknown) == 1 else "s"))
@@ -909,6 +1046,7 @@ def read_project(path, finder, plate_paths=False, top=None, known=None, bed=(256
                         on = plate_no if listed_on.get(oid) == 1 else -1
                     if on == plate_no:
                         copies_here.append((rows, cx, cy))
+                taken[oid] = taken.get(oid, 0) + len(copies_here)
                 if not copies_here and obj.items:
                     # Not standing on the plate that lists it: built from scratch there
                     first = project.items[obj.items[0]][1]
@@ -933,7 +1071,7 @@ def read_project(path, finder, plate_paths=False, top=None, known=None, bed=(256
                     if mirror:
                         rows = _strip_mirror(rows)
                     turn_rows = layout.matmul(rows, layout.transpose(ref))
-                    if abs(turn_rows[2][2] - 1.0) > 1e-3:
+                    if abs(turn_rows[2][2] - 1.0) > 1e-3 or layout.det(turn_rows) < 0.0:
                         tipped += 1
                         turn = 0.0
                     else:
@@ -941,19 +1079,25 @@ def read_project(path, finder, plate_paths=False, top=None, known=None, bed=(256
                     spots.append((round(cx - corners[plate_no][0], 4), round(cy - corners[plate_no][1], 4), turn))
                 if all(s is None for s in spots):
                     spots = []
-                stl, note = _find_source(part, finder, project_dir, name if plate_paths else "", folders, top,
-                                         (lambda f, n=name: known(n, f)) if known else None)
+                problem = _not_plain(obj, part, [rows for rows, _, _ in copies_here])
+                if part.source and not part.source.lower().endswith(".stl"):
+                    stl, note = None, problem
+                else:
+                    stl, note = _find_source(part, finder, project_dir, name if plate_paths else "", folders, top,
+                                             (lambda f, n=plate_no: known(n, f)) if known else None)
                 if tipped:
                     out.dropped.append("%s: %d cop%s tipped another way than the first, built standing like it"
                                        % (obj.name, tipped, "y" if tipped == 1 else "ies"))
                 imported = ImportedPart(obj.name, part.source, up, angle, len(copies_here), stl, note,
                                         mirror=mirror, spots=spots, object_meta=object_meta.get(oid, ()),
                                         part_meta=[(k, v) for k, v in part.meta.items() if k not in PART_KEYS])
+                imported.problem = problem
                 for extra_part in extra:
                     if extra_part in unknown:
                         continue
                     m_stl, m_note = _find_source(extra_part, finder, project_dir, name if plate_paths else "",
-                                                 folders, top, (lambda f, n=name: known(n, f)) if known else None)
+                                                 folders, top,
+                                                 (lambda f, n=plate_no: known(n, f)) if known else None)
                     beside = os.path.join(os.path.dirname(stl), os.path.basename(extra_part.source.replace(
                         "\\", "/"))) if stl else ""
                     if m_stl is None and beside and os.path.isfile(beside):
@@ -965,6 +1109,12 @@ def read_project(path, finder, plate_paths=False, top=None, known=None, bed=(256
                 seen[oid] = imported
                 parts.append(imported)
             out.plates.append(ImportedPlate(name, plate_meta, parts))
+        for oid, obj in project.objects.items():
+            if obj.items and oid not in listed_on:
+                out.dropped.append("%s: stands on no plate" % obj.name)
+            elif 0 < taken.get(oid, 0) < len(obj.items):
+                out.dropped.append("%s: %d of its %d copies stand on a plate that does not list them" % (
+                    obj.name, len(obj.items) - taken[oid], len(obj.items)))
         return out, problems
     finally:
         project.close()
@@ -992,7 +1142,7 @@ def _find_source(part, finder, project_dir, plate_name, folders, top=None, known
     stored = part.source
     if stored:
         direct = stored if os.path.isabs(stored) else os.path.join(project_dir, stored)
-        if os.path.isfile(direct):
+        if not reload3mf.foreign_network(stored, [project_dir] + finder.search_dirs) and os.path.isfile(direct):
             return direct, ""
     file_name = os.path.basename(stored.replace("\\", "/"))
     if not file_name:

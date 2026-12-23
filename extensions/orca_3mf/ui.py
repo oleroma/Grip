@@ -372,7 +372,7 @@ class VIEW3D_PT_orca_reload_projects(_OrcaPanel, bpy.types.Panel):
         sub.active = not project.profiles
         sub.alert = not project.profiles and not project.template
         if project.profiles:
-            draw_label_row(box, "").label(text="Saved from " + (project.profiles_from or "the import"))
+            draw_label_row(box, "").label(text="Saved from " + props.saved_from(project))
         row = draw_label_row(box, "Profiles:")
         row.operator("orca_reload.load_profiles", text="Load from 3MF", icon=ICONS['IMPORT'])
         row.operator("orca_reload.apply_preset", text="Apply preset", icon='PRESET')
