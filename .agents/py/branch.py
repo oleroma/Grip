@@ -1,6 +1,7 @@
 """agent-start, agent-commit and agent-merge: the feature branch's life (steps 1, 2 and 5)."""
 
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -274,8 +275,18 @@ class Merge:
                          "The feature branch is kept.", *back, *rules)
         raise Finish("done", f"Merged {c.branch} into main: {pr_url}", "The feature branch is kept.", *back, *rules)
 
+    def stop_test_engine(self):
+        """Stops for a PR titled "TEST ...": modules opened it so Olex can try an engine that isn't released."""
+        prs = self.c.own_prs()
+        if prs is None:
+            die("GitHub didn't answer, so the PR's title couldn't be read. Run agent-merge again.")
+        for p in prs:
+            if p["head"]["ref"] == self.c.branch and re.match(r"TEST\b", p["title"]):
+                raise Finish("not-released", f"PR #{p['number']} holds an engine that modules hasn't released yet: {p['title']}")
+
     def run(self):
         c = self.c
+        self.stop_test_engine()
         c.git("fetch", "origin")
         self.free = c.repo_settings().get("merge") == "free"
         # The main this feature started from: the merge says when AGENTS.md changed since.

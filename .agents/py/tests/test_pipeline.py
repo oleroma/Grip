@@ -772,6 +772,7 @@ class LocalBuilds(RepoCase):
     def merge(self, *args, checked=True):
         c = self.ctx("agent-merge")
         c.checked = lambda sha: checked
+        c.own_prs = lambda: []
         m = branch.Merge(c, list(args))
         m.merge_into_main = lambda: core.die("reached the merge")
         return m
@@ -790,7 +791,9 @@ class MergeUnbuilt(RepoCase):
     def merge(self, file):
         self.git("switch", "-q", "-c", "feature")
         self.commit(file, "new")
-        m = branch.Merge(self.ctx("agent-merge"), ["--unbuilt"])
+        c = self.ctx("agent-merge")
+        c.own_prs = lambda: []
+        m = branch.Merge(c, ["--unbuilt"])
         m.merge_into_main = lambda: core.die("reached the merge")
         self.ends("failed", m.run)
         return m.unbuilt
@@ -810,6 +813,7 @@ class MergeUnbuilt(RepoCase):
         c = self.ctx("agent-merge")
         c.published_build = lambda sha: True
         c.checked = lambda sha: checked
+        c.own_prs = lambda: []
         m = branch.Merge(c, list(args))
         m.merge_into_main = lambda: core.die("reached the merge")
         return m
@@ -836,6 +840,19 @@ class MergeUnbuilt(RepoCase):
         self.ends("failed", m.run)
         self.assertEqual((m.unbuilt, m.unchecked), (False, False))
         self.assertIn("without a build", m.build_line())
+
+    def test_an_engine_that_isnt_released_never_merges(self):
+        m = self.built("--unbuilt", checked=True)
+        m.c.repo_settings = lambda: {"merge": "free"}
+        for title in ("TEST, don't merge: engine 12", "TEST: engine", "TEST"):
+            m.c.own_prs = lambda: [pr(7, "feature", title=title)]
+            self.ends("not-released", m.run)
+        m.c.own_prs = lambda: None
+        self.assertIn("GitHub didn't answer", self.ends("failed", m.run).lines[0])
+        for prs in ([pr(7, "feature", title="Test the pad")], [pr(7, "feature", title="Testing")],
+                    [pr(7, "feature", title="TESTING")], [pr(8, "engine-test", title="TEST"), pr(7, "feature", title="Pad")]):
+            m.c.own_prs = lambda: prs
+            self.assertIn("reached the merge", self.ends("failed", m.run).lines[0])
 
     def test_the_merge_setting_is_kept_and_described(self):
         self.assertEqual(repo_settings.clean({"merge": "free"}), {"merge": "free"})
