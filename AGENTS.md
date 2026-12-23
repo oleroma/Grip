@@ -55,11 +55,11 @@ When Olex says "sup", reply with one line per piece of current work, the ones th
 # Rules
 
 ## Builds
-- All builds happen on Olex's PC. GitHub CI runs only lightweight checks (lint, quick tests); it never builds APKs, executables or other release files.
-- Builds stay on the PC: no tag, pre-release or release (`.agents/hooks/local-builds`). A release is a separate step, made with `tools/release/build_release.py --publish` only when Olex asks.
+- Grip builds on Olex's PC, or in GitHub CI while the PC is off.
+- A PC build publishes nothing. A CI build is published as a pre-release. A release is a separate step, made with `tools/release/build_release.py --publish` only when Olex asks.
 - Every file made by building, testing or running the program (build outputs, APKs, logs, screenshots, caches, virtual environments, downloads) goes inside the repo's `build/` folder, which is gitignored. Nothing like that goes anywhere else in the repo.
 
 ## Pipeline
-- A build runs `tools/release/pipeline.py` right in the repo: it needs Blender with the Combi Export and Orca 3MF add-ons enabled, so it runs only on the PC. How it works: `tools/release/README.md`.
+- A build runs `tools/release/pipeline.py` right in the repo: it needs Blender with the Combi Export and Orca 3MF add-ons enabled. How it works: `tools/release/README.md`.
 - The pipeline checks out the branch it builds in `D:\dev\Grip`, and stops when tracked files there have changes: commit and push first, with `Grip.blend` closed in Blender.
 - The STL step exports into `orca_slicer/` and doesn't commit.
