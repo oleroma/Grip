@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from core import Ctx, Finish, die, pipeline_file
+from core import HANDED_ON_CANCEL_SECONDS, Ctx, Finish, die, pipeline_file
 
 MAX_MERGE_ATTEMPTS = 3
 
@@ -48,7 +48,10 @@ def start(c, args):
         merge_head = c.repo / merge_head
     if current == name:
         if c.git_ok("ls-remote", "--exit-code", "origin", f"refs/heads/{name}"):
-            die(f"{name} is already pushed: this is its feature branch.")
+            if c.pr_number(name):
+                die(f"{name} is already pushed: this is its feature branch.")
+            # An earlier run pushed it, but GitHub didn't open its PR.
+            publish()
         if merge_head.exists():
             files = c.git("diff", "--name-only", "--diff-filter=U", check=False).splitlines()
             left = c.conflict_markers(files)
@@ -61,7 +64,7 @@ def start(c, args):
         die(f"{f'On {current}' if current else 'Not on a branch, and on a commit'}, with work that isn't on main. Start a feature from main.")
     if not skip_check:
         drafts = [f"#{p['number']} {p['head']['ref']} {p['html_url']}"
-                  for p in c.api(f"repos/{c.slug}/pulls?base=main&state=open&per_page=100") or [] if p.get("draft")]
+                  for p in c.own_prs() or [] if p.get("draft")]
         if drafts:
             raise Finish("other-agent", "Another feature holds the repo. Open draft PRs into main:", *drafts,
                          f"If this task isn't a feature, run agent-start --continue {name}.",
@@ -376,6 +379,18 @@ def merge_pc(c, args):
     if local and not c.git_ok("merge-base", "--is-ancestor", local, remote):
         die(f"The PC's local {branch} has commits that aren't on GitHub, so it isn't merged from here.",
             "Ask Olex what to do with them.")
+    if c.git("symbolic-ref", "-q", "--short", "HEAD", check=False) == branch:
+        # Git keeps a branch in one folder at a time: this one lets go of it for the merge.
+        if c.git("status", "--porcelain", "--untracked-files=no", check=False):
+            die(f"{c.repo} is on {branch} and has changes that aren't committed, so it isn't merged from here.",
+                "Ask Olex what to do with them.")
+        c.git("checkout", "-q", "--detach")
+
+        def back_on_branch():
+            if not c.git("symbolic-ref", "-q", "--short", "HEAD", check=False):
+                c.git("switch", "-q", branch, check=False)
+
+        c.cleanups.append(back_on_branch)
     wt = c.build_dir / "merge" / branch.replace("/", "-")
     if wt.exists():
         c.git("worktree", "remove", "--force", str(wt), check=False)
@@ -393,6 +408,7 @@ def merge_pc(c, args):
     env = dict(os.environ, PIPE_ROOT=str(c.root), PIPE_MERGE_WORKTREE="1")
     p = subprocess.Popen(cmd, cwd=str(wt), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          stdin=subprocess.DEVNULL)
+    c.child_grace = HANDED_ON_CANCEL_SECONDS
     c.child = p
     word, lines = "failed", []
     for raw in p.stdout:
@@ -406,6 +422,10 @@ def merge_pc(c, args):
             lines.append(line)
     p.wait()
     c.child = None
+    if word != "done":
+        # Its own log, with what git and gh said, goes away with the worktree.
+        for f in sorted((wt / "build" / "logs").glob("agent-merge-*.log")):
+            c.log(f"The merge's own log:\n{f.read_text(encoding='utf-8', errors='replace')}")
     if word in ("conflicts", "stuck", "needs-testing"):
         lines.append("Merging from Pipe stops here: ask the feature's agent to resolve it and merge.")
     if word == "done":

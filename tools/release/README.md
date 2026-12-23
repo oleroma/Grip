@@ -163,7 +163,7 @@ Blender is found like the render script does it (`BLENDER`, then `blender` on PA
 A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`: every controller's STLs, OrcaSlicer projects and release zips, with a progress bar for each in Pipe.
 
 - It works right in the repo, on what is checked out: `Grip.blend` is read and never saved. A full build starts only when no tracked file has changes, so commit and push first; a single step also runs with uncommitted changes.
-- The zips are in `build/release/<controller>/`, named `...-dev.zip`, and the projects in `build/3mf_builds/`. Each build replaces its last ones; zips with a version stay. Nothing goes on GitHub: no tag and no pre-release.
+- The zips are in `build/release/<controller>/`, named `...-dev.zip`, and the projects in `build/3mf_builds/`. Each build replaces its last ones; zips with a version stay. A PC build puts nothing on GitHub: no tag and no pre-release.
 - The STLs are exported into `orca_slicer/`, where git shows the ones that came out different as changes. The build doesn't commit them.
 - The build has three steps: `stls`, `3mfs` and `zips`. `agent-build pc <branch> --step stls` (or its button in Pipe) runs only that one, so you can check the STLs before the 3MFs are built. A step stops when an earlier one is out of date, stopped half way, or misses files it made.
 - An STL you replaced by hand is used as it is, with a note, and only the projects it is in are built again. Running the `stls` step on its own exports over it, and so does any build after a change in `Grip.blend`.
@@ -173,6 +173,8 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 - When `Grip.blend`, the other files in `blender/`, `rebuild.py`, the projects in `orca_slicer/` and the two add-ons are the same as at the last build, only the zips are made again.
 - `python tools/release/pipeline.py build case` exports only the parts with "case" in the name (`rebuild.py`'s words).
 - Blender's threads and its RAM limits are set in Pipe, on Grip's Build settings page. Blender runs with your own add-ons, so Combi Export and Orca 3MF must be enabled.
+
+While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The zips go into a draft release named `build/<n>`, because the CI machine is gone after the build. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag. Its `parts` input exports only some STLs, such as `=L1 pin`.
 
 It never publishes a release: that stays `build_release.py --publish`.
 

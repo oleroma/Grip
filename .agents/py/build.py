@@ -15,8 +15,8 @@ PC: the build hook gets it as BUILD_STEP. Every step but the last takes no build
 nothing and publishes nothing; the last one ends like a whole build. A step starts only when the one
 before it has finished, and running a step again means the ones after it have to run again too.
 
-A repo with .agents/hooks/local-builds keeps its builds on the PC: they put nothing on GitHub (no
-build/<n> tag, no pre-release), count their numbers from build/builds/ and never run in CI.
+A repo with .agents/hooks/local-builds keeps its PC builds on the PC: they put nothing on GitHub (no
+build/<n> tag, no pre-release). A CI build goes into a draft release, also without a tag.
 
 Usage:
   agent-build pc <branch> [--replace] [--force] [--step <id>]   on the PC, in D:\\dev\\<repo>
@@ -94,13 +94,10 @@ class Build:
         if self.mode == "auto":
             if not self.branch:
                 die(USAGE)
-            step = f" --step {self.only}" if self.only else ""
-            self.mode = c.pick_mode(self.branch + step, self.pc_state, "build")
+            self.mode = c.pick_mode(" ".join([self.branch, *self.flags]), self.pc_state, "build")
             c.mode = self.mode
         if self.mode not in ("pc", "ci"):
             die(USAGE)
-        if self.mode == "ci" and c.local_builds():
-            die("This repo's builds stay on the PC (.agents/hooks/local-builds): use agent-build pc.")
         if self.only and self.mode == "ci":
             die("A single step runs only on the PC, where the steps before it left their files.")
         if self.branch:
@@ -215,8 +212,8 @@ class Build:
         n, last = newest
         if self.contains(last, sha) or self.contains(last, "main"):
             return
-        prs = c.api(f"repos/{c.slug}/pulls?state=open&per_page=100")
-        if not isinstance(prs, list):
+        prs = c.own_prs()
+        if prs is None:
             raise Finish("other-build",
                          f"Couldn't check whether the newest build, build/{n}, belongs to another open feature (GitHub didn't answer). Not built.",
                          "Run agent-build again; if Olex says build/{n} may be replaced, add --replace.".replace("{n}", str(n)))
@@ -235,11 +232,13 @@ class Build:
         return f.read_text().strip().rpartition("-")[2] if f.exists() else ""
 
     def local_number(self):
-        """The next build number of a repo whose builds stay on the PC: one after the highest in
-        build/builds/, whose folders are named <version>-<commit> with the number ending the version."""
+        """The next build number of a repo whose PC builds stay on the PC: one after the highest of its CI
+        builds and of build/builds/, whose folders are named <version>-<commit> with the number ending the
+        version."""
         folders = (self.c.build_dir / "builds").glob("*-*")
         numbers = [re.search(r"(\d+)-[0-9a-f]+$", d.name) for d in folders if d.is_dir()]
-        return max((int(m.group(1)) for m in numbers if m), default=0) + 1
+        in_ci = [n for n, _ in self.c.build_tags()]
+        return max([int(m.group(1)) for m in numbers if m] + in_ci, default=0) + 1
 
     def guard_workflow_change(self):
         if self.force:
@@ -418,7 +417,7 @@ class Build:
         # Install it; a failed install doesn't fail the build.
         c.step("Install")
         r = c.run([sys.executable, "-B", str(c.agents_dir / "py"), "install", dest.name],
-                  env={"PIPE_RUN_FILE": "", "PIPE_IN_BUILD": "1"})
+                  env={"PIPE_RUN_FILE": "", "PIPE_IN_BUILD": "1"}, cancel_grace=0)
         installed = r.ok
         away = []
         for line in r.out.splitlines():
@@ -503,7 +502,7 @@ class Build:
             c.checks_failed(f"The CI build failed: {url}", f"Failed: {failed}", *c.tail)
         n = c.newest_build_tag(c.git("rev-parse", c.head))
         if not n:
-            die(f"The fallback run passed but no build/<n> tag is on this commit: {url}")
+            die(f"The fallback run passed but no build of this commit is on GitHub: {url}")
         raise Finish("done", f"Built in CI: {url}", "Full checks: before the merge (agent-check).", *c.release_lines(n))
 
 
