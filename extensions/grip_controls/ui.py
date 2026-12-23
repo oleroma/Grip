@@ -7,7 +7,7 @@ import functools
 
 import bpy
 
-from . import release, resolve, rig, sync
+from . import layers, release, resolve, rig, sync
 from .resolve import Field, Selector
 
 HINT_PREVIEW = "Keep both low while editing; the export presets raise them."
@@ -61,6 +61,7 @@ def draw_field(layout, field):
         label, value = split_row(layout)
         info = label.operator(GRIP_OT_input_info.bl_idname, text=field.label, emboss=False)
         info.tree, info.node, info.socket = socket.id_data.name, socket.node.name, socket.identifier
+        info.tip = field.tip
         value.prop(socket, "default_value", text="")
 
 
@@ -90,14 +91,14 @@ def draw_block(layout, resolved):
         greyed(box, resolved.where, 'NODETREE')
 
 
-def draw_section(layout, section, variant, style):
+def draw_section(layout, section, variant):
     for text, alert in resolve.section_notes(section.key, variant):
         row = layout.row()
         row.alert = alert
         row.label(text=text, icon='ERROR' if alert else 'INFO')
     for block in section.blocks:
-        draw_block(layout, resolve.resolve_block(block, variant, style))
-    greyed(layout, f"More: {resolve.CONTROLS_PANELS.get(variant, 'controls panel')} > {section.frame}")
+        draw_block(layout, resolve.resolve_block(block))
+    greyed(layout, f"More: {variant} layer controls > {section.frame}")
 
 
 class GripPanel:
@@ -130,11 +131,7 @@ class VIEW3D_PT_grip_controller(GripPanel, bpy.types.Panel):
 
         variant = resolve.current_variant()
         draw_global(layout, "variant")
-        row = layout.row()
-        row.enabled = variant == "GripX"
-        draw_global(row, "style")
-        if variant and variant not in resolve.VARIANTS:
-            greyed(layout, f"{variant} is legacy; the tab covers GripV and GripX")
+        draw_global(layout, "board")
 
         draw_global(layout, "body type")
         body = layout.column()
@@ -144,7 +141,7 @@ class VIEW3D_PT_grip_controller(GripPanel, bpy.types.Panel):
         layout.separator()
         target = resolve.variant_for_scene(context.scene.name) if context.scene else None
         col = layout.column()
-        if target and variant and target != variant:
+        if target and variant and not resolve.shows(context.scene.name, variant):
             col.alert = True
             col.label(text=f"variant is not {target}, the scene shown", icon='ERROR')
         col.operator(GRIP_OT_match_variant.bl_idname, icon='FILE_REFRESH')
@@ -197,13 +194,11 @@ class VIEW3D_PT_grip_parts(GripFilePanel, bpy.types.Panel):
 
     @safe_draw
     def draw(self, context):
-        variant = resolve.current_variant()
-        if variant not in resolve.VARIANTS:
-            greyed(self.layout, f"No quick settings for {variant or 'this variant'}.")
+        on = resolve.layers_on()
+        if not on:
+            greyed(self.layout, "No parameter layers in this file.")
             return
-        style = resolve.current_style()
-        text = f"{variant} presets" + (f", {style} style" if style else "")
-        self.layout.label(text=text, icon='PRESET')
+        self.layout.label(text="Layers on: " + " > ".join(on), icon='PRESET')
 
 
 class GripSectionPanel(GripPanel):
@@ -213,12 +208,12 @@ class GripSectionPanel(GripPanel):
 
     @classmethod
     def poll(cls, context):
-        return safe_poll(lambda: resolve.is_grip_file() and resolve.current_variant() in resolve.VARIANTS)
+        return safe_poll(lambda: resolve.is_grip_file() and bool(resolve.layers_on()))
 
     @safe_draw
     def draw(self, context):
         section = resolve.SECTIONS_BY_KEY[self.section]
-        draw_section(self.layout, section, resolve.current_variant(), resolve.current_style())
+        draw_section(self.layout, section, resolve.current_variant())
 
 
 class VIEW3D_PT_grip_triggers(GripSectionPanel, bpy.types.Panel):
@@ -246,6 +241,140 @@ class VIEW3D_PT_grip_battery(GripSectionPanel, bpy.types.Panel):
     section = "battery"
 
 
+_ENUM_ITEMS = {}   # every item list a menu has shown: Blender keeps pointers to its strings, so they must stay
+
+
+def _enum_items(names, empty):
+    names = tuple(names)
+    if (names, empty) not in _ENUM_ITEMS:
+        _ENUM_ITEMS[names, empty] = [(n, n, "") for n in names] or [("", empty, "")]
+    return _ENUM_ITEMS[names, empty]
+
+
+def _layer_items(self, context):
+    return _enum_items(layers.stack(), "(no layers)")
+
+
+# The layer menus use SKIP_SAVE: Blender remembers a menu's position, which is another layer once the list changes
+PICK_LAYER = "(pick a layer)"
+
+
+def _pick_layer_items(self, context):
+    """The layers, after a first item that is none of them: nothing is picked when the dialog opens."""
+    return _enum_items([PICK_LAYER] + layers.stack(), "(no layers)")
+
+
+def _variant_items(self, context):
+    return _enum_items(layers.variant_items(), "(no variants)")
+
+
+class LayerOperator:
+    bl_options = {'REGISTER', 'UNDO'}
+
+    @classmethod
+    def poll(cls, context):
+        return safe_poll(layers.is_layer_file)
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self, width=360)
+
+    def done(self, problem, report):
+        if problem:
+            self.report({'ERROR'}, problem)
+            return {'CANCELLED'}
+        self.report({'INFO'}, report)
+        return {'FINISHED'}
+
+
+class GRIP_OT_layer_new(LayerOperator, bpy.types.Operator):
+    """Make a new layer from any layer: single-user copies of its part groups under a new name, its own flag, a
+    variant menu item and layer controls, on top of the variant layers"""
+    bl_idname = "grip.layer_new"
+    bl_label = "New layer"
+
+    source: bpy.props.EnumProperty(name="Copy", description="The layer whose part groups are copied",
+                                   items=_layer_items, options={'SKIP_SAVE'})
+    name: bpy.props.StringProperty(name="Name", description="Name of the new layer and its variant menu item",
+                                   default="GripNew")
+    based_on: bpy.props.EnumProperty(
+        name="On top of", items=_variant_items, options={'SKIP_SAVE'},
+        description="The new variant turns on the layers this variant turns on, and gives its variant index, so "
+                    "everything that switches on the variant (case, rig, bakes) builds it the same way")
+
+    def invoke(self, context, event):
+        current = resolve.current_variant()
+        if current in layers.variant_items():
+            self.based_on = current
+        return super().invoke(context, event)
+
+    def execute(self, context):
+        return self.done(*layers.new_layer(self.source, self.name.strip(), self.based_on))
+
+
+class GRIP_OT_layer_purge(LayerOperator, bpy.types.Operator):
+    """Remove from a layer every value that equals what a layer under it gives, so the layer keeps only its real
+    overrides. A value that another variant or board needs stays"""
+    bl_idname = "grip.layer_purge"
+    bl_label = "Purge same values"
+
+    layer: bpy.props.EnumProperty(name="Layer", items=_pick_layer_items, options={'SKIP_SAVE'})
+    base: bpy.props.EnumProperty(name="Compare with", items=_pick_layer_items, options={'SKIP_SAVE'},
+                                 description="A layer under the one to purge (and the layers under that)")
+    drop_empty: bpy.props.BoolProperty(name="Remove parts left empty", default=True,
+                                       description="A part with no values left leaves the layer (its frame in "
+                                                   "the layer controls stays empty)")
+
+    @safe_draw
+    def draw(self, context):
+        layout = self.layout
+        layout.use_property_split = True
+        for name in ("layer", "base", "drop_empty"):
+            layout.prop(self, name)
+        problem = layers.purge_problem(self.layer, self.base)
+        if problem:
+            row = layout.row()
+            row.alert = PICK_LAYER not in (self.layer, self.base)
+            row.label(text=problem, icon='ERROR' if row.alert else 'INFO')
+
+    def execute(self, context):
+        return self.done(*layers.purge(self.layer, self.base, self.drop_empty))
+
+
+class GRIP_OT_layer_delete(LayerOperator, bpy.types.Operator):
+    """Delete a layer: its part groups, layer group, layer controls, flag and variant menu item"""
+    bl_idname = "grip.layer_delete"
+    bl_label = "Delete layer"
+
+    layer: bpy.props.EnumProperty(name="Layer", items=_layer_items, options={'SKIP_SAVE'})
+
+    def execute(self, context):
+        return self.done(*layers.delete_layer(self.layer))
+
+
+class VIEW3D_PT_grip_layers(GripFilePanel, bpy.types.Panel):
+    bl_label = "Layers"
+    bl_options = {'DEFAULT_CLOSED'}
+
+    @safe_draw
+    def draw(self, context):
+        layout = self.layout
+        if not layers.is_layer_file():
+            greyed(layout, "No parameter layers in this file.")
+            return
+        on = set(resolve.layers_on())
+        col = layout.column(align=True)
+        for layer in layers.stack():
+            row = col.row()
+            row.enabled = layer in on
+            row.label(text=f"{layer}  ({len(layers.layer_parts(layer))} parts)",
+                      icon='CHECKBOX_HLT' if layer in on else 'CHECKBOX_DEHLT')
+        greyed(layout, "Top wins. Greyed: off for the current settings.", 'INFO')
+        col = layout.column(align=True)
+        col.operator(GRIP_OT_layer_new.bl_idname, icon='DUPLICATE')
+        col.operator(GRIP_OT_layer_purge.bl_idname, icon='BRUSH_DATA')
+        col.operator(GRIP_OT_layer_delete.bl_idname, icon='TRASH')
+
+
 class VIEW3D_PT_grip_release(GripFilePanel, bpy.types.Panel):
     bl_label = "Release"
     bl_options = {'DEFAULT_CLOSED'}
@@ -266,7 +395,7 @@ class GRIP_OT_match_variant(bpy.types.Operator):
         def test():
             target = resolve.variant_for_scene(context.scene.name)
             variant = resolve.current_variant()
-            return target is not None and variant is not None and target != variant
+            return target is not None and variant is not None and not resolve.shows(context.scene.name, variant)
         return safe_poll(test)
 
     def execute(self, context):
@@ -286,16 +415,17 @@ class GRIP_OT_input_info(bpy.types.Operator):
     tree: bpy.props.StringProperty()
     node: bpy.props.StringProperty()
     socket: bpy.props.StringProperty()
+    tip: bpy.props.StringProperty()
 
     @classmethod
     def description(cls, context, properties):
         socket = resolve.find_socket(properties.tree, properties.node, properties.socket)
-        text = resolve.socket_description(socket) if socket is not None else ""
+        text = properties.tip or (resolve.socket_description(socket) if socket is not None else "")
         return text or f"{properties.node} > {socket.name if socket else properties.socket}"
 
     def execute(self, context):
         socket = resolve.find_socket(self.tree, self.node, self.socket)
-        text = resolve.socket_description(socket) if socket is not None else ""
+        text = self.tip or (resolve.socket_description(socket) if socket is not None else "")
         if text:
             self.report({'INFO'}, text)
         return {'FINISHED'}
@@ -322,7 +452,7 @@ class GripControlsPreferences(bpy.types.AddonPreferences):
 
     pick_rig: bpy.props.BoolProperty(
         name="Pick the rig in rig workspaces",
-        description="When you switch to a rig workspace (GripV rig, GripX dualsense rig, GripX xbox rig) and another "
+        description="When you switch to a rig workspace (GripV rig, GripX rig, GripD rig) and another "
                     "object is active there, make the case rig active in Pose Mode, so the handles can be dragged",
         default=True,
     )
@@ -346,5 +476,9 @@ classes = (
     VIEW3D_PT_grip_sticks,
     VIEW3D_PT_grip_buttons,
     VIEW3D_PT_grip_battery,
+    GRIP_OT_layer_new,
+    GRIP_OT_layer_purge,
+    GRIP_OT_layer_delete,
+    VIEW3D_PT_grip_layers,
     VIEW3D_PT_grip_release,
 ) + release.classes
