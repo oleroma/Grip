@@ -379,6 +379,19 @@ class OnTheGo(RepoCase):
 
 
 class Install(RepoCase):
+    def test_a_lock_of_a_dead_run_doesnt_keep_the_branch_from_being_checked_out(self):
+        for alive, checked_out in ((True, []), (False, ["feature"])):
+            c = self.ctx("agent-install")
+            c.api = lambda path, **_: [pr(1, "feature", state="open", base={"ref": "main"})]
+            c.lock_holder_alive = lambda pid, alive=alive: alive
+            got = []
+            c.checkout_pushed = lambda branch, got=got: got.append(branch) or True
+            c.git_ok = lambda *a, **_: True
+            c.lock_file.write_text("284 oryx main\n")
+            install.Install(c, []).show_branch("abc")
+            self.assertEqual(got, checked_out)
+            self.assertEqual(c.lock_file.exists(), alive)
+
     def test_a_target_that_isnt_installed_leaves_the_hook_out(self):
         self.commit(".agents/hooks/install", "exit 1\n")
         folder = self.repo / "build" / "builds" / "0.1.7-abc1234"

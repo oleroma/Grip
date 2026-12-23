@@ -38,6 +38,7 @@ class Install:
         branch = next((p["head"]["ref"] for p in prs if p.get("state") == "open" and p["base"]["ref"] == "main"), "")
         if not branch:
             return
+        c.drop_dead_lock()
         try:
             fd = os.open(str(c.lock_file), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             os.write(fd, f"{c.lock_pid} {c.repo.name} {branch}\n".encode())

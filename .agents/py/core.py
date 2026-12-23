@@ -705,6 +705,16 @@ class Ctx:
             return self.run([self.bash, "-c", f"kill -0 {pid}"], log_output=False).ok
         return pid_alive(pid)
 
+    def drop_dead_lock(self):
+        """Removes the build lock when the run that holds it is gone. True if it removed one."""
+        owner = self.lock_owner()
+        pid = owner.split(" ")[0]
+        if not pid.isdigit() or self.lock_holder_alive(int(pid)):
+            return False
+        if self.lock_owner() == owner:
+            self.lock_file.unlink(missing_ok=True)
+        return True
+
     def take_lock(self, what):
         """Waits its turn for the build lock (D:\\dev\\.build-lock, "<PID> <repo> <branch>") and takes
         it. Waiting runs line up first come, first served: each holds a ticket in
@@ -739,12 +749,9 @@ class Ctx:
                     break
                 except FileExistsError:
                     pass
-            owner = self.lock_owner()
-            pid = owner.split(" ")[0] if owner else ""
-            if pid.isdigit() and not self.lock_holder_alive(int(pid)):
-                if self.lock_owner() == owner:
-                    self.lock_file.unlink(missing_ok=True)
+            if self.drop_dead_lock():
                 continue
+            owner = self.lock_owner()
             building = owner.split(" ", 1)[1] if " " in owner else owner
             ahead = place - 1
             now_shown = f"{building}|{ahead}"
