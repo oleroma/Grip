@@ -1024,8 +1024,8 @@ class Ctx:
         return self._repo_settings
 
     def local_builds(self):
-        """True if the repo's builds stay on the PC (.agents/hooks/local-builds on origin/main): no tag,
-        pre-release or CI build. GitHub knows nothing of such a build."""
+        """True if the repo's PC builds stay on the PC (.agents/hooks/local-builds on origin/main): no tag
+        or pre-release, so GitHub knows nothing of such a build. Its CI builds are published."""
         if self._local_builds is None:
             self.git("fetch", "-q", "origin", "main", check=False)
             self._local_builds = self.git_ok("cat-file", "-e", "origin/main:.agents/hooks/local-builds")
@@ -1036,8 +1036,6 @@ class Ctx:
         repo's own choice, else the one for every repo, else the PC). Returns "ci" when this run goes on in CI; otherwise ends the run."""
         import repo_settings
         where = repo_settings.where(self.repo_settings(), kind)
-        if kind == "build" and self.local_builds():
-            where = "pc"
         if where == "ci" or (where == "pc-or-ci" and pc_state == "--pc-offline"):
             self.log(f"Build settings: {kind} {'in CI' if where == 'ci' else 'in CI while the PC is off'}.")
             return "ci"

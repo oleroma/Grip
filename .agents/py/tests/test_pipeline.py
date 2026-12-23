@@ -574,7 +574,7 @@ class ReportPr(RepoCase):
 
 
 class LocalBuilds(RepoCase):
-    """A repo with .agents/hooks/local-builds on main: its builds put nothing on GitHub."""
+    """A repo with .agents/hooks/local-builds on main: its PC builds put nothing on GitHub."""
 
     def setUp(self):
         super().setUp()
@@ -620,6 +620,8 @@ class LocalBuilds(RepoCase):
         for name in ("0.1.9-abc1234", "0.1.12-def5678", "odd"):
             (self.repo / "build" / "builds" / name).mkdir(parents=True)
         self.assertEqual(build.Build(self.ctx("agent-build"), ["pc"]).local_number(), 13)
+        self.git("push", "-q", "origin", "HEAD:refs/tags/build/20")
+        self.assertEqual(build.Build(self.ctx("agent-build"), ["pc"]).local_number(), 21)
 
     def test_it_still_stops_over_another_features_build(self):
         (self.repo / "build" / "builds").mkdir(parents=True)
@@ -630,12 +632,15 @@ class LocalBuilds(RepoCase):
         b.contains = lambda old, new: new == "b" * 40
         self.ends("other-build", lambda: b.guard_other_build("c" * 40))
 
-    def test_no_ci_build_and_no_publish(self):
+    def test_ci_builds_while_the_pc_is_off_but_no_publish(self):
         c = self.ctx("agent-build")
-        c.run_fallback = lambda *a, **k: self.fail("started CI")
-        self.ends("failed", build.Build(c, ["ci", "feature"]).run)
+        c.run_fallback = lambda *a, **k: core.die("started CI")
+        c.count_rounds = lambda *a: None
+        b = build.Build(c, ["ci", "feature"])
+        b.prepare_away = lambda: None
+        self.assertIn("started CI", self.ends("failed", b.run).lines[0])
         c.repo_settings = lambda: {"follow": {"build": "pc-or-ci", "checks": "pc-or-ci"}}
-        self.ends("pc-offline", lambda: c.pick_mode("feature", "--pc-offline"))
+        self.assertEqual(c.pick_mode("feature", "--pc-offline"), "ci")
         self.assertEqual(c.pick_mode("feature", "--pc-offline", "checks"), "ci")
         self.ends("local-only", lambda: publish.publish(self.ctx("agent-publish"), ["pc"]))
 

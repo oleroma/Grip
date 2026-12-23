@@ -15,8 +15,8 @@ PC: the build hook gets it as BUILD_STEP. Every step but the last takes no build
 nothing and publishes nothing; the last one ends like a whole build. A step starts only when the one
 before it has finished, and running a step again means the ones after it have to run again too.
 
-A repo with .agents/hooks/local-builds keeps its builds on the PC: they put nothing on GitHub (no
-build/<n> tag, no pre-release), count their numbers from build/builds/ and never run in CI.
+A repo with .agents/hooks/local-builds keeps its PC builds on the PC: they put nothing on GitHub (no
+build/<n> tag, no pre-release). A CI build is published as in any repo, or its files would be lost.
 
 Usage:
   agent-build pc <branch> [--replace] [--force] [--step <id>]   on the PC, in D:\\dev\\<repo>
@@ -98,8 +98,6 @@ class Build:
             c.mode = self.mode
         if self.mode not in ("pc", "ci"):
             die(USAGE)
-        if self.mode == "ci" and c.local_builds():
-            die("This repo's builds stay on the PC (.agents/hooks/local-builds): use agent-build pc.")
         if self.only and self.mode == "ci":
             die("A single step runs only on the PC, where the steps before it left their files.")
         if self.branch:
@@ -234,11 +232,13 @@ class Build:
         return f.read_text().strip().rpartition("-")[2] if f.exists() else ""
 
     def local_number(self):
-        """The next build number of a repo whose builds stay on the PC: one after the highest in
-        build/builds/, whose folders are named <version>-<commit> with the number ending the version."""
+        """The next build number of a repo whose PC builds stay on the PC: one after the highest of its CI
+        builds and of build/builds/, whose folders are named <version>-<commit> with the number ending the
+        version."""
         folders = (self.c.build_dir / "builds").glob("*-*")
         numbers = [re.search(r"(\d+)-[0-9a-f]+$", d.name) for d in folders if d.is_dir()]
-        return max((int(m.group(1)) for m in numbers if m), default=0) + 1
+        in_ci = [n for n, _ in self.c.build_tags()]
+        return max([int(m.group(1)) for m in numbers if m] + in_ci, default=0) + 1
 
     def guard_workflow_change(self):
         if self.force:
