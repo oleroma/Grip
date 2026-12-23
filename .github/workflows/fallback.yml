@@ -12,9 +12,13 @@ on:
         description: Run only the full checks (before the merge), no build
         type: boolean
         default: false
+      parts:
+        description: "CI build test: only these parts, and one small 3MF, as a pre-release"
+        type: string
+        default: ""
 
 permissions:
-  contents: read
+  contents: write # the test pushes a build/<n> tag and publishes a pre-release
   statuses: write # marks the commit checked
 
 concurrency:
@@ -23,11 +27,12 @@ concurrency:
 
 jobs:
   grip:
+    if: ${{ !inputs.parts }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Only the PC builds Grip
-        if: ${{ !inputs.checks }}
+        if: ${{ !inputs.checks && !inputs.parts }}
         run: |
           echo "Grip builds only on the PC: it needs Blender with its add-ons." >&2
           exit 1
@@ -46,3 +51,82 @@ jobs:
           gh api -X POST "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA"
           -f state=success -f context=full-check -f description="Passed in CI"
           -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  # A test of building in CI, on a few small parts: exports them, builds one small 3MF, publishes both.
+  parts:
+    if: ${{ inputs.parts }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BLENDER_VERSION: 5.3.1
+      BLENDER_SHA256: 32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
+      PROJECT: GripV_bumpers_tol.3mf
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+      # Only what this test reads: downloads count against the account's 10 GiB of LFS traffic a month.
+      - name: Get Grip.blend
+        run: git lfs pull -I "blender/Grip.blend,orca_slicer/GripV/$PROJECT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        id: blender
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}
+      - name: Download Blender
+        if: ${{ steps.blender.outputs.cache-hit != 'true' }}
+        run: |
+          file="$RUNNER_TEMP/blender.tar.xz"
+          curl -fsSL -o "$file" "https://download.blender.org/release/Blender${BLENDER_VERSION%.*}/blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          echo "$BLENDER_SHA256  $file" | sha256sum -c
+          mkdir -p ~/blender && tar xf "$file" -C ~/blender --strip-components 1
+      - name: Set up Blender
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends \
+            libx11-6 libxrender1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+          echo "BLENDER=$HOME/blender/blender" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/addons.py" <<'PY'
+          import os, bpy
+          bpy.context.preferences.extensions.repos.new(
+              name="Grip", module="grip", custom_directory=os.path.join(os.environ["GITHUB_WORKSPACE"], "extensions"))
+          for name in ("combi_export", "orca_3mf", "grip_controls", "blender_tracking"):
+              bpy.ops.preferences.addon_enable(module="bl_ext.grip." + name)
+          bpy.ops.wm.save_userpref()
+          PY
+          ~/blender/blender -b --python-exit-code 1 --python "$RUNNER_TEMP/addons.py"
+
+      - name: Quick tests
+        run: bash .agents/hooks/quick-test
+      - name: Export the STLs
+        env:
+          PARTS: ${{ inputs.parts }}
+        run: |
+          read -ra words <<<"$PARTS"
+          python3 -B tools/release/pipeline.py build --steps stls "${words[@]}"
+      - name: Build one 3MF
+        run: |
+          cat > "$RUNNER_TEMP/project.py" <<'PY'
+          import os, sys, bpy
+          sys.path.insert(0, "tools/release")
+          import rebuild
+          scene = bpy.data.scenes["GripV"]
+          for project in scene.orca_reload.projects:
+              project.use = project.name == os.environ["PROJECT"]
+          if rebuild.build_3mfs(bpy, scene) != [os.environ["PROJECT"]]:
+              raise SystemExit("The 3MF was not built")
+          PY
+          "$BLENDER" -b blender/Grip.blend --python-exit-code 1 --python "$RUNNER_TEMP/project.py"
+      - name: Pack
+        run: |
+          git ls-files -m -z orca_slicer | xargs -0 zip -q build/grip-ci-test.zip
+          find build/3mf_builds -name '*.3mf' -print0 | xargs -0 zip -q build/grip-ci-test.zip
+          unzip -l build/grip-ci-test.zip | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n="$(bash .agents/build-number)"
+          gh release create "build/$n" build/grip-ci-test.zip --verify-tag --prerelease \
+            --title "CI build test $n" --notes "A test of building in GitHub CI: a few small parts, not a full build."
