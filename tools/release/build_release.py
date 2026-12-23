@@ -775,12 +775,12 @@ def render_img(release, repo=None):
     return '<img src="%s" alt="%s" width="100%%">' % (raw(path), release.id)
 
 
-def release_notes(scene, version, mine, zips, pre=True, repo=None):
+def release_notes(scene, mine, zips, pre=True, repo=None):
     """The text of a GitHub release: which zip to pick (with a top render of
     each variant), what else is
-    needed, the guides, a beta note and the licence."""
-    name = "%s v%d.%d.%d" % ((scene.folder,) + tuple(version))
-    out = ["# %s" % name, ""]
+    needed, the guides, a beta note and the licence. No title: GitHub shows
+    the release's own above it."""
+    out = []
     if pre:
         out += ["> [!CAUTION]", "> **Beta: not a final release.** The parts print, assemble and fit on our "
                 "printers, but they have not been tested on yours yet. Print one test part before the whole "
@@ -862,7 +862,7 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
                 f.write("%s  %s\n" % (sha256_file(os.path.join(out_dir, n)), n))
         notes = os.path.join(out_dir, "%s-notes.md" % tag)
         with open(notes, "w", encoding="utf-8", newline="\n") as f:
-            f.write(release_notes(scene, version, mine, names, pre=pre or replace, repo=repo))
+            f.write(release_notes(scene, mine, names, pre=pre or replace, repo=repo))
         files = [os.path.join(out_dir, n) for n in names] + [sums]
         if replace:
             is_pre, assets = release_assets(tag, run)
