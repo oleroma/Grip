@@ -245,13 +245,14 @@ class ReleaseTest(unittest.TestCase):
         scene = scenes[0]
         mine = [r for r in rels if r.scene is scene]
         names = ["%s-v0.1.0.zip" % r.id for r in mine]
-        text = br.release_notes(scene, (0, 1, 0), mine, names)
+        text = br.release_notes(scene, mine, names)
+        self.assertFalse([l for l in text.splitlines() if l.startswith("# ")])  # GitHub shows the title itself
         self.assertIn("**Beta: not a final release.**", text)
         for n in names:
             self.assertIn("<code>%s</code>" % n, text)
         self.assertIn("<table>", text)
         self.assertIn("fit-report.yml", text)
-        self.assertNotIn("**Beta: not a final release.**", br.release_notes(scene, (0, 1, 0), mine, names, pre=False))
+        self.assertNotIn("**Beta: not a final release.**", br.release_notes(scene, mine, names, pre=False))
 
     def test_publish_replace(self):
         out = os.path.join(self.repo, "build", "release")
