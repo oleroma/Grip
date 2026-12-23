@@ -2,13 +2,17 @@
 
 1. export the STLs (Combi Export presets of the scene), all of them or only the
    parts whose name has one of the given words;
-2. rebuild the ticked Orca projects (orca_3mf tab) whose STLs changed since
-   their last rebuild, or whose 3MF is missing from build/3mf_builds/;
+2. rebuild the ticked Orca projects (orca_3mf tab) whose STLs or settings in the
+   tab changed since their last rebuild, or whose 3MF is missing from
+   build/3mf_builds/;
 3. rebuild the release zips (build_release.py SCENE current). It never
    publishes: run build_release.py --publish --replace SCENE yourself;
 4. with --bake, rebake the render case bakes of the variants whose case_top/case_bottom
    STLs changed (tools/render/grip_render.py -bake <variants>, which saves
    Grip.blend). Only variants that already have a bake are rebaked.
+
+It stops, before the zips, when a part wasn't exported or a 3MF wasn't built, and
+names them: an older file of the same name would otherwise go into the zips.
 
 When Grip.blend is saved with "case bake" ticked (global parameters), it is
 unticked for the export (not in the file), so the live case is exported.
@@ -53,7 +57,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 BLEND = os.path.join(REPO, "blender", "Grip.blend")
-RECORD = "stl_hashes.json"   # in the scene's builds folder: {project: {stl path: sha1}}
+RECORD = "stl_hashes.json"   # in the scene's builds folder: {project: {"stls": {stl path: sha1}, "settings": sha1}}
 BAKES = os.path.join(REPO, "build", "render", "bakes", "case")
 BAKE_RECORD = os.path.join(BAKES, "bakes.json")        # grip_render.py's: {variant: {...}} of the baked variants
 BAKE_HASHES = os.path.join(BAKES, RECORD)             # ours: {variant: {stl path: sha1}} at its last bake
@@ -111,19 +115,38 @@ def key(path):
     return os.path.normcase(os.path.normpath(os.path.abspath(path)))
 
 
-def needs_build(stls, recorded, out_exists):
+def recorded_stls(entry):
+    """{stl path: sha1} of a project in the record. Older records hold just that."""
+    return entry.get("stls", {}) if "settings" in entry else entry
+
+
+def needs_build(stls, settings, recorded, out_exists):
     """(True, why) when a project must be rebuilt: its 3MF is missing, it was never
-    rebuilt by this script, or one of its STLs differs from the last rebuild.
-    stls: {stl path: sha1 or None}; recorded: the record's entry, or None."""
+    rebuilt by this script, or one of its STLs or its settings differ from the last rebuild.
+    stls: {stl path: sha1 or None}; settings: settings_hash; recorded: the record's entry, or None."""
     if not out_exists:
         return True, "no 3MF yet"
     if recorded is None:
         return True, "first rebuild"
-    changed = sorted(os.path.basename(p) for p, h in stls.items() if recorded.get(key(p)) != h)
-    gone = sorted(os.path.basename(p) for p in recorded if p not in {key(s) for s in stls})
+    was = recorded_stls(recorded)
+    changed = sorted(os.path.basename(p) for p, h in stls.items() if was.get(key(p)) != h)
+    gone = sorted(os.path.basename(p) for p in was if p not in {key(s) for s in stls})
     if changed or gone:
         return True, "changed: " + ", ".join(changed + gone)
+    if recorded.get("settings") != settings:
+        return True, "changed: settings in the Orca tab"
     return False, "unchanged"
+
+
+def file_times(paths):
+    """{path: when it was last written}, None for a missing file."""
+    return {p: os.stat(p).st_mtime_ns if os.path.isfile(p) else None for p in paths}
+
+
+def not_written(before):
+    """The files of before (file_times) that nothing wrote since."""
+    now = file_times(before)
+    return sorted(p for p, was in before.items() if now[p] is None or now[p] == was)
 
 
 def stale_bakes(before, after, record):
@@ -169,18 +192,32 @@ def addon_module(suffix):
     return None
 
 
+def preset_files(scene, preset):
+    """Every STL the preset writes with its parts ticked as they are now."""
+    targets = addon_module("combi_export.targets")
+    naming = addon_module("combi_export.naming")
+    common = addon_module("combi_export.common")
+    root, base = common.root_dir(scene), common.blend_dir()
+    return {os.path.join(naming.export_dir(root, folders, base), name)
+            for folders, name in targets.iter_export_files(scene, preset)}
+
+
 def export_stls(bpy, scene, words, list_only=False):
     """Exports every Combi Export preset of the scene that has a matching ticked part, with only the
     matching parts ticked (in memory: the .blend is not saved). Prints the parts picked per preset,
-    and with list_only stops there. Returns the number of parts picked."""
+    and with list_only stops there. Returns the number of parts picked. Stops when an STL wasn't
+    written: Combi Export only logs a part that is empty or whose file is locked, and leaves its old STL."""
     presets = scene.batch_stl_presets
     total = 0
+    failed = []
     unticked = []   # ticked again at the end: the 3MF build asks the ticked parts which object an STL comes from
     for index, preset in enumerate(presets):
         names, skipped = [], []
         for coll in preset.collections:
             if not coll.export:
                 continue
+            if coll.collection_name and coll.collection_name not in bpy.data.collections:
+                failed.append('%s: the collection "%s" is gone' % (preset.name, coll.collection_name))
             keep = 0
             for obj in coll.objects:
                 if not obj.export:
@@ -203,15 +240,16 @@ def export_stls(bpy, scene, words, list_only=False):
             print("  + " + n)
         if not picked or list_only:
             continue
+        before = file_times(preset_files(scene, preset))
         with bpy.context.temp_override(scene=scene, view_layer=scene.view_layers[0]):
             result = bpy.ops.export_scene.batch_stl_multi(preset_index=index)
         if 'FINISHED' not in result:
             raise SystemExit("Export of %s did not finish: %s" % (preset.name, result))
+        failed += ["%s: %s" % (preset.name, os.path.relpath(p, REPO)) for p in not_written(before)]
     for item in unticked:
         item.export = True
-    if words and not total:
-        raise SystemExit("No ticked part in the Combi Export presets of %s matches: %s"
-                         % (scene.name, " ".join(words)))
+    if failed and not list_only:
+        raise SystemExit("Not exported (SKIPPED or FAILED above says why):\n  " + "\n  ".join(failed))
     return total
 
 
@@ -232,8 +270,48 @@ def project_stls(props, scene, project):
     return out
 
 
+IN_THE_TAB_ONLY = ("mark", "mark_note")  # and the *_index of its lists: nothing of them is in the 3MF
+
+
+def tab_values(data):
+    """A project's values (props.json_dict) without those that only the tab shows."""
+    if isinstance(data, dict):
+        return {k: tab_values(v) for k, v in data.items() if k not in IN_THE_TAB_ONLY and not k.endswith("_index")}
+    return [tab_values(v) for v in data] if isinstance(data, list) else data
+
+
+def helper_shape(bpy, helper, seam):
+    """What a seam or support helper marks, as text: moving or reshaping it changes the 3MF."""
+    if seam:
+        line, problem = addon_module("orca_3mf.blender_seams").seam_line(helper, bpy.context)
+        return problem or repr(line.segments)
+    faces, problem = addon_module("orca_3mf.blender_supports").support_faces(helper, bpy.context, True)
+    return problem or repr([v.tolist() for v in (faces.points, faces.triangles, faces.states)])
+
+
+def settings_hash(bpy, props, scene, project):
+    """sha1 of everything but the STLs that a project's 3MF is made from: the project in the Orca tab with the
+    setup of its parts' objects, the seam and support helpers, and the 3MF its settings were taken from."""
+    setups, helpers = {}, {}
+    for plate in project.plates:
+        for part in plate.parts:
+            if part.source is not None:
+                setups[part.source.name] = tab_values(props.json_dict(part.source.orca_reload_setup))
+            setup = props.setup(part)
+            for helper, seam in ((setup.seam, True), (setup.support, False)):
+                if helper is not None and (helper.name, seam) not in helpers:
+                    helpers[helper.name, seam] = helper_shape(bpy, helper, seam)
+    tab = scene.orca_reload
+    text = json.dumps([tab_values(props.json_dict(project)), project.profiles, setups,
+                       sorted((name, seam, shape) for (name, seam), shape in helpers.items()),
+                       tab.seam_width, tab.snap_distance,
+                       file_hash(props.absolute(project.template)) if project.template else None], sort_keys=True)
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()
+
+
 def build_3mfs(bpy, scene):
-    """Rebuilds the ticked Orca projects whose STLs changed. Returns the names built."""
+    """Rebuilds the ticked Orca projects whose STLs or settings changed. Returns (the names built, the names
+    that should have been but weren't)."""
     props = addon_module("orca_3mf.props")
     if props is None or not hasattr(scene, "orca_reload"):
         raise SystemExit("The Orca 3MF add-on is not enabled in this Blender")
@@ -246,7 +324,7 @@ def build_3mfs(bpy, scene):
         name = os.path.basename(props.project_path(scene_, project))
         return os.path.join(props.builds_dir(scene_, project), name)
 
-    todo, hashes = [], {}
+    todo, made_from, failed = [], {}, []
     print("\n=== 3MFs of %s" % scene.name, flush=True)
     for project in settings.projects:
         if not project.use:
@@ -254,20 +332,22 @@ def build_3mfs(bpy, scene):
         stls = {p: file_hash(p) for p in project_stls(props, scene, project)}
         missing = [os.path.basename(p) for p, h in stls.items() if h is None]
         if missing:
-            print("  %-48s SKIPPED, missing STL: %s" % (project.name, ", ".join(missing)))
+            print("  %-48s NOT BUILT, missing STL: %s" % (project.name, ", ".join(missing)))
+            failed.append(project.name)
             continue
-        go, why = needs_build(stls, record.get(project.name), os.path.isfile(out_path(scene, project)))
+        settings_now = settings_hash(bpy, props, scene, project)
+        go, why = needs_build(stls, settings_now, record.get(project.name), os.path.isfile(out_path(scene, project)))
         print("  %-48s %s" % (project.name, why if go else "unchanged"))
         if go:
             todo.append(project)
-            hashes[project.name] = {key(p): h for p, h in stls.items()}
+            made_from[project.name] = {"stls": {key(p): h for p, h in stls.items()}, "settings": settings_now}
         stem = os.path.splitext(os.path.basename(props.project_path(scene, project)))[0]
         old = glob.glob(os.path.join(props.builds_dir(scene, project), glob.escape(stem) + "_[0-9][0-9][0-9].3mf"))
         if old:
             print("  %-48s warning: numbered builds next to it go into the zips too: %s"
                   % ("", ", ".join(sorted(os.path.basename(o) for o in old))))
     if not todo:
-        return []
+        return [], failed
 
     ticks = {p.name: p.use for p in settings.projects}
     for p in settings.projects:
@@ -277,6 +357,8 @@ def build_3mfs(bpy, scene):
     try:
         for project in todo:
             os.makedirs(props.builds_dir(scene, project), exist_ok=True)
+            if os.path.isfile(out_path(scene, project)):  # so an old one can't pass for the new one
+                os.remove(out_path(scene, project))
         with bpy.context.temp_override(scene=scene, view_layer=scene.view_layers[0]):
             result = bpy.ops.orca_reload.build(index=-1)
     finally:
@@ -288,15 +370,17 @@ def build_3mfs(bpy, scene):
     built = []
     for project in todo:
         if os.path.isfile(out_path(scene, project)):
-            record[project.name] = hashes[project.name]
+            record[project.name] = made_from[project.name]
             built.append(project.name)
         else:
             print("  %s: no 3MF written, see the build report" % project.name)
+            record.pop(project.name, None)
+            failed.append(project.name)
     save_record(record_path, record)
     report = bpy.data.texts.get("Orca build report")
     if report:
         print(report.as_string())
-    return built
+    return built, failed
 
 
 CONTROLLERS = {"GripX": ["GripX", "GripD"]}   # a scene that exports more than one controller
@@ -378,9 +462,13 @@ def run_in_blender(bpy, argv):
     if args.export:
         if not hasattr(scene, "batch_stl_presets"):
             raise SystemExit("The Combi Export add-on is not enabled in this Blender")
-        export_stls(bpy, scene, args.words)
-    built = build_3mfs(bpy, scene)
+        if not export_stls(bpy, scene, args.words) and args.words:
+            raise SystemExit("No ticked part in the Combi Export presets of %s matches: %s"
+                             % (scene.name, " ".join(args.words)))
+    built, failed = build_3mfs(bpy, scene)
     print("\n3MFs rebuilt: %s" % (", ".join(built) if built else "none"), flush=True)
+    if failed:
+        raise SystemExit("3MFs not built, so no zips: %s (the reason is above)" % ", ".join(failed))
     code = release(args.scene, args.version) if args.zip else 0
     record = load_record(BAKE_HASHES)
     if code or not args.bake:  # keep what the bakes were made from, so a later run still rebakes
