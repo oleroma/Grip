@@ -58,7 +58,7 @@ class ShapeTest(unittest.TestCase):
 
 
 class PackTest(unittest.TestCase):
-    def test_a_build_unpacks_as_it_was_made(self):
+    def test_a_build_unpacks_what_it_made_without_the_build_folder(self):
         made = {"GripV": ["orca_slicer/GripV/case_hollow/top.stl"], "3mfs": ["build/3mf_builds/GripV/GripV_a.3mf"]}
         with tempfile.TemporaryDirectory() as tmp:
             repo, out = Path(tmp, "repo"), Path(tmp, "out")
@@ -69,8 +69,18 @@ class PackTest(unittest.TestCase):
             with mock.patch.object(ci, "REPO", repo), redirect_stdout(StringIO()):
                 ci.pack(repo / "build/grip-parts-0.1.7.zip")
             ci.unpack(repo / "build/grip-parts-0.1.7.zip", out)
+            with zipfile.ZipFile(repo / "build/grip-parts-0.1.7.zip") as z:
+                self.assertEqual(z.namelist(), ["3mf_builds/GripV/GripV_a.3mf", "orca_slicer/GripV/case_hollow/top.stl"])
             files = {p.relative_to(out).as_posix(): p.read_text() for p in out.rglob("*.*")}
-        self.assertEqual(files, {name: name for name in made["GripV"] + made["3mfs"]})
+        self.assertEqual(files, {name.removeprefix("build/"): name for name in made["GripV"] + made["3mfs"]})
+
+    def test_an_older_zip_with_the_build_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "grip-parts-0.1.10.zip")
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr("build/3mf_builds/GripV/GripV_a.3mf", "x")
+            self.assertEqual(ci.unpack(path, Path(tmp, "out")), ["3mf_builds/GripV/GripV_a.3mf"])
+            self.assertTrue(Path(tmp, "out/3mf_builds/GripV/GripV_a.3mf").is_file())
 
 
 class KeepTest(unittest.TestCase):

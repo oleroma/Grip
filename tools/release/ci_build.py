@@ -6,11 +6,11 @@
     python tools/release/ci_build.py pack x.zip     zip what the build here made; the workflow runs it
 
 A CI build (.github/workflows/fallback.yml) is a draft release named build/<n>. Its grip-parts zip, which the
-workflow makes with pack, holds every STL and 3MF the build made, under the path a build on the PC writes it to.
-get unpacks it in ci/<n>/:
+workflow makes with pack, holds every STL and 3MF the build made, under the path a build on the PC writes it to, but
+without build/. get unpacks it in ci/<n>/:
 
-    orca_slicer/<controller>/...         the STLs
-    build/3mf_builds/<controller>/...    the 3MFs, or the Builds folder chosen in the Orca tab
+    orca_slicer/<controller>/...   the STLs
+    3mf_builds/<controller>/...    the 3MFs, or the Builds folder chosen in the Orca tab
 
 Release zips are made only for a release, by build_release.py.
 
@@ -43,6 +43,7 @@ REPO = Path(__file__).resolve().parents[2]
 SLUG = REPO_URL.split("github.com/")[1]
 MADE_FROM = ("blender/Grip.blend", "blender/boards", "blender/fonts")   # what the shape of an STL depends on
 STLS = "orca_slicer"
+BUILD = "build/"      # the folder of a PC build that git ignores; git ignores all of ci/, so it isn't needed there
 PARTS_ZIP = "grip-parts-"   # the start of its name
 BUILDS = "ci"       # not in build/, so that a CI build is never taken for one made on the PC
 DONE = "build.json"   # in the folder of a build once all of it is unpacked: {"commit": ...}
@@ -179,23 +180,25 @@ def find_build(number):
 
 
 def pack(path):
-    """Zips the STLs and 3MFs the build made, each under its path in the repo."""
+    """Zips the STLs and 3MFs the build made, each under its path in the repo without build/."""
     made = sorted({rel for files in pipeline.load_state(REPO)["made"].values() for rel in files})
     if not made:
         raise SystemExit("No build made any STL or 3MF here")
     path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for rel in made:
-            z.write(REPO / rel, rel)
+            z.write(REPO / rel, rel.removeprefix(BUILD))
     print("%d files, %d MB: %s" % (len(made), path.stat().st_size / 1e6, path))
 
 
 def unpack(path, folder):
     """Unpacks the STLs and 3MFs of a build's zip. Returns their paths."""
     with zipfile.ZipFile(path) as z:
-        names = [name for name in z.namelist() if name.endswith((".stl", ".3mf"))]
-        z.extractall(folder, names)
-    return names
+        files = [info for info in z.infolist() if info.filename.endswith((".stl", ".3mf"))]
+        for info in files:
+            info.filename = info.filename.removeprefix(BUILD)   # in the zips of builds 8 and 10
+            z.extract(info, folder)
+    return [info.filename for info in files]
 
 
 def download(asset, folder):
