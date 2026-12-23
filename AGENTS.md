@@ -59,6 +59,7 @@ When Olex says "sup", reply with one line per piece of current work, the ones th
 - Grip builds on Olex's PC, or in GitHub CI while the PC is off.
 - A PC build publishes nothing. A CI build goes into a draft release, without a tag. A release is a separate step, made with `tools/release/build_release.py --publish` only when Olex asks.
 - Every file made by building, testing or running the program (build outputs, APKs, logs, screenshots, caches, virtual environments, downloads) goes inside the repo's `build/` folder, which is gitignored. Nothing like that goes anywhere else in the repo.
+- Loaded CI builds are the exception: they go in `ci/`, which git ignores too.
 
 ## Pipeline
 - A build runs `tools/release/pipeline.py` right in the repo: it needs Blender with the Combi Export and Orca 3MF add-ons enabled. How it works: `tools/release/README.md`.
