@@ -60,6 +60,7 @@ def clash_key(path):
 #   folder  'big'       big/  (replaces it)       tag  'big'      Box_big
 #   folder  'B/*'       B/15/                     tag  'B_*'      Box_B_15
 #   folder  'size_*'    size_15/                  tag  '*_mm'     Box_15_mm
+#   folder  '*/*_mm'    15/15_mm/                 tag  'size*'    Box_size15
 #   folder  '*_mm/x'    15_mm/x/
 # The names typed before the value are anchors: one that exists upstream merges into it (_place_dir_parts). The value
 # and what follows it are always new. An empty template is the value alone (fields that were never edited).
@@ -80,18 +81,18 @@ def value_name_parts(val, template, kind):
         parts = template.split("/")
         slot = next((i for i, p in enumerate(parts) if VALUE_SLOT in p), None)
         if slot is None: return split_path_parts(template), []
-        prefix, suffix = parts[slot].split(VALUE_SLOT, 1)
-        name = value_name(val, kind, prefix, suffix)
-        return split_path_parts("/".join(parts[:slot])), ([name] if name else []) + split_path_parts("/".join(parts[slot + 1:]))
+        names = [value_name(val, kind, *p.split(VALUE_SLOT)) for p in parts[slot:]]
+        return split_path_parts("/".join(parts[:slot])), [n for n in names if n]
     at = template.find(VALUE_SLOT)
     if at < 0: return split_value_tag_parts(template), []
-    name = value_name(val, kind, "", template[at + 1:])
-    return split_value_tag_parts(template[:max(at - 1, 0)]), [name] if name else []
+    start = max(template.rfind(sep, 0, at) for sep in "_/") + 1  # the value's own token, with the text joined to it
+    name = value_name(val, kind, *template[start:].split(VALUE_SLOT))
+    return split_value_tag_parts(template[:max(start - 1, 0)]), [name] if name else []
 
-def value_name(val, kind, prefix="", suffix=""):
-    """File-safe folder name (kind "dir") or filename token of a value, between `prefix` and `suffix`. `+ 0.0`: no folder is
-    called -0."""
-    name = prefix + (f"{val + 0.0:.10g}" if isinstance(val, float) else str(val).replace(" ", "_")) + suffix
+def value_name(val, kind, *around):
+    """File-safe folder name (kind "dir") or filename token of a value, written between each two of the texts `around`
+    (none: the value alone). `+ 0.0`: no folder is called -0."""
+    name = (f"{val + 0.0:.10g}" if isinstance(val, float) else str(val).replace(" ", "_")).join(around or ("", ""))
     return sanitize_whole_name(name) if kind == "dir" else sanitize_name(name)
 
 def legacy_naming_template(spec, kind):

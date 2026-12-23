@@ -11,9 +11,9 @@ from .nodes import (clean_node_name, default_value_text, get_menu_switch_items, 
     get_supported_inputs, get_target_node_names, infer_input_type, is_geometry_group)
 from .naming import (SCOPE_KINDS, VALUE_SLOT, legacy_naming_template, split_path_parts, split_tag_parts, underscore_spaces,
     value_name_parts)
-from .fields import (add_value, compose_block_naming, compose_value_field, expr_text, fields_text, _is_open, lex_expr,
-    name_permutations, parse_block_naming, parse_number, parse_value_field, _render_typed, same_fields, _slot_run,
-    _split_bare, split_field, value_expr, value_fields, _value_readers, _value_runs, value_specs)
+from .fields import (TAG_MARK, add_value, bare, compose_block_naming, compose_value_field, expr_text, fields_text, is_open,
+    lex_expr, name_permutations, parse_block_naming, parse_number, parse_value_field, read_expr_value, same_fields,
+    split_field, value_expr, value_fields, value_specs)
 from .paths import is_absolute
 from .scope import OTHER_KIND, BranchScope, naming_completions, scope_dead
 from .data import get_active_collection, get_active_object, get_active_preset
@@ -351,23 +351,12 @@ _expr_edits = {}
 
 def get_value_expr(self):
     owner = value_owner(self)
-    if owner is None: return value_expr(self, 'STRING')
-    ng, node, inp = owner
-    return value_expr(self, inp.override_type, input_items(ng, node, inp))
+    return value_expr(self, owner[2].override_type if owner else 'STRING')
 
 def _taken_check(inp, val):
     """taken(fields) for a value of `inp`: whether another single value of the input already has that value."""
     others = [f for f in (value_fields(o, inp.override_type) for o in inp.values if o != val and not o.use_sweep) if f]
     return lambda fields: not fields["use_sweep"] and any(same_fields(inp.override_type, o, fields) for o in others)
-
-def _upstream_check(item):
-    """upstream(kind, name) for a field: whether a folder / token of that name exists above it (see _infer_value). The
-    scope is only built when it is asked."""
-    scope = []
-    def upstream(kind, name):
-        if not scope: scope.append(upstream_scope(item)[0])
-        return (kind, name) in scope[0]
-    return upstream
 
 def set_value_expr(self, text):
     """Parse a value field (see the comment above lex_expr) into the value's fields. Text that does not fit the input
@@ -382,7 +371,7 @@ def set_value_expr(self, text):
         return
     override_type = inp.override_type
     stored, taken = value_fields(self, override_type), _taken_check(inp, self)
-    try: fields, templates = parse_value_field(text, override_type, input_items(ng, node, inp), stored, taken, value_specs(self), _upstream_check(self))
+    try: fields, templates = parse_value_field(text, override_type, input_items(ng, node, inp), stored)
     except ValueError: return
     if taken(fields): return
     # Typing over a blank value (a string just added as a permutation shows '\') fills in the value, and '*' makes the
@@ -419,99 +408,80 @@ def on_value_expr_update(self, context):
                 name_permutations(inp.values, 0)
     push_search_undo("Edit Override Value")
 
-def _quote_suggested(kind):
-    """How a suggested upstream name is typed in a section (see _render_typed)."""
-    return lambda name: _render_typed(name, "", kind == "dir")
+def _chain_end(kind, chars):
+    """Index in a section's chars where the folder name / token holding the value ('*') starts, or None without one. The
+    typed names before it are the chain the search completes."""
+    at = next((k for k, ch in enumerate(chars) if bare(ch, VALUE_SLOT)), None)
+    if at is None: return None
+    return next((k + 1 for k in reversed(range(at)) if bare(chars[k], "\\/" if kind == "dir" else "_/")), 0)
 
-def _chain_end(kind, chars, closed, is_value):
-    """Index in a section's chars where the folder name / token holding the value starts, or None when the section does
-    not hold it (`is_value` finds it). The typed names before it are the chain the search completes."""
-    if _is_open(kind, chars, closed): return None
-    if kind == "dir":
-        for s, e in reversed(_split_bare(chars, "\\/")):
-            if _value_runs(chars[s:e], is_value): return s
-        return None
-    run = _slot_run(chars, is_value, "_/")
-    return run[0] if run else None
+def _value_meant(text, override_type, items):
+    """The field with the value in front for one that names it only in its last name ('\\B\\16' gives '16\\B\\*'), or
+    None. '_16' counts too: '_' started the filename token before '|' did."""
+    text = text.strip()
+    m = re.fullmatch(r"(?:(.*)([\\/|])|(_))([^\\/|]+)", text)
+    if not m or (m.group(1) and split_field(lex_expr(text))[0]): return None
+    names, mark, name = m.group(1) or "", m.group(2) or TAG_MARK, m.group(4)
+    if VALUE_SLOT in names or (name == VALUE_SLOT and override_type == 'STRING'): return None  # '*' is its place already
+    try: return parse_value_field(f"{name}{names}{mark}{VALUE_SLOT}", override_type, items)
+    except ValueError: return None
 
 def search_value_expr(self, context, edit_text):
     """Search list of a value field (see the comment above lex_expr). Free text is still allowed.
     - Menus and booleans list their items (and '*', every item) when the field opens and while the value written before
       the sections is not one of them, keeping the naming.
-    - The text can be read another way (see _infer_value): the other reading is offered too ('16\\' when '\\16' merges
-      into an upstream 16, '\\"big"' when '\\big' changes a string value).
+    - A value typed as a name is offered as the value ('16\\*' for '\\16', '16|*' for '_16', see _value_meant).
     - The section typed last completes its chain of typed names (naming_completions) with upstream names that can
-      exist in this branch and still fit the other section, each twice: with the value after it ('\\A\\15') and ending
-      in the separator ('\\A\\', the value follows too), which Tab fills (see search_results).
-    - A section not typed yet is offered: one per value ('\\15'), and while no section is typed also merged into each
-      upstream name ('\\B\\15', '_B_15')."""
+      exist in this branch and still fit the other section, each twice: with the value after it ('15\\A\\*') and ending
+      in the separator ('15\\A\\', '15|A_'), which Tab fills (see search_results).
+    - A section not typed yet is offered: one per value ('15\\*'), and while no section is typed also merged into each
+      upstream name ('15\\B\\*', '15|B_*')."""
     owner = value_owner(self)
     if owner is None: return []
     ng, node, inp = owner
     override_type = inp.override_type
     items = input_items(ng, node, inp)
-    read, readable = _value_readers(override_type, items)
-    stored, stored_templates, taken = value_fields(self, override_type), value_specs(self), _taken_check(inp, self)
-    upstream = _upstream_check(self)
-    # Suggestions are read back as the field reads them when picked
-    def compose(fields, templates): return compose_value_field(fields, templates, override_type, items, (stored, stored_templates), upstream)
-    def parse(text, **kw):
-        args = dict(stored=stored, taken=taken, stored_templates=stored_templates, upstream=upstream)
-        args.update(kw)
-        try: return parse_value_field(text, override_type, items, **args)
-        except ValueError: return None, None
-    def same(a, b):
-        return a[0] is not None and b[0] is not None and same_fields(override_type, a[0], b[0]) and a[1] == b[1]
-    opened = edit_text == value_expr(self, override_type, items)
-    fields, templates = parse(edit_text)
-    if fields is None: templates = stored_templates
+    stored, stored_templates = value_fields(self, override_type), value_specs(self)
+    def compose(fields, templates): return compose_value_field(fields, templates, override_type)
+    opened = edit_text == value_expr(self, override_type)
+    try: fields, templates = parse_value_field(edit_text, override_type, items, stored)
+    except ValueError: fields, templates = None, stored_templates
     chars = lex_expr(edit_text)
-    try: value_chars, sections = split_field(chars, readable)
+    try: value_chars, sections = split_field(chars)
     except ValueError: value_chars, sections = [], []
     offers, tab = [], []
 
-    if items is not None and (opened or (value_chars and not readable(value_chars))):
+    if items is not None and (opened or (value_chars and fields is None)):
         query = "" if opened else expr_text(value_chars).lower()
         offers += [(compose({"use_sweep": False, "value_menu": i}, templates), f"Value · {i}") for i in items if query in i.lower()]
         if not query:
             offers.append((compose({"use_sweep": True}, templates), "True and False" if override_type == 'BOOLEAN' else f"Every item ({len(items)} values)"))
+    meant = None if opened else _value_meant(edit_text, override_type, items)
+    if meant: offers.append((compose(*meant), f"Value {fields_text(meant[0], override_type)}"))
     if fields is None: return search_results(edit_text, offers)
 
-    if not opened:
-        main = (fields, templates)
-        as_value = parse(edit_text, stored=None)  # names read as the value wherever they can be
-        if as_value[0] is not None and not same(as_value, main):
-            offers.append((compose(*as_value), f"Value {fields_text(as_value[0], override_type)}"))
-        as_names = parse(edit_text, stored_templates=None, upstream=None)  # names kept as typed, the value stays
-        if as_names[0] is not None and stored is not None and not same(as_names, main):
-            offers.append((compose(*as_names), f"Typed names, the value stays {fields_text(stored, override_type)}"))
-
     scope, ctx = upstream_scope(self)
-    vtext = fields_text(fields, override_type)
-    def is_value(run):
-        try: return same_fields(override_type, read(run), fields)
-        except ValueError: return False
     def other_parts(kind):
         template = templates[OTHER_KIND[kind]]
         return value_name_parts("", template, OTHER_KIND[kind])[0] if template is not None else []
     if sections:
-        kind, body, start, closed = sections[-1]
-        at = _chain_end(kind, body, closed, is_value)
-        chain, tail = (body, vtext) if at is None else (body[:at], edit_text[body[at][2]:].rstrip())
+        kind, body, start = sections[-1]
+        at = _chain_end(kind, body)
+        chain, tail = (body, VALUE_SLOT) if at is None else (body[:at], edit_text[body[at][2]:].rstrip())
         head = edit_text[:chars[start][2] + 1]
         # A section holding only typed names lists their alternatives when the field opens
         current = stored_templates[kind] if stored_templates[kind] is not None and VALUE_SLOT not in stored_templates[kind] else ""
         if kind == "dir": current = current.replace("/", "\\")
-        completions = naming_completions(scope, ctx, kind, expr_text(chain), current, other_parts(kind), False, _quote_suggested(kind))
+        completions = naming_completions(scope, ctx, kind, expr_text(chain), current, other_parts(kind), False)
         for spec, desc in completions:
             offers.append((head + spec + tail, desc))
-            # The chain alone, while it is typed at the end of the section: the value follows its separator
+            # The chain alone, while it is typed at the end of the section, so Tab stops there
             if at is None:
                 tab.append(head + spec)
                 offers.append((head + spec, desc))
         if not completions:
             if not chain: offers.append((head + tail, "Folder per value" if kind == "dir" else "Filename token per value"))
-            elif at is None and _is_open(kind, body, closed): offers.append((edit_text.rstrip() + tail, "Then the value"))
+            elif at is None and is_open(kind, body): offers.append((edit_text.rstrip() + tail, "Then the value"))
     for kind in SCOPE_KINDS:
         if templates[kind] is not None: continue
         offers.append((compose(fields, {**templates, kind: VALUE_SLOT}), "Folder per value" if kind == "dir" else "Filename token per value"))
@@ -524,7 +494,7 @@ def get_block_naming(self):
     return compose_block_naming(self.sub_path, self.tag)
 
 def set_block_naming(self, text):
-    """Parse a node group / node naming field ('\\C\\2\\_B', see parse_block_naming) into its sub-folder and tag. Text
+    """Parse a node group / node naming field ('\\C\\2|B', see parse_block_naming) into its sub-folder and tag. Text
     without a mark is a folder: 'C/2' is '\\C\\2'."""
     try: sub_path, tag = parse_block_naming(text)
     except ValueError: return
@@ -542,13 +512,13 @@ def block_naming_update(label):
     return update
 
 def search_block_naming(self, context, edit_text):
-    """Search list of a node group / node naming field ('\\C\\2\\_B'). The section typed last completes with upstream
+    """Search list of a node group / node naming field ('\\C\\2|B'). The section typed last completes with upstream
     names that can exist in this branch and still fit the other section ('\\C\\' offers '\\C\\1', '\\C\\2', ...); a
     section not typed yet is offered merged into each upstream name. Text typed without a mark is a folder."""
     chars = lex_expr(edit_text)
-    try: sections = split_field(chars)[1]
+    try: sections = split_field(chars, has_value=False)[1]
     except ValueError: sections = []
-    typed = {kind: expr_text(body) for kind, body, _start, _closed in sections}
+    typed = {kind: expr_text(body) for kind, body, _start in sections}
     scope, ctx = upstream_scope(self)
     stored = {"dir": self.sub_path, "tag": self.tag}
     def other_parts(kind):
@@ -556,11 +526,11 @@ def search_block_naming(self, context, edit_text):
         return split_path_parts(text) if kind == "tag" else split_tag_parts(text)
     offers, tab = [], []
     if sections:
-        kind, body, start, _closed = sections[-1]
+        kind, body, start = sections[-1]
         head = edit_text[:chars[start][2] + 1] if start is not None else "\\"  # a bare folder gets its '\'
-        completions = naming_completions(scope, ctx, kind, expr_text(body), stored[kind], other_parts(kind), True, _quote_suggested(kind))
+        completions = naming_completions(scope, ctx, kind, expr_text(body), stored[kind], other_parts(kind), True)
         # Each name ends in its separator, which Tab fills so the next name can be typed ('\\C\\' means folder C)
-        sep, other_mark = ("\\", "_") if kind == "dir" else ("_", "\\")
+        sep, other_mark = ("\\", TAG_MARK) if kind == "dir" else ("_", "\\")
         for spec, desc in completions:
             tab.append(head + spec + sep)
             offers.append((head + spec + sep, desc))
@@ -579,18 +549,18 @@ def search_block_naming(self, context, edit_text):
 class BatchSTLLogLine(bpy.types.PropertyGroup): text: bpy.props.StringProperty()
 
 EXPR_DESCRIPTION = (
-    "The value and its naming: '\\' starts the folder, '_' the filename token, and the value goes where it is written.\n"
-    "15: value only · \\15: folder 15 · _15: token 15 · \\15\\_15: both\n"
-    "\\big, _big: your name instead of the value (the value stays, written first: 15\\big) · \\15_mm, \\size_15, _15_mm: the value joined with text\n"
-    "\\B\\15, _B_15: B, then the value. Names that exist upstream merge into that branch (\\C\\2\\15)\n"
-    "\\15 → \\16 changes the value, unless 16 exists upstream (then it merges). 16\\big: value and names at once\n"
-    "Tab completes an upstream name with its separator (\\A → \\A\\), so the next name can be typed\n"
-    "Sweeps: \\0:0.5:5 (start:step:count), _{a, b} (strings), \\* (every menu item, True and False; replaces the other values)\n"
-    "Quoted text is literal: \"a_b\". Clear the field to delete the value")
+    "The value, then its folders after '\\' and its filename tokens after '|'. In the names '*' is the place of the value.\n"
+    "15: value only · 15\\*: folder 15 · 15|*: token 15 · 15\\*|*: both\n"
+    "15\\big, 15|big: your name instead of the value · 15\\*_mm, 15\\size_*, 15|*_mm: the value joined with text\n"
+    "15\\B\\*, 15|B_*: B, then the value. Names that exist upstream merge into that branch (15\\C\\2\\*)\n"
+    "15\\ and 15| are short for 15\\* and 15|*. Without a value in front (\\big) the value stays\n"
+    "Tab completes an upstream name with its separator (15\\A → 15\\A\\), so the next name can be typed\n"
+    "Sweeps: 0:0.5:5\\* (start:step:count), {a, b}|* (strings), *\\* (every menu item, True and False; replaces the other values)\n"
+    "A text value with \\, /, | or quotes in it goes in quotes: \"a/b\"\\*. Clear the field to delete the value")
 
 BLOCK_NAMING_DESCRIPTION = (
-    "Sub-folder and filename tokens of everything in this block: '\\' for folders, '_' for tokens.\n"
-    "\\X: folder X · _X: token X · \\C\\2\\_B: folders C/2 and token B\n"
+    "Sub-folder and filename tokens of everything in this block: '\\' for folders, '|' for tokens.\n"
+    "\\X: folder X · |X: token X · \\C\\2|B: folders C/2 and token B\n"
     "Names that exist upstream merge into that branch: \\B applies only to the B branches\n"
     "Tab completes an upstream name with its separator (\\B → \\B\\), so the next name can be typed")
 
@@ -601,7 +571,7 @@ class BatchSTLValue(bpy.types.PropertyGroup):
     value_string: bpy.props.StringProperty(name="Value", default="", update=on_value_update("value_string"))
     prev_value_menu: bpy.props.StringProperty(default="", options={'HIDDEN'})
     value_menu: bpy.props.StringProperty(name="Value", default="", update=on_value_update("value_menu", "Edit Override Value"))
-    use_tag: bpy.props.BoolProperty(name="Use Tag", description="Add this value to the filename, named by `tag` (the '_' section)", default=False, update=mark_dirty)
+    use_tag: bpy.props.BoolProperty(name="Use Tag", description="Add this value to the filename, named by `tag` (the '|' section)", default=False, update=mark_dirty)
     tag: bpy.props.StringProperty(name="Tag", description="Filename tokens, '*' where the value goes: '*' the value, 'name' replaces it, 'B_*' token B then the value, '*_mm' one token 15_mm (see VALUE_SLOT)", default="", update=mark_dirty)
     use_dir: bpy.props.BoolProperty(name="Use Dir", description="Put this value's files in a sub-folder, named by `dir_tag` (the '\\' section)", default=True, update=mark_dirty)
     dir_tag: bpy.props.StringProperty(name="Directory", description="Folder names separated by '/', '*' where the value goes: '*' the value, 'name' replaces it, 'B/*' folder B then the value, 'size_*' one folder size_15 (see VALUE_SLOT)", default="", update=mark_dirty)
@@ -668,7 +638,7 @@ class BatchSTLNode(bpy.types.PropertyGroup):
     prev_name: bpy.props.StringProperty(default="", options={'HIDDEN'})
     naming: bpy.props.StringProperty(name="Naming", description=BLOCK_NAMING_DESCRIPTION, get=get_block_naming, set=set_block_naming, search=search_block_naming, update=block_naming_update("Edit Override Node Naming"))
     sub_path: bpy.props.StringProperty(name="Sub-folder", default="", description="Sub-folder path added by this node (the '\\' section)", update=mark_dirty)
-    tag: bpy.props.StringProperty(name="Tag", default="", description="Filename tokens added by this node (the '_' section)", update=mark_dirty)
+    tag: bpy.props.StringProperty(name="Tag", default="", description="Filename tokens added by this node (the '|' section)", update=mark_dirty)
     inputs: bpy.props.CollectionProperty(type=BatchSTLInput)
 
 @edit_callback("Edit Override Node Group", "group_name", "prev_group_name")
@@ -715,7 +685,7 @@ class BatchSTLNodeGroup(bpy.types.PropertyGroup):
     prev_group_name: bpy.props.StringProperty(default="", options={'HIDDEN'})
     naming: bpy.props.StringProperty(name="Naming", description=BLOCK_NAMING_DESCRIPTION, get=get_block_naming, set=set_block_naming, search=search_block_naming, update=block_naming_update("Edit Override Group Naming"))
     sub_path: bpy.props.StringProperty(name="Sub-folder", default="", description="Sub-folder path added by this node group (the '\\' section)", update=mark_dirty)
-    tag: bpy.props.StringProperty(name="Tag", default="", description="Filename tokens added by this node group (the '_' section)", update=mark_dirty)
+    tag: bpy.props.StringProperty(name="Tag", default="", description="Filename tokens added by this node group (the '|' section)", update=mark_dirty)
     nodes: bpy.props.CollectionProperty(type=BatchSTLNode)
 
 def get_export_name(self):

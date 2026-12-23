@@ -401,7 +401,7 @@ def _draw_overrides_table(layout, wm, nodegroups, is_collection, title_text, is_
             if merges is not None: draw_merge_icon(i_row.row(align=True), merges if i_first else [])
 
             # Two columns: the input, then one field per value with the value, its folder ('\') and its filename
-            # token ('_'), see lex_expr
+            # token ('|'), see lex_expr
             s_main = i_row.split(factor=0.35, align=False)
             c_inp = s_main.row(align=True)
 
@@ -647,20 +647,20 @@ class VIEW3D_PT_batch_export_stl_info(bpy.types.Panel):
             child_col.label(text="  • Shift + Sweep (+): Populates all menu/bool values automatically", icon=ICONS['SWEEP'])
             box_col.separator()
 
-            box_col.label(text="Value Field (\\folder _filename, the value where it goes):", icon=ICONS['FILE'])
+            box_col.label(text="Value Field (value\\folder|filename, * where the value goes):", icon=ICONS['FILE'])
             split = box_col.split(factor=0.05)
             split.column()
             child_col = split.column()
-            child_col.label(text="  • 15 = value only · \\15 = folder 15 · _15 = filename token 15 · \\15\\_15 = both", icon=ICONS['BLANK'])
-            child_col.label(text="  • New inputs start as value only; + or a sweep adds \\ so permutations don't collide", icon=ICONS['ADD'])
-            child_col.label(text="  • \\big / _big: your name instead of the value (not shown; it merges into an upstream big)", icon=ICONS['DIR'])
-            child_col.label(text="  • \\15 → \\16 changes the value, unless 16 exists upstream · 16\\big sets both", icon=ICONS['BLANK'])
-            child_col.label(text="  • Tab completes an upstream name with its separator: \\A → \\A\\, then type the next", icon=ICONS['MERGE'])
-            child_col.label(text="  • \\15_mm, \\size_15, _15_mm: the value joined with text", icon=ICONS['DIR'])
-            child_col.label(text="  • \\B\\15 / _B_15: B, then the value (B/15, Box_B_15)", icon=ICONS['TAG'])
-            child_col.label(text="  • Sweeps: \\0:0.5:5 = start:step:count · _{a, b} = strings · \\* = all items (replaces other values)", icon=ICONS['SWEEP'])
-            child_col.label(text="  • Quoted text is literal: \"a_b\" · Clear the field to delete the value", icon=ICONS['BLANK'])
-            child_col.label(text="  • Group / Node naming: \\C\\2\\_B = folders C/2 and token B", icon=ICONS['NODE'])
+            child_col.label(text="  • 15 = value only · 15\\* = folder 15 · 15|* = filename token 15 · 15\\*|* = both", icon=ICONS['BLANK'])
+            child_col.label(text="  • New inputs start as value only; + or a sweep adds \\* so permutations don't collide", icon=ICONS['ADD'])
+            child_col.label(text="  • 15\\big / 15|big: your name instead of the value (it merges into an upstream big)", icon=ICONS['DIR'])
+            child_col.label(text="  • 15\\ = 15\\* · 15| = 15|* · \\big keeps the value and changes only the names", icon=ICONS['BLANK'])
+            child_col.label(text="  • Tab completes an upstream name with its separator: 15\\A → 15\\A\\, then type the next", icon=ICONS['MERGE'])
+            child_col.label(text="  • 15\\*_mm, 15\\size_*, 15|*_mm: the value joined with text", icon=ICONS['DIR'])
+            child_col.label(text="  • 15\\B\\* / 15|B_*: B, then the value (B/15, Box_B_15)", icon=ICONS['TAG'])
+            child_col.label(text="  • Sweeps: 0:0.5:5\\* = start:step:count · {a, b}|* = strings · *\\* = all items (replaces other values)", icon=ICONS['SWEEP'])
+            child_col.label(text="  • A text value with a slash or | goes in quotes: \"a/b\"\\* · Clear the field to delete the value", icon=ICONS['BLANK'])
+            child_col.label(text="  • Group / Node naming: \\C\\2|B = folders C/2 and token B", icon=ICONS['NODE'])
             child_col.label(text="  • Hover the icon before a value to see its folder, token and merges", icon=ICONS['INFO'])
             child_col.label(text="  • Filename: Object, then tags in stack order (Global > ... > Object)", icon=ICONS['BLANK'])
             child_col.label(text="  • Collection/Object tags: plain tokens, '/' between tokens", icon=ICONS['BLANK'])

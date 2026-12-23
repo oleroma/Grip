@@ -356,12 +356,12 @@ class BranchScope:
 
 OTHER_KIND = {"dir": "tag", "tag": "dir"}
 
-def naming_completions(scope, ctx, kind, text, current, other_parts, multi_part, quote=lambda name: name):
+def naming_completions(scope, ctx, kind, text, current, other_parts, multi_part):
     """[(chain, description)] completing the chain of folder names (kind "dir") or filename tokens (kind "tag") `text`
     typed in a section with upstream names that can exist in this branch, to merge into. `scope` / `ctx` are the
     BranchScope and context at the field (upstream_scope), `current` the section's stored typed names, and
     `other_parts` the names of the other section, which every suggestion must still fit: a block's or value's folder
-    and tag are placed in the same branch. `quote` writes a suggested name as it is typed in the field.
+    and tag are placed in the same branch.
 
     The suggestion completes the last '\\'- or '/'-separated name (in a tag also '_'-separated) inside the branch
     chosen so far, so 'C\\' offers 'C\\2', 'C\\3', ... but not 'C\\A' (A and C are alternatives of the same input).
@@ -399,7 +399,7 @@ def naming_completions(scope, ctx, kind, text, current, other_parts, multi_part,
         # Only names the chain can reach next, in its order; the branches the field is already in are left out
         names = scope.suggestions(kind, states, exclude=ctx, fits=fits)
         q = query.lower()
-        out = [(prefix + quote(name) + mark, desc) for name, desc in names.items() if not q or q in name.lower()]
+        out = [(prefix + name + mark, desc) for name, desc in names.items() if not q or q in name.lower()]
         # Text typed after the merged chain that names nothing upstream ('A_B_custom_') keeps the chain on offer, to
         # go back to it
         if prefix and query and not out: out.append((prefix if not multi_part else prefix[:-1], "Merged so far"))
