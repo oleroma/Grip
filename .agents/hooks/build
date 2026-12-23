@@ -2,7 +2,8 @@
 # Exports the STLs, builds the OrcaSlicer projects and packs the release zips with Blender
 # (tools/release/pipeline.py), and prints "build-file: <path> <version>", as the pipeline expects. The
 # STLs go to orca_slicer/, everything else to build/. The build file is only the list of the zips with
-# their SHA-256: the zips stay on the PC in build/release/, and nothing goes on GitHub (local-builds).
+# their SHA-256: a PC build puts nothing on GitHub (local-builds), so its zips stay in build/release/. A CI
+# build runs the steps one by one and publishes the zips as a pre-release (.github/workflows/fallback.yml).
 # BUILD_STEP (stls, 3mfs or zips, see build-steps) runs only that step; stls and 3mfs have no build file.
 # Needs Blender with the Combi Export and Orca 3MF add-ons enabled.
 set -euo pipefail
