@@ -1,11 +1,15 @@
 """Get a build that GitHub CI made, and keep its STLs in git.
 
-    python tools/release/ci_build.py get 7      download build 7 and unpack it into build/ci/7/
+    python tools/release/ci_build.py get 7      download build 7 and unpack it into ci/7/
     python tools/release/ci_build.py get        the newest build
     python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/
 
 A CI build (.github/workflows/fallback.yml) is a draft release named build/<n>. Its zips hold the same STL
-many times, once per variant; get unpacks each STL and 3MF once, into build/ci/<n>/<controller>/.
+many times, once per variant. get puts them where a build on the PC leaves them, but in ci/<n>/:
+
+    orca_slicer/<controller>/...     each STL once
+    3mf_builds/<controller>/...      each 3MF once
+    release/<controller>/...         the zips
 
 keep gets the build first. It only changes files in orca_slicer/ and lists them; it commits nothing. The STLs
 have to come from the Grip.blend that is checked out, so it stops when that one is another than the build's. Blender
@@ -34,6 +38,9 @@ REPO = Path(__file__).resolve().parents[2]
 SLUG = REPO_URL.split("github.com/")[1]
 MADE_FROM = ("blender/Grip.blend", "blender/boards", "blender/fonts")   # what the shape of an STL depends on
 STLS = "orca_slicer"
+PROJECTS = "3mf_builds"
+ZIPS = "release"
+BUILDS = "ci"       # not in build/, so that a CI build is never taken for one made on the PC
 DONE = "build.json"   # in the folder of a build once all of it is unpacked: {"commit": ...}
 DOWNLOADS = 4         # at the same time
 
@@ -128,13 +135,16 @@ def find_build(number):
 
 
 def place(zip_name, member):
-    """Where a file of a build's zip goes in the build's folder, or None for one that isn't an STL or 3MF.
+    """Where a file of a build's zip goes in the build's folder, or None for one that isn't an STL or 3MF. A 3MF is
+    in the zip's top folder or its tolerance_grids/.
     GripV-cap_knob-dev.zip has GripV-cap_knob-dev/case/x.stl; the zip of chosen parts has orca_slicer/GripV/case/x.stl."""
     path = PurePosixPath(member)
     if path.suffix not in (".stl", ".3mf") or ".." in path.parts or path.is_absolute():
         return None
-    inside = path.parts[1:]
-    return Path(*inside) if path.parts[0] == STLS else Path(zip_name.split("-")[0], *inside)
+    if path.parts[0] == STLS:
+        return Path(*path.parts)
+    controller = zip_name.split("-")[0]
+    return Path(PROJECTS, controller, path.name) if path.suffix == ".3mf" else Path(STLS, controller, *path.parts[1:])
 
 
 def unpack(path, folder, seen):
@@ -161,15 +171,17 @@ def download(asset, folder):
 
 def get(number):
     """Downloads and unpacks a build. Returns (its number, its folder, the commit it was made from)."""
-    if number is not None and (REPO / "build" / "ci" / str(number) / DONE).is_file():
-        folder = REPO / "build" / "ci" / str(number)
+    if number is not None and (REPO / BUILDS / str(number) / DONE).is_file():
+        folder = REPO / BUILDS / str(number)
         print("Build %d is in %s" % (number, folder))
         return number, folder, json.loads((folder / DONE).read_text(encoding="utf-8"))["commit"]
     number, release = find_build(number)
-    folder = REPO / "build" / "ci" / str(number)
+    folder = REPO / BUILDS / str(number)
     if (folder / DONE).is_file():
         return get(number)
     folder.mkdir(parents=True, exist_ok=True)
+    # Ignores all of ci/ itself: the .gitignore of an older branch wouldn't.
+    (REPO / BUILDS / ".gitignore").write_text("*\n", encoding="utf-8")
     zips = [a for a in release["assets"] if a["name"].endswith(".zip")]
     print("Build %d: %d zips, %d MB" % (number, len(zips), sum(a["size"] for a in zips) / 1e6), flush=True)
     with ThreadPoolExecutor(DOWNLOADS) as pool:
@@ -177,7 +189,11 @@ def get(number):
     seen = set()
     for path in paths:
         unpack(path, folder, seen)
-        path.unlink()
+        if path.name.startswith("Grip"):   # not the zip of chosen parts, which a PC build doesn't make
+            (folder / ZIPS / path.name.split("-")[0]).mkdir(parents=True, exist_ok=True)
+            path.replace(folder / ZIPS / path.name.split("-")[0] / path.name)
+        else:
+            path.unlink()
     commit = release["target_commitish"]
     (folder / DONE).write_text(json.dumps({"commit": commit}), encoding="utf-8")
     print("%d STLs and %d 3MFs are in %s" % (sum(p.suffix == ".stl" for p in seen),
@@ -217,7 +233,7 @@ def shape_changed(paths):
 def keep(number):
     number, folder, commit = get(number)
     check_source(number, commit)
-    pairs = [(new, REPO / STLS / new.relative_to(folder)) for new in sorted(folder.rglob("*.stl"))]
+    pairs = [(new, REPO / new.relative_to(folder)) for new in sorted((folder / STLS).rglob("*.stl"))]
     dirty = {line[3:].strip('"') for line in git("status", "--porcelain", "-uall", "--", STLS).stdout.splitlines()}
     touched = [old.relative_to(REPO).as_posix() for _, old in pairs if old.relative_to(REPO).as_posix() in dirty]
     if touched:

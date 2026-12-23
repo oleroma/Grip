@@ -1,0 +1,95 @@
+name: Commit STLs
+run-name: Commit STLs from build ${{ inputs.build }}
+
+# Commits the STLs of a CI build whose shape changed to the build's feature branch, never to main. It runs
+# only when Olex starts it: "Commit STLs" in Pipe, or an agent he asks, both with
+#   bash .agents/hooks/commit-stls <build number>
+# tools/release/ci_build.py on that branch picks the STLs. The messages titled "Commit STLs" are what
+# tools/release/ci_runs.py tells Olex. Keep its actions on the Node 24 runtime.
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Number of the CI build
+        type: string
+        required: true
+
+permissions:
+  contents: write # commits to the feature branch, and sees draft releases
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: commit-stls
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  BUILD: ${{ inputs.build }}
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Find the feature branch
+        id: find
+        run: |
+          stop() { echo "::error title=Commit STLs::$1"; exit 1; }
+          [[ "$BUILD" =~ ^[0-9]+$ ]] || stop "The build has to be a number."
+          branch="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/fallback.yml/runs?per_page=100" \
+            --jq ".workflow_runs[] | select(.run_number == $BUILD) | .head_branch")"
+          [[ -n "$branch" ]] || stop "There is no CI build $BUILD."
+          [[ "$branch" != main ]] || stop "Build $BUILD is a build of main: STLs are committed only to a feature branch."
+          open="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$branch" --jq length)"
+          [[ "$open" != 0 ]] || stop "The branch of build $BUILD, $branch, has no open PR anymore."
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq ".[] | select(.draft and .tag_name == \"build/$BUILD\") | \"commit=\" + .target_commitish" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/heads/${{ steps.find.outputs.branch }}
+          lfs: false
+
+      # LFS downloads count against the account's 10 GiB a month: the STLs, about 1 GB, are kept between runs.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .git/lfs
+          key: lfs-stls-${{ hashFiles('orca_slicer/**/*.stl') }}
+          restore-keys: lfs-stls-
+
+      - name: Pick the STLs whose shape changed
+        env:
+          COMMIT: ${{ steps.find.outputs.commit }}
+        run: |
+          stop() { echo "::error title=Commit STLs::$1"; exit 1; }
+          [[ -f tools/release/ci_build.py ]] || stop "This branch has no tools/release/ci_build.py yet: merge main into it."
+          [[ -n "$COMMIT" ]] || stop "GitHub doesn't have the files of build $BUILD anymore: only the newest builds are kept."
+          git lfs install --local
+          git fetch -q --depth 1 origin "$COMMIT"   # to compare its Grip.blend; without a depth, the whole history comes
+          if ! python3 -B tools/release/ci_build.py keep "$BUILD" 2> "$RUNNER_TEMP/error.txt"; then
+            cat "$RUNNER_TEMP/error.txt"
+            stop "$(tail -n 1 "$RUNNER_TEMP/error.txt")"
+          fi
+
+      - name: Commit them
+        env:
+          BRANCH: ${{ steps.find.outputs.branch }}
+        run: |
+          git add -- 'orca_slicer/*.stl'
+          count="$(git diff --cached --name-only | wc -l)"
+          if [[ "$count" == 0 ]]; then
+            echo "::notice title=Commit STLs::Nothing to commit: every STL of build $BUILD has the shape $BRANCH already has."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Commit STLs from build $BUILD"
+          git show --stat --format=%s HEAD | tee -a "$GITHUB_STEP_SUMMARY"
+          if ! git push origin "HEAD:refs/heads/$BRANCH"; then
+            echo "::error title=Commit STLs::$BRANCH changed meanwhile, so nothing was committed: start it again."
+            exit 1
+          fi
+          git lfs prune
+          echo "::notice title=Commit STLs::Committed $count STLs from build $BUILD to $BRANCH ($(git rev-parse --short HEAD))."
