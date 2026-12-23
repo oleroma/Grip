@@ -1,1 +1,1 @@
-# Grip's PC builds stay on the PC: no tags or pre-releases. Only a CI build is published, as a pre-release. Releases: tools/release/build_release.py.
+# Grip's PC builds stay on the PC: no tags or pre-releases. A CI build makes a draft release. Releases: tools/release/build_release.py.

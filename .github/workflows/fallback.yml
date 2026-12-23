@@ -3,9 +3,10 @@ name: Fallback build
 # The fallback for a PC build (AGENTS.md step 3), started by agent-build ci or agent-check ci on a branch:
 #   gh workflow run fallback.yml --ref <branch> -f checks=false
 # It does what a PC build does: quick tests, then every STL, 3MF and release zip (.agents/hooks/build).
-# The zips would be lost with the CI machine, so they go into a pre-release on the build/<n> tag; a PC
-# build publishes nothing. With parts it exports only those STLs, to try a change in minutes. With
-# checks=true it only runs the full checks and marks the commit checked, as agent-check pc does.
+# The zips would be lost with the CI machine, so they go into a draft release named build/<n>: only Olex
+# sees it, and it has no git tag. A PC build publishes nothing. With parts it exports only those STLs, to
+# try a change in minutes. With checks=true it only runs the full checks and marks the commit checked,
+# as agent-check pc does.
 # It never runs on a push. Keep its actions on the Node 24 runtime.
 on:
   workflow_dispatch:
@@ -55,11 +56,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350 # GitHub stops a job after 6 hours
     permissions:
-      contents: write # pushes the build/<n> tag and publishes the pre-release
+      contents: write # makes the draft release
     env:
       BLENDER_VERSION: 5.3.1
       BLENDER_SHA256: 32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
       PARTS: ${{ inputs.parts }}
+      # Not .agents/build-number, which claims a number by pushing a tag. GitHub counts this up by itself.
+      BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -108,8 +111,6 @@ jobs:
 
       - name: Quick tests
         run: bash .agents/hooks/quick-test
-      - name: Build number
-        run: n="$(bash .agents/build-number)" && echo "BUILD_NUMBER=$n" >> "$GITHUB_ENV"
 
       - name: Export only the chosen STLs
         if: ${{ inputs.parts }}
@@ -134,7 +135,7 @@ jobs:
         if: ${{ !inputs.parts }}
         run: BUILD_STEP=zips bash .agents/hooks/build
 
-      - name: Publish the build
+      - name: Publish the build as a draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -142,5 +143,5 @@ jobs:
           files=(build/grip-parts-*.zip build/release/*/*-dev.zip build/grip-zips-*.txt)
           footer="CI build of $GITHUB_REF_NAME ($GITHUB_SHA)${PARTS:+, only these STLs: $PARTS}"
           (cd build && sha256sum "${files[@]#build/}") | tee -a "$GITHUB_STEP_SUMMARY"
-          gh release create "build/$BUILD_NUMBER" "${files[@]}" --verify-tag --prerelease --title "0.1.$BUILD_NUMBER" \
+          gh release create "build/$BUILD_NUMBER" "${files[@]}" --draft --target "$GITHUB_SHA" --title "0.1.$BUILD_NUMBER" \
             --notes "$(bash .agents/release-notes "$GITHUB_SHA" "$BUILD_NUMBER" "$footer")"
