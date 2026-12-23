@@ -127,11 +127,22 @@ class Pipeline(unittest.TestCase):
         stl.unlink()
         self.assertEqual(self.export(state, scenes, False), ["GripV", "GripX"])
 
+    def test_words_skip_a_scene_without_such_a_part(self):
+        scenes, state, done = [SimpleNamespace(name="GripV"), SimpleNamespace(name="GripX")], pipeline.load_state(self.repo), []
+        state["stls"] = {"GripV": "now", "GripX": "now"}
+        with mock.patch.multiple(pipeline, export_scene=lambda _r, _b, scene, *_: done.append(scene.name),
+                                 count_files=lambda _r, scene, words: int(scene.name == "GripV" and words == ["middle"])):
+            pipeline.make_stls(rebuild, None, scenes, ["middle"], self.repo, state, "now", True)
+            self.assertEqual((done, state["stls"]), (["GripV"], {"GripX": "now"}))
+            with self.assertRaisesRegex(SystemExit, "matches: nothing"):
+                pipeline.make_stls(rebuild, None, scenes, ["nothing"], self.repo, state, "now", True)
+
     def test_3mfs_with_older_stls(self):
         stl = self.repo / "orca_slicer/GripV/a.stl"
         write(self.repo, "build/3mf_builds/GripV/GripV_a.3mf", "x")
         record = {rebuild.key(str(stl)): rebuild.file_hash(str(stl))}
-        rebuild.save_record(str(self.repo / "build/3mf_builds" / rebuild.RECORD), {"GripV_a.3mf": record, "gone.3mf": {"x": "y"}})
+        rebuild.save_record(str(self.repo / "build/3mf_builds" / rebuild.RECORD), {
+            "GripV_a.3mf": {"stls": record, "settings": "s"}, "gone.3mf": {"stls": {"x": "y"}, "settings": "s"}})
         self.assertEqual(pipeline.stale_projects(self.repo), [])
         stl.write_text("replaced by hand")
         self.assertEqual(pipeline.stale_projects(self.repo), ["GripV_a.3mf"])
@@ -151,6 +162,31 @@ class Pipeline(unittest.TestCase):
         write(self.repo, "new.py", "x")
         self.commit("second")
         self.assertEqual(pipeline.check_addon("combi_export", clone), 1)
+
+    def test_addon_in_the_repo_itself(self):
+        write(self.repo, "extensions/combi_export/__init__.py", "x")
+        self.commit("add-on copy")
+        clone = Path(self.repo.parent, "clone")
+        subprocess.run(["git", "clone", "-q", str(self.repo), str(clone)], check=True)
+        write(self.repo, "new.py", "x")
+        self.commit("pushed while the build runs")
+        self.assertEqual(pipeline.check_addon("combi_export", clone / "extensions" / "combi_export", clone), 0)
+
+    def test_addon_left_on_a_merged_branch(self):
+        here, clone = ["git", "-C", str(self.repo)], Path(self.repo.parent, "clone")
+        main = subprocess.run(here + ["branch", "--show-current"], capture_output=True, text=True, check=True).stdout.strip()
+        subprocess.run(here + ["switch", "-q", "-c", "feature"], check=True)
+        write(self.repo, "feature.py", "x")
+        self.commit("feature")
+        subprocess.run(["git", "clone", "-q", str(self.repo), str(clone)], check=True)
+        subprocess.run(["git", "-C", str(clone), "remote", "set-head", "origin", main], check=True)
+        subprocess.run(here + ["switch", "-q", main], check=True)
+        write(self.repo, "other.py", "x")
+        self.commit("main goes on")
+        self.assertEqual(pipeline.check_addon("combi_export", clone), 0)  # not merged yet: fine to build with
+        subprocess.run(here + ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false",
+                               "merge", "-q", "--no-edit", "feature"], check=True)
+        self.assertEqual(pipeline.check_addon("combi_export", clone), 2)
 
 
 if __name__ == "__main__":

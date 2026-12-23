@@ -1,7 +1,11 @@
 """Tests of rebuild.py's plain helpers (no Blender): python -m unittest test_rebuild"""
+import contextlib
+import io
 import os
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
 import rebuild
 
@@ -23,16 +27,86 @@ class Rebuild(unittest.TestCase):
                 with open(p, "wb") as f:
                     f.write(text)
             stls = {a: rebuild.file_hash(a), b: rebuild.file_hash(b)}
-            rec = {rebuild.key(p): h for p, h in stls.items()}
-            self.assertEqual(rebuild.needs_build(stls, rec, True), (False, "unchanged"))
-            self.assertTrue(rebuild.needs_build(stls, rec, False)[0])
-            self.assertTrue(rebuild.needs_build(stls, None, True)[0])
+            old = {rebuild.key(p): h for p, h in stls.items()}
+            rec = {"stls": old, "settings": "s"}
+            self.assertEqual(rebuild.needs_build(stls, "s", rec, True), (False, "unchanged"))
+            self.assertTrue(rebuild.needs_build(stls, "s", rec, False)[0])
+            self.assertTrue(rebuild.needs_build(stls, "s", None, True)[0])
+            self.assertTrue(rebuild.needs_build(stls, "changed in the Orca tab", rec, True)[0])
+            self.assertTrue(rebuild.needs_build(stls, "s", old, True)[0])  # a record from before the settings
+            self.assertEqual(rebuild.recorded_stls(old), old)
             with open(b, "wb") as f:
                 f.write(b"B")
             stls[b] = rebuild.file_hash(b)
-            self.assertEqual(rebuild.needs_build(stls, rec, True), (True, "changed: b.stl"))
+            self.assertEqual(rebuild.needs_build(stls, "s", rec, True), (True, "changed: b.stl"))
             del stls[b]
-            self.assertTrue(rebuild.needs_build(stls, rec, True)[0])
+            self.assertTrue(rebuild.needs_build(stls, "s", rec, True)[0])
+
+    def test_not_written(self):
+        with tempfile.TemporaryDirectory() as d:
+            kept, new, empty = (os.path.join(d, n) for n in ("kept.stl", "new.stl", "empty.stl"))
+            with open(kept, "wb") as f:
+                f.write(b"old")
+            os.utime(kept, (1, 1))
+            before = rebuild.file_times([kept, new, empty])
+            with open(new, "wb") as f:
+                f.write(b"new")
+            self.assertEqual(rebuild.not_written(before), [empty, kept])
+            with open(kept, "wb") as f:
+                f.write(b"old")  # exported again, the same as before
+            self.assertEqual(rebuild.not_written(before), [empty])
+
+    def export(self, write, words=()):
+        """export_stls of a scene with the parts a and b, with a stand-in for Combi Export that writes `write`."""
+        with tempfile.TemporaryDirectory() as d:
+            parts = [SimpleNamespace(name=n, export_name="", export=True) for n in "ab"]
+            coll = SimpleNamespace(export=True, collection_name="parts", objects=parts)
+            scene = SimpleNamespace(name="GripV", view_layers=[None],
+                                    batch_stl_presets=[SimpleNamespace(name="Parts", collections=[coll])])
+
+            def files(*_):
+                return {os.path.join(d, p.name + ".stl") for p in parts if p.export}
+
+            def export(preset_index):
+                for path in files():
+                    if os.path.basename(path)[0] in write:
+                        with open(path, "wb") as f:
+                            f.write(b"x")
+                return {"FINISHED"}
+            bpy = SimpleNamespace(data=SimpleNamespace(collections=["parts"]),
+                                  context=SimpleNamespace(temp_override=lambda **_: contextlib.nullcontext()),
+                                  ops=SimpleNamespace(export_scene=SimpleNamespace(batch_stl_multi=export)))
+            with mock.patch.multiple(rebuild, preset_files=files, REPO=d), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                return rebuild.export_stls(bpy, scene, words)
+
+    def test_a_part_that_is_not_exported_stops_the_build(self):
+        self.assertEqual(self.export("ab"), 2)
+        self.assertEqual(self.export("a", ["=a"]), 1)
+        self.assertEqual(self.export("ab", ["middle"]), 0)
+        with self.assertRaisesRegex(SystemExit, "b.stl"):
+            self.export("a")
+
+    def test_an_old_3mf_does_not_count_as_built(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "P.3mf")
+            with open(out, "wb") as f:
+                f.write(b"old")
+            project = SimpleNamespace(name="P", use=True, plates=[])
+            scene = SimpleNamespace(name="GripV", view_layers=[None], orca_reload=SimpleNamespace(projects=[project]))
+            props = SimpleNamespace(builds_root=lambda _: d, builds_dir=lambda *_: d, build_path=None,
+                                    project_path=lambda *_: out)
+            bpy = SimpleNamespace(data=SimpleNamespace(texts={}),
+                                  context=SimpleNamespace(temp_override=lambda **_: contextlib.nullcontext()),
+                                  ops=SimpleNamespace(orca_reload=SimpleNamespace(build=lambda index: {"FINISHED"})))
+            with mock.patch.multiple(rebuild, addon_module=lambda _: props, settings_hash=lambda *_: "s"), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(rebuild.build_3mfs(bpy, scene), ([], ["P"]))
+            self.assertFalse(os.path.exists(out))
+
+    def test_tab_values(self):
+        data = {"name": "P", "plate_index": 1, "plates": [{"gap": 2, "mark": "ERROR", "mark_note": "x"}]}
+        self.assertEqual(rebuild.tab_values(data), {"name": "P", "plates": [{"gap": 2}]})
 
     def test_stale_bakes(self):
         before = {"V-a": {"x": "1"}, "V-b": {"x": "2"}}

@@ -54,12 +54,12 @@ GROUP_FIXES = {
 }
 
 TOLERANCE_LINK = "Comes from the global {} menu through a tolerance set."
-SCREW_INDEX = "Which screw pair this preset returns: 0 FRONT, 1 BACK. The parts set it through selector, so the value typed here changes nothing."
+SCREW_INDEX = "Which screw pair the group returns: 0 front, 1 back. The parts set it themselves, so the value typed here changes nothing."
 
 TOOLTIPS = {
     "global parameters": {
-        "variant": "Controller shape to build: GripV or GripX. Match it to the scene you are in. The export presets set it themselves.",
-        "style": "GripX only: xbox or dualsense case shape. It also picks that style's trigger, bumper and back screw settings.",
+        "variant": "Controller shape to build: GripV, GripX (Xbox style), GripD (DualSense style) or GripS (SNES style). Match it to the scene you are in. The export presets set it themselves.",
+        "board": "Controller board the case is made for: alpakka or osumgp. The parts move to the board's buttons, sticks and triggers (files in blender/boards/).",
         "body type": "Inside of the case: standard (solid), indent (solid with a surface pattern), hollow (thin shell on a middle plate) or lattice (shell made of strips).",
         "subdivision level": "Smoothness of the case surface. Keep it low while editing; the case exports use very high.",
         "voxel resolution": "Detail of the shell of hollow, lattice and hollow top bodies. Higher is smoother but much slower. The case exports use high.",
@@ -79,6 +79,8 @@ TOOLTIPS = {
         "tolerance": "Fit of the button shafts in the case and of the triggers in their openings: tight, default or loose. Start with default.",
         "press tolerance": "Press travel of the triggers and GripV bumpers before they reach the switch: tight, default or loose.",
         "cap tolerance": "How firmly the caps clip onto the button shafts: tight, default or loose. GripX uses one value for all three.",
+        "case bake": "Shows the baked case top and bottom, which is instant. Bake them with tools/render/grip_render.py -bake. A variant or board without a bake stays live.",
+        "use rig": "On: the grip shape, sticks, triggers and bumpers follow the rig handles of the variant's rig scene (GripV rig, GripX rig, GripD rig). Off: the values as they are typed in.",
     },
     "tolerance set": {
         "tolerance": "Which of the three values is passed on. Linked to a global tolerance menu, so one menu switches every part.",
@@ -202,9 +204,6 @@ TOOLTIPS = {
         "X tolerance": "Play at the ends of the bumper.",
         "overlap tolerance": "Play between the overlap and the case edge. It also moves the case edge slightly.",
         "button press tol": "Trims the press face, which sets the free play before the click. GripV: linked to the global press tolerance. GripX: set here, per style.",
-        "X": "Moves both bumpers and their openings sideways.",
-        "Y": "Moves only the back of the bumper. The front stays at the case edge, so the bumper gets shorter or longer.",
-        "Z": "Moves both bumpers and their openings up or down.",
         "curved R1L1": "Uses the curved outline drawn per variant instead of the straight one. Not available for GripX xbox yet (its curve is empty).",
         "curved button slant": "Curved bumpers only: slant of the press face.",  # guess
         "curved button depth tolerance": "Curved bumpers only: depth play of the press face.",  # guess
@@ -376,10 +375,16 @@ TOOLTIPS = {
         "rotation": "Turns the nut slot around the screw, in radians.",  # guess
     },
     "GripV screw parameters": {
-        "Index": SCREW_INDEX,
+        "part index": SCREW_INDEX,
     },
     "GripX screw parameters": {
-        "Index": SCREW_INDEX,
+        "part index": SCREW_INDEX,
+    },
+    "GripD screw parameters": {
+        "part index": SCREW_INDEX,
+    },
+    "GripS screw parameters": {
+        "part index": SCREW_INDEX,
     },
     # Scroll wheel
     "scroll parameters": {

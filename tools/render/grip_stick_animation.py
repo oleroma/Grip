@@ -11,9 +11,8 @@ wheel (no booleans), with the lights and material of the scene "render". Its cam
 frames the left stick.
 
 What moves:
-  height, top radius, hole radius   the GripV rig's StickL handles (bones of "case rig")
-  range, texture heights, menus     the 'move: …' / 'set: …' nodes in "GripV stick L parameters (rig)"
-                                    (tools/case_rig/add_stick_values.py adds them)
+  height, top radius, hole radius   the StickL handles (bones of "parts rig")
+  range, texture heights, menus     the values and menus in "GripV stick L parameters"
 Both actions ("stick animation rig", "stick animation values") are saved unassigned and only assigned while
 rendering, so the rig scene and the parameter values stay as you set them. 'use rig' is ticked only while
 rendering.
@@ -48,8 +47,8 @@ SCENE = "stick animation"
 OUT_PREFIX = "stick-"
 PARTS = "stick animation parts"
 CAMERA = "stick animation cam"
-RIG = "case rig"                               # the GripV rig
-VALUES = "GripV stick L parameters (rig)"
+RIG = "parts rig"                              # the handles of the sticks, triggers and bumpers, for every variant
+VALUES = "GripV stick L parameters"            # the group, and in it the node with the values
 RIG_ACTION = "stick animation rig"
 VALUES_ACTION = "stick animation values"
 VARIANT = "GripV-standard-cap_knob"
@@ -65,19 +64,18 @@ LEAVES = [  # collection, colour (see grip_render.COLOURS)
 CAMERA_DIR = Vector((-0.55, -1.0, 0.85))       # from the stick towards the camera: front left, above
 FRAME_MM = 52.0                                 # width of the picture at the stick
 
-# Menus (set: -1 = manual): top type 0 circle 1 square; texture type (curvature) 0 concave 1 convex 2 flat;
-# flat texture type 0 grid 1 icosahedron. Times in s. Numbers ease, menus switch at their key.
+# Menus by the name of their node (None: as the file has it). Times in s. Numbers ease, menus switch at their key.
 MENU_KEYS = {
-    "top type": [(0.0, -1), (0.6, 1), (3.3, 0), (4.3, -1)],
-    "flat texture type": [(0.0, -1), (1.0, 0), (3.3, 1), (4.3, -1)],
-    "texture type": [(0.0, -1), (2.3, 0), (3.0, 2), (3.7, 1), (4.3, -1)],
+    "top shape": [(0.0, None), (0.6, "square"), (3.3, "circle"), (4.3, None)],
+    "texture type": [(0.0, None), (1.0, "grid"), (3.3, "icosahedron"), (4.3, None)],
+    "top curvature": [(0.0, None), (2.3, "concave"), (3.0, "flat"), (3.7, "convex"), (4.3, None)],
 }
-NUMBER_KEYS = {        # 'move: <item>' (added to the manual value)
+NUMBER_KEYS = {        # added to the value in the file
     "range degrees": [(1.2, 0), (1.8, -8), (2.6, -8), (3.2, 2), (3.9, 2), (4.6, 0)],
     "square texture height": [(1.6, 0), (2.2, 0.5), (3.1, 0.5), (3.6, 0)],
     "texture height": [(3.3, 0), (3.8, 0.4), (4.2, 0.4), (4.7, 0)],
 }
-BONE_KEYS = {          # GripV rig handles: StickL top Y = up (mm), radius circles scale X and Z
+BONE_KEYS = {          # handles: StickL top Y = up (mm), radius circles scale X and Z
     ("StickL top", "location", 1): [(1.9, 0), (2.5, 4), (3.6, 4), (4.4, 0)],
     ("StickL top radius", "scale", 0): [(0.4, 1), (1.0, 1.25), (2.5, 1.25), (3.1, 0.9), (4.0, 0.9), (4.6, 1)],
     ("StickL top radius", "scale", 2): [(0.4, 1), (1.0, 1.25), (2.5, 1.25), (3.1, 0.9), (4.0, 0.9), (4.6, 1)],
@@ -92,6 +90,12 @@ def frame_of(t):
 
 def padded(keys):
     return [(0.0, keys[0][1])] + keys + [(SECONDS / STRETCH, keys[-1][1])]
+
+
+def menu_value(tree, item):
+    """The number a menu node gives for what it is set to. Blender can't animate the menu itself."""
+    inputs = tree.nodes[item].inputs
+    return inputs[inputs["Menu"].default_value]
 
 
 def build_actions(D):
@@ -120,23 +124,25 @@ def build_actions(D):
     tree.animation_data_create()
     tree.animation_data.action = None
     for item, keys in NUMBER_KEYS.items():
-        sock = tree.nodes[f"move: {item}"].outputs[0]
+        sock = tree.nodes[VALUES].inputs[item]
         was = sock.default_value
         for t, v in padded(keys):
-            sock.default_value = v
+            sock.default_value = was + v
             sock.keyframe_insert("default_value", frame=frame_of(t))
         sock.default_value = was
     for item, keys in MENU_KEYS.items():
-        n = tree.nodes[f"set: {item}"]
-        was = n.integer
+        sock = menu_value(tree, item)
+        was = sock.default_value
+        numbers = {i.name: i.default_value for i in tree.nodes[item].inputs if i.type == "INT"}
         for t, v in padded(keys):
-            n.integer = v
-            n.keyframe_insert("integer", frame=frame_of(t))
-        n.integer = was
+            sock.default_value = numbers[v] if v else was
+            sock.keyframe_insert("default_value", frame=frame_of(t))
+        sock.default_value = was
     va = tree.animation_data.action
     va.name, va.use_fake_user = VALUES_ACTION, True
+    menus = {menu_value(tree, item).path_from_id("default_value") for item in MENU_KEYS}
     for fc in A.fcurves_of(va):                 # menus jump
-        if "integer" in fc.data_path:
+        if fc.data_path in menus:
             for k in fc.keyframe_points:
                 k.interpolation = "CONSTANT"
     tree.animation_data.action = tkeep
@@ -183,6 +189,9 @@ def build_scene(D):
         e = R.add_instance(parts, leaf, colour, R.Z if leaf != "scrollwheel" else R.X, (0, 0, 0), tags, smooth)
         e.name = f"stick animation {leaf}"
     rigc = D.collections.get("stick animation rig") or D.collections.new("stick animation rig")
+    for o in list(rigc.objects):
+        if o.type == "ARMATURE" and o.name != RIG:
+            rigc.objects.unlink(o)
     if RIG not in rigc.objects:
         rigc.objects.link(D.objects[RIG])
     sc.collection.children.link(rigc)
@@ -223,7 +232,9 @@ def main():
         bpy.ops.wm.save_mainfile(filepath=R.BLEND)
         print("SETUP DONE: scene", SCENE, "saved in", R.BLEND, flush=True)
         return
-    sc = D.scenes.get(SCENE) or build_scene(D)
+    sc = D.scenes.get(SCENE)
+    if sc is None or RIG not in sc.objects:     # none yet, or one from before the parts rig (not saved here)
+        sc = build_scene(D)
     bpy.context.window.scene = sc
     build_actions(D)                            # the keys as this script has them now (not saved)
     sc.frame_end = round(SECONDS * BASE_FPS)

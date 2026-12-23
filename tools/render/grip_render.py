@@ -1147,9 +1147,10 @@ def part_empties(D):
 # show ...) are not matched.
 GLOBALS = "global / global parameters / "
 READERS = {
-    GLOBALS + "variant": {"GripV": [("globals", "GripX layer", False)],
+    GLOBALS + "variant": {"GripV": [("globals", "GripX layer", False), ("globals", "GripS layer", False)],
                           "GripX": [("globals", "GripX layer", True), ("globals", "GripD layer", False)],
                           "GripD": [("globals", "GripD layer", True)]},
+    GLOBALS + "board": {"alpakka": [("globals", "OSUMGP layer", False)], "osumgp": [("globals", "OSUMGP layer", True)]},
     GLOBALS + "body type": {"standard": [("globals", "solid", True)], "hollow": [("globals", "hollow", True)],
                             "indent": [("globals", "indent", True)], "lattice": [("globals", "lattice", True)]},
     GLOBALS + "stock bumpers": ("globals", "stock R1L1"),
@@ -1464,6 +1465,8 @@ def bake_case(D, controller, v):
         with bpy.context.temp_override(object=o, active_object=o):
             bpy.ops.object.geometry_node_bake_single(session_uid=o.session_uid, modifier_name=mod.name,
                                                      bake_id=b.bake_id)
+    if not case_baked(D, controller, v):
+        sys.exit(f"{name}: nothing was baked, see the messages above. Grip.blend is not saved")
     print("BAKED", name, flush=True)
 
 
@@ -1475,19 +1478,21 @@ def bake(picks=None, missing_only=False):
     gp = D.node_groups["global"].nodes["global parameters"]
     if CASE_BAKE not in gp.inputs:
         sys.exit("No case bake nodes yet: run  -setup  first")
+    todo = [(c, v) for c in VARIANTS for v in VARIANTS[c] if views_for(c, v, picks) is not None
+            and not (missing_only and case_baked(D, c, v))]
+    no_node = [variant_name(c, v) for c, v in todo
+               if len(list(case_bakes(D, "case bake " + variant_name(c, v)))) != len(CASE_OBJECTS)]
+    if no_node:
+        sys.exit("No case bake node for " + ", ".join(no_node) + ": run  -setup  first")
     keep = {k: gp.inputs[k].default_value for k in ("subdivision level", "voxel resolution", CASE_BAKE)}
     record = read_json(BAKE_RECORD)
-    for controller in VARIANTS:
-        for v in VARIANTS[controller]:
-            if views_for(controller, v, picks) is None:
-                continue
-            if not (missing_only and case_baked(D, controller, v)):
-                t = time.time()
-                bake_case(D, controller, v)
-                name = variant_name(controller, v)
-                record[name] = {"baked": time.strftime("%Y-%m-%d %H:%M"), "seconds": round(time.time() - t),
-                                "folders": [bake_folder(D, m, b) for _, m, b in case_bakes(D, "case bake " + name)]}
-                write_json(BAKE_RECORD, record)
+    for controller, v in todo:
+        t = time.time()
+        bake_case(D, controller, v)
+        name = variant_name(controller, v)
+        record[name] = {"baked": time.strftime("%Y-%m-%d %H:%M"), "seconds": round(time.time() - t),
+                        "folders": [bake_folder(D, m, b) for _, m, b in case_bakes(D, "case bake " + name)]}
+        write_json(BAKE_RECORD, record)
     for k, val in keep.items():
         gp.inputs[k].default_value = val
     restore_overrides(D)      # the file keeps the variant it was set to

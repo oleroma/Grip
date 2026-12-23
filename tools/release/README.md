@@ -97,9 +97,9 @@ python tools/release/build_release.py GripV current              build GripV aga
 python tools/release/build_release.py --publish --replace GripV  put those zips into that published pre-release
 ```
 
-- The version is a number (`0.2.0`) or a step from the controller's last published version: `patch` (0.1.0 to 0.1.1), `minor` (0.1.1 to 0.2.0), `major` (0.2.0 to 1.0.0) or `current` (0.1.0 stays 0.1.0). The last version is read from the tags on GitHub, so there is nothing to keep up to date. A controller's first version is 0.1.0. Without a version it is `patch`, and without names it is every controller, for building and publishing alike. If the tags on GitHub can't be read, a build goes on without a version (`--tag TEXT` also builds without one).
+- The version is a number (`0.2.0`) or a step from the controller's last published version: `patch` (0.1.0 to 0.1.1), `minor` (0.1.1 to 0.2.0), `major` (0.2.0 to 1.0.0) or `current` (0.1.0 stays 0.1.0; also 0.1.0 when nothing is published yet). The last version is read from the tags on GitHub, so there is nothing to keep up to date. A controller's first version is 0.1.0. Without a version it is `patch`, and without names it is every controller, for building and publishing alike. If the tags on GitHub can't be read, a build goes on without a version (`--tag TEXT` also builds without one).
 - Building with a version puts it in the zip names: `GripV-hollow-cap_knob-v0.2.0.zip`.
-- `--publish` builds nothing: it uploads the zips already in `build/release/GripV/` (and so on) for that version, with a `gripv-v0.2.0-SHA256SUMS.txt` and a description: a picture, a table of which zip holds which choices, what else you need (Alpakka electronics, screws, filament), the guides, a beta note on pre-releases and the licence. `--publish --replace` rewrites that description too. It stops if any zip is missing, if the tag is already published, or if the current commit is not on GitHub yet.
+- `--publish` builds nothing: it uploads the zips already in `build/release/GripV/` (and so on) for that version, with a `gripv-v0.2.0-SHA256SUMS.txt` and a description: a picture, a table of which zip holds which choices, what else you need (Alpakka electronics, screws, filament), the guides, a beta note on pre-releases and the licence. `--publish --replace` rewrites that description too. It stops if any zip is missing or doesn't hold the STLs and 3MFs that are on the disk now, if a 3MF holds older STLs, if the tag is already published, or if the current commit is not on GitHub yet.
 - Releases are published as pre-releases: they get a label and never show as "Latest". `--regular` publishes a regular release instead. The tick can be changed later on GitHub.
 - `--replace` updates a published pre-release instead of making a new one, for example to add a variant without a new version. Its version defaults to `current`, the last published one. Zips of the same name are overwritten, zips that are no longer built (and so not in `build/release/`) are removed, and the tag stays on the commit it was made from. It refuses regular releases, since people may have downloaded them.
 - Publishing needs the [gh](https://cli.github.com) tool, signed in once with `gh auth login`.
@@ -147,10 +147,12 @@ python tools/release/rebuild.py GripV case --list       only show which parts "c
 A word matches any part of an object's name (or File Name), case ignored: `stick` picks StickL, StickR, stick and dpad stick cap. A word starting with `=` must be the whole name: `=stick` picks only the D-pad stick part `stick`, not StickL or `dpad stick cap`. `capacitive` picks the capacitive part and `cap` the button caps with it. Every run prints the parts its words picked, per preset, before exporting. `--list` shows that and stops, so you can check the words first.
 
 1. It opens Grip.blend in headless Blender, not saved, and exports the Combi Export parts of that scene whose object name (or File Name) contains one of the words, or every part with no words.
-2. It rebuilds the ticked Orca 3MF projects whose STLs changed since their last rebuild, compared by file content, into `build/3mf_builds/<scene>/<project>.3mf` (replacing the last one, no numbered copies). What each project was built from is kept in `stl_hashes.json` there, so the first run rebuilds every ticked project.
+2. It rebuilds the ticked Orca 3MF projects whose STLs (compared by file content) or settings in the Orca tab changed since their last rebuild, into `build/3mf_builds/<scene>/<project>.3mf` (replacing the last one, no numbered copies). What each project was built from is kept in `stl_hashes.json` there, so the first run rebuilds every ticked project.
 3. It runs `build_release.py <scene> current`. It never publishes: run `build_release.py --publish --replace <scene>` yourself when the zips look right. `--version` picks another version, `--no-zip` stops after the 3MFs.
 
 4. With `--bake` it rebakes the render case bakes (`tools/render/grip_render.py -bake <variants>`, which saves Grip.blend) of the variants whose `case_top`/`case_bottom` STLs changed, by content, since their last bake. Only variants that already have a bake are rebaked. Without `--bake` nothing is baked, but a later `--bake` run still finds every variant whose case changed since its last bake. What each bake was made from is kept in `build/render/bakes/case/stl_hashes.json`.
+
+It stops before the zips when a part wasn't exported (it came out empty, or its file is locked) or a 3MF wasn't built, and names them.
 
 When Grip.blend is saved with "case bake" ticked in the global parameters, the script unticks it for the export (the file is not changed), so the live case is exported, never an old bake.
 
@@ -173,6 +175,18 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 - Blender's threads and its RAM limits are set in Pipe, on Grip's Build settings page. Blender runs with your own add-ons, so Combi Export and Orca 3MF must be enabled.
 
 While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The zips go into a draft release named `build/<n>`, because the CI machine is gone after the build. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag. Its `parts` input exports only some STLs, such as `=L1 pin`.
+
+To test a CI build, or keep its STLs in git:
+
+```
+python tools/release/ci_build.py get 7      download build 7 and unpack it into build/ci/7/ (without a number: the newest)
+python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/, to look at and commit
+```
+
+- `keep` commits nothing, so tries never get into git by themselves. It stops when the build was made from another `Grip.blend` than the one checked out, or when STLs it would replace have changes that aren't committed.
+- Linux rounds a little differently, so most STLs of a CI build have other bytes than those from Windows. `keep` compares shapes and leaves those alone.
+- A full build's zips have only the released parts. To keep others, such as the hollow case, build them by name with the `parts` input.
+- GitHub keeps only the newest build of each open PR, the newest one of `main` and the newest of all, so `get` the ones you want to compare.
 
 It never publishes a release: that stays `build_release.py --publish`.
 

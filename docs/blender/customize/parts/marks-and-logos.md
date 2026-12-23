@@ -32,4 +32,4 @@ The `logo` modifiers on the button shafts are disabled or have no font set; they
 
 ## Fonts
 
-All text uses Windows system fonts (marks use Segoe UI Bold). On macOS or Linux the marks are silently left out. The logos are curves, so they always work. Packing the fonts into the file (File › External Data › Pack Resources) would fix this.
+The marks use Rubik Bold from [`blender/fonts`](../../../../blender/fonts), so they come out the same on Windows, macOS and Linux. The logos are curves and need no font. Put a font you add in that folder too: without its font, a mark is silently left out.
