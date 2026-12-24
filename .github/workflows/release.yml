@@ -35,7 +35,7 @@ concurrency:
 
 env:
   GH_TOKEN: ${{ github.token }}
-  BUILD: ${{ inputs.build }}
+  CI_BUILD: ${{ inputs.build }}
   VERSION: ${{ inputs.version }}
   SHAPES: ${{ inputs.shapes }}
 
@@ -53,7 +53,7 @@ jobs:
           lfs: false
 
       - name: Put the files of the build in place
-        run: python3 -B tools/release/ci_build.py place "$BUILD"
+        run: python3 -B tools/release/ci_build.py place "$CI_BUILD"
 
       - name: Make the zips
         run: |
