@@ -165,6 +165,7 @@ FAMILY = [
     ({"top shape": "circle", "texture type": "icosahedron", "top curvature": "flat"}, {"stick top radius": -1.0}),
 ]
 FAN_RADIUS, FAN_DEGREES, FAN_RISE = 45.0, 160.0, 17.0
+FAN_START = 4.0          # mm above the pivot, inside the cap of the stick in the hole
 FAN_STAGGER = 0.09
 
 
@@ -247,7 +248,9 @@ def fan_matrix(i, t):
         return None
     angle = math.radians(90 + FAN_DEGREES * (0.5 - i / (len(FAMILY) - 1)))
     bob = 1.2 * math.sin(3.0 * (t - out) + i)
-    place = Vector((math.cos(angle) * FAN_RADIUS * f, 6 * f, (FAN_RISE + math.sin(angle) * FAN_RADIUS * 0.75 + bob) * f))
+    up, side = 1 - (1 - f) ** 3, f ** 1.5         # up first, then to the side, so no stick cuts through the case
+    height = FAN_RISE + math.sin(angle) * FAN_RADIUS * 0.75 + bob
+    place = Vector((math.cos(angle) * FAN_RADIUS * side, 6 * side, FAN_START + (height - FAN_START) * up))
     size = 0.3 + 0.7 * f
     return (Matrix.Translation(PIVOT_L + place) @ Matrix.Rotation(math.radians(25 * f), 4, "X")
             @ Matrix.Rotation(math.radians(200 * (t - out)), 4, "Z") @ Matrix.Scale(size, 4) @ Matrix.Translation(-PIVOT_L))
