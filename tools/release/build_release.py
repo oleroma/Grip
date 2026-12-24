@@ -821,9 +821,8 @@ def release_notes(scene, mine, zips, pre=True, repo=None):
     the release's own above it."""
     out = []
     if pre:
-        out += ["> [!CAUTION]", "> **Beta: not a final release.** The parts print, assemble and fit on our "
-                "printers, but they have not been tested on yours yet. Print one test part before the whole "
-                "controller, and please [send a fit report](%s), good or bad." % FIT_REPORT, ""]
+        out += ["> [!CAUTION]", "> **Beta: not a final release.** This version has not been test printed "
+                "yet. Print one test part before the whole controller, and please [send a fit report](%s), good or bad." % FIT_REPORT, ""]
     out += ["## Which zip to download", "",
             "Download **one** zip. Each holds every part of one version in every tolerance, its "
             "OrcaSlicer projects, the tolerance grids and a `%s`. Print the `%s` parts unless a "
