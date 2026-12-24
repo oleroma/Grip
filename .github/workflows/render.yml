@@ -1,5 +1,5 @@
 name: Render animation
-run-name: Render ${{ inputs.script || 'grip_case_rig_animation' }} from ${{ inputs.branch || 'claude/project-thread-r7kay9' }} (${{ inputs.quality || 'low' }}${{ inputs.frames && format(', frames {0}', inputs.frames) || '' }})
+run-name: Render ${{ inputs.script || 'grip_case_rig_animation' }} from ${{ inputs.branch || 'claude/project-thread-r7kay9' }} (${{ inputs.quality || 'high' }}${{ inputs.frames && format(', frames {0}', inputs.frames) || '' }})
 
 # Renders one animation script of tools/render/ in GitHub CI, from any branch. It is started on main, and the
 # branch needs nothing from this file:
@@ -51,7 +51,7 @@ env:
   BLENDER_VERSION: 5.3.1 # as in fallback.yml, which shares its cache
   BLENDER_SHA256: 32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
   SCRIPT: ${{ inputs.script || 'grip_case_rig_animation' }}
-  QUALITY: ${{ inputs.quality || 'low' }}
+  QUALITY: ${{ inputs.quality || 'high' }}
   FPS: ${{ inputs.fps || '12' }}
 
 jobs:
@@ -104,7 +104,7 @@ jobs:
       - name: Split the frames
         id: split
         env:
-          FRAMES: ${{ inputs.frames || '40-45' }}
+          FRAMES: ${{ inputs.frames || '60-62' }}
           PARTS: ${{ inputs.parts || '3' }}
         run: |
           cat > "$RUNNER_TEMP/split.py" <<'PY'
