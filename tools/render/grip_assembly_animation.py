@@ -136,8 +136,8 @@ BATTERY_PLACE = Vector((0, -48, 31.0))
 TRIGGERS = {  # way across the trigger, degrees on its arc at which it is clear of the case
     "R2": (Vector((0.5, 0.866, 0)), 62), "R4": (Vector((0.7934, 0.6088, 0)), 30),
 }
-LEVEL = 0.9995                    # faces this level are shaded flat: smooth shading streaks across long thin ones
-BENT_AREA, BENT_ANGLE = 1.0, 14.0         # mm2 and degrees: more than the smoothing itself bends a face
+CASE_ANGLE = 36                   # degrees: with the render's 24 the rounded inner edges of the case look jagged
+FLAT_AREA, LEVEL, BENT_ANGLE = 0.3, 0.9995, 14.0       # mm2, how level, degrees: see shade()
 KEY_LEAVES = 0.9                  # s the hex key needs to drop out of the picture
 MIRROR_X = Matrix.Scale(-1, 4, (1, 0, 0))
 
@@ -188,19 +188,16 @@ def tag(me, colour, layer_dir):
     me.vertices.foreach_get("co", rest)
     me.attributes["rest_pos"].data.foreach_set("vector", rest)
     me.shade_smooth()
-    me.set_sharp_from_angle(angle=math.radians(R.SMOOTH_ANGLE))
-    flatten(me)
+    shade(me, colour == 0)
 
 
-def flatten(me):
-    """Flat shading where smooth shading would show streaks or wedges."""
-    for poly in me.polygons:
-        if abs(poly.normal.z) > LEVEL:
-            poly.use_smooth = False
-    # a sliver on the edge of a big flat face can bend the shading over the whole face (as in grip_stick_story.py)
-    normals = me.corner_normals
-    for poly in [p for p in me.polygons if p.area > BENT_AREA and p.use_smooth
-                 and min(normals[i].vector.dot(p.normal) for i in p.loop_indices) < math.cos(math.radians(BENT_ANGLE))]:
+def shade(me, case):
+    """Smooth up to an angle, but flat on bigger faces where smooth shading would show streaks or wedges: level ones,
+    and those whose shading a sliver on their edge bends (as in grip_stick_story.py)."""
+    me.set_sharp_from_angle(angle=math.radians(CASE_ANGLE if case else R.SMOOTH_ANGLE))
+    normals, straight_on = me.corner_normals, math.cos(math.radians(BENT_ANGLE))
+    for poly in [p for p in me.polygons if p.area > FLAT_AREA and p.use_smooth and (
+            abs(p.normal.z) > LEVEL or min(normals[i].vector.dot(p.normal) for i in p.loop_indices) < straight_on)]:
         poly.use_smooth = False
 
 
@@ -666,7 +663,7 @@ class Caps:
         self.clicks = C.click_times(self.buttons)
         for o in D.collections[C.SCENE].objects:
             if o.type == "MESH" and "cutter" not in o.name:
-                flatten(o.data)
+                shade(o.data, o.name.removeprefix("cap animation ") in ("case top", "case bottom"))
         device(self.scene)
         if quality == "low":
             grip_quick_look.fast_settings(self.scene)
