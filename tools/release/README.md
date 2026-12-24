@@ -105,6 +105,19 @@ python tools/release/build_release.py --publish --replace GripV  put those zips 
 - After publishing a new version, update that controller's download button link in `readme.md`: it opens the release page by its tag. Don't link to a release search (`releases?q=`): GitHub drops tables from the results, so the pictures show at full width.
 - Publishing needs the [gh](https://cli.github.com) tool, signed in once with `gh auth login`.
 
+### In CI
+
+`.github/workflows/release.yml` makes the zips from the files of a CI build and publishes them, without building anything again. It runs only when Olex asks for a release:
+
+```
+gh workflow run release.yml -f build=15                         replace the zips of the last published version
+gh workflow run release.yml -f build=15 -f version=0.2.0        publish a new version (or patch, minor, major)
+gh workflow run release.yml -f build=15 -f shapes=GripV         only this shape, or several
+gh workflow run release.yml -f build=15 -f publish=false        only make the zips: they are on the run's page for a week
+```
+
+It takes only a full build that was made from the `Grip.blend` on `main`.
+
 A build looks like this:
 
 ```
