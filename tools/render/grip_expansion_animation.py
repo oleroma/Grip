@@ -1,8 +1,9 @@
 r"""The whole GripV comes apart into its printed parts, screws and board, hovers, and closes again: a 10 s loop.
 
-  python tools/render/grip_expansion_animation.py [-fps 12] [-quality low|high] [-frames 1-60] [-parts]
+  python tools/render/grip_expansion_animation.py [-fps 12] [-quality low|medium|high] [-frames 1-60] [-parts]
       -fps      frames per second (default 12). The motion is timed in seconds, so any fps gives the same clip.
-      -quality  low (default): 800x600, few samples. high: 1600x1200, render-script samples.
+      -quality  low (default): 800x600, few samples. medium: 1280x960, smooth plastic without
+                print lines, for final clips (grip_quick_look.py). high: 1600x1200, render-script samples.
       -frames   only these output frames, e.g. 1-12 or 40 (to test).
       -parts    make the parts file again. It is also remade when Grip.blend is newer.
       Writes build/render/animation/expansion-<date-time>/ (PNG frames, animation.mp4, looping animation.webp).
@@ -35,6 +36,7 @@ except ImportError:     # plain Python: start Blender headless with this script
     sys.exit(subprocess.call([blender, "-b", "--python", os.path.abspath(__file__), "--"] + sys.argv[1:]))
 
 sys.path.insert(0, HERE)
+import grip_quick_look
 import grip_render as R
 from grip_animation import make_mp4
 from mathutils import Euler, Matrix, Vector
@@ -465,14 +467,17 @@ def key_matrix(o, m, frame, last):
     o.keyframe_insert("rotation_quaternion", frame=frame)
 
 
-def keep_softboxes_off_board(sc):
-    """Seen from low angles the flat board mirrors a whole softbox and turns white: light only the other parts with them."""
-    lit = bpy.data.collections.new("expansion softbox parts")
+MIRRORED_LIGHTS = ("render softbox", "render rim")
+
+
+def keep_glare_off_board(sc):
+    """Seen from low angles the flat board mirrors a whole light and turns white: these light only the other parts."""
+    lit = bpy.data.collections.new("expansion parts without board")
     for o in sc.collection.objects:
         if o.get("kind", "board") != "board":
             lit.objects.link(o)
     for light in bpy.data.collections[R.STAGE].objects:
-        if light.name.startswith("render softbox"):
+        if light.name.startswith(MIRRORED_LIGHTS):
             light.light_linking.receiver_collection = lit
 
 
@@ -492,7 +497,7 @@ def animate(sc, fps, frames):
     for light in D.collections[R.STAGE].objects:
         light.parent = turner
         light.matrix_parent_inverse = turner.matrix_world.inverted()
-    keep_softboxes_off_board(sc)
+    keep_glare_off_board(sc)
     parts = [(o, o["kind"], Vector(o["pivot"])) for o in sc.collection.objects if "part" in o]
     parts = [(o, k, p, legs_of(k, o["part"], p, Vector(o.get("slot", (0, 0, 0))))) for o, k, p in parts]
     framing = Framing(parts, sc.render.resolution_x / sc.render.resolution_y)
@@ -539,6 +544,10 @@ def main():
     if opt["quality"] == "low":
         sc.render.resolution_percentage = 50
         sc.cycles.samples, sc.cycles.adaptive_min_samples = 24, 8
+    elif opt["quality"] == "medium":
+        case = next(o for o in sc.collection.objects if o.get("kind") == "case top")
+        grip_quick_look.apply_medium(sc, case.data.materials[0])        # all printed parts share it
+        sc.render.use_motion_blur = False       # its soft edges turn grainy with so few samples
     out = os.path.join(OUT, opt["out"])
     os.makedirs(out, exist_ok=True)
     start = time.time()
