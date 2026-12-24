@@ -2,8 +2,8 @@ r"""Animation of the case fitting itself to a hand, with the handles of its case
 grip_case_rig_gripd_animation.py and grip_case_rig_gripx_animation.py, which run this script.
 
 Two see-through hands, bones showing, take the controller the way it is held. GripV: index on R1, middle on R2, ring on
-R4, the pinky round the handle, the palm on the palm swell. GripD and GripX, the classic shapes: index on R1, the
-middle finger curled under R2 to carry the case, ring on R4, the pinky and the palm round the handle. The case starts
+R4, the pinky round the handle, the palm on the palm swell. GripD and GripX, the classic shapes, in two
+ways: one finger for R1 and R2 with the middle finger on R4, then a finger on each of them. The case starts
 too slim, then grows to meet the fingers and the palm. After that a big hand and a small hand each get their own case.
 It ends as it began, after one turn round the controller, so the clip loops. The rig moves the case; the hands keep
 their bone lengths and their fingertips stay on the controls.
@@ -73,8 +73,8 @@ class GripV:
     palm = "palm swell"                     # the handle the palm goes with
     palm_flesh = 16.0                       # mm from the bones of the palm to its skin at most
     pose = None                             # the hand is stored in this hold
-    # Holds the hands change to: (time in s, hold). "lift" is how far each finger goes round the case on the way there;
-    # "slides" are the fingers that lie along the front and slide outwards when the palm moves back.
+    # Holds the hands change to: (time in s, hold). "way" is what each joint bends more on the way there, in degrees:
+    # halfway, and a quarter of the way (the opposite at three quarters). It takes the fingers round the case.
     other_holds = []
     # The hold of the scan has the index finger just above the bumper. Here it lies on the middle of R1's front.
     index_tip = Vector((26.5, 3.4, 41.5))
@@ -87,6 +87,7 @@ class GripV:
     patch = {"index": (46.0, -4.16, 41.7), "middle": (37.65, -24.37, 20.44), "ring": (38.77, -37.88, 8.10),
              "pinky": (59.2, -49.5, -13.1)}
     pinky_with = "fin pinky handle"
+    slides = ()                             # fingers that lie along the front: they slide outwards when the palm moves back
     on_case = {}                            # patches that rest on the case itself, with the way out of it there
     # Where the thumb goes: (time in s, point its tip bone ends at). None = as in the hold.
     thumb = [(0.0, None), (2.9, None), (3.3, "StickR"), (4.6, "StickR"), (5.0, None), (6.4, "abxy cap down"),
@@ -100,32 +101,32 @@ class GripV:
 class Classic(GripV):
     """The classic handles of GripD and GripX. Their rig has four handles: handle tip (X out, Y longer), handle width
     (Z out), handle front (tilt) and case width. The handles stay close to their size when they get smaller:
-    much slimmer ones let the board and the screw holes out. The hand holds them from the side, the thumb on the right stick.
-    Then it shows two more ways to hold them: one finger for R1 and R2 with the middle finger on R4, and a finger on
-    each of R1 and R2 with the ring finger on R4."""
-    seconds = 20.0
+    much slimmer ones let the board and the screw holes out. The hand holds them from the side, the thumb on the buttons,
+    in two ways: first with one finger for R1 and R2 and the middle finger on R4, then with a finger on each of R1 and
+    R2 and the ring finger on R4."""
+    seconds = 16.0
     look_at = Vector((0, -53, 28))
     moves = {
-        ("handle front", "tilt"): [(0.4, -0.05), (2.6, 0), (5.2, 0.12), (7.4, -0.05), (9.4, 0), (11.3, 0.05), (17.0, 0)],
-        (TIP, 1):                 [(0.45, -5), (3.0, 0), (5.25, 11), (7.45, -5), (9.45, 0), (11.3, 3), (14.9, 0)],
-        (TIP, 0):                 [(0.45, -1), (3.4, 0), (5.3, 6), (7.5, -1), (9.5, 0), (14.9, 3), (17.0, 0)],
-        ("handle width", 2):      [(0.4, -1.5), (3.8, 0), (5.2, 8), (7.4, -1.5), (9.4, 0), (14.9, 4), (17.0, 0)],
-        ("case width", 0):        [(5.2, -5), (7.4, 0), (9.4, 0)],
+        ("handle front", "tilt"): [(0.4, -0.05), (2.6, 0), (4.8, 0.12), (6.8, 0), (10.2, -0.05), (12.2, 0)],
+        (TIP, 1):                 [(0.45, -5), (3.0, 0), (4.85, 11), (6.85, 0), (10.25, -5), (12.25, 0)],
+        (TIP, 0):                 [(0.45, -1), (3.4, 0), (4.9, 6), (6.9, 0), (10.3, -1), (12.3, 0)],
+        ("handle width", 2):      [(0.4, -1.5), (3.8, 0), (4.8, 8), (6.8, 0), (10.2, -1.5), (12.2, 0)],
+        ("case width", 0):        [(4.8, -5), (6.8, 0)],
     }
-    hand_size = [(5.2, 1.0), (7.55, -0.5), (9.4, 0.0)]
+    hand_size = [(4.8, 1.0), (6.8, 0.0), (10.35, -0.5), (12.2, 0.0)]
     palm = "handle width"
     palm_flesh = 16.0
     index_tip = None
-    small_hand_forward = Vector((0, 10, 0))
+    small_hand_forward = Vector((0, 4, 0))
     small_index_back = Vector((6, 0, 0))
-    big_index_back = Vector((7, 0, 0))
+    big_index_back = Vector((-8, 0, 0))     # a longer finger reaches further
     small_pinky_back = Vector((14, 0, 0))
     pinky_with = None
-    thumb = [(0.0, None), (5.6, None), (6.2, "abxy cap down"), (6.7, None)]
-    # Lower than for GripV: the middle and ring fingers are under the case.
-    camera = [(0.0, -127, 37, 1.0), (1.6, -75, 30, 1.22), (3.0, 5, 4, 1.24), (4.4, 55, -30, 1.26), (6.2, 84, -34, 1.32),
-              (8.3, 104, -24, 1.26), (10.2, 90, -14, 1.24), (12.0, 66, -16, 1.24), (13.8, 64, -30, 1.26),
-              (15.8, 94, -8, 1.24), (17.8, 168, 22, 1.22), (20.0, 233, 37, 1.0)]
+    slides = ("index",)
+    thumb = [(0.0, None)]                   # it rests on the buttons
+    # Lower than for GripV: some of the fingers are under the case.
+    camera = [(0.0, -127, 37, 1.0), (1.6, -75, 30, 1.22), (3.0, 5, 4, 1.24), (4.5, 56, -28, 1.28), (6.4, 78, -28, 1.32),
+              (8.2, 70, -20, 1.24), (10.0, 80, -10, 1.24), (12.2, 108, -4, 1.24), (14.0, 172, 22, 1.22), (16.0, 233, 37, 1.0)]
 
 
 class GripD(Classic):
@@ -134,23 +135,14 @@ class GripD(Classic):
     variant = "GripD-cap_knob"
     # From the GripV hold to this one: turn and shift of the whole hand, then degrees each joint bends on
     # (root and sideways, middle, tip; for the thumb: base and sideways, middle, tip).
-    pose = {"turn": (0.9908, -0.0873, 0.0711, -0.0748), "shift": (7.25, 5.99, 0.06),
-            "index": (17.3, 1.5, -24.1, 13.3), "middle": (17.9, 14.7, 1.3, -39.7), "ring": (32.1, -3.5, -12.2, -10.3),
-            "pinky": (49.0, -5.0, -24.5, 13.4), "thumb": (27.9, -22.9, -20.8, -10.5)}
-    patch = {"index": (46.0, -3.8, 43.8), "middle": (53.2, -18.2, 17.9), "ring": (36.7, -54.9, 22.8),
-             "pinky": (48.8, -77.6, 14.6)}
-    on_case = {"middle": (0.19, 0.17, -0.97), "pinky": (-0.81, -0.04, -0.59)}
+    pose = {"turn": (0.9891, -0.1444, -0.0291, -0.0007), "shift": (0.6, -6.44, -18.75),
+            "index": (7.0, 2.8, 3.3, -20.0), "middle": (29.6, 9.5, 26.3, -72.5), "ring": (44.1, 17.3, -8.6, 11.3),
+            "pinky": (55.2, 3.9, -29.1, 14.2), "thumb": (18.4, -7.2, -24.5, -21.4)}
+    patch = {"index": (29.4, -4.7, 30.1), "middle": (37.5, -55.8, 19.0), "ring": (44.4, -67.1, 19.5),
+             "pinky": (50.0, -82.9, 13.5)}
+    on_case = {"ring": (-0.88, -0.15, -0.45), "pinky": (-0.88, -0.14, -0.45)}
     other_holds = [
-        (10.6, {
-            "pose": {"turn": (0.9891, -0.1444, -0.0291, -0.0007), "shift": (0.6, -6.44, -18.75),
-                     "index": (7.0, 2.8, 3.3, -20.0), "middle": (29.6, 9.5, 26.3, -72.5), "ring": (44.1, 17.3, -8.6, 11.3),
-                     "pinky": (55.2, 3.9, -29.1, 14.2), "thumb": (18.4, -7.2, -24.5, -21.4)},
-            "patch": {"index": (29.4, -4.7, 30.1), "middle": (37.5, -55.8, 19.0), "ring": (44.4, -67.1, 19.5),
-                      "pinky": (50.0, -82.9, 13.5)},
-            "on_case": {"ring": (-0.88, -0.15, -0.45), "pinky": (-0.88, -0.14, -0.45)},
-            "slides": ("index",),
-            "lift": {"index": (4, 7, 0), "middle": (0, 0, -10), "ring": (0, 0, -9), "pinky": (0, 0, -6), "thumb": (0, 0, 8)}}),
-        (14.2, {
+        (7.9, {
             "pose": {"turn": (0.9954, -0.0848, -0.0202, 0.0406), "shift": (-5.46, -1.68, -7.42),
                      "index": (8.1, 0.1, 3.1, -20.2), "middle": (5.2, -11.7, -7.4, -76.0), "ring": (33.3, -8.8, -11.1, -1.6),
                      "pinky": (55.1, 0.7, -32.3, 9.1), "thumb": (21.2, -3.3, -23.1, -22.9)},
@@ -158,7 +150,10 @@ class GripD(Classic):
                       "pinky": (49.1, -76.8, 14.1)},
             "on_case": {"pinky": (-0.81, -0.04, -0.59)},
             "slides": ("index", "middle"),
-            "lift": {"index": (6, 6, 0), "middle": (0, 20, -21), "ring": (0, 0, -8), "pinky": (0, 0, -6), "thumb": (0, 0, 8)}}),
+            "way": {"index": ((0.8, 7.0, -4.8, 0.4), (0.9, -2.1, -1.2, -0.1)),
+                    "middle": ((-4.2, 9.8, -0.9, -0.2), (6.0, 2.4, 1.7, -0.3)),
+                    "ring": ((-1.3, -1.3, -2.5, 0.1), (0.0, 0.0, -0.4, -0.1)),
+                    "pinky": ((-0.8, 0.1, -0.5, -0.2), (0.0, 0.0, 0.0, 0.0))}}),
     ]
 
 
@@ -166,23 +161,14 @@ class GripX(Classic):
     grip = "GripX xbox grip with stick holes"
     rig = "case rig X xbox"
     variant = "GripX-cap_knob"
-    pose = {"turn": (0.993, -0.1021, 0.0434, -0.0412), "shift": (10.25, 4.67, -3.85),
-            "index": (22.0, 0.1, -27.2, 7.6), "middle": (23.7, 15.0, -10.0, -30.8), "ring": (36.7, -7.2, -18.8, -17.9),
-            "pinky": (55.1, -4.7, -33.9, 3.6), "thumb": (33.5, -27.6, -26.9, -19.1)}
-    patch = {"index": (46.0, -3.8, 43.8), "middle": (55.0, -16.0, 17.0), "ring": (39.2, -55.1, 24.2),
-             "pinky": (53.4, -77.1, 16.4)}
-    on_case = {"middle": (0.19, -0.21, -0.96), "pinky": (-0.84, -0.19, -0.52)}
+    pose = {"turn": (0.9817, -0.185, -0.0438, 0.0095), "shift": (6.1, -9.81, -23.02),
+            "index": (13.2, -1.5, -4.6, -19.8), "middle": (32.6, 6.6, 22.3, -76.3), "ring": (45.0, 14.6, -13.8, 9.9),
+            "pinky": (55.3, 6.7, -33.8, 15.2), "thumb": (25.5, -12.7, -34.5, -22.1)}
+    patch = {"index": (29.4, -4.6, 30.2), "middle": (40.2, -56.2, 21.2), "ring": (47.7, -66.9, 21.4),
+             "pinky": (55.0, -82.1, 15.7)}
+    on_case = {"ring": (-0.77, -0.07, -0.64), "pinky": (-0.86, -0.23, -0.46)}
     other_holds = [
-        (10.6, {
-            "pose": {"turn": (0.9817, -0.185, -0.0438, 0.0095), "shift": (6.1, -9.81, -23.02),
-                     "index": (13.2, -1.5, -4.6, -19.8), "middle": (32.6, 6.6, 22.3, -76.3), "ring": (45.0, 14.6, -13.8, 9.9),
-                     "pinky": (55.3, 6.7, -33.8, 15.2), "thumb": (25.5, -12.7, -34.5, -22.1)},
-            "patch": {"index": (29.4, -4.6, 30.2), "middle": (40.2, -56.2, 21.2), "ring": (47.7, -66.9, 21.4),
-                      "pinky": (55.0, -82.1, 15.7)},
-            "on_case": {"ring": (-0.77, -0.07, -0.64), "pinky": (-0.86, -0.23, -0.46)},
-            "slides": ("index",),
-            "lift": {"index": (4, 7, 0), "middle": (0, 0, -10), "ring": (0, 0, -9), "pinky": (0, 0, -6), "thumb": (0, 0, 8)}}),
-        (14.2, {
+        (7.9, {
             "pose": {"turn": (0.9926, -0.091, -0.0257, 0.0767), "shift": (-4.71, -6.28, -7.24),
                      "index": (8.2, 0.3, 0.2, -20.2), "middle": (5.1, -11.6, -11.0, -76.1), "ring": (32.7, -11.3, -13.7, -3.8),
                      "pinky": (55.2, -0.5, -34.7, 5.8), "thumb": (24.9, -4.3, -28.0, -25.2)},
@@ -190,7 +176,10 @@ class GripX(Classic):
                       "pinky": (53.9, -76.8, 15.5)},
             "on_case": {"pinky": (-0.82, -0.13, -0.56)},
             "slides": ("index", "middle"),
-            "lift": {"index": (6, 6, 0), "middle": (0, 20, -21), "ring": (0, 0, -8), "pinky": (0, 0, -6), "thumb": (0, 0, 8)}}),
+            "way": {"index": ((-1.1, 0.7, -1.8, 0.2), (0.1, -0.4, 0.3, -0.2)),
+                    "middle": ((-9.2, 7.6, -2.6, 0.6), (1.7, 1.4, 0.9, 0.2)),
+                    "ring": ((1.7, 1.5, -2.4, -1.5), (-0.3, -0.6, 1.1, 0.5)),
+                    "pinky": ((-0.7, 0.1, -0.3, 0.0), (0.0, 0.0, 0.0, 0.0))}}),
     ]
 
 
@@ -201,7 +190,7 @@ HAND_GROWTH = 0.15                          # a big hand is this much longer tha
 SPRING_HZ, SPRING_DAMPING = 1.9, 0.42
 HAND_IN = 0.9                               # when the hands start to come
 HAND_OUT = 2.1                              # and how long before the end they start to go
-CHANGE_S = 0.9                              # how long they take to change to another hold
+CHANGE_S = 1.1                              # how long they take to change to another hold
 RIDE = (4.7, 5.2)                           # from here on the palm goes where the palm swell goes
 
 
@@ -278,11 +267,12 @@ JOINT_R, BONE_R = 3.4, 1.9
 class Hold:
     """One way to hold the controller: where the hand rig and its bones are, the joints, and how the skin touches."""
     room = palm_points = None
-    lift, slides = {}, ()                   # see other_holds
+    way = {}                                # see other_holds
 
-    def __init__(self, rig, scan, pose, patch, on_case):
+    def __init__(self, rig, scan, pose, patch, on_case, slides):
         """scan: matrices of the stored hand, "world" and the pose of each bone. pose turns it into this hold."""
         self.pose, self.patch, self.on_case = pose, {f: Vector(p) for f, p in patch.items()}, on_case
+        self.slides = slides
         self.basis = dict(scan)
         if pose:
             turn = Quaternion(pose["turn"]).to_matrix().to_4x4()
@@ -322,8 +312,10 @@ def between(rig, scan, a, b, u):
     turn = qa.slerp(qb, u)
     pose = {"turn": turn, "shift": ca.lerp(cb, u) - turn @ PALM}
     for finger in SEGMENTS:
-        pose[finger] = [x + (y - x) * u for x, y in zip(a.pose[finger], b.pose[finger])]
-    h = Hold(rig, scan, pose, a.patch, a.on_case)
+        half, quarter = b.way.get(finger, ((0,) * 4,) * 2)
+        pose[finger] = [x + (y - x) * u + p * math.sin(math.pi * u) + q * math.sin(2 * math.pi * u)
+                        for x, y, p, q in zip(a.pose[finger], b.pose[finger], half, quarter)]
+    h = Hold(rig, scan, pose, a.patch, a.on_case, a.slides)
     h.room = {j: [x + (y - x) * u for x, y in zip(a.room[j], b.room[j])] for j in a.room}
     ways = [k.basis["world"].inverted() for k in (a, b)]
     h.palm_points = [h.basis["world"] @ (ways[0] @ p).lerp(ways[1] @ q, u) for p, q in zip(a.palm_points, b.palm_points)]
@@ -443,6 +435,18 @@ def reach_around(tree, chain, goal, room, grow):
     return pts
 
 
+def unbend(bones, straight, hinge, amount):
+    """Open a finger the way it bends: the root turns towards straight, the other joints turn back on their hinge."""
+    bends = [math.atan2(a.cross(b).dot(hinge), a.dot(b)) for a, b in zip(bones, bones[1:])]
+    root = Quaternion().slerp(bones[0].rotation_difference(straight), amount)
+    axis, back = root @ hinge, 0.0
+    out = [root @ bones[0]]
+    for d, bend in zip(bones[1:], bends):
+        back += bend * amount
+        out.append(Quaternion(axis, -back) @ (root @ d))
+    return out
+
+
 def hand_shape(tree, now, a_hold, b_hold, change, arm, tops, width, size, t):
     """Every joint of the right hand for the shape the grip has now, and how the palm moved: (joints, matrix).
     now is the hold on the way from a_hold to b_hold, change how far it has got."""
@@ -456,7 +460,7 @@ def hand_shape(tree, now, a_hold, b_hold, change, arm, tops, width, size, t):
     opened = 1 - smooth((t - HAND_IN - 0.7) / 0.8) + smooth((t - (C.seconds - HAND_OUT)) / 0.5)
     swell = arm.data.bones[C.palm].matrix_local.translation
     grow = 1 + HAND_GROWTH * size
-    palm = (Matrix.Translation(swell + (moved(C.palm) + out) * ride + AWAY * away)
+    palm = (Matrix.Translation(swell + (moved(C.palm) + out) * ride)
             @ Matrix.Scale(grow, 4) @ Matrix.Translation(-swell))
     small = max(0.0, -size)
     palm = Matrix.Translation(C.small_hand_forward * small) @ palm
@@ -489,27 +493,37 @@ def hand_shape(tree, now, a_hold, b_hold, change, arm, tops, width, size, t):
                 back = J[f"{finger}_mcp"] - now.joints[f"{finger}_mcp"]
                 ends[finger].x += max(0.0, back.x - back.y) * ride
         return ends
+    # On the way to another hold the joints turn from one hold to the other, and the fingertips keep the small distance
+    # they have from there to the spots they touch.
     ends = touch(a_hold), touch(b_hold)
-    goals.update({f: ends[0][f].lerp(ends[1][f], change) for f in FINGERS})
-    if 0 < change < 1:
-        for finger, way in b_hold.lift.items():
-            goals[finger] += Vector(way) * math.sin(math.pi * change)
-    goals["index"] += C.small_index_back * small + C.big_index_back * max(0.0, size)
+    for finger in FINGERS:
+        tip = f"{finger}_tip"
+        goals[finger] = J[tip] + (ends[0][finger] - palm @ a_hold.joints[tip]).lerp(ends[1][finger] - palm @ b_hold.joints[tip], change)
+    for finger in {"index", *b_hold.slides}:
+        goals[finger] += C.small_index_back * small + C.big_index_back * max(0.0, size)
+    hold_turn = (palm @ now.rest["world"]).to_3x3().normalized() if C.pose else None
     for finger, goal in goals.items():
         names = CHAINS[finger][1:]
         chain = [J[n] for n in names]
         if ride and finger != "thumb":
-            pts = reach_around(tree, chain, goal + AWAY * away, [room[n] for n in names[1:]], grow)
+            pts = reach_around(tree, chain, goal, [room[n] for n in names[1:]], grow)
         else:
-            pts = reach(chain, goal + AWAY * away)
+            pts = reach(chain, goal)
         # Open hand: every bone turns towards the way the finger leaves the palm.
         straight = (J[names[0]] - J["wrist"]).normalized()
         bent = [b - a for a, b in zip(pts, pts[1:])]
+        if hold_turn and finger != "thumb":
+            hinge = hold_turn @ now.rest[SEGMENTS[finger][0]].to_3x3().col[0]
+            hinge.rotate((palm.to_3x3().normalized() @ (now.scan[names[1]] - now.scan[names[0]])).rotation_difference(bent[0]))
+            bent = unbend(bent, straight, hinge, 0.75 * opened)
+            opened_now = 0.0                # done
+        else:
+            opened_now = opened
         for i, d in enumerate(bent):
-            turn = Quaternion().slerp(d.rotation_difference(straight), (0.25 if finger == "thumb" else 0.75) * opened)
+            turn = Quaternion().slerp(d.rotation_difference(straight), (0.25 if finger == "thumb" else 0.75) * opened_now)
             pts[i + 1] = pts[i] + turn @ d
         J.update(zip(names, pts))
-    return J, palm
+    return {j: p + AWAY * away for j, p in J.items()}, Matrix.Translation(AWAY * away) @ palm
 
 
 def pose_skin(rig, now, J, palm):
@@ -761,10 +775,10 @@ def main(controller=GripV):
         tops[name] = Vector((sum(p.x for p in box) / 8, sum(p.y for p in box) / 8, max(p.z for p in box) + THUMB_LIFT))
     own_material(D, sc)
     rig, skin, scan = load_hand(D, hand_file)
-    holds = [Hold(rig, scan, C.pose, C.patch, C.on_case)]
+    holds = [Hold(rig, scan, C.pose, C.patch, C.on_case, C.slides)]
     for _, other in C.other_holds:
-        holds.append(Hold(rig, scan, other["pose"], other["patch"], other["on_case"]))
-        holds[-1].lift, holds[-1].slides = other["lift"], other["slides"]
+        holds.append(Hold(rig, scan, other["pose"], other["patch"], other["on_case"], other["slides"]))
+        holds[-1].way = other["way"]
     for h in reversed(holds):
         h.show(rig)
         h.palm_points = palm_skin(D, rig, skin) if h.pose else []
