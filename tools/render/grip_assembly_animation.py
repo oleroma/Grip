@@ -11,8 +11,7 @@ after that, so a frame costs nothing but its render. The look (material, lights)
 the layer lines and dirt are tied to the part's assembled place ("rest_pos"), so they travel with the part.
 
 Where things go is read from the file: the screw, nut and nut lock places from the "screw bools" cutter, the arc a
-trigger slides on from the trigger itself. STEPS are the captions, the moves are in build_moves(), the camera is in
-CAMERA_KEYS.
+trigger slides on from the trigger itself. The moves are in build_moves(), the camera is in CAMERA_KEYS.
 
 NOTES. The order is Olex's. Checked against the meshes:
   - nuts go into the case top through the seam and slide sideways onto the screw; the nut lock then fills the slot
@@ -54,33 +53,8 @@ from mathutils import Matrix, Vector
 VARIANT = "GripV-standard-cap_knob"
 SECONDS = 62.0
 DEFAULT_FPS = 8
-CAPTION_FONT = os.path.join(R.REPO, "blender", "fonts", "Rubik-Bold.ttf")
 UNDER_LIGHT = 1.6                 # sun from below, only while the camera looks from there
 STEEL, KEY, BATTERY = "assembly steel", "assembly hex key", "assembly battery"
-
-STEPS = [  # start in s, caption
-    (0.3, "1  Nuts: up into the slot, then sideways over the screw hole"),
-    (6.6, "2  Nut lock: fills the slot, so the nut can't slide back"),
-    (9.3, "1  Nuts: up into the slot, then sideways over the screw hole"),
-    (11.3, "2  Nut lock: fills the slot, so the nut can't slide back"),
-    (12.7, "1  Back nuts and their locks: the same way"),
-    (17.2, "3  Bumpers into the case top"),
-    (19.2, "4  Capacitive knob and button shafts, no caps yet"),
-    (23.5, "5  Triggers, from the inside"),
-    (27.0, "6  Board"),
-    (28.6, "7  Scroll wheel: first into its support"),
-    (31.9, "7  Axle: into the encoder, left until it stops"),
-    (34.0, "7  Wheel in its support: slid in from the player's side"),
-    (36.2, "7  Axle: back to the right, into the wheel"),
-    (37.3, "8  Sticks"),
-    (39.0, "9  Alignment pins"),
-    (40.4, "10  Close the case"),
-    (42.4, "11  Front screws, M2.5 x 12, turned into the nuts"),
-    (50.0, "12  Back screws, M2.5 x 25"),
-    (52.6, "13  Battery and cover"),
-    (55.2, "14  Caps last: hook one notch, then press down and sideways"),
-    (61.0, "GripV"),
-]
 
 # Camera: time, compass angle and height angle it looks from (degrees; -90 = the player's side, +90 = the
 # trigger side), the point it looks at, the width of the picture there (mm). Eased from key to key.
@@ -687,25 +661,6 @@ def lighten(sc, mat):
             node.samples = 1
 
 
-def write_caption(path, text):
-    """The step at the bottom of the picture. Needs Pillow; without it the frames stay as rendered."""
-    try:
-        from PIL import Image, ImageDraw, ImageFont
-    except ImportError:
-        return
-    with Image.open(path) as im:
-        im = im.convert("RGBA")
-    size = round(im.height * 0.038)
-    font = ImageFont.truetype(CAPTION_FONT, size)
-    layer = Image.new("RGBA", im.size)
-    draw = ImageDraw.Draw(layer)
-    x, y = im.width / 2, im.height - 1.7 * size
-    half = draw.textlength(text, font=font) / 2 + 0.8 * size
-    draw.rounded_rectangle((x - half, y - 0.95 * size, x + half, y + 0.95 * size), 0.95 * size, fill=(20, 21, 24, 215))
-    draw.text((x, y), text, font=font, anchor="mm", fill=(240, 240, 240, 255))
-    Image.alpha_composite(im, layer).save(path)
-
-
 def main():
     opt = A.options()
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -743,9 +698,6 @@ def main():
         under.data.energy = UNDER_LIGHT * ease(-math.sin(aim(sc.camera, t)) * 2)      # only while looking from below
         sc.render.filepath = os.path.join(out, f"frame_{i + 1:04d}.png")
         bpy.ops.render.render(write_still=True, scene=sc.name)
-        step = [text for begin, text in STEPS if t >= begin]
-        if step:
-            write_caption(sc.render.filepath, step[-1])
         print("RENDERED", i + 1, f"{time.time() - start:.0f} s", flush=True)
     print("DONE", len(picked), "frames in", f"{time.time() - start:.0f} s", "->", out, flush=True)
     if len(picked) == len(times) and "-at" not in raw:
