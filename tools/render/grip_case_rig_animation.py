@@ -39,8 +39,10 @@ except ImportError:     # plain Python: start Blender headless with this script,
 import grip_render as R
 import grip_animation as A        # options, mp4 and webp
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 HAND = os.path.join(R.REPO, "blender", "hand_gripv.blend")
+GRIP = "GripV grip with stick holes"        # light stand-in for the case: the hands rest on its surface
 RIG = "case rig"
 PARTS_RIG = "parts rig"
 VARIANT = "GripV-standard-cap_knob"
@@ -56,7 +58,7 @@ MOVES = {
     ("fin ring handle", 1):   [(0.45, -9), (3.0, 0), (5.25, 5), (7.45, -6), (9.45, 0)],
     ("fin pinky handle", 1):  [(0.5, -9), (3.4, 0), (5.3, 9), (7.5, -7), (9.5, 0)],
     ("stand handle", 1):      [(0.5, -4), (3.5, 0), (5.3, 12), (7.5, -5), (9.5, 0)],
-    ("palm swell", 1):        [(0.4, -5), (3.9, 0), (5.2, 11), (7.4, -5), (9.4, 0)],
+    ("palm swell", 1):        [(0.4, -5), (3.9, 0), (5.2, 9), (7.4, -5), (9.4, 0)],
     ("thenar surface", 1):    [(0.4, -6), (4.1, 0), (5.2, 6), (7.4, -6), (9.4, 0)],
     ("case width", 0):        [(5.2, -7), (7.4, 4), (9.4, 0)],
 }
@@ -69,6 +71,10 @@ RIDE = (4.7, 5.2)                           # from here on the palm goes where t
 # Camera: (time, degrees round the controller, degrees up, distance). 0 = right side, 90 = trigger side.
 CAMERA_KEYS = [(0.0, -127, 37, 1.0), (1.6, -75, 30, 1.22), (3.0, 5, 6, 1.22), (4.4, 48, -8, 1.24), (6.2, 72, 4, 1.32),
                (8.3, 112, 6, 1.24), (10.0, 175, 24, 1.22), (12.0, 233, 37, 1.0)]
+
+
+NUDGES_MM = (0.03, -0.03, 0.08, -0.08)
+CASE_WHOLE = 0.75                           # a case part with less than this share of its usual area is broken
 
 
 def smooth(x):
@@ -122,17 +128,29 @@ JOINTS = list(dict.fromkeys(j for chain in CHAINS.values() for j in chain))
 BONES = [(a, b) for c in CHAINS.values() for a, b in zip(c, c[1:])]
 BONES += [("index_mcp", "middle_mcp"), ("middle_mcp", "ring_mcp"), ("ring_mcp", "pinky_mcp")]
 AWAY = Vector((55, -45, 4))                 # where the hands come from
-CONTACT = {"index_dip", "middle_tip", "ring_tip", "pinky_tip", "thumb_tip"}     # where the hand meets the controls
 SEGMENTS = {"thumb": ["thumb_metacarpal", "thumb_proximal", "thumb_distal"]}      # bones of the hand rig
 for f in FINGERS:
     SEGMENTS[f] = [f"{f}_{part}" for part in ("proximal", "middle", "distal")]
+# The hold of the scan has the index finger just above the bumper. Here it lies on the middle of R1's front.
+INDEX_TIP = Vector((26.5, 3.4, 41.5))
+INDEX_DOWN = Vector((0, -2, 7))             # mm its middle joints go down with it
+SMALL_HAND_FORWARD = Vector((3.5, 5, 3))    # a small hand holds the case further forward,
+SMALL_INDEX_BACK = Vector((3, 1, 0))        # and its index finger ends sooner.
+BIG_INDEX_BACK = Vector((8, -2, 0))         # So does the big hand's, whose palm sits further out.
+# Middle of the skin patch each finger touches with in the hold. A thicker finger keeps its patch there.
+PATCH = {"index": (46.0, -4.16, 41.7), "middle": (37.65, -24.37, 20.44), "ring": (38.77, -37.88, 8.10),
+         "pinky": (59.2, -49.5, -13.1)}
+FLESH = (9.4, 8.4, 7.4)                     # mm from the middle of a finger bone to its skin at most: root, middle, tip
+PALM_FLESH = 16.0                           # the same for the palm
+SAMPLES = (0.15, 0.4, 0.65, 0.9)            # where along a bone the distance to the case is checked
+CLEAR_ROUNDS = 25
 # Where the thumb goes: (time in s, point its tip bone ends at). None = as in the hold.
 THUMB_LIFT = 8.0                            # mm from a cap to the middle of the thumb tip
 THUMB_KEYS = [(0.0, None), (2.9, None), (3.3, "StickR"), (4.6, "StickR"), (5.0, None), (6.4, "abxy cap down"),
               (6.9, None), (8.2, "StickR"), (9.3, "StickR"), (9.7, None)]
 SKIN_CLEAR, SKIN_EDGE = 0.02, 0.9          # how solid the skin is face on and at its outline
 WRIST_FADE = (7.0, -20.0)                   # mm behind the wrist where the skin is gone, and where it is full
-JOINT_R, CONTACT_R, BONE_R = 3.4, 4.6, 1.9
+JOINT_R, BONE_R = 3.4, 1.9
 
 
 def load_hand(D, path):
@@ -168,7 +186,74 @@ def reach(chain, target, rounds=12):
     return pts
 
 
-def hand_shape(hold, arm, tops, width, size, t):
+def grip_surface(D):
+    ev = D.objects[GRIP].evaluated_get(bpy.context.evaluated_depsgraph_get())
+    me = ev.to_mesh()
+    tree = BVHTree.FromPolygons([ev.matrix_world @ v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons])
+    ev.to_mesh_clear()
+    return tree
+
+
+def height(tree, p):
+    """How far a point is above the grip's surface (negative inside), and the way out."""
+    near, normal, _, _ = tree.find_nearest(p)
+    return (p - near).dot(normal), normal
+
+
+def flesh_in_hold(tree, hold):
+    """How far each checked spot has to stay off the case: its distance in the hold, where the skin just touches, or the
+    thickness of the flesh there if that is less."""
+    room = {}
+    for finger in FINGERS:
+        names = CHAINS[finger]
+        for i, (a, b) in enumerate(zip(names, names[1:])):
+            most = PALM_FLESH if i == 0 else FLESH[i - 1]
+            room[b] = [min(height(tree, hold[a].lerp(hold[b], u))[0], most) for u in SAMPLES]
+    return room
+
+
+def palm_push(tree, J, room, grow):
+    """The shift that brings the palm out of the case."""
+    shift = Vector()
+    for _ in range(CLEAR_ROUNDS):
+        worst, way = 0.05, None
+        for f in FINGERS:
+            for u, off in zip(SAMPLES, room[f"{f}_mcp"]):
+                h, normal = height(tree, J["wrist"].lerp(J[f"{f}_mcp"], u) + shift)
+                if off * grow - h > worst:
+                    worst, way = off * grow - h, normal
+        if way is None:
+            break
+        shift += way * worst * 0.7
+    return shift
+
+
+def reach_around(tree, chain, goal, room, grow):
+    """reach(), with the finger bent round the case instead of through it. The root and the tip stay."""
+    pts = reach(chain, goal)
+    for _ in range(CLEAR_ROUNDS):
+        push = [Vector() for _ in pts]
+        worst = 0.0
+        for i, offs in enumerate(room):
+            for u, off in zip(SAMPLES, offs):
+                h, normal = height(tree, pts[i].lerp(pts[i + 1], u))
+                deep = off * grow - h
+                if deep > 0.05:
+                    worst = max(worst, deep)
+                    push[i] += normal * deep * (1 - u)
+                    push[i + 1] += normal * deep * u
+        if worst <= 0.05:
+            break
+        start = [chain[0]] + [p + d * 0.6 for p, d in zip(pts[1:], push[1:])]
+        # back to the true bone lengths before reaching again
+        lengths = [(b - a).length for a, b in zip(chain, chain[1:])]
+        for k, length in enumerate(lengths):
+            start[k + 1] = start[k] + (start[k + 1] - start[k]).normalized() * length
+        pts = reach(start, goal)
+    return pts
+
+
+def hand_shape(tree, room, hold, arm, tops, width, size, t):
     """Every joint of the right hand for the shape the grip has now, and how the palm moved: (joints, matrix)."""
     def moved(bone):
         pb = arm.pose.bones[bone]
@@ -178,18 +263,32 @@ def hand_shape(hold, arm, tops, width, size, t):
     away = 1 - smooth((t - HAND_IN) / 1.1) + smooth((t - HAND_OUT - 0.25) / 0.6)
     opened = 1 - smooth((t - HAND_IN - 0.7) / 0.8) + smooth((t - HAND_OUT) / 0.5)
     swell = arm.data.bones["palm swell"].matrix_local.translation
+    grow = 1 + HAND_GROWTH * size
     palm = (Matrix.Translation(swell + (moved("palm swell") + out) * ride + AWAY * away)
-            @ Matrix.Scale(1 + HAND_GROWTH * size, 4) @ Matrix.Translation(-swell))
+            @ Matrix.Scale(grow, 4) @ Matrix.Translation(-swell))
+    small = max(0.0, -size)
+    palm = Matrix.Translation(SMALL_HAND_FORWARD * small) @ palm
     J = {j: palm @ p for j, p in hold.items()}
+    if ride:
+        push = palm_push(tree, J, room, grow)
+        palm = Matrix.Translation(push) @ palm
+        J = {j: p + push for j, p in J.items()}
     spot = {None: hold["thumb_tip"], **tops}
     a, b, u = next(((p[1], q[1], smooth((t - p[0]) / (q[0] - p[0]))) for p, q in zip(THUMB_KEYS, THUMB_KEYS[1:])
                     if p[0] <= t < q[0]), (None, None, 0.0))
-    goals = {"index": hold["index_tip"], "middle": hold["middle_tip"] + out, "ring": hold["ring_tip"] + out,
-             "pinky": hold["pinky_tip"] + out + moved("fin pinky handle") * (0.7 * ride),
-             "thumb": spot[a].lerp(spot[b], u) + Vector((0, 0, 9 * math.sin(math.pi * u) if a != b else 0))}
+    goals = {"thumb": spot[a].lerp(spot[b], u) + Vector((0, 0, 9 * math.sin(math.pi * u) if a != b else 0))}
+    follow = {"index": Vector(), "middle": out, "ring": out, "pinky": out + moved("fin pinky handle") * (0.7 * ride)}
+    for finger, patch in PATCH.items():
+        patch = Vector(patch)
+        goals[finger] = patch + (hold[f"{finger}_tip"] - patch) * grow + follow[finger]
+    goals["index"] += SMALL_INDEX_BACK * small + BIG_INDEX_BACK * max(0.0, size)
     for finger, goal in goals.items():
         names = CHAINS[finger][1:]
-        pts = reach([J[n] for n in names], goal + AWAY * away)
+        chain = [J[n] for n in names]
+        if ride and finger != "thumb":
+            pts = reach_around(tree, chain, goal + AWAY * away, [room[n] for n in names[1:]], grow)
+        else:
+            pts = reach(chain, goal + AWAY * away)
         # Open hand: every bone turns towards the way the finger leaves the palm.
         straight = (J[names[0]] - J["wrist"]).normalized()
         bent = [b - a for a, b in zip(pts, pts[1:])]
@@ -306,9 +405,8 @@ def build_hands(D, sc):
     coll = D.collections.new("animation hands")
     sc.collection.children.link(coll)
     skin = glow_material(D, "animation hand", (0.85, 0.80, 0.70), 0.25)
-    touch = glow_material(D, "animation hand contact", (1.0, 0.30, 0.0), 0.5)
     meshes = {}
-    for kind in ("ball", "ball touch", "rod"):
+    for kind in ("ball", "rod"):
         bm = bmesh.new()
         if kind == "rod":
             bmesh.ops.create_cone(bm, segments=20, radius1=1, radius2=1, depth=1)
@@ -319,11 +417,11 @@ def build_hands(D, sc):
         me = meshes[kind] = D.meshes.new(f"animation {kind}")
         bm.to_mesh(me)
         bm.free()
-        me.materials.append(touch if kind == "ball touch" else skin)
+        me.materials.append(skin)
     parts = []
     for side in (1, -1):
         for j in JOINTS:
-            parts.append((side, j, None, D.objects.new(f"hand {j}", meshes["ball touch" if j in CONTACT else "ball"])))
+            parts.append((side, j, None, D.objects.new(f"hand {j}", meshes["ball"])))
         for a, b in BONES:
             parts.append((side, a, b, D.objects.new(f"hand {a} - {b}", meshes["rod"])))
     for *_, o in parts:
@@ -349,8 +447,7 @@ def place_hands(parts, J, size, t):
             continue
         pa = Vector((J[a].x * side, J[a].y, J[a].z))
         if b is None:
-            r = CONTACT_R if a in CONTACT else JOINT_R
-            o.location, o.scale = pa, (r * s * thick,) * 3
+            o.location, o.scale = pa, (JOINT_R * s * thick,) * 3
         else:
             pb = Vector((J[b].x * side, J[b].y, J[b].z))
             d = pb - pa
@@ -360,6 +457,36 @@ def place_hands(parts, J, size, t):
 
 
 # ---------------------------------------------------------------- scene
+
+def case_areas(D, scene):
+    """Surface area of the case top and bottom for the shape the rig has now."""
+    bpy.context.window.scene = scene
+    scene.view_layers[0].update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    areas = []
+    for name in R.CASE_OBJECTS:
+        ev = D.objects[name].evaluated_get(dg)
+        me = ev.to_mesh()
+        areas.append(sum(p.area for p in me.polygons))
+        ev.to_mesh_clear()
+    return areas
+
+
+def keep_case_whole(D, scene, parts_rig, usual):
+    """At a few exact spots the cutter of a trigger makes the boolean drop the whole case bottom. Moving that trigger by
+    less than anyone can see brings it back."""
+    if all(a > CASE_WHOLE * u for a, u in zip(case_areas(D, scene), usual)):
+        return
+    for name in reversed(TRIGGER_BONES):
+        bone = parts_rig.pose.bones[name]
+        start = bone.location.x
+        for nudge in NUDGES_MM:
+            bone.location.x = start + nudge
+            if all(a > CASE_WHOLE * u for a, u in zip(case_areas(D, scene), usual)):
+                return
+        bone.location.x = start
+    print("WARNING: part of the case is missing in this frame", flush=True)
+
 
 def own_material(D, sc):
     """The parts carry the print material themselves instead of the view layer's override, so the hands keep theirs."""
@@ -410,6 +537,13 @@ def main():
         tops[name] = Vector((sum(p.x for p in box) / 8, sum(p.y for p in box) / 8, max(p.z for p in box) + THUMB_LIFT))
     own_material(D, sc)
     rig, skin, hold = load_hand(D, hand_file)
+    scan = dict(hold)
+    names = CHAINS["index"][1:]
+    lowered = [hold[n] - INDEX_DOWN if n in ("index_pip", "index_dip") else hold[n] for n in names]
+    lengths = [(hold[b] - hold[a]).length for a, b in zip(names, names[1:])]
+    for i, length in enumerate(lengths):
+        lowered[i + 1] = lowered[i] + (lowered[i + 1] - lowered[i]).normalized() * length
+    hold.update(zip(names, reach(lowered, INDEX_TIP)))
     rest = {"world": rig.matrix_world.copy(), **{b.name: b.matrix.copy() for b in rig.pose.bones}}
     fade = build_skin(D, sc, rig, skin)
     parts = build_hands(D, sc)
@@ -423,10 +557,19 @@ def main():
         sc.cycles.denoising_prefilter = "FAST"
     moves = {k: spring(v) for k, v in MOVES.items()}
     hand_size = spring(HAND_SIZE)
-    # Only the rig: the bones are read without evaluating the whole controller, which the render does once a frame.
+    # Only the light grip and its rig, so the whole controller is evaluated once a frame, by the render.
     ps = D.scenes.new("animation probe")
-    ps.collection.objects.link(arm)
+    for name in (RIG, GRIP):
+        ps.collection.objects.link(D.objects[name])
     bpy.context.window.scene = ps
+    for bone, axis in MOVES:
+        arm.pose.bones[bone].location[axis] = 0.0
+    ps.view_layers[0].update()
+    room = flesh_in_hold(grip_surface(D), hold)
+    cases = D.scenes.new("animation case check")
+    for name in (RIG, *R.CASE_OBJECTS):
+        cases.collection.objects.link(D.objects[name])
+    usual = case_areas(D, cases)
     cam = sc.camera
     cam.rotation_mode = "XYZ"
 
@@ -449,10 +592,12 @@ def main():
             arm.pose.bones[bone].location[axis] = f(t)
         for bone in TRIGGER_BONES:
             parts_rig.pose.bones[bone].location.x = -pull["case width"]
+        keep_case_whole(D, cases, parts_rig, usual)
+        bpy.context.window.scene = ps
         ps.view_layers[0].update()
         size = hand_size(t)
-        J, palm = hand_shape(hold, arm, tops, -pull["case width"], size, t)
-        pose_skin(rig, rest, J, hold, palm)
+        J, palm = hand_shape(grip_surface(D), room, hold, arm, tops, -pull["case width"], size, t)
+        pose_skin(rig, rest, J, scan, palm)
         fade.default_value = smooth((t - HAND_IN) / 0.7) * smooth((HAND_OUT + 0.75 - t) / 0.45)
         place_hands(parts, J, size, t)
         az, el, far = through(CAMERA_KEYS, t)
