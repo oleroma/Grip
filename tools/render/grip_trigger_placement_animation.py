@@ -85,16 +85,6 @@ CAMERA = {
                 (10.2, (0.80, 0.60, 0.10), (42, -43, 27), 62), (12.0, (0.80, 0.60, 0.10), (41, -42, 29), 54)],
     "outside": [(12.0, (0.55, 1.0, -0.95), (0, -45, 12), 196), (15.0, (0.3, 1.0, -1.05), (0, -45, 12), 190)],
 }
-CAPTIONS = [    # start, end, text
-    (0.3, 2.2, "R2 slides in from the inside, along its curve"),
-    (2.4, 4.0, "Then R4, the same way"),
-    (4.4, 6.8, "L2 and L4 mirror them"),
-    (7.0, 9.0, "The ridge stops R4 from falling out"),
-    (9.0, 10.4, "The board goes in after the triggers"),
-    (10.4, 12.0, "Pressing slides R4 back to its switch"),
-    (12.0, 15.0, "All four in place"),
-]
-CAPTION_FONT = os.path.join(R.REPO, "blender", "fonts", "Rubik-Bold.ttf")
 
 
 def ease(t, start, end):
@@ -325,28 +315,8 @@ def pose(D, obs, t):
     cam.location = target + d * (width * LENS_MM / SENSOR_MM)
 
 
-def add_captions(out, fps, count):
-    """Writes the captions into the frames, before the clip is put together."""
-    import shutil, subprocess
-    ffmpeg = shutil.which("ffmpeg")
-    if not ffmpeg:
-        return
-    height = "h/20"
-    draw = ",".join(
-        f"drawtext=fontfile='{CAPTION_FONT.replace(os.sep, '/').replace(':', chr(92) + ':')}':text='{text}':fontsize={height}"
-        f":fontcolor=white:borderw=2:bordercolor=0x282a2e:x=(w-tw)/2:y=h*0.93-ascent:enable='gte(t,{a})*lt(t,{b})'"
-        for a, b, text in CAPTIONS)
-    plain = os.path.join(out, "plain")
-    os.makedirs(plain, exist_ok=True)
-    for n in range(1, count + 1):
-        os.replace(os.path.join(out, f"frame_{n:04d}.png"), os.path.join(plain, f"frame_{n:04d}.png"))
-    subprocess.check_call([ffmpeg, "-loglevel", "error", "-y", "-framerate", str(fps), "-i", os.path.join(plain, "frame_%04d.png"),
-                           "-vf", "format=rgba," + draw, os.path.join(out, "frame_%04d.png")])
-
-
 def finish(out, fps):
-    """Turns a folder with every frame into the captioned clip, also when the frames were rendered in parts."""
-    add_captions(out, fps, round(SECONDS * fps))
+    """Turns a folder with every frame into the clip, also when the frames were rendered in parts."""
     A.make_mp4(out, fps)
 
 
