@@ -16,6 +16,8 @@ CAMERA_KEYS. The order follows docs/assembly-guide.md, except where the parts on
 NOTES, checked against the meshes:
   - nuts go into the case top through the seam and slide sideways onto the screw; the nut lock then fills the slot
   - shafts and the capacitive knob have a collar below the opening: they only go in from the inside
+  - a cap has two ridges that snap into the notches at the long ends of its shaft; it is hooked on one side first
+    (Olex: straight down is very hard)
   - triggers have a step that stops them from the outside: they only go in from the inside, before the board
   - the bumpers reach over the edge of the board: the board has to be in before them
 """
@@ -58,7 +60,7 @@ STEPS = [  # start in s, caption
     (0.3, "1  Four M2.5 nuts, up into the slots, then sideways"),
     (3.1, "2  Nut locks behind the front nuts, then the back nuts"),
     (6.2, "3  Capacitive knob and button shafts, from the inside"),
-    (10.4, "4  Caps click on from the outside"),
+    (10.4, "4  Caps: hook one notch, then press down and sideways"),
     (14.4, "5  Triggers, from the inside"),
     (17.3, "6  Cable holder"),
     (18.7, "7  Sticks and scroll wheel onto the board"),
@@ -116,6 +118,8 @@ SHAFTS = {  # cap: switch place on the board (x, y), shaft turned a quarter (as 
     "select cap down right": (20, -31, False), "home cap": (0, -52, False),
 }
 SHAFT_MESH = "abxy button"        # every button uses the same shaft
+CAP_NOTCH_HEIGHT, CAP_NOTCH_REACH, CAP_NOTCH_DEPTH = 59.45, 2.94, 0.25     # mm, measured on the shaft and cap
+CAP_TILT = 22                     # degrees, while the first ridge is hooked in
 SCREWS = {  # pair: seat of the head and axis read from "screw bools" (mm), screw length, way the nut slides in
     "front": dict(x=26.0, y=-8.2, seat=34.2, length=12, slide=Vector((1, 0, 0))),
     "back": dict(x=69.85, y=-62.81, seat=21.2, length=25, slide=Vector((4.62, -2.15, 0)).normalized()),
@@ -344,6 +348,20 @@ def corner(first, second):
     return path
 
 
+def cap_path(x, y, turned):
+    """The way a cap goes on by hand: tilted, one ridge hooked into a notch of the shaft, then pressed down and
+    sideways until the other ridge snaps in. The notches are at both ends of the long side of the shaft."""
+    long_side = Vector((-1, 0, 0)) if turned else Vector((0, 1, 0))
+    axis = Vector((0, 0, 1)).cross(long_side)          # turning round it by a positive angle lifts the free side
+    notch = Vector((x, y, CAP_NOTCH_HEIGHT)) + long_side * CAP_NOTCH_REACH
+
+    def path(u):
+        fly, press = 1 - ease(u / 0.5), 1 - min(max((u - 0.72) / 0.22, 0), 1) ** 2
+        tilt = move(notch) @ Matrix.Rotation(math.radians(CAP_TILT) * press, 4, axis) @ move(-notch)
+        return move(Vector((0, 0, 38 * fly)) - long_side * CAP_NOTCH_DEPTH * press) @ tilt
+    return path
+
+
 def trigger_path(me, width_axis, degrees):
     """Down from above, then along the arc the trigger is bent on. The arc is found in the mesh: the circle most
     of its points lie on, seen from the side."""
@@ -413,7 +431,7 @@ def build_moves(parts):
     m["capacitive"] = Move(6.3, 1.1, straight((0, 0, -45)))
     for i, cap in enumerate(SHAFTS):
         m["shaft " + cap] = Move(6.8 + 0.16 * i, 1.0, straight((0, 0, -45)))
-        m[cap] = Move(10.7 + 0.17 * i, 0.95, straight((0, 0, 42), 0.1))
+        m[cap] = Move(10.7 + 0.15 * i, 1.35, cap_path(*SHAFTS[cap]))
     for i, name in enumerate(("R4", "L4", "R2", "L2")):
         axis, degrees = TRIGGERS["R" + name[1]]
         axis = Vector((-axis.x, axis.y, 0)) if name[0] == "L" else axis
