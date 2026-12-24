@@ -4,7 +4,9 @@ r"""GripV triggers and bumpers, one looping clip in three parts:
   3. closed again, the triggers are fitted to a hand with small moves: they turn a little, then their tops move
      over the grip, and the case openings follow
 
-  python tools/render/grip_trigger_story.py [-fps 12] [-quality low|high] [-frames 1-60] [-at 0.5,4.2,8.6]
+  python tools/render/grip_trigger_story.py [-fps 12] [-quality low|medium|high] [-frames 1-60] [-at 0.5,4.2,8.6]
+      -quality  low: plain colours, for tests. medium: smooth plastic in the full light (grip_quick_look.py),
+                for the final clip. high: with the printed layers.
       -at   only these moments (in seconds), as stills, to check the look
       The other options are those of grip_animation.py. Writes build/render/animation/trigger-story-<date-time>/.
 
@@ -40,7 +42,7 @@ sys.path.insert(0, HERE)
 import grip_render as R
 import grip_animation as A        # options, mp4 and webp
 import numpy as np
-import grip_quick_look           # low quality: plain colours
+import grip_quick_look           # the low and medium quality
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
@@ -57,8 +59,8 @@ CAMERA_KEYS = [
     (2.4, 14, -14, 175, (4, -40, 24)),
     (3.5, 33, -11, 90, (45, -34, 27)),
     (5.4, 40, -9, 90, (45, -34, 27)),
-    (6.8, 10, -26, 156, (0, -40, 23)),
-    (9.8, -6, -27, 156, (0, -40, 23)),
+    (6.8, 10, -26, 166, (0, -40, 23)),
+    (9.8, -6, -27, 166, (0, -40, 23)),
     (12.0, 37, 35, 235, (0, -45, 26)),
 ]
 
@@ -376,16 +378,16 @@ def main():
     sc.collection.objects.link(cam)
     sc.collection.objects.link(D.objects["parts rig"])
     sc.camera = cam
+    material = D.materials[R.MATERIAL]
     if opt["quality"] == "low":
-        grip_quick_look.plain_colours(D.materials[R.MATERIAL])      # before the wipe is added to it
-    wipe, glow = add_wipe(D.materials[R.MATERIAL])
+        grip_quick_look.apply(sc, material)
+    elif opt["quality"] == "medium":
+        grip_quick_look.apply_medium(sc, material)
+    elif not R.enable_gpu():
+        sc.cycles.device, sc.cycles.denoiser = "CPU", "OPENIMAGEDENOISE"
+    wipe, glow = add_wipe(material)       # after the quality, which clears the material
     sc.cycles.transparent_max_bounces = 24
     bumper = D.objects["parts rig"].pose.bones
-    if not R.enable_gpu():
-        sc.cycles.device, sc.cycles.denoiser = "CPU", "OPENIMAGEDENOISE"
-    if opt["quality"] == "low":
-        grip_quick_look.fast_settings(sc)
-
     times = at or [i / opt["fps"] for i in range(round(SECONDS * opt["fps"]))]
     picked = range(1, len(times) + 1)
     if opt["frames"]:
