@@ -6,9 +6,10 @@ notches of the shaft, comes down tilted and hooks one ridge into its notch. Then
 until the second ridge snaps in. Every other cap goes on the same way, and all buttons are pressed once.
 (Pressing a cap on straight down is very hard: both walls would have to spread at once.)
 
-  python tools/render/grip_cap_animation.py [-fps 12] [-quality preview|low|high] [-frames 1-60] [-stills 1,40,80]
+  python tools/render/grip_cap_animation.py [-fps 12] [-quality preview|low|medium|high] [-frames 1-60] [-stills 1,40,80]
       Same options as grip_animation.py, without -setup: nothing is saved in Grip.blend.
       -quality  preview: 240x180, to check the motion. low (default): 512x384. high: 1600x1200.
+                medium: 1280x960, full light and model detail, smooth plastic without print lines (grip_quick_look.py).
       -stills   only these output frames, and no clip (to check a few moments).
       Writes build/render/animation/caps-<date-time>/.
 
@@ -45,6 +46,7 @@ except ImportError:     # plain Python: start Blender headless with this script,
 sys.path.insert(0, HERE)
 import numpy as np
 import grip_render as R
+import grip_quick_look
 import grip_animation as A        # options, mp4 and webp
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
@@ -95,8 +97,8 @@ PRESS_DEPTH = 0.6                # mm
 
 # Camera: time, point looked at, direction towards the camera, width of the picture in mm
 CAMERA_KEYS = [
-    (0.0, (0, -40, 48), (-0.28, -1.0, 1.10), 186),
-    (0.4, (0, -40, 48), (-0.28, -1.0, 1.10), 186),
+    (0.0, (0, -40, 36), (-0.28, -1.0, 1.10), 200),
+    (0.4, (0, -40, 36), (-0.28, -1.0, 1.10), 200),
     (1.9, (49, -43, 50.0), (-0.10, -1.0, 0.20), 36),
     (2.3, (49, -43, 50.0), (-0.10, -1.0, 0.20), 36),
     (3.1, (49, -43, 62.0), (-0.18, -1.0, 0.24), 34),
@@ -107,8 +109,8 @@ CAMERA_KEYS = [
     (7.5, (49, -43, 59.4), (-0.10, -1.0, 0.16), 15),
     (8.6, (49, -31, 60), (-0.45, -1.0, 0.95), 62),
     (10.1, (49, -31, 60), (-0.45, -1.0, 0.95), 62),
-    (11.7, (0, -40, 48), (-0.28, -1.0, 1.10), 186),
-    (13.8, (0, -40, 48), (-0.28, -1.0, 1.10), 186),
+    (11.7, (0, -40, 36), (-0.28, -1.0, 1.10), 200),
+    (13.8, (0, -40, 36), (-0.28, -1.0, 1.10), 200),
 ]
 
 
@@ -526,6 +528,20 @@ def fade_ends(out, count, fps):
         img.save()
 
 
+def render_quality(sc, mat, quality):
+    """Size and samples from QUALITY, on the graphics card when there is one."""
+    if not R.enable_gpu():
+        sc.cycles.device = "CPU"
+        sc.cycles.denoiser = "OPENIMAGEDENOISE"
+    percent, samples = QUALITY[quality]
+    sc.render.resolution_percentage = percent
+    if quality != "high":
+        sc.cycles.samples, sc.cycles.adaptive_min_samples = samples, min(samples, 8)
+        for n in mat.node_tree.nodes:     # the slow part of the material
+            if n.bl_idname in ("ShaderNodeBevel", "ShaderNodeAmbientOcclusion"):
+                n.samples = 3
+
+
 def finish(out, fps):
     """What needs all the frames together: the soft loop, then the clips. Run it once on a folder of new frames."""
     fade_ends(out, round(SECONDS * fps), fps)
@@ -543,23 +559,20 @@ def main():
     keep = {k: gp.inputs[k].default_value for k in ("subdivision level", "voxel resolution")}
     R.apply_variant("GripV", v)
     gp.inputs[R.CASE_BAKE].default_value = False
-    if opt["quality"] != "high":
+    medium = opt["quality"] == "medium"
+    if opt["quality"] not in ("medium", "high"):
         for k, val in keep.items():
             gp.inputs[k].default_value = val
+    if medium:                             # before build() copies the material
+        grip_quick_look.plain_colours(D.materials[R.MATERIAL], plastic=True)
     R.set_trigger_dirs(D)
     sc, buttons, cuts, plane, clip = build(D)
     bpy.context.window.scene = sc
     clicks = click_times(buttons)
-    if not R.enable_gpu():
-        sc.cycles.device = "CPU"
-        sc.cycles.denoiser = "OPENIMAGEDENOISE"
-    percent, samples = QUALITY[opt["quality"]]
-    sc.render.resolution_percentage = percent
-    if opt["quality"] != "high":
-        sc.cycles.samples, sc.cycles.adaptive_min_samples = samples, min(samples, 8)
-        for n in buttons[HERO]["cap"].data.materials[0].node_tree.nodes:     # the slow part of the material
-            if n.bl_idname in ("ShaderNodeBevel", "ShaderNodeAmbientOcclusion"):
-                n.samples = 3
+    if medium:
+        grip_quick_look.medium_settings(sc)
+    else:
+        render_quality(sc, buttons[HERO]["cap"].data.materials[0], opt["quality"])
     count = round(SECONDS * opt["fps"])
     picked = stills or range(1, count + 1)
     if opt["frames"]:
