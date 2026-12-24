@@ -22,11 +22,26 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+try:
+    import bpy
+except ImportError:     # plain Python: start Blender headless with this script, like grip_render.py
+    if "-help" in sys.argv[1:]:
+        sys.exit(print(__doc__))
+    import glob, shutil, subprocess
+    blender = os.environ.get("BLENDER") or shutil.which("blender")
+    if not blender:
+        found = glob.glob(r"C:\Program Files\Blender Foundation\Blender *\blender.exe")
+        found.sort(key=lambda p: [int(n) for n in os.path.basename(os.path.dirname(p)).split()[-1].split(".") if n.isdigit()])
+        blender = found[-1] if found else None
+    if not blender:
+        sys.exit("Blender not found: put it on PATH or set BLENDER to blender.exe")
+    sys.exit(subprocess.call([blender, "-b", "--python", os.path.abspath(__file__), "--"] + sys.argv[1:]))
+
 sys.path.insert(0, HERE)
-import grip_render as R           # with plain Python this starts Blender on this script and exits
+import grip_render as R
 import grip_animation as A        # options, mp4 and webp
 import grip_quick_look as Q       # the low and medium quality
-import bpy
 from mathutils import Matrix, Vector
 
 VARIANT = "GripV-standard-cap_knob"
