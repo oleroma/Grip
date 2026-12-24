@@ -1,10 +1,10 @@
 r"""Assembly animation of the GripV caps: how a cap clicks onto its button shaft.
 
-A shaft comes up through its hole from inside the case until its collar stops it. In a cutaway the cap turns
-until its two ridges line up with the two notches of the shaft, comes down tilted and hooks one ridge into its
-notch. Then it is pressed down and sideways until the second ridge snaps in. Every other cap goes on the same
-way, and all buttons are pressed once. (Pressing a cap on straight down is very hard: both walls would have to
-spread at once.)
+The controller is closed and screwed first, with the shafts in it: then there is something to push against, as
+each shaft stands on its switch on the board. In a cutaway the cap turns until its two ridges line up with the two
+notches of the shaft, comes down tilted and hooks one ridge into its notch. Then it is pressed down and sideways
+until the second ridge snaps in. Every other cap goes on the same way, and all buttons are pressed once.
+(Pressing a cap on straight down is very hard: both walls would have to spread at once.)
 
   python tools/render/grip_cap_animation.py [-fps 12] [-quality preview|low|high] [-frames 1-60] [-stills 1,40,80]
       Same options as grip_animation.py, without -setup: nothing is saved in Grip.blend.
@@ -56,17 +56,20 @@ FADE = 0.4                       # s at the end that blend into the first frames
 QUALITY = {"preview": (15, 4), "low": (32, 16), "high": (100, 160)}     # % of 1600x1200, samples
 HERO = "abxy caps down"          # the button of the cutaway: the front one, nothing stands before it
 
-# The case, the shaft and the caps as collections of the scene "render". One shaft is made for every button.
-CASE, KNOB, SHAFT = "case top", "capacitive", "abxy"
+# Collections of the scene "render". One shaft is made for every button; the caps go on during the clip.
+SHAFT = "abxy"
+SHAFT_LEAVES = ["abxy", "select", "home", "dpad"]
+CASE = "case top"
+CUT_KINDS = {"case top": "case", "case bottom": "case", "battery cover": "case", "PCB": "board"}   # others: "dark"
 CAP_LEAVES = ["abxy caps", "select caps", "home cap", "dpad caps"]
 
 # Cut faces: a lighter shade of the part they belong to (linear RGB); the shaft darker, to tell it from its cap
-CUT_COLOURS = {"case": (0.16, 0.27, 0.56), "shaft": (0.62, 0.11, 0.008), "cap": (1.0, 0.36, 0.07)}
+CUT_COLOURS = {"case": (0.16, 0.27, 0.56), "shaft": (0.62, 0.11, 0.008), "cap": (1.0, 0.36, 0.07),
+               "board": (0.01, 0.2, 0.05), "dark": (0.06, 0.06, 0.07)}
 
 # Times in s
-CUT_OPEN = (0.5, 1.6)
-SHAFT_UP = (1.4, 2.3)            # the hero's shaft rises to its stop
-CAP_IN = (2.1, 2.9)              # the cap comes in from above, its underside to the camera ...
+CUT_OPEN = (0.7, 1.9)
+CAP_IN = (2.2, 3.0)              # the cap comes in from above, its underside to the camera ...
 CAP_TURN = (3.0, 3.6)            # ... turns a quarter, so its ridges meet the grooves ...
 CAP_LEVEL = (3.4, 4.1)           # ... and tips over, one side lower
 CAP_CUT = (3.9, 4.4)             # now the cap is cut open too
@@ -75,7 +78,6 @@ HOOK = (4.8, 5.3)                # sideways: the first ridge goes into its notch
 ROLL = (5.5, 6.8)                # pressed down and sideways, the other wall spreads
 SNAP = 6.9                       # the second ridge is in its notch
 CUT_CLOSE = (7.8, 8.6)
-OTHERS_UP = (1.7, 2.4)           # the other shafts, behind the cutaway
 FIRST_CLICK = 9.2                # then the other caps, one after another
 CLICK_STEP = {"abxy caps": 0.5, "select caps": 0.16, "home cap": 0.2, "dpad caps": 0.18}
 DROP = 0.9                       # from the start of a cap's fall to its click: fall, hook, press
@@ -84,21 +86,20 @@ PRESS_SPEED = 130.0              # mm/s
 
 HOVER = 9.0                      # mm above its place where the hero cap turns
 FALL = 38.0                      # mm the other caps fall
-SHAFT_BELOW = 17.0               # mm below its place where a shaft starts
 HOOK_TILT = math.radians(24)     # the cap's tilt when its first ridge goes in
 LATCH_TILT = math.radians(4)     # from here the second ridge snaps in by itself
 ASIDE = 0.5                      # mm the cap stands to the side before it hooks: past the shaft, clear of the case
 CAP_TILT = math.radians(-70)     # how far the cap is tipped to show its underside
 DIP = 0.3                        # mm the button gives at the click
-PRESS_DEPTH = 1.5                # mm
+PRESS_DEPTH = 0.6                # mm
 
 # Camera: time, point looked at, direction towards the camera, width of the picture in mm
 CAMERA_KEYS = [
-    (0.0, (49, -31, 58), (-0.45, -1.0, 0.95), 66),
-    (0.4, (49, -31, 58), (-0.45, -1.0, 0.95), 66),
-    (1.5, (49, -43, 53.5), (-0.10, -1.0, 0.20), 34),
-    (2.0, (49, -43, 53.5), (-0.10, -1.0, 0.20), 34),
-    (2.9, (49, -43, 62.0), (-0.18, -1.0, 0.24), 34),
+    (0.0, (0, -40, 48), (-0.28, -1.0, 1.10), 186),
+    (0.4, (0, -40, 48), (-0.28, -1.0, 1.10), 186),
+    (1.9, (49, -43, 50.0), (-0.10, -1.0, 0.20), 36),
+    (2.3, (49, -43, 50.0), (-0.10, -1.0, 0.20), 36),
+    (3.1, (49, -43, 62.0), (-0.18, -1.0, 0.24), 34),
     (3.7, (49, -43, 62.0), (-0.18, -1.0, 0.24), 32),
     (4.7, (49, -43, 60.6), (-0.10, -1.0, 0.16), 21),
     (5.4, (49, -43, 60.6), (-0.10, -1.0, 0.16), 20),
@@ -106,8 +107,8 @@ CAMERA_KEYS = [
     (7.5, (49, -43, 59.4), (-0.10, -1.0, 0.16), 15),
     (8.6, (49, -31, 60), (-0.45, -1.0, 0.95), 62),
     (10.1, (49, -31, 60), (-0.45, -1.0, 0.95), 62),
-    (11.7, (0, -40, 54), (-0.28, -1.0, 1.10), 182),
-    (13.8, (0, -40, 54), (-0.28, -1.0, 1.10), 178),
+    (11.7, (0, -40, 48), (-0.28, -1.0, 1.10), 186),
+    (13.8, (0, -40, 48), (-0.28, -1.0, 1.10), 186),
 ]
 
 
@@ -129,12 +130,14 @@ def leaf_mesh(D, dg, leaf):
     """The evaluated parts of a "render" collection instance as one mesh in world space, tags included."""
     src = D.scenes[R.SCENE]
     empty = next(o for o in src.objects if o.get("grip_leaf") == leaf)
+    if empty.hide_render:
+        return None
     for inst in dg.object_instances:        # an instance is only valid inside this loop
         if inst.is_instance and inst.parent.original == empty and inst.object.type == "MESH":
             me = D.meshes.new_from_object(inst.object, preserve_all_data_layers=True, depsgraph=dg)
             me.transform(inst.matrix_world)
-            return me
-    sys.exit(f"no mesh in {leaf!r}")
+            return me if len(me.vertices) else None
+    return None
 
 
 def coords(me):
@@ -319,6 +322,37 @@ def add_part(D, coll, name, me, centre, mat):
     return ob
 
 
+def is_closed(me):
+    """No open or shared edges: only then can the boolean cut it."""
+    uses = np.zeros(len(me.edges), dtype=np.int32)
+    loops = np.empty(len(me.loops), dtype=np.int32)
+    me.loops.foreach_get("edge_index", loops)
+    np.add.at(uses, loops, 1)
+    return bool((uses == 2).all())
+
+
+def clipped_material(mat):
+    """The material, see-through in front of the cut plane, for board parts whose mesh can't be cut.
+    Returns it and the node that holds the plane's y."""
+    mat = mat.copy()
+    mat.name = "cap animation plastic, clipped"
+    N, L = mat.node_tree.nodes, mat.node_tree.links
+    out = next(n for n in N if n.bl_idname == "ShaderNodeOutputMaterial")
+    shaded = out.inputs["Surface"].links[0].from_socket
+    geo, split = N.new("ShaderNodeNewGeometry"), N.new("ShaderNodeSeparateXYZ")
+    plane, front = N.new("ShaderNodeValue"), N.new("ShaderNodeMath")
+    clear, mix = N.new("ShaderNodeBsdfTransparent"), N.new("ShaderNodeMixShader")
+    front.operation = "LESS_THAN"
+    L.new(geo.outputs["Position"], split.inputs[0])
+    L.new(split.outputs["Y"], front.inputs[0])
+    L.new(plane.outputs[0], front.inputs[1])
+    L.new(front.outputs[0], mix.inputs[0])
+    L.new(shaded, mix.inputs[1])
+    L.new(clear.outputs[0], mix.inputs[2])
+    L.new(mix.outputs[0], out.inputs["Surface"])
+    return mat, plane
+
+
 def add_cut(D, coll, ob, kind):
     """A big box that takes away everything in front of the cut plane; its faces give the cut its colour."""
     import bmesh
@@ -341,8 +375,10 @@ def build(D):
     src = D.scenes[R.SCENE]
     bpy.context.window.scene = src
     dg = bpy.context.evaluated_depsgraph_get()
-    case, knob, shaft = (leaf_mesh(D, dg, leaf) for leaf in (CASE, KNOB, SHAFT))
-    buttons = find_buttons(D, dg, case)
+    body = {leaf: leaf_mesh(D, dg, leaf) for leaf, *_ in R.LEAVES if leaf not in CAP_LEAVES + SHAFT_LEAVES}
+    body = {leaf: me for leaf, me in body.items() if me}
+    shaft = leaf_mesh(D, dg, SHAFT)
+    buttons = find_buttons(D, dg, body[CASE])
 
     sc = D.scenes.new(SCENE)
     for k in ("system", "scale_length", "length_unit"):
@@ -355,8 +391,13 @@ def build(D):
     mat = object_space_material(D)
 
     origin = Vector((0, 0, 0))
-    case_ob = add_part(D, coll, "cap animation case", case, origin, mat)
-    add_part(D, coll, "cap animation knob", knob, origin, mat)
+    clipped, plane = clipped_material(mat)
+    cuts = []
+    for leaf, me in body.items():
+        closed = is_closed(me)
+        ob = add_part(D, coll, f"cap animation {leaf}", me, origin, mat if closed else clipped)
+        if closed:
+            cuts.append((*add_cut(D, coll, ob, CUT_KINDS.get(leaf, "dark")), CUT_OPEN, -95))
     s = coords(shaft)
     mid = (s.min(0) + s.max(0)) / 2
     size = s.max(0) - s.min(0)
@@ -379,15 +420,16 @@ def build(D):
     print("CLIP ON tilt: sideways, up, spread (mm)", flush=True)
     for a, p in list(zip(clip.tilts, clip.path))[::4]:
         print(f"  {math.degrees(a):4.1f}:", [round(float(v), 2) for v in p], flush=True)
-    cuts = [(*add_cut(D, coll, ob, kind), opens, front) for ob, kind, opens, front in (
-        (case_ob, "case", CUT_OPEN, -95), (hero["shaft"], "shaft", CUT_OPEN, -95), (hero["cap"], "cap", CAP_CUT, -50))]
+    cuts += [(*add_cut(D, coll, ob, kind), opens, front) for ob, kind, opens, front in (
+        (hero["shaft"], "shaft", CUT_OPEN, -95), (buttons["home cap"]["shaft"], "shaft", CUT_OPEN, -95),
+        (hero["cap"], "cap", CAP_CUT, -50))]
 
     cd = D.cameras.new(SCENE)
     cd.lens, cd.sensor_width, cd.clip_start, cd.clip_end = 70, 36, 1, 20000
     cam = D.objects.new(SCENE, cd)
     coll.objects.link(cam)
     sc.camera = cam
-    return sc, buttons, cuts, clip
+    return sc, buttons, cuts, plane, clip
 
 
 # ---------------------------------------------------------------- the motion
@@ -427,7 +469,7 @@ def cap_pose(name, t, click, clip):
     return tilt, side, up, spread
 
 
-def pose(sc, buttons, cuts, clip, clicks, t):
+def pose(sc, buttons, cuts, plane, clip, clicks, t):
     centre = buttons[HERO]["centre"]
     for name, b in buttons.items():
         hero, click = name == HERO, clicks[name]
@@ -436,9 +478,7 @@ def pose(sc, buttons, cuts, clip, clicks, t):
         pressed = -PRESS_DEPTH * ease(t, (press, press + 0.15)) * (1 - ease(t, (press + 0.2, press + 0.4)))
         both = bounce(t, click, DIP) + pressed
         grown = 1.0 if hero else ease(t, (click - DROP, click - 0.7 * DROP))      # it grows in as it falls
-        up = ease(t, SHAFT_UP if hero else OTHERS_UP)
-        b["shaft"].location = b["centre"] + Vector((0, 0, -SHAFT_BELOW * (1 - up) + both))
-        b["shaft"].hide_render = up == 0.0
+        b["shaft"].location = b["centre"] + Vector((0, 0, both))
         # the cap: its quarter turn, then the tilt over its first notch, then (hero) tipped to show its underside
         early = math.pi / 2 * (1 - ease(t, CAP_TURN)) if hero else 0.0
         shown = CAP_TILT * (1 - ease(t, CAP_LEVEL)) if hero else 0.0
@@ -455,6 +495,8 @@ def pose(sc, buttons, cuts, clip, clicks, t):
             me = b["cap"].data
             me.vertices.foreach_set("co", clip.bend(b["rest"], b["ridge_axis"], sign, spread).ravel())
             me.update()
+    opened = ease(t, CUT_OPEN) * (1 - ease(t, CUT_CLOSE))
+    plane.outputs[0].default_value = -95 + (centre.y + 95) * opened
     for box, mod, opens, front in cuts:                 # the cut plane comes in from `front` (y in mm)
         amount = ease(t, opens) * (1 - ease(t, CUT_CLOSE))
         box.location = (0, front + (centre.y - front) * amount, 50)
@@ -500,7 +542,8 @@ def main():
     if opt["quality"] != "high":
         for k, val in keep.items():
             gp.inputs[k].default_value = val
-    sc, buttons, cuts, clip = build(D)
+    R.set_trigger_dirs(D)
+    sc, buttons, cuts, plane, clip = build(D)
     bpy.context.window.scene = sc
     clicks = click_times(buttons)
     if not R.enable_gpu():
@@ -523,7 +566,7 @@ def main():
     start = time.time()
     print(f"PLAN: {len(picked)} frames at {opt['fps']} fps, quality {opt['quality']} -> {out}", flush=True)
     for n in picked:
-        pose(sc, buttons, cuts, clip, clicks, (n - 1) / opt["fps"])
+        pose(sc, buttons, cuts, plane, clip, clicks, (n - 1) / opt["fps"])
         sc.render.filepath = os.path.join(out, f"frame_{n:04d}.png")
         bpy.ops.render.render(write_still=True, scene=sc.name)
         print("RENDERED", n, f"{time.time() - start:.0f} s", flush=True)
