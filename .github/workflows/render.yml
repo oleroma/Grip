@@ -1,0 +1,227 @@
+name: Render animation
+run-name: Render ${{ inputs.script || 'grip_case_rig_animation' }} from ${{ inputs.branch || 'claude/project-thread-r7kay9' }} (${{ inputs.quality || 'low' }}${{ inputs.frames && format(', frames {0}', inputs.frames) || '' }})
+
+# Renders one animation script of tools/render/ in GitHub CI, from any branch. It is started on main, and the
+# branch needs nothing from this file:
+#   gh workflow run render.yml -f branch=<branch> -f script=grip_case_rig_animation
+# The frames are split over many machines (the "render" job), and the "join" job makes the looping animation.webp
+# and animation.mp4 out of them. Both are on the run's page, as "animation". Nothing is committed or published.
+#
+# A script works here when it has SECONDS (the length of the clip) and the options -fps, -quality and -frames 1-60,
+# and writes build/render/animation/<name>/frame_####.png. If it does more to the finished frames than make_mp4()
+# of grip_animation.py, that goes in its own finish(out, fps), which has to make the clip too.
+#
+# If one part fails, "Re-run failed jobs" renders only that part and then joins them all.
+# Keep its actions on the Node 24 runtime.
+on:
+  push:
+    branches: [claude/project-thread-sej6zg]
+    paths: [.github/workflows/render.yml]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch the animation is on
+        type: string
+        required: true
+      script:
+        description: "The script in tools/render/, such as: grip_case_rig_animation"
+        type: string
+        required: true
+      quality:
+        type: choice
+        options: [high, low]
+        default: high
+      fps:
+        description: Frames per second
+        type: string
+        default: "12"
+      frames:
+        description: "Only these frames, such as: 40-47 (default: all)"
+        type: string
+        default: ""
+      parts:
+        description: In how many parts to split the frames, one machine each (up to 256; what doesn't fit at once waits)
+        type: string
+        default: "20"
+
+permissions:
+  contents: read
+
+env:
+  BLENDER_VERSION: 5.3.1 # as in fallback.yml, which shares its cache
+  BLENDER_SHA256: 32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
+  SCRIPT: ${{ inputs.script || 'grip_case_rig_animation' }}
+  QUALITY: ${{ inputs.quality || 'low' }}
+  FPS: ${{ inputs.fps || '12' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      commit: ${{ steps.split.outputs.commit }}
+      parts: ${{ steps.split.outputs.parts }}
+      whole: ${{ steps.split.outputs.whole }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/heads/${{ inputs.branch || 'claude/project-thread-r7kay9' }}
+          lfs: false
+
+      # LFS downloads count against the account's 10 GiB a month: only this job downloads the .blend files, once
+      # per version, and the other machines take them from the cache.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .git/lfs
+          key: lfs-render-${{ hashFiles('blender/*.blend') }}
+          restore-keys: lfs-render-
+      - name: Get the .blend files
+        run: git lfs pull -I "blender/*.blend" && git lfs prune
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        id: blender
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}
+      - name: Download Blender
+        if: ${{ steps.blender.outputs.cache-hit != 'true' }}
+        run: |
+          file="$RUNNER_TEMP/blender.tar.xz"
+          # blender.org sometimes refuses GitHub's machines (403): then one of its mirrors. The checksum covers them.
+          for site in https://download.blender.org https://mirrors.ocf.berkeley.edu/blender \
+              https://mirror.clarkson.edu/blender https://ftp.nluug.nl/pub/graphics/blender; do
+            curl -fsSL --connect-timeout 20 -o "$file" \
+              "$site/release/Blender${BLENDER_VERSION%.*}/blender-$BLENDER_VERSION-linux-x64.tar.xz" && break
+          done
+          echo "$BLENDER_SHA256  $file" | sha256sum -c
+          mkdir -p ~/blender && tar xf "$file" -C ~/blender --strip-components 1
+      - &blender-libraries
+        name: Install what Blender needs
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends \
+            libx11-6 libxrender1 libxfixes3 libxi6 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+
+      - name: Split the frames
+        id: split
+        env:
+          FRAMES: ${{ inputs.frames || '40-45' }}
+          PARTS: ${{ inputs.parts || '3' }}
+        run: |
+          cat > "$RUNNER_TEMP/split.py" <<'PY'
+          import importlib, json, os, sys
+          sys.path.insert(0, os.path.join(os.getcwd(), "tools", "render"))
+          script = importlib.import_module(os.environ["SCRIPT"])
+          count = round(script.SECONDS * int(os.environ["FPS"]))
+          first, _, last = (os.environ["FRAMES"] or f"1-{count}").partition("-")
+          first, last = int(first), int(last or first)
+          if not 1 <= first <= last <= count:
+              sys.exit(f"The clip has frames 1-{count}, not {first}-{last}")
+          total = last - first + 1
+          parts = min(int(os.environ["PARTS"]), total, 256)
+          starts = [first + total * i // parts for i in range(parts + 1)]
+          ranges = [f"{a}-{b - 1}" for a, b in zip(starts, starts[1:])]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              print(f"parts={json.dumps(ranges)}", file=f)
+              print(f"whole={json.dumps(total == count)}", file=f)
+          print(f"{total} of {count} frames in {parts} parts:", *ranges)
+          PY
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          ~/blender/blender -b --python-exit-code 1 --python "$RUNNER_TEMP/split.py"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355 # GitHub stops a job after 6 hours
+    strategy:
+      fail-fast: false # the other parts are still good
+      matrix:
+        frames: ${{ fromJSON(needs.plan.outputs.parts) }}
+    env:
+      FRAMES: ${{ matrix.frames }}
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.plan.outputs.commit }} # the same for all, also when the branch changes meanwhile
+          lfs: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .git/lfs
+          key: lfs-render-${{ hashFiles('blender/*.blend') }}
+          fail-on-cache-miss: true
+      - name: Put the .blend files in place
+        run: git lfs checkout blender/*.blend
+      - &blender
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/blender
+          key: blender-${{ env.BLENDER_VERSION }}
+          fail-on-cache-miss: true
+      - *blender-libraries
+      - name: Add Pillow to Blender, for captions
+        run: |
+          python="$(echo ~/blender/*/python/bin/python3.*)"
+          "$python" -m ensurepip && "$python" -m pip install -q pillow
+
+      - name: Render
+        timeout-minutes: 335 # leaves time to keep the frames
+        run: |
+          BLENDER=~/blender/blender python3 "tools/render/$SCRIPT.py" -fps "$FPS" -quality "$QUALITY" -frames "$FRAMES"
+          # Blender ends well even when the script failed: count the frames.
+          count="$(find build/render/animation -name 'frame_*.png' | wc -l)"
+          if [[ "$count" != $((${FRAMES#*-} - ${FRAMES%-*} + 1)) ]]; then
+            echo "::error::Only $count of the frames $FRAMES were rendered"; exit 1
+          fi
+      - name: Collect the frames
+        if: ${{ !cancelled() }}
+        run: mkdir -p build/frames && find build/render/animation -name 'frame_*.png' -exec mv -t build/frames {} +
+      - name: Keep the frames
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: frames-${{ matrix.frames }}
+          path: build/frames
+          compression-level: 0
+          retention-days: 7
+          overwrite: true # when a failed part is run again
+
+  join:
+    needs: [plan, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - *checkout
+      - *blender
+      - *blender-libraries
+      - name: Install ffmpeg
+        run: sudo apt-get install -yq --no-install-recommends ffmpeg
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: frames-*
+          path: build/frames
+          merge-multiple: true
+      - name: Make the clip
+        env:
+          WHOLE: ${{ needs.plan.outputs.whole }}
+        run: |
+          cat > "$RUNNER_TEMP/join.py" <<'PY'
+          import importlib, os, sys
+          sys.path.insert(0, os.path.join(os.getcwd(), "tools", "render"))
+          import grip_animation
+          script = importlib.import_module(os.environ["SCRIPT"])
+          out = os.path.abspath("build/frames")
+          for n, name in enumerate(sorted(os.listdir(out)), 1):      # ffmpeg wants them to start at 1
+              os.rename(os.path.join(out, name), os.path.join(out, f"frame_{n:04d}.png"))
+          finish = getattr(script, "finish", grip_animation.make_mp4)
+          if os.environ["WHOLE"] == "false":                         # a test of some frames: only those, as they are
+              finish = grip_animation.make_mp4
+          finish(out, int(os.environ["FPS"]))
+          PY
+          ~/blender/blender -b --python-exit-code 1 --python "$RUNNER_TEMP/join.py"
+          ls -l build/frames/animation.*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: animation
+          path: build/frames/animation.*
+          if-no-files-found: error
+          overwrite: true
