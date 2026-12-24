@@ -111,8 +111,10 @@ TOP_AWAY = [(0.0, 0), (21.3, 0), (22.6, 230), (32.4, 230), (34.0, 0)]      # cas
 BOTTOM_AWAY = [(0.0, -190), (21.4, -190), (22.7, 0)]                       # case bottom and its parts
 BOARD_AWAY = [(0.0, 170), (25.0, 170), (25.8, 45), (26.0, 45), (27.0, 0)]
 CUT_BOX = ((12, -8.2, 5), (35, 5, 52))       # low and high corner of the block cut out of the case, front right screw
-CUT_TIMES = [(1.5, 9.0), (34.4, 40.0)]        # it slides out and shrinks away from the first time, and is back after the second
-CUT_SECONDS = 0.8
+CUT_TIMES = [(1.5, 9.0), (34.4, 40.0)]        # the block starts to leave, and is back in place
+CUT_SECONDS = 1.1
+CUT_SLIDE = (15, 110)                         # mm the block comes forward, then up out of the picture
+ENTER_WIDTHS = 1.1                            # parts start this many picture widths away
 
 BOARD_PARTS = ["PCB", "front buttons smds", "StickL smd", "stickR smd", "R1L1", "R2R4", "scrollwheel smd",
                "jst2p smd", "smds", "core"]
@@ -132,9 +134,9 @@ SHAFTS = {  # cap: switch place on the board (x, y), shaft turned a quarter (as 
 SHAFT_MESH = "abxy button"        # every button uses the same shaft
 CAP_NOTCH_HEIGHT, CAP_NOTCH_REACH, CAP_NOTCH_DEPTH = 59.45, 2.94, 0.25     # mm, measured on the shaft and cap
 CAP_TILT = 22                     # degrees, while the first ridge is hooked in
-SCREWS = {  # pair: axis and seat of the head read from "screw bools", the case's underside there (mm), way the nut slides in
-    "front": dict(x=26.0, y=-8.2, seat=34.2, length=12, surface=30.6, slide=Vector((1, 0, 0))),
-    "back": dict(x=69.85, y=-62.81, seat=21.2, length=25, surface=0.6, slide=Vector((4.62, -2.15, 0)).normalized()),
+SCREWS = {  # pair: axis and seat of the head read from "screw bools", the case's underside there (mm), how fast the key drops out, way the nut slides in
+    "front": dict(x=26.0, y=-8.2, seat=34.2, length=12, surface=30.6, key_out=14, slide=Vector((1, 0, 0))),
+    "back": dict(x=69.85, y=-62.81, seat=21.2, length=25, surface=0.6, key_out=14, slide=Vector((4.62, -2.15, 0)).normalized()),
 }
 NUT_FLOOR = 45.0                  # the nut pulls down onto this height in the case top
 NUT_SLIDE = 6.95                  # from the middle of the slot's mouth to the screw axis
@@ -148,6 +150,7 @@ TRIGGERS = {  # way across the trigger, degrees on its arc at which it is clear 
     "R2": (Vector((0.5, 0.866, 0)), 62), "R4": (Vector((0.7934, 0.6088, 0)), 30),
 }
 LEVEL = 0.9995                    # faces this level are shaded flat: smooth shading streaks across long thin ones
+KEY_LEAVES = 0.9                  # s the hex key needs to drop out of the picture
 CAPS_IN_CLOSE_UP = 4              # the face buttons
 PRESS_START = 53.0
 MIRROR_X = Matrix.Scale(-1, 4, (1, 0, 0))
@@ -529,32 +532,40 @@ def screw_path(pair, place, key_leaves):
     def path(u):
         left = in_nut * (1 - min(max((u - 0.42) / 0.43, 0), 1)) + (reach - in_nut) * (1 - ease(u / 0.38))
         turn = -min(left, in_nut) / THREAD_PITCH * 2 * math.pi
-        out = 45 * ease((u - 0.88) / 0.12) if key_leaves else 0
+        out = 160 * max(u - 0.9, 0) ** 2 * s["key_out"] if key_leaves else 0
         return move(axis + Vector((0, 0, -left - out))) @ Matrix.Rotation(turn, 4, "Z") @ move(-axis)
     return path
 
 
 class Move:
-    """One part's way in. It is hidden before `start`, pops up at the far end and arrives after `seconds`."""
-    POP = 0.25
+    """One part's way in, always at full size: it comes from outside the picture (`enters` is the way back out) and
+    arrives after `seconds`. With `leaves` it is gone after its path has carried it out of the picture again."""
+    ENTER = 0.55        # share of the time the part needs from the edge of the picture to the start of its path
 
-    def __init__(self, start, seconds, path, leaves=False):
-        self.start, self.seconds, self.path = start, seconds, path
-        self.gone = start + seconds if leaves else math.inf
+    def __init__(self, start, seconds, path, enters=Vector((0, 0, -1)), leaves=0.0):
+        self.start, self.seconds, self.path, self.enters = start, seconds, path, enters
+        self.gone = start + seconds + leaves if leaves else math.inf
 
     def hidden(self, t):
         return t <= self.start or t >= self.gone
 
-    def matrix(self, t, rest, centre):
-        size = max(ease((t - self.start) / self.POP), 1e-3)
-        pop = move(centre) @ Matrix.Scale(size, 4) @ move(-centre)
-        return self.path((t - self.start) / self.seconds) @ rest @ pop
+    def matrix(self, t, rest):
+        u = (t - self.start) / self.seconds
+        far = ENTER_WIDTHS * camera_width(self.start) * (1 - min(max(u / self.ENTER, 0), 1)) ** 3
+        return move(self.enters * far) @ self.path(u) @ rest
+
+
+UP, DOWN = Vector((0, 0, 1)), Vector((0, 0, -1))
+
+
+def camera_width(t):
+    return along([(k[0], k[4]) for k in CAMERA_KEYS], t)
 
 
 def build_moves(parts):
     """{part: Move}. Parts not in it are there from the start and only follow their group."""
     m = {}
-    for name, start, seconds in (("front R", 2.6, 4.0), ("front L", 9.4, 2.0), ("back R", 13.0, 2.2), ("back L", 13.0, 2.2)):
+    for name, start, seconds in (("front R", 2.2, 4.4), ("front L", 9.4, 2.0), ("back R", 13.0, 2.2), ("back L", 13.0, 2.2)):
         slide = parts.rest["nut " + name].to_3x3() @ Vector((1, 0, 0))
         m["nut " + name] = Move(start, seconds, nut_path(slide))
     m["nut_lock R"] = Move(6.6, 1.5, straight((0, 0, -13), 0.25))
@@ -565,22 +576,22 @@ def build_moves(parts):
     for i, cap in enumerate(SHAFTS):
         m["shaft " + cap] = Move(18.3 + 0.14 * i, 1.0, straight((0, 0, -45)))
         slow = i < CAPS_IN_CLOSE_UP
-        m[cap] = Move(47.4 + 0.65 * i, 1.7, cap_path(*SHAFTS[cap])) if slow else \
-            Move(50.6 + 0.12 * (i - CAPS_IN_CLOSE_UP), 1.3, cap_path(*SHAFTS[cap]))
+        m[cap] = Move(47.4 + 0.65 * i, 1.7, cap_path(*SHAFTS[cap]), UP) if slow else \
+            Move(50.6 + 0.12 * (i - CAPS_IN_CLOSE_UP), 1.3, cap_path(*SHAFTS[cap]), UP)
     for i, name in enumerate(("R4", "L4", "R2", "L2")):
         axis, degrees = TRIGGERS["R" + name[1]]
         axis = Vector((-axis.x, axis.y, 0)) if name[0] == "L" else axis
-        m[name] = Move(22.6 + 0.4 * i, 1.6, trigger_path(parts.objects[name].data, axis, degrees))
+        m[name] = Move(22.6 + 0.4 * i, 1.6, trigger_path(parts.objects[name].data, axis, degrees), UP)
     for name in WHEEL_PARTS:
-        m[name] = Move(27.1, 1.3, corner((0, 0, 45), (4.6, 0, 0)))
-    m["scrollwheel holder"] = Move(28.2, 1.2, straight((0, 0, 45), 0.18))
+        m[name] = Move(27.1, 1.3, corner((0, 0, 45), (4.6, 0, 0)), UP)
+    m["scrollwheel holder"] = Move(28.2, 1.2, straight((0, 0, 45), 0.18), UP)
     for i, name in enumerate(("StickR", "StickL")):
-        m[name] = Move(29.3 + 0.4 * i, 1.2, straight((0, 0, 45), 0.18))
-        m["pin " + name[-1]] = Move(31.0 + 0.2 * i, 1.0, straight((0, 0, 40), 0.2))
+        m[name] = Move(29.3 + 0.4 * i, 1.2, straight((0, 0, 45), 0.18), UP)
+        m["pin " + name[-1]] = Move(31.0 + 0.2 * i, 1.0, straight((0, 0, 40), 0.2), UP)
     for name, start, seconds in (("front R", 35.3, 4.4), ("front L", 40.4, 2.3), ("back R", 42.0, 2.5), ("back L", 42.3, 2.5)):
         for kind in ("screw", "key"):
             path = screw_path(name.split()[0], parts.rest["screw " + name], kind == "key")
-            m[f"{kind} {name}"] = Move(start, seconds, path, leaves=kind == "key")
+            m[f"{kind} {name}"] = Move(start, seconds, path, leaves=KEY_LEAVES if kind == "key" else 0.0)
     m["battery"] = Move(44.7, 0.9, straight((0, 0, -60)))
     m["battery cover"] = Move(45.4, 1.1, straight((0, 0, -60), 0.1))
     return m
@@ -597,9 +608,9 @@ def cut_open(name, t):
         return True, Matrix()
     if name.endswith("cut"):
         return False, Matrix()
-    out = min(ease((t - now[0]) / CUT_SECONDS), ease((now[1] - t) / CUT_SECONDS))
-    middle = (Vector(CUT_BOX[0]) + Vector(CUT_BOX[1])) / 2
-    return out > 0.99, move((0, 14 * out, 0)) @ move(middle) @ Matrix.Scale(1 - out, 4) @ move(-middle)
+    out = min((t - now[0]) / CUT_SECONDS, (now[1] - t) / CUT_SECONDS)
+    forward, up = CUT_SLIDE
+    return out >= 1, move((0, forward * ease(out / 0.4), up * ease((out - 0.3) / 0.7)))
 
 
 def group_keys(name):
@@ -616,11 +627,11 @@ def last_press(cap, t):
     return -0.5 * math.sin(math.pi * min(max((t - start) / 0.45, 0), 1))
 
 
-def pose(parts, moves, centres, t):
+def pose(parts, moves, t):
     for name, o in parts.objects.items():
         mv, away = moves.get(name), along(group_keys(name), t)
         o.hide_render = (mv is not None and mv.hidden(t)) or abs(away) > 165
-        m = mv.matrix(t, parts.rest[name], centres[name]) if mv else parts.rest[name]
+        m = mv.matrix(t, parts.rest[name]) if mv else parts.rest[name]
         if name.startswith("case_"):
             closed, m = cut_open(name, t)
             o.hide_render |= closed
@@ -668,6 +679,9 @@ def lighten(sc, mat):
     for link in list(nt.links):
         if link.from_node.bl_idname in ("ShaderNodeRaycast", "ShaderNodeBevel"):
             nt.links.remove(link)
+    for node in nt.nodes:
+        if node.bl_idname == "ShaderNodeAmbientOcclusion":
+            node.samples = 1
 
 
 def write_caption(path, text):
@@ -701,7 +715,6 @@ def main():
     bpy.context.window.scene = sc        # not "render": Blender would work out its whole live case again
     parts = build_parts(D, coll)
     moves = build_moves(parts)
-    centres = {n: sum((Vector(c) for c in o.bound_box), Vector()) / 8 for n, o in parts.objects.items()}
     if not R.enable_gpu():
         sc.cycles.device = "CPU"
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
@@ -723,7 +736,7 @@ def main():
     print(f"PLAN: {len(picked)} frames at {fps} fps, quality {opt['quality']} -> {out}", flush=True)
     for i in picked:
         t = times[i]
-        pose(parts, moves, centres, t)
+        pose(parts, moves, t)
         under.data.energy = UNDER_LIGHT * ease(-math.sin(aim(sc.camera, t)) * 2)      # only while looking from below
         sc.render.filepath = os.path.join(out, f"frame_{i + 1:04d}.png")
         bpy.ops.render.render(write_still=True, scene=sc.name)
