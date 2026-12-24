@@ -1,12 +1,10 @@
-r"""GripV triggers and bumpers, one looping clip in five parts:
+r"""GripV triggers and bumpers, one looping clip in three parts:
   1. the bumpers and triggers are pressed one after another while the camera drops from above to below
   2. the case bottom is wiped away on one side: the triggers slide on their arcs up to their switches
-  3. still open: the triggers turn about their switches, then their tops slide out and in along the arcs
-  4. closed, fitted to a hand: they turn, their tops move up, down, inward and outward over the grip, then stand
-     further out of the case or sink into it; the case openings follow
-  5. two hands: everything at once, with other sizes, and the bumpers too
+  3. closed again, the triggers are fitted to a hand with small moves: they turn a little, then their tops move
+     over the grip, and the case openings follow
 
-  python tools/render/grip_trigger_story.py [-fps 12] [-quality low|high] [-frames 1-60] [-at 0.5,4.2,13.6]
+  python tools/render/grip_trigger_story.py [-fps 12] [-quality low|high] [-frames 1-60] [-at 0.5,4.2,8.6]
       -at   only these moments (in seconds), as stills, to check the look
       The other options are those of grip_animation.py. Writes build/render/animation/trigger-story-<date-time>/.
 
@@ -47,7 +45,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 VARIANT = "GripV-standard-cap_knob"
-SECONDS = 22.0
+SECONDS = 12.0
 CAMERA = "trigger story cam"
 LENS_MM, SENSOR_MM = 70, 36
 
@@ -58,54 +56,42 @@ CAMERA_KEYS = [
     (1.3, 20, 6, 210, (0, -43, 26)),
     (2.4, 14, -14, 175, (4, -40, 24)),
     (3.5, 33, -11, 90, (45, -34, 27)),
-    (5.4, 42, -8, 90, (45, -34, 27)),
-    (6.9, 36, -24, 92, (45, -34, 26)),
-    (8.6, 44, -8, 94, (45, -34, 25)),
-    (9.9, 6, -30, 150, (0, -40, 22)),
-    (11.8, -4, -32, 146, (0, -40, 22)),
-    (14.0, 4, -28, 146, (0, -40, 22)),
-    (16.4, 8, -26, 150, (0, -40, 22)),
-    (17.6, 24, -10, 168, (0, -40, 24)),
-    (19.2, 6, -26, 164, (0, -40, 24)),
-    (20.5, -6, -27, 164, (0, -40, 24)),
-    (22.0, 37, 35, 235, (0, -45, 26)),
+    (5.4, 40, -9, 90, (45, -34, 27)),
+    (6.8, 10, -26, 156, (0, -40, 23)),
+    (9.8, -6, -27, 156, (0, -40, 23)),
+    (12.0, 37, 35, 235, (0, -45, 26)),
 ]
 
 # Presses: part, start, strength. 1 = the real travel to the switch (about 0.7 mm at the trigger).
-# Seen from outside that is hardly visible, so it is shown larger there.
+# Seen from outside that is hardly visible, so it is shown a little larger there, but no top sinks into the case.
 PRESS_SECONDS = 0.44
-OUTSIDE = 3.2
+OUTSIDE = 1.5
 PRESSES = [
     ("R1", 0.25, 1), ("L1", 0.55, 1), ("R1", 0.95, 1), ("L1", 0.95, 1),
     ("R2", 1.45, OUTSIDE), ("L2", 1.70, OUTSIDE), ("R4", 1.95, OUTSIDE), ("L4", 2.20, OUTSIDE),
-    ("R2", 18.95, OUTSIDE), ("L2", 18.95, OUTSIDE), ("R4", 19.10, OUTSIDE), ("L4", 19.10, OUTSIDE),
-    ("R2", 20.35, OUTSIDE), ("L2", 20.35, OUTSIDE), ("R4", 20.50, OUTSIDE), ("L4", 20.50, OUTSIDE),
-    ("R1", 21.50, 1), ("L1", 21.50, 1),
 ]
 # In the cutaway the triggers first slide out, then all the way in until they touch the switch, never through it.
 CUTAWAY_SLIDES = {
-    "R2": [(3.3, 0), (3.6, -3), (3.95, 1), (4.1, 1), (4.35, -3), (4.95, -3), (5.25, 1), (5.4, 1), (5.7, 0)],
-    "R4": [(3.7, 0), (4.1, -3), (4.45, 1), (4.6, 1), (4.85, -3), (4.95, -3), (5.25, 1), (5.4, 1), (5.7, 0)],
+    "R2": [(3.3, 0), (3.6, -2), (3.95, 1), (4.1, 1), (4.35, -2), (4.95, -2), (5.25, 1), (5.4, 1), (5.7, 0)],
+    "R4": [(3.7, 0), (4.1, -2), (4.45, 1), (4.6, 1), (4.85, -2), (4.95, -2), (5.25, 1), (5.4, 1), (5.7, 0)],
 }
 SURFACE_STEPS = 12
+SLIDE_LIMIT = 0.3        # radians a top may slide on its arc to stay level with the grip
 BUMPER_PIVOT = Vector((10.0, -9.0, 0.0))    # inner end of the flex arm of R1; it bends about there
 BUMPER_TURN = math.radians(2.6)             # about 1.6 mm at the middle of the press face
 
 # The wipe: everything of the case below the seam and beyond this x is hidden.
-WIPE_KEYS = [(2.45, 92.0), (3.35, 8.0), (8.7, 8.0), (9.5, 92.0)]
+WIPE_KEYS = [(2.45, 92.0), (3.35, 8.0), (5.55, 8.0), (6.35, 92.0)]
 SEAM_Z = 39.95
 WIPE_EDGE_MM = 1.1
-WIPE_GLOW_KEYS = [(2.45, 3.0), (3.2, 3.0), (3.45, 0.0), (8.6, 0.0), (8.85, 3.0)]   # only while it moves
+WIPE_GLOW_KEYS = [(2.45, 3.0), (3.2, 3.0), (3.45, 0.0), (5.45, 0.0), (5.7, 3.0)]   # only while it moves
 
 # Shapes, always for the right side; the left mirrors it.
 class Fit(NamedTuple):
-    """How a trigger differs from the one in the file."""
+    """How a trigger differs from the one in the file. Its top always stands as far out of the grip as there."""
     turn: float = 0       # degrees about the vertical axis through its switch
-    stand_out: float = 0  # mm its top slides along the arc, out of the case
     up: float = 0         # mm its top moves over the surface of the grip, towards the controller's face
     inward: float = 0     # the same, towards the middle of the controller
-    wider: float = 0      # mm
-    thicker: float = 0
 
 
 class Shape(NamedTuple):
@@ -115,26 +101,12 @@ class Shape(NamedTuple):
 
 
 REST = Shape()
-TURN_A = Shape(Fit(turn=26), Fit(turn=26))
-TURN_B = Shape(Fit(turn=-26), Fit(turn=-26))
-OUT = Shape(Fit(stand_out=9), Fit(stand_out=9))
-IN = Shape(Fit(stand_out=-3), Fit(stand_out=-2))
-UP = Shape(Fit(up=6), Fit(up=6))
-DOWN = Shape(Fit(up=-7), Fit(up=-7))
-INWARD = Shape(Fit(inward=7), Fit(inward=7))
-OUTWARD = Shape(Fit(inward=-7), Fit(inward=-7))
-LONG_FINGERS = Shape(Fit(8, 4, -4, 5, 4, 0), Fit(5, 5, -6, 5, 3, 0), (4, 2))
-SHORT_FINGERS = Shape(Fit(-12, -1, 4, -5, -2, 2), Fit(-10, 0, 4, -4, -2, 2), (-7, 0))
-SHAPES = [REST, TURN_A, TURN_B, OUT, IN, UP, DOWN, INWARD, OUTWARD, LONG_FINGERS, SHORT_FINGERS]
-SHAPE_KEYS = [
-    (5.6, REST), (6.0, TURN_A), (6.2, TURN_A), (6.8, TURN_B), (7.0, TURN_B), (7.35, REST),       # open
-    (7.4, REST), (7.8, OUT), (8.0, OUT), (8.45, IN), (8.6, IN), (8.9, REST),
-    (9.7, REST), (10.2, TURN_A), (10.4, TURN_A), (11.1, TURN_B), (11.3, TURN_B), (11.8, REST),   # closed
-    (11.9, REST), (12.4, UP), (12.6, UP), (13.2, DOWN), (13.4, DOWN), (13.8, REST),
-    (13.9, REST), (14.4, INWARD), (14.6, INWARD), (15.2, OUTWARD), (15.4, OUTWARD), (15.8, REST),
-    (16.2, REST), (16.7, OUT), (17.0, OUT), (17.5, IN), (17.8, IN), (18.1, REST),
-    (18.1, REST), (18.8, LONG_FINGERS), (19.6, LONG_FINGERS), (20.3, SHORT_FINGERS), (21.0, SHORT_FINGERS), (21.5, REST),
-]
+TURN_A = Shape(Fit(turn=6), Fit(turn=6))
+TURN_B = Shape(Fit(turn=-6), Fit(turn=-6))
+HIGHER = Shape(Fit(up=2, inward=1.5), Fit(up=2, inward=1.5), (1, 0))
+LOWER = Shape(Fit(up=-2, inward=-1.5), Fit(up=-2, inward=-1.5), (-2, 0))
+SHAPES = [REST, TURN_A, TURN_B, HIGHER, LOWER]
+SHAPE_KEYS = [(6.6, REST), (7.2, TURN_A), (8.0, TURN_B), (8.8, HIGHER), (9.7, LOWER), (10.5, REST)]
 
 
 def ease(x):
@@ -255,43 +227,54 @@ class Trigger:
         self.top_rest = Vector(control.inputs["original button top"].default_value)
         self.normal_rest = Vector(control.inputs["original face normal"].default_value)
         values = D.node_groups[f"GripV {name} parameters"].nodes[f"GripV {name} parameters"].inputs
-        self.action, self.width, self.height = values["action"], values["width"], values["trigger height"]
-        self.width_rest, self.height_rest = self.width.default_value, self.height.default_value
+        self.action = values["action"]
         self.switch = switch
         self.grip = grip
-        self.surface_rest = grip.find_nearest(self.top_rest)
+        self.stands_out = self.above_grip(self.top_rest)
         self.place(self.top_rest, self.normal_rest)
         self.arc = self.measure_press()     # centre, axis and press angle of its arc, as it is in the file
 
-    def on_grip(self, fit):
-        """How far the top moves to go `up` and `inward` over the surface of the grip, as deep in it as at rest."""
-        if not (fit.up or fit.inward):
-            return Vector((0, 0, 0))
-        spot, normal, *_ = self.surface_rest
-        depth = (self.top_rest - spot).dot(normal)
+    def above_grip(self, point):
+        """How far a point is out of the surface of the grip (mm)."""
+        spot, normal, *_ = self.grip.find_nearest(point)
+        return (point - spot).dot(normal)
+
+    def over_grip(self, top, up, inward):
+        """`top` moved over the surface of the grip, as far out of it as at rest."""
         for _ in range(SURFACE_STEPS):      # small steps, each back onto the surface
-            up = (Vector((0, 0, 1)) - normal * normal.z).normalized()
-            inward = up.cross(normal)
-            if inward.x > 0:                # the right side: the middle is towards -X
-                inward = -inward
-            spot, normal, *_ = self.grip.find_nearest(spot + (up * fit.up + inward * fit.inward) / SURFACE_STEPS)
-        return spot + normal * depth - self.top_rest
+            _, normal, *_ = self.grip.find_nearest(top)
+            upward = (Vector((0, 0, 1)) - normal * normal.z).normalized()
+            sideways = upward.cross(normal)
+            if sideways.x > 0:              # the right side: the middle is towards -X
+                sideways = -sideways
+            spot, normal, *_ = self.grip.find_nearest(top + (upward * up + sideways * inward) / SURFACE_STEPS)
+            top = spot + normal * self.stands_out
+        return top
+
+    def turned(self, turn):
+        """The press face with the trigger turned about its switch: where it is, and its rotation. The grip is
+        not round about the switch, so the top slides on its arc until it stands out as far as at rest."""
+        centre, axis, press_angle = self.arc
+        about = Matrix.Rotation(math.radians(turn), 3, "Z")
+        def slid(angle):                    # + = out of the case
+            slide = Matrix.Rotation(-angle * math.copysign(1, press_angle), 3, axis)
+            return self.switch + about @ (centre + slide @ (self.top_rest - centre) - self.switch), about @ slide
+        low, high = -SLIDE_LIMIT, SLIDE_LIMIT
+        for _ in range(20):
+            middle = (low + high) / 2
+            if self.above_grip(slid(middle)[0]) > self.stands_out:
+                high = middle
+            else:
+                low = middle
+        return slid(middle)
 
     def reshape(self, fit):
         """The face, seen from the top, keeps its angle to the line from its switch to the press face."""
-        self.width.default_value = self.width_rest + fit.wider
-        self.height.default_value = self.height_rest + fit.thicker
-        # The top slides on the arc, face and all; then the whole trigger turns about its switch.
-        centre, axis, press_angle = self.arc
-        radial = self.top_rest - centre
-        radius = (radial - axis * radial.dot(axis)).length
-        slide = Matrix.Rotation(-fit.stand_out / radius * math.copysign(1, press_angle), 3, axis)
-        about = Matrix.Rotation(math.radians(fit.turn), 3, "Z")
-        placed = self.switch + about @ (centre + slide @ radial - self.switch)
-        top = placed + self.on_grip(fit)
+        placed, rotation = self.turned(fit.turn)
+        top = self.over_grip(placed, fit.up, fit.inward)
         def heading(p):
             return math.atan2(p.y - self.switch.y, p.x - self.switch.x)
-        self.place(top, Matrix.Rotation(heading(top) - heading(placed), 3, "Z") @ about @ slide @ self.normal_rest)
+        self.place(top, Matrix.Rotation(heading(top) - heading(placed), 3, "Z") @ rotation @ self.normal_rest)
 
     def place(self, top, normal):
         self.top = top
