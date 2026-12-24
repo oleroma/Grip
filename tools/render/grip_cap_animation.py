@@ -526,6 +526,12 @@ def fade_ends(out, count, fps):
         img.save()
 
 
+def finish(out, fps):
+    """What needs all the frames together: the soft loop, then the clips. Run it once on a folder of new frames."""
+    fade_ends(out, round(SECONDS * fps), fps)
+    A.make_mp4(out, fps)
+
+
 def main():
     opt = A.options()
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -570,8 +576,7 @@ def main():
         print("RENDERED", n, f"{time.time() - start:.0f} s", flush=True)
     print("DONE", len(picked), "frames in", f"{time.time() - start:.0f} s", "->", out, flush=True)
     if len(picked) == count:
-        fade_ends(out, count, opt["fps"])
-        A.make_mp4(out, opt["fps"])
+        finish(out, opt["fps"])
 
 
 if __name__ == "__main__":
