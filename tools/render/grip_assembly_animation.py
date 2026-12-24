@@ -1,5 +1,6 @@
-r"""How a GripV goes together (about 40 s): nuts, buttons and caps into the case top, triggers, board, bumpers and
-pins into the case bottom, then the case closes, the four screws go in from below, and the battery and its cover.
+r"""How a GripV goes together (54 s): nuts, nut locks, bumpers, knob and button shafts into the case top; triggers,
+board, scroll wheel, sticks and pins into the case bottom; then the case closes, the four screws go in from below,
+the battery and its cover follow, and the caps go on last, because only a closed case gives something to press against.
 
   python tools/render/grip_assembly_animation.py [-fps 8] [-quality low|high] [-frames 1-60]
       Same options as grip_animation.py (there is no -setup). Frames may also be a list of seconds to look at:
@@ -11,15 +12,15 @@ the layer lines and dirt are tied to the part's assembled place ("rest_pos"), so
 
 Where things go is read from the file: the screw, nut and nut lock places from the "screw bools" cutter, the arc a
 trigger slides on from the trigger itself. STEPS are the captions, the moves are in build_moves(), the camera is in
-CAMERA_KEYS. The order follows docs/assembly-guide.md, except where the parts only fit another way (see NOTES).
+CAMERA_KEYS.
 
-NOTES, checked against the meshes:
+NOTES. The order is Olex's. Checked against the meshes:
   - nuts go into the case top through the seam and slide sideways onto the screw; the nut lock then fills the slot
   - shafts and the capacitive knob have a collar below the opening: they only go in from the inside
   - a cap has two ridges that snap into the notches at the long ends of its shaft; it is hooked on one side first
-    (Olex: straight down is very hard)
   - triggers have a step that stops them from the outside: they only go in from the inside, before the board
-  - the bumpers reach over the edge of the board: the board has to be in before them
+  - a screw slides freely up to its nut and turns only for the last bit, in the nut
+The first nut and the first screw are shown with a block cut out of the case (CUT_BOX), through the middle of the screw.
 """
 import math
 import os
@@ -50,64 +51,75 @@ import grip_animation as A        # options, mp4 and webp
 from mathutils import Matrix, Vector
 
 VARIANT = "GripV-standard-cap_knob"
-SECONDS = 39.5
+SECONDS = 54.0
 DEFAULT_FPS = 8
 CAPTION_FONT = os.path.join(R.REPO, "blender", "fonts", "Rubik-Bold.ttf")
 UNDER_LIGHT = 1.6                 # sun from below, only while the camera looks from there
-STEEL, BATTERY = "assembly steel", "assembly battery"
+STEEL, KEY, BATTERY = "assembly steel", "assembly hex key", "assembly battery"
 
 STEPS = [  # start in s, caption
-    (0.3, "1  Four M2.5 nuts, up into the slots, then sideways"),
-    (3.1, "2  Nut locks behind the front nuts, then the back nuts"),
-    (6.2, "3  Capacitive knob and button shafts, from the inside"),
-    (10.4, "4  Caps: hook one notch, then press down and sideways"),
-    (14.4, "5  Triggers, from the inside"),
-    (17.3, "6  Cable holder"),
-    (18.7, "7  Sticks and scroll wheel onto the board"),
-    (22.7, "8  Board into the case bottom"),
-    (24.4, "9  Bumpers"),
-    (26.0, "10  Alignment pins"),
-    (27.1, "11  Close the case"),
-    (28.8, "12  Screws from below: 2 x M2.5 x 12 front, 2 x M2.5 x 25 back"),
-    (32.6, "13  Battery and cover"),
-    (35.4, "GripV"),
+    (0.3, "1  Nuts: up into the slot, then sideways over the screw hole"),
+    (6.6, "2  Nut lock: fills the slot, so the nut can't slide back"),
+    (9.3, "1  Nuts: up into the slot, then sideways over the screw hole"),
+    (11.3, "2  Nut lock: fills the slot, so the nut can't slide back"),
+    (12.7, "1  Back nuts: the same way, without a lock"),
+    (15.6, "3  Bumpers into the case top"),
+    (17.6, "4  Capacitive knob and button shafts, no caps yet"),
+    (21.9, "5  Triggers, from the inside"),
+    (25.4, "6  Board"),
+    (27.0, "7  Scroll wheel and sticks"),
+    (31.0, "8  Alignment pins"),
+    (32.4, "9  Close the case"),
+    (34.4, "10  Front screws, M2.5 x 12: through the case, then turned into the nut"),
+    (42.0, "11  Back screws, M2.5 x 25"),
+    (44.6, "12  Battery and cover"),
+    (47.2, "13  Caps last: hook one notch, then press down and sideways"),
+    (53.0, "GripV"),
 ]
 
 # Camera: time, compass angle and height angle it looks from (degrees; -90 = the player's side, +90 = the
 # trigger side), the point it looks at, the width of the picture there (mm). Eased from key to key.
 CAMERA_KEYS = [
     (0.0, 76, -52, (0, -40, 46), 215),
-    (0.6, 78, -54, (0, -35, 46), 200),
-    (1.5, 84, -58, (0, -12, 44), 92),
-    (4.4, 94, -60, (0, -12, 44), 88),
-    (5.3, 94, -60, (0, -42, 44), 190),
-    (9.7, 80, -60, (0, -40, 46), 182),
-    (11.2, -112, 50, (0, -44, 62), 200),
-    (13.9, -78, 54, (0, -44, 60), 192),
-    (15.0, -66, 52, (0, -44, 30), 235),
-    (18.2, -58, 48, (0, -40, 30), 215),
-    (19.4, -72, 36, (0, -40, 62), 215),
-    (22.7, -54, 42, (0, -40, 50), 205),
-    (25.0, 62, 42, (0, -34, 36), 200),
-    (27.0, 82, 36, (0, -34, 40), 205),
-    (28.6, 112, 22, (0, -40, 40), 230),
-    (29.6, 104, -48, (0, -20, 30), 150),
-    (30.6, 98, -54, (0, -24, 28), 160),
-    (31.4, 92, -56, (0, -42, 20), 220),
-    (35.0, 72, -56, (0, -42, 20), 215),
-    (36.8, -66, 34, (0, -42, 22), 235),
-    (39.5, -108, 44, (0, -42, 24), 225),
+    (0.9, 78, -54, (0, -35, 46), 200),
+    (2.4, 82, -22, (22.5, -8, 42.5), 34),
+    (8.6, 74, -26, (22.5, -8, 42.5), 32),
+    (9.6, 88, -56, (-8, -12, 44), 76),
+    (12.3, 94, -58, (-14, -12, 44), 70),
+    (13.2, 100, -58, (62, -58, 42), 62),
+    (15.0, 102, -58, (62, -58, 42), 62),
+    (16.0, 96, -56, (0, -44, 44), 195),
+    (17.6, 88, -58, (0, -40, 46), 190),
+    (21.2, 80, -58, (0, -40, 46), 186),
+    (22.6, -66, 52, (0, -44, 30), 235),
+    (25.4, -58, 48, (0, -40, 30), 215),
+    (27.0, -68, 42, (8, -44, 44), 170),
+    (30.8, -54, 44, (4, -44, 46), 175),
+    (32.4, -50, 40, (0, -42, 40), 205),
+    (34.2, 96, 8, (4, -30, 40), 215),
+    (35.4, 82, -14, (24, -8, 34), 62),
+    (39.6, 74, -16, (24, -8, 36), 58),
+    (40.8, 92, -50, (0, -24, 26), 160),
+    (42.4, 96, -52, (0, -42, 16), 225),
+    (46.2, 84, -54, (0, -42, 20), 215),
+    (47.6, -84, 44, (50, -32, 60), 78),
+    (50.0, -72, 46, (46, -32, 60), 80),
+    (51.4, -90, 50, (0, -42, 50), 190),
+    (54.0, -108, 44, (0, -42, 24), 225),
 ]
-TOP_AWAY = [(0.0, 0), (13.9, 0), (15.1, 230), (27.0, 230), (28.5, 0)]      # case top and all in it, mm up
-BOTTOM_AWAY = [(0.0, -190), (14.0, -190), (15.2, 0)]                       # case bottom and its parts
-BOARD_AWAY = [(0.0, 170), (18.3, 170), (19.2, 52), (22.6, 52), (23.8, 0)]  # board, sticks and scroll wheel
+TOP_AWAY = [(0.0, 0), (21.3, 0), (22.6, 230), (32.4, 230), (34.0, 0)]      # case top and all in it, mm up
+BOTTOM_AWAY = [(0.0, -190), (21.4, -190), (22.7, 0)]                       # case bottom and its parts
+BOARD_AWAY = [(0.0, 170), (25.0, 170), (25.8, 45), (26.0, 45), (27.0, 0)]
+CUT_BOX = ((12, -8.2, 5), (35, 5, 52))       # low and high corner of the block cut out of the case, front right screw
+CUT_TIMES = [(1.5, 9.0), (34.4, 40.0)]        # it slides out and shrinks away from the first time, and is back after the second
+CUT_SECONDS = 0.8
 
 BOARD_PARTS = ["PCB", "front buttons smds", "StickL smd", "stickR smd", "R1L1", "R2R4", "scrollwheel smd",
                "jst2p smd", "smds", "core"]
 WHEEL_PARTS = ["scrollwheel (alpakka)", "scrollwheel core (alpakka)"]
 COLOUR = {  # colour index in the render material (see grip_render.COLOURS); parts not named here: 1, the button colour
     "case_top": 0, "case_bottom": 0, "battery cover": 0,
-    "StickL": 2, "StickR": 2, "capacitive": 2, "scrollwheel holder": 2, "cable holder": 2,
+    "StickL": 2, "StickR": 2, "capacitive": 2, "scrollwheel holder": 2,
     **{n: 2 for n in WHEEL_PARTS}, **{n: -1 for n in BOARD_PARTS},
 }
 SHAFTS = {  # cap: switch place on the board (x, y), shaft turned a quarter (as its hole in the case top is)
@@ -120,14 +132,15 @@ SHAFTS = {  # cap: switch place on the board (x, y), shaft turned a quarter (as 
 SHAFT_MESH = "abxy button"        # every button uses the same shaft
 CAP_NOTCH_HEIGHT, CAP_NOTCH_REACH, CAP_NOTCH_DEPTH = 59.45, 2.94, 0.25     # mm, measured on the shaft and cap
 CAP_TILT = 22                     # degrees, while the first ridge is hooked in
-SCREWS = {  # pair: seat of the head and axis read from "screw bools" (mm), screw length, way the nut slides in
-    "front": dict(x=26.0, y=-8.2, seat=34.2, length=12, slide=Vector((1, 0, 0))),
-    "back": dict(x=69.85, y=-62.81, seat=21.2, length=25, slide=Vector((4.62, -2.15, 0)).normalized()),
+SCREWS = {  # pair: axis and seat of the head read from "screw bools", the case's underside there (mm), way the nut slides in
+    "front": dict(x=26.0, y=-8.2, seat=34.2, length=12, surface=30.6, slide=Vector((1, 0, 0))),
+    "back": dict(x=69.85, y=-62.81, seat=21.2, length=25, surface=0.6, slide=Vector((4.62, -2.15, 0)).normalized()),
 }
 NUT_FLOOR = 45.0                  # the nut pulls down onto this height in the case top
 NUT_SLIDE = 6.95                  # from the middle of the slot's mouth to the screw axis
-SCREW_MODEL = "screw M2.5-12 DIN912"      # points up, the underside of its head at z = -4.6
-SCREW_MODEL_SEAT, SCREW_MODEL_LENGTH = -4.6, 12
+SCREW_MODEL, SCREW_MODEL_SEAT = "screw M2.5-12 DIN912", -4.6      # points up; seat: the underside of its head
+THREAD_RADIUS, THREAD_CORE, THREAD_PITCH = 1.25, 1.0, 0.45       # M2.5, mm
+KEY_CORNER, KEY_LENGTH, KEY_ARM, KEY_TIP = 1.155, 58, 20, -0.4   # 2 mm hex key; its tip in the head, from the seat
 NUT_MODEL, NUT_MODEL_BOTTOM = "nut M2.5 DIN912", 5.0
 BATTERY_SIZE = (35.4, 62.85, 4.8)         # from "GripV cover parameters"; a plain block, the file has no battery
 BATTERY_PLACE = Vector((0, -48, 31.0))
@@ -135,6 +148,8 @@ TRIGGERS = {  # way across the trigger, degrees on its arc at which it is clear 
     "R2": (Vector((0.5, 0.866, 0)), 62), "R4": (Vector((0.7934, 0.6088, 0)), 30),
 }
 LEVEL = 0.9995                    # faces this level are shaded flat: smooth shading streaks across long thin ones
+CAPS_IN_CLOSE_UP = 4              # the face buttons
+PRESS_START = 53.0
 MIRROR_X = Matrix.Scale(-1, 4, (1, 0, 0))
 
 
@@ -143,7 +158,7 @@ MIRROR_X = Matrix.Scale(-1, 4, (1, 0, 0))
 def evaluated_meshes(D, names):
     """{name: mesh}: every object evaluated once, in world space."""
     scene = D.scenes.new("assembly evaluate")
-    bpy.context.window.scene = scene
+    before, bpy.context.window.scene = bpy.context.window.scene, scene
     for name in names:
         scene.collection.objects.link(D.objects[name])
         D.objects[name].hide_viewport = False
@@ -153,7 +168,7 @@ def evaluated_meshes(D, names):
         ev = D.objects[name].evaluated_get(dg)
         out[name] = D.meshes.new_from_object(ev, preserve_all_data_layers=True, depsgraph=dg)
         out[name].transform(ev.matrix_world)
-    bpy.context.window.scene = D.scenes[R.SCENE]
+    bpy.context.window.scene = before
     D.scenes.remove(scene)
     return out
 
@@ -228,14 +243,105 @@ def battery_mesh(D):
     return me
 
 
-def screw_mesh(model, length):
-    """The 12 mm screw of the file, its thread end moved out for longer ones; the head's underside at z = 0."""
-    me = model.copy()
-    for v in me.vertices:
-        if v.co.z > 0:
-            v.co.z += length - SCREW_MODEL_LENGTH
-    me.transform(Matrix.Translation((0, 0, -SCREW_MODEL_SEAT)))
+def thread_mesh(bm, length):
+    """The threaded shank of a screw, from its head's underside (z = 0) to the tip."""
+    around, step = 24, THREAD_PITCH / 4
+    rings = []
+    for j in range(round(length / step) + 1):
+        z, ring = j * step, []
+        for i in range(around):
+            wave = abs(((z / THREAD_PITCH - i / around) % 1) * 2 - 1)
+            r = THREAD_CORE + (THREAD_RADIUS - THREAD_CORE) * wave * min((length - z) / THREAD_PITCH, 1)
+            a = 2 * math.pi * i / around
+            ring.append(bm.verts.new((r * math.cos(a), r * math.sin(a), z)))
+        rings.append(ring)
+    for low, high in zip(rings, rings[1:]):
+        for i in range(around):
+            k = (i + 1) % around
+            bm.faces.new((low[i], low[k], high[k], high[i]))
+    bm.faces.new(rings[-1])
+
+
+def screw_mesh(D, model, length):
+    """The head of the file's screw with a thread of this length; the head's underside at z = 0."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(model)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > 0], context="VERTS")
+    bmesh.ops.translate(bm, verts=bm.verts, vec=(0, 0, -SCREW_MODEL_SEAT))
+    thread_mesh(bm, length)
+    me = D.meshes.new("screw")
+    bm.to_mesh(me)
+    bm.free()
     return me
+
+
+def key_mesh(D):
+    """An L-shaped hex key, standing in the head of a screw whose seat is at z = 0."""
+    import bmesh
+    bm = bmesh.new()
+    bend = 4.0
+    path = [(Vector((0, 0, KEY_TIP)), 0.0), (Vector((0, 0, KEY_TIP - KEY_LENGTH + bend)), 0.0)]
+    path += [(Vector((bend * (1 - math.cos(a)), 0, KEY_TIP - KEY_LENGTH + bend - bend * math.sin(a))), a)
+             for a in (math.pi * k / 12 for k in range(1, 7))]
+    path.append((Vector((KEY_ARM, 0, KEY_TIP - KEY_LENGTH)), math.pi / 2))
+    rings = []
+    for centre, a in path:
+        side = Vector((math.cos(a), 0, math.sin(a)))
+        rings.append([bm.verts.new(centre + KEY_CORNER * (side * math.cos(b) + Vector((0, 1, 0)) * math.sin(b)))
+                      for b in (math.pi * k / 3 for k in range(6))])
+    for low, high in zip(rings, rings[1:]):
+        for i in range(6):
+            bm.faces.new((low[i], low[i - 1], high[i - 1], high[i]))
+    bm.faces.new(rings[0])
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = D.meshes.new("hex key")
+    bm.to_mesh(me)
+    bm.free()
+    return me
+
+
+def boolean(D, me, cutter, operation):
+    """A new mesh: `me` without (DIFFERENCE) or only inside (INTERSECT) the closed mesh `cutter`."""
+    scene = D.scenes.new("assembly boolean")
+    objects = [D.objects.new("assembly boolean", m) for m in (me, cutter)]
+    for o in objects:
+        scene.collection.objects.link(o)
+    mod = objects[0].modifiers.new("cut", "BOOLEAN")
+    mod.object, mod.operation, mod.solver = objects[1], operation, "MANIFOLD"
+    before, bpy.context.window.scene = bpy.context.window.scene, scene
+    dg = bpy.context.evaluated_depsgraph_get()
+    out = D.meshes.new_from_object(objects[0].evaluated_get(dg), depsgraph=dg)
+    bpy.context.window.scene = before
+    for o in objects:
+        D.objects.remove(o)
+    D.scenes.remove(scene)
+    return out
+
+
+def box_mesh(D, low, high):
+    import bmesh
+    low, high = Vector(low), Vector(high)
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((low + high) / 2) @ Matrix.Diagonal((*(high - low), 1)))
+    me = D.meshes.new("cut box")
+    bm.to_mesh(me)
+    bm.free()
+    return me
+
+
+def nut_mesh(D, model):
+    """The file's nut stands on z = 0 and gets the hole it lacks."""
+    import bmesh
+    body = model.copy()
+    body.transform(Matrix.Translation((0, 0, -NUT_MODEL_BOTTOM)))
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=32, radius1=THREAD_RADIUS, radius2=THREAD_RADIUS, depth=10)
+    hole = D.meshes.new("nut hole")
+    bm.to_mesh(hole)
+    bm.free()
+    return boolean(D, body, hole, "DIFFERENCE")
 
 
 class Parts:
@@ -264,6 +370,7 @@ def build_parts(D, coll):
     meshes = evaluated_meshes(D, names)
     parts = Parts(D, coll)
     steel = plain_material(D, STEEL, (0.55, 0.56, 0.58), 1.0, 0.3)
+    black = plain_material(D, KEY, (0.03, 0.03, 0.034), 0.9, 0.35)
     for name in names:
         if name in (SHAFT_MESH, "pin", "nut_lock", SCREW_MODEL, NUT_MODEL):
             continue
@@ -271,6 +378,13 @@ def build_parts(D, coll):
         direction = print_direction(me) if name in R.TRIGGERS else R.X if name in WHEEL_PARTS else R.Z
         tag(me, COLOUR.get(name, 1), direction)
         parts.add(name, me)
+
+    box = box_mesh(D, *CUT_BOX)
+    for name in ("case_top", "case_bottom"):
+        for suffix, operation in ((" cut", "DIFFERENCE"), (" block", "INTERSECT")):
+            me = boolean(D, meshes[name], box, operation)
+            tag(me, 0, R.Z)
+            parts.add(name + suffix, me)
 
     home = Vector((*SHAFTS["abxy cap right"][:2], 0))        # where the shaft mesh sits in the file
     for cap, (x, y, turned) in SHAFTS.items():
@@ -293,13 +407,16 @@ def build_parts(D, coll):
         for side, x in both_sides(s["x"]):
             slide = Vector((math.copysign(1, x) * s["slide"].x, s["slide"].y, 0))
             turn = Matrix.Rotation(math.atan2(slide.y, slide.x), 4, "Z")
-            nut = meshes[NUT_MODEL].copy()
-            nut.transform(Matrix.Translation((0, 0, -NUT_MODEL_BOTTOM)))
+            nut = nut_mesh(D, meshes[NUT_MODEL])
+            nut.shade_smooth()
+            nut.set_sharp_from_angle(angle=math.radians(R.SMOOTH_ANGLE))
             parts.add(f"nut {pair} {side}", nut, Matrix.Translation((x, s["y"], NUT_FLOOR)) @ turn, steel)
-            screw = screw_mesh(meshes[SCREW_MODEL], s["length"])
+            screw = screw_mesh(D, meshes[SCREW_MODEL], s["length"])
             screw.shade_smooth()
             screw.set_sharp_from_angle(angle=math.radians(R.SMOOTH_ANGLE))
-            parts.add(f"screw {pair} {side}", screw, Matrix.Translation((x, s["y"], s["seat"])), steel)
+            place = Matrix.Translation((x, s["y"], s["seat"]))
+            parts.add(f"screw {pair} {side}", screw, place, steel)
+            parts.add(f"key {pair} {side}", key_mesh(D), place, black)
 
     battery = battery_mesh(D)
     battery.shade_smooth()
@@ -395,14 +512,25 @@ def trigger_path(me, width_axis, degrees):
     return path
 
 
-def screw_path(length):
-    """Up from below, then turned in."""
-    reach, turns = length + 14, length / 2.2
+def nut_path(slide):
+    """Up the slot, a stop, then slowly sideways over the screw hole."""
+    def path(u):
+        return move(Vector((0, 0, -20)) * (1 - ease(u / 0.45)) - slide * NUT_SLIDE * (1 - ease((u - 0.55) / 0.4)))
+    return path
+
+
+def screw_path(pair, place, key_leaves):
+    """Straight up through its hole until the tip meets the nut, then turned in, one pitch a turn. With key_leaves,
+    the key does the same and then drops out."""
+    s, axis = SCREWS[pair], place.to_translation()
+    in_nut = s["seat"] + s["length"] - NUT_FLOOR
+    reach = s["seat"] + s["length"] - s["surface"] + 6       # starts with its tip 6 mm below the case
 
     def path(u):
-        left = 1 - 0.62 * ease(u / 0.4) - 0.38 * min(max((u - 0.45) / 0.55, 0), 1)
-        spin = min(left / 0.38, 1.0) * turns * 2 * math.pi
-        return move((0, 0, -reach * left)) @ Matrix.Rotation(spin, 4, "Z")
+        left = in_nut * (1 - min(max((u - 0.42) / 0.43, 0), 1)) + (reach - in_nut) * (1 - ease(u / 0.38))
+        turn = -min(left, in_nut) / THREAD_PITCH * 2 * math.pi
+        out = 45 * ease((u - 0.88) / 0.12) if key_leaves else 0
+        return move(axis + Vector((0, 0, -left - out))) @ Matrix.Rotation(turn, 4, "Z") @ move(-axis)
     return path
 
 
@@ -410,8 +538,12 @@ class Move:
     """One part's way in. It is hidden before `start`, pops up at the far end and arrives after `seconds`."""
     POP = 0.25
 
-    def __init__(self, start, seconds, path):
+    def __init__(self, start, seconds, path, leaves=False):
         self.start, self.seconds, self.path = start, seconds, path
+        self.gone = start + seconds if leaves else math.inf
+
+    def hidden(self, t):
+        return t <= self.start or t >= self.gone
 
     def matrix(self, t, rest, centre):
         size = max(ease((t - self.start) / self.POP), 1e-3)
@@ -422,56 +554,76 @@ class Move:
 def build_moves(parts):
     """{part: Move}. Parts not in it are there from the start and only follow their group."""
     m = {}
-    for pair, start in (("front", 1.0), ("back", 4.4)):
-        for i, side in enumerate("RL"):
-            slide = parts.rest[f"nut {pair} {side}"].to_3x3() @ Vector((1, 0, 0))
-            m[f"nut {pair} {side}"] = Move(start + 0.35 * i, 1.7, corner((0, 0, -32), -slide * NUT_SLIDE))
-    for i, side in enumerate("RL"):
-        m[f"nut_lock {side}"] = Move(3.1 + 0.3 * i, 1.1, straight((0, 0, -26), 0.25))
-    m["capacitive"] = Move(6.3, 1.1, straight((0, 0, -45)))
+    for name, start, seconds in (("front R", 2.6, 4.0), ("front L", 9.4, 2.0), ("back R", 13.0, 2.2), ("back L", 13.0, 2.2)):
+        slide = parts.rest["nut " + name].to_3x3() @ Vector((1, 0, 0))
+        m["nut " + name] = Move(start, seconds, nut_path(slide))
+    m["nut_lock R"] = Move(6.6, 1.5, straight((0, 0, -13), 0.25))
+    m["nut_lock L"] = Move(11.3, 1.1, straight((0, 0, -18), 0.25))
+    for i, name in enumerate(("R1", "L1")):
+        m[name] = Move(15.8 + 0.5 * i, 1.4, straight((0, 0, -45), 0.15))
+    m["capacitive"] = Move(17.6, 1.2, straight((0, 0, -45)))
     for i, cap in enumerate(SHAFTS):
-        m["shaft " + cap] = Move(6.8 + 0.16 * i, 1.0, straight((0, 0, -45)))
-        m[cap] = Move(10.7 + 0.15 * i, 1.35, cap_path(*SHAFTS[cap]))
+        m["shaft " + cap] = Move(18.3 + 0.14 * i, 1.0, straight((0, 0, -45)))
+        slow = i < CAPS_IN_CLOSE_UP
+        m[cap] = Move(47.4 + 0.65 * i, 1.7, cap_path(*SHAFTS[cap])) if slow else \
+            Move(50.6 + 0.12 * (i - CAPS_IN_CLOSE_UP), 1.3, cap_path(*SHAFTS[cap]))
     for i, name in enumerate(("R4", "L4", "R2", "L2")):
         axis, degrees = TRIGGERS["R" + name[1]]
         axis = Vector((-axis.x, axis.y, 0)) if name[0] == "L" else axis
-        m[name] = Move(15.0 + 0.35 * i, 1.5, trigger_path(parts.objects[name].data, axis, degrees))
-    m["cable holder"] = Move(17.3, 1.1, straight((0, 0, 60)))
-    for i, name in enumerate(("StickR", "StickL")):
-        m[name] = Move(19.1 + 0.35 * i, 1.1, straight((0, 0, 45), 0.18))
+        m[name] = Move(22.6 + 0.4 * i, 1.6, trigger_path(parts.objects[name].data, axis, degrees))
     for name in WHEEL_PARTS:
-        m[name] = Move(20.5, 1.2, corner((0, 0, 45), (4.6, 0, 0)))
-    m["scrollwheel holder"] = Move(21.4, 1.1, straight((0, 0, 45), 0.18))
-    for i, name in enumerate(("R1", "L1")):
-        m[name] = Move(24.5 + 0.35 * i, 1.1, straight((0, 0, 50)))
-        m["pin " + name[0]] = Move(26.0 + 0.2 * i, 0.9, straight((0, 0, 40), 0.2))
-    for pair, start in (("front", 29.0), ("back", 30.4)):
-        for i, side in enumerate("RL"):
-            m[f"screw {pair} {side}"] = Move(start + 0.3 * i, 1.9, screw_path(SCREWS[pair]["length"]))
-    m["battery"] = Move(32.6, 1.0, straight((0, 0, -60)))
-    m["battery cover"] = Move(33.5, 1.2, straight((0, 0, -60), 0.1))
+        m[name] = Move(27.1, 1.3, corner((0, 0, 45), (4.6, 0, 0)))
+    m["scrollwheel holder"] = Move(28.2, 1.2, straight((0, 0, 45), 0.18))
+    for i, name in enumerate(("StickR", "StickL")):
+        m[name] = Move(29.3 + 0.4 * i, 1.2, straight((0, 0, 45), 0.18))
+        m["pin " + name[-1]] = Move(31.0 + 0.2 * i, 1.0, straight((0, 0, 40), 0.2))
+    for name, start, seconds in (("front R", 35.3, 4.4), ("front L", 40.4, 2.3), ("back R", 42.0, 2.5), ("back L", 42.3, 2.5)):
+        for kind in ("screw", "key"):
+            path = screw_path(name.split()[0], parts.rest["screw " + name], kind == "key")
+            m[f"{kind} {name}"] = Move(start, seconds, path, leaves=kind == "key")
+    m["battery"] = Move(44.7, 0.9, straight((0, 0, -60)))
+    m["battery cover"] = Move(45.4, 1.1, straight((0, 0, -60), 0.1))
     return m
 
 
+def cut_open(name, t):
+    """(hidden, matrix) of a case half and its two pieces while a block is cut out of it, and otherwise."""
+    half = name.split()[0]
+    times = CUT_TIMES if half == "case_top" else CUT_TIMES[1:]
+    now = next(((a, b) for a, b in times if a < t < b), None)
+    if name == half:
+        return now is not None, Matrix()
+    if now is None:
+        return True, Matrix()
+    if name.endswith("cut"):
+        return False, Matrix()
+    out = min(ease((t - now[0]) / CUT_SECONDS), ease((now[1] - t) / CUT_SECONDS))
+    middle = (Vector(CUT_BOX[0]) + Vector(CUT_BOX[1])) / 2
+    return out > 0.99, move((0, 14 * out, 0)) @ move(middle) @ Matrix.Scale(1 - out, 4) @ move(-middle)
+
+
 def group_keys(name):
-    if name in ("case_top", "capacitive") or name in SHAFTS or name.startswith(("shaft ", "nut")):
+    if name in ("capacitive", "L1", "R1") or name in SHAFTS or name.startswith(("case_top", "shaft ", "nut")):
         return TOP_AWAY
-    if name in BOARD_PARTS or name in WHEEL_PARTS or name in ("StickL", "StickR", "scrollwheel holder"):
+    if name in BOARD_PARTS:
         return BOARD_AWAY
     return BOTTOM_AWAY
 
 
 def last_press(cap, t):
-    """In the last seconds the buttons are pressed one after the other, 0.5 mm down."""
-    start = 37.2 + 0.09 * list(SHAFTS).index(cap)
+    """At the end the buttons are pressed one after the other, 0.5 mm down."""
+    start = PRESS_START + 0.05 * list(SHAFTS).index(cap)
     return -0.5 * math.sin(math.pi * min(max((t - start) / 0.45, 0), 1))
 
 
 def pose(parts, moves, centres, t):
     for name, o in parts.objects.items():
         mv, away = moves.get(name), along(group_keys(name), t)
-        o.hide_render = (mv is not None and t <= mv.start) or abs(away) > 165
+        o.hide_render = (mv is not None and mv.hidden(t)) or abs(away) > 165
         m = mv.matrix(t, parts.rest[name], centres[name]) if mv else parts.rest[name]
+        if name.startswith("case_"):
+            closed, m = cut_open(name, t)
+            o.hide_render |= closed
         cap = name.removeprefix("shaft ")
         o.matrix_world = move((0, 0, away + (last_press(cap, t) if cap in SHAFTS else 0))) @ m
 
@@ -546,10 +698,10 @@ def main():
     R.apply_variant("GripV", next(v for v in R.VARIANTS["GripV"] if v["name"] == VARIANT))
     D.node_groups["global"].nodes["global parameters"].inputs[R.CASE_BAKE].default_value = False
     sc, coll = build_scene(D)
+    bpy.context.window.scene = sc        # not "render": Blender would work out its whole live case again
     parts = build_parts(D, coll)
     moves = build_moves(parts)
     centres = {n: sum((Vector(c) for c in o.bound_box), Vector()) / 8 for n, o in parts.objects.items()}
-    bpy.context.window.scene = sc
     if not R.enable_gpu():
         sc.cycles.device = "CPU"
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
