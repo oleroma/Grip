@@ -63,6 +63,8 @@ CASE = "case top"
 CUT_KINDS = {"case top": "case", "case bottom": "case", "battery cover": "case", "PCB": "board"}   # others: "dark"
 CAP_LEAVES = ["abxy caps", "select caps", "home cap", "dpad caps"]
 
+CUT_FRONT = -95                  # y in mm, just before the case: where the cut starts
+
 # Cut faces: a lighter shade of the part they belong to (linear RGB); the shaft darker, to tell it from its cap
 CUT_COLOURS = {"case": (0.16, 0.27, 0.56), "shaft": (0.62, 0.11, 0.008), "cap": (1.0, 0.36, 0.07),
                "board": (0.01, 0.2, 0.05), "dark": (0.06, 0.06, 0.07)}
@@ -177,7 +179,7 @@ def ridge_box(co):
     low = co[(co[:, 2] > z0 + 0.1) & (co[:, 2] < z0 + (z1 - z0) * 0.35)]
     mid = (co.min(0) + co.max(0)) / 2
     r = np.abs(low[:, :2] - mid[:2]).max(1)
-    inner = low[r < 3.3]                   # the opening is 5.9 to 6.5 mm wide, the outside of a cap 8.4 or more
+    inner = low[r < 3.7]                   # the opening is 5.9 to 6.5 mm wide, up to 0.3 mm off the middle; a cap 8.4 or more
     return inner.min(0), inner.max(0)
 
 
@@ -236,7 +238,7 @@ class ClipOn:
         self.sz = np.array(levels)
         self.sw = np.array([np.abs(shaft[np.abs(shaft[:, 2] - z) < 0.002][:, shaft_axis]).max() for z in levels])
         self.points = section(cap_mesh, cap_axis)
-        inner = self.points[np.abs(self.points[:, 0]) < 3.3]
+        inner = self.points[np.abs(self.points[:, 0]) < 3.7]
         inner = inner[inner[:, 1] < inner[:, 1].min() + 2.05]              # below the roof
         self.top = inner[:, 1].max()
         self.ridge = inner[np.abs(inner[:, 0]) < np.abs(inner[:, 0]).min() + 0.02][:, 1].mean()
@@ -397,7 +399,7 @@ def build(D):
         closed = is_closed(me)
         ob = add_part(D, coll, f"cap animation {leaf}", me, origin, mat if closed else clipped)
         if closed:
-            cuts.append((*add_cut(D, coll, ob, CUT_KINDS.get(leaf, "dark")), CUT_OPEN, -95))
+            cuts.append((*add_cut(D, coll, ob, CUT_KINDS.get(leaf, "dark")), CUT_OPEN, CUT_FRONT))
     s = coords(shaft)
     mid = (s.min(0) + s.max(0)) / 2
     size = s.max(0) - s.min(0)
@@ -421,7 +423,7 @@ def build(D):
     for a, p in list(zip(clip.tilts, clip.path))[::4]:
         print(f"  {math.degrees(a):4.1f}:", [round(float(v), 2) for v in p], flush=True)
     cuts += [(*add_cut(D, coll, ob, kind), opens, front) for ob, kind, opens, front in (
-        (hero["shaft"], "shaft", CUT_OPEN, -95), (buttons["home cap"]["shaft"], "shaft", CUT_OPEN, -95),
+        (hero["shaft"], "shaft", CUT_OPEN, CUT_FRONT), (buttons["home cap"]["shaft"], "shaft", CUT_OPEN, CUT_FRONT),
         (hero["cap"], "cap", CAP_CUT, -50))]
 
     cd = D.cameras.new(SCENE)
@@ -494,7 +496,7 @@ def pose(sc, buttons, cuts, plane, clip, clicks, t):
             me.vertices.foreach_set("co", clip.bend(b["rest"], b["ridge_axis"], sign, spread).ravel())
             me.update()
     opened = ease(t, CUT_OPEN) * (1 - ease(t, CUT_CLOSE))
-    plane.outputs[0].default_value = -95 + (centre.y + 95) * opened
+    plane.outputs[0].default_value = CUT_FRONT + (centre.y - CUT_FRONT) * opened
     for box, mod, opens, front in cuts:                 # the cut plane comes in from `front` (y in mm)
         amount = ease(t, opens) * (1 - ease(t, CUT_CLOSE))
         box.location = (0, front + (centre.y - front) * amount, 50)

@@ -5,14 +5,15 @@ the battery and its cover follow, and the caps go on last, because only a closed
   python tools/render/grip_assembly_animation.py [-fps 8] [-quality low|medium|high] [-frames 1-60]
       Same options as grip_animation.py (there is no -setup). Frames may also be a list of seconds to look at:
       -at 3,12.5,30. Low and medium quality are
-      without the printed-plastic material (grip_quick_look.py). Writes build/render/animation/assembly-<date-time>/ (frames, animation.mp4, animation.webp).
+      without the printed-plastic material (grip_quick_look.py). Writes build/render/animation/assembly-<controller>-<date-time>/ (frames, animation.mp4, animation.webp).
 
 Grip.blend is only read. Every part is evaluated once into a plain mesh at its assembled place, and only moves
 after that, so a frame costs nothing but its render. The look (material, lights) is the one of the scene "render";
 the layer lines and dirt are tied to the part's assembled place ("rest_pos"), so they travel with the part.
 
 Where things go is read from the file: the screw, nut and nut lock places from the "screw bools" cutter, the arc a
-trigger slides on from the trigger itself. The moves are in build_moves(), the camera is in CAMERA_KEYS.
+trigger slides on from the trigger itself. The moves are in build_moves(), the camera is in
+CAMERA_KEYS of the controller's class.
 
 NOTES. The order is Olex's. Checked against the meshes:
   - nuts go into the case top through the seam and slide sideways onto the screw; the nut lock then fills the slot
@@ -53,48 +54,12 @@ import grip_cap_animation as C    # the last part of the clip
 import grip_quick_look
 from mathutils import Matrix, Vector
 
-VARIANT = "GripV-standard-cap_knob"
 CAPS_FROM = 55.8                  # from here the clip of grip_cap_animation.py plays, up to its soft end
 SECONDS = 69.5
 DEFAULT_FPS = 8
 UNDER_LIGHT = 1.6                 # sun from below, only while the camera looks from there
 STEEL, KEY, BATTERY = "assembly steel", "assembly hex key", "assembly battery"
 
-# Camera: time, compass angle and height angle it looks from (degrees; -90 = the player's side, +90 = the
-# trigger side), the point it looks at, the width of the picture there (mm). Eased from key to key.
-CAMERA_KEYS = [
-    (0.0, 76, -52, (0, -40, 46), 215),
-    (0.9, 78, -54, (0, -35, 46), 200),
-    (2.4, 86, -74, (22, -9, 42.5), 36),
-    (8.6, 78, -70, (22, -9, 42.5), 34),
-    (9.6, 88, -56, (-8, -12, 44), 76),
-    (12.3, 94, -58, (-14, -12, 44), 70),
-    (13.2, 100, -58, (62, -58, 42), 62),
-    (16.3, 102, -58, (62, -58, 42), 62),
-    (17.6, 96, -56, (0, -44, 44), 195),
-    (19.2, 88, -58, (0, -40, 46), 190),
-    (22.8, 80, -58, (0, -40, 46), 186),
-    (24.2, -66, 52, (0, -44, 30), 235),
-    (27.0, -58, 48, (0, -40, 30), 215),
-    (28.4, -66, 42, (8, -50, 40), 190),
-    (29.4, -80, 36, (14, -92, 50), 84),
-    (31.8, -80, 38, (14, -90, 50), 80),
-    (32.7, -84, 44, (12, -54, 50), 66),
-    (33.8, -84, 44, (12, -54, 50), 66),
-    (34.7, -84, 46, (12, -66, 50), 92),
-    (36.0, -84, 46, (13, -54, 50), 62),
-    (36.9, -82, 46, (13, -54, 50), 62),
-    (37.9, -60, 44, (4, -44, 46), 175),
-    (38.8, -54, 44, (4, -44, 46), 175),
-    (40.4, -50, 40, (0, -42, 40), 205),
-    (42.2, 96, 8, (4, -30, 40), 215),
-    (43.4, 82, -40, (24, -8, 26), 84),
-    (47.6, 76, -44, (24, -8, 28), 74),
-    (48.8, 92, -50, (0, -24, 26), 160),
-    (50.4, 96, -52, (0, -42, 16), 225),
-    (54.2, 84, -54, (0, -42, 20), 215),
-    (55.8, -105.64, 46.65, (0, -40, 48), 186),       # where the caps clip starts
-]
 TOP_AWAY = [(0.0, 0), (22.9, 0), (24.2, 230), (40.4, 230), (42.0, 0)]      # case top and all in it, mm up
 BOTTOM_AWAY = [(0.0, -190), (23.0, -190), (24.3, 0)]                       # case bottom and its parts
 BOARD_AWAY = [(0.0, 170), (26.6, 170), (27.4, 45), (27.6, 45), (28.6, 0)]
@@ -110,36 +75,86 @@ COLOUR = {  # colour index in the render material (see grip_render.COLOURS); par
 }
 SHAFTS = {  # cap: switch place on the board (x, y), shaft turned a quarter (as its hole in the case top is)
     "abxy cap up": (49, -19, True), "abxy cap right": (61, -31, False), "abxy cap down": (49, -43, True),
-    "abxy cap left": (37, -31, True), "dpad cap up": (-49, -22, True), "dpad cap right": (-40, -31, False),
-    "dpad cap down": (-49, -40, True), "dpad cap left": (-58, -31, False), "select cap top left": (-20, -19, False),
-    "select cap top right": (20, -19, False), "select cap down left": (-20, -31, False),
-    "select cap down right": (20, -31, False), "home cap": (0, -52, False),
+    "abxy cap left": (37, -31, True), "dpad cap up": (-49, -22, False), "dpad cap right": (-40, -31, True),
+    "dpad cap down": (-49, -40, False), "dpad cap left": (-58, -31, True), "select cap top left": (-20, -19, True),
+    "select cap top right": (20, -19, True), "select cap down left": (-20, -31, True),
+    "select cap down right": (20, -31, True), "home cap": (0, -52, True),
 }
 SHAFT_MESH = "abxy button"        # every button uses the same shaft
 WHEEL_START = Vector((0, -45, 2.5))        # where the wheel gets its support: off the board, just above its height
 WHEEL_FOOT = Vector((18.2, -51.5, 40.6))   # lowest point of the wheel; it tilts round it onto the peg of the support
 WHEEL_TILT = 12
 AXLE_LEFT = Vector((-2.5, 0, 0))           # the axle in the encoder as far as it goes, clear of the wheel
-SCREWS = {  # pair: axis and seat of the head read from "screw bools", the case's underside there (mm), how fast the key drops out, way the nut slides in
-    "front": dict(x=26.0, y=-8.2, seat=34.2, length=12, surface=30.6, key_out=14, slide=Vector((1, 0, 0))),
-    "back": dict(x=69.85, y=-62.81, seat=21.2, length=25, surface=0.6, key_out=14, slide=Vector((4.62, -2.15, 0)).normalized()),
-}
-NUT_FLOOR = 45.0                  # the nut pulls down onto this height in the case top
-BACK_LOCK_OUT = 0.72              # the back pockets hold the lock this much further from the screw
 NUT_SLIDE = 6.95                  # from the middle of the slot's mouth to the screw axis
 SCREW_MODEL, SCREW_MODEL_SEAT = "screw M2.5-12 DIN912", -4.6      # points up; seat: the underside of its head
 THREAD_RADIUS, THREAD_CORE, THREAD_PITCH = 1.25, 1.0, 0.45       # M2.5, mm
 KEY_CORNER, KEY_LENGTH, KEY_ARM, KEY_TIP = 1.155, 58, 20, -0.4   # 2 mm hex key; its tip in the head, from the seat
 NUT_MODEL, NUT_MODEL_BOTTOM = "nut M2.5 DIN912", 5.0
-BATTERY_SIZE = (35.4, 62.85, 4.8)         # from "GripV cover parameters"; a plain block, the file has no battery
-BATTERY_PLACE = Vector((0, -48, 31.0))
-TRIGGERS = {  # way across the trigger, degrees on its arc at which it is clear of the case
-    "R2": (Vector((0.5, 0.866, 0)), 62), "R4": (Vector((0.7934, 0.6088, 0)), 30),
-}
 CASE_ANGLE = 36                   # degrees: with the render's 24 the rounded inner edges of the case look jagged
 FLAT_AREA, LEVEL, BENT_ANGLE = 0.3, 0.9995, 14.0       # mm2, how level, degrees: see shade()
 KEY_LEAVES = 0.9                  # s the hex key needs to drop out of the picture
 MIRROR_X = Matrix.Scale(-1, 4, (1, 0, 0))
+
+
+class GripV:
+    """What differs between the controllers. Another one is a class like this in its own small script
+    (grip_assembly_gripd_animation.py)."""
+    CONTROLLER, VARIANT = "GripV", "GripV-standard-cap_knob"
+    SCREWS = {  # pair: axis and seat of the head read from "screw bools", the case's underside there (mm), how fast the
+        # key drops out, way the nut slides in, height the nut pulls down onto; the lock's place: how much further
+        # from the screw than the front one, and how much shorter
+        "front": dict(x=26.0, y=-8.2, seat=34.2, length=12, surface=30.6, key_out=14, slide=Vector((1, 0, 0)),
+                      nut_floor=45.0),
+        "back": dict(x=69.85, y=-62.81, seat=21.2, length=25, surface=0.6, key_out=14,
+                     slide=Vector((4.62, -2.15, 0)).normalized(), nut_floor=45.0, lock_out=0.72, lock_shorter=0.0),
+    }
+    BATTERY_SIZE = (35.4, 62.85, 4.8)     # from "GripV cover parameters"; a plain block, the file has no battery
+    BATTERY_PLACE = Vector((0, -48, 31.0))
+    TRIGGERS = {  # way across the trigger, degrees on its arc at which it is clear of the case
+        "R2": (Vector((0.5, 0.866, 0)), 62), "R4": (Vector((0.7934, 0.6088, 0)), 30),
+    }
+    # Camera: time, compass angle and height angle it looks from (degrees; -90 = the player's side, +90 = the
+    # trigger side), the point it looks at, the width of the picture there (mm). Eased from key to key.
+    CAMERA_KEYS = [
+        (0.0, 76, -52, (0, -40, 46), 215),
+        (0.9, 78, -54, (0, -35, 46), 200),
+        (2.4, 86, -74, (22, -9, 42.5), 36),
+        (8.6, 78, -70, (22, -9, 42.5), 34),
+        (9.6, 88, -56, (-8, -12, 44), 76),
+        (12.3, 94, -58, (-14, -12, 44), 70),
+        (13.2, 100, -58, (62, -58, 42), 62),
+        (16.3, 102, -58, (62, -58, 42), 62),
+        (17.6, 96, -56, (0, -44, 44), 195),
+        (19.2, 88, -58, (0, -40, 46), 190),
+        (22.8, 80, -58, (0, -40, 46), 186),
+        (24.2, -66, 52, (0, -44, 30), 235),
+        (27.0, -58, 48, (0, -40, 30), 215),
+        (28.4, -66, 42, (8, -50, 40), 190),
+        (29.4, -80, 36, (14, -92, 50), 84),
+        (31.8, -80, 38, (14, -90, 50), 80),
+        (32.7, -84, 44, (12, -54, 50), 66),
+        (33.8, -84, 44, (12, -54, 50), 66),
+        (34.7, -84, 46, (12, -66, 50), 92),
+        (36.0, -84, 46, (13, -54, 50), 62),
+        (36.9, -82, 46, (13, -54, 50), 62),
+        (37.9, -60, 44, (4, -44, 46), 175),
+        (38.8, -54, 44, (4, -44, 46), 175),
+        (40.4, -50, 40, (0, -42, 40), 205),
+        (42.2, 96, 8, (4, -30, 40), 215),
+        (43.4, 82, -40, (24, -8, 26), 84),
+        (47.6, 76, -44, (24, -8, 28), 74),
+        (48.8, 92, -50, (0, -24, 26), 160),
+        (50.4, 96, -52, (0, -42, 16), 225),
+        (54.2, 84, -54, (0, -42, 20), 215),
+        (55.8, -105.64, 46.65, (0, -40, 48), 186),       # where the caps clip starts
+    ]
+
+    @staticmethod
+    def set_up_caps():
+        """Fits the caps clip to this controller; it is made for GripV."""
+
+
+SHAPE = GripV                     # main() sets it
 
 
 # --- parts -----------------------------------------------------------------------------------------------------
@@ -230,12 +245,12 @@ def plain_material(D, name, colour, metallic, roughness):
 def battery_mesh(D):
     import bmesh
     bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Diagonal((*BATTERY_SIZE, 1)))
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Diagonal((*SHAPE.BATTERY_SIZE, 1)))
     bmesh.ops.bevel(bm, geom=bm.edges[:], offset=1.2, segments=4, profile=0.5, affect="EDGES")
     me = D.meshes.new("battery")
     bm.to_mesh(me)
     bm.free()
-    me.transform(Matrix.Translation(BATTERY_PLACE))
+    me.transform(Matrix.Translation(SHAPE.BATTERY_PLACE))
     return me
 
 
@@ -345,6 +360,14 @@ class Parts:
         self.objects[name], self.rest[name] = o, rest
 
 
+def shorten(me, by):
+    """Takes `by` mm out of the lower, wide part of a nut lock; its foot stays where it is."""
+    foot = min(v.co.z for v in me.vertices)
+    for v in me.vertices:
+        if v.co.z > foot + 1:
+            v.co.z -= by
+
+
 def both_sides(x):
     return (("R", x), ("L", -x))
 
@@ -372,14 +395,16 @@ def build_parts(D, coll):
         tag(me, 1, R.Z)
         parts.add("shaft " + cap, me)
 
-    front, back = SCREWS["front"], SCREWS["back"]            # the file has only the front right lock
-    to_back = Matrix.Translation(Vector((back["x"], back["y"], 0)) - back["slide"] * BACK_LOCK_OUT) \
+    front, back = SHAPE.SCREWS["front"], SHAPE.SCREWS["back"]            # the file has only the front right lock
+    to_back = Matrix.Translation(Vector((back["x"], back["y"], 0)) - back["slide"] * back["lock_out"]) \
         @ Matrix.Rotation(math.atan2(back["slide"].y, back["slide"].x), 4, "Z") \
         @ Matrix.Translation((-front["x"], -front["y"], 0))
     for name, mesh, place in (("pin", "pin", Matrix()), ("nut_lock front", "nut_lock", Matrix()),
                               ("nut_lock back", "nut_lock", to_back)):
         for side in "RL":
             me = meshes[mesh].copy()
+            if name == "nut_lock back":
+                shorten(me, back["lock_shorter"])
             me.transform(place)
             if side == "L":
                 me.transform(MIRROR_X)
@@ -387,14 +412,14 @@ def build_parts(D, coll):
             tag(me, 1, R.Z)
             parts.add(f"{name} {side}", me)
 
-    for pair, s in SCREWS.items():
+    for pair, s in SHAPE.SCREWS.items():
         for side, x in both_sides(s["x"]):
             slide = Vector((math.copysign(1, x) * s["slide"].x, s["slide"].y, 0))
             turn = Matrix.Rotation(math.atan2(slide.y, slide.x), 4, "Z")
             nut = nut_mesh(D, meshes[NUT_MODEL])
             nut.shade_smooth()
             nut.set_sharp_from_angle(angle=math.radians(R.SMOOTH_ANGLE))
-            parts.add(f"nut {pair} {side}", nut, Matrix.Translation((x, s["y"], NUT_FLOOR)) @ turn, steel)
+            parts.add(f"nut {pair} {side}", nut, Matrix.Translation((x, s["y"], s["nut_floor"])) @ turn, steel)
             screw = screw_mesh(D, meshes[SCREW_MODEL], s["length"])
             screw.shade_smooth()
             screw.set_sharp_from_angle(angle=math.radians(R.SMOOTH_ANGLE))
@@ -507,8 +532,8 @@ def nut_path(slide):
 def screw_path(pair, place, key_leaves):
     """Straight up through its hole until the tip meets the nut, then turned in, one pitch a turn. With key_leaves,
     the key does the same and then drops out."""
-    s, axis = SCREWS[pair], place.to_translation()
-    in_nut = s["seat"] + s["length"] - NUT_FLOOR
+    s, axis = SHAPE.SCREWS[pair], place.to_translation()
+    in_nut = s["seat"] + s["length"] - s["nut_floor"]
     reach = s["seat"] + s["length"] - s["surface"] + 6       # starts with its tip 6 mm below the case
 
     def path(u):
@@ -541,7 +566,7 @@ UP, DOWN = Vector((0, 0, 1)), Vector((0, 0, -1))
 
 
 def camera_width(t):
-    return along([(k[0], k[4]) for k in CAMERA_KEYS], t)
+    return along([(k[0], k[4]) for k in SHAPE.CAMERA_KEYS], t)
 
 
 def build_moves(parts):
@@ -560,7 +585,7 @@ def build_moves(parts):
     for i, cap in enumerate(SHAFTS):
         m["shaft " + cap] = Move(19.9 + 0.14 * i, 1.0, straight((0, 0, -45)))
     for i, name in enumerate(("R4", "L4", "R2", "L2")):
-        axis, degrees = TRIGGERS["R" + name[1]]
+        axis, degrees = SHAPE.TRIGGERS["R" + name[1]]
         axis = Vector((-axis.x, axis.y, 0)) if name[0] == "L" else axis
         m[name] = Move(24.2 + 0.4 * i, 1.6, trigger_path(parts.objects[name].data, axis, degrees), UP)
     support, wheel = wheel_paths(slide=5.3, seconds=1.2, on_peg=2.9)
@@ -598,8 +623,8 @@ def pose(parts, moves, t):
 
 
 def aim(cam, t):
-    az, el, width = (along([(k[0], k[i]) for k in CAMERA_KEYS], t) for i in (1, 2, 4))
-    target = Vector([along([(k[0], k[3][i]) for k in CAMERA_KEYS], t) for i in range(3)])
+    az, el, width = (along([(k[0], k[i]) for k in SHAPE.CAMERA_KEYS], t) for i in (1, 2, 4))
+    target = Vector([along([(k[0], k[3][i]) for k in SHAPE.CAMERA_KEYS], t) for i in range(3)])
     az, el = math.radians(az), math.radians(el)
     d = Vector((math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el)))
     cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
@@ -680,13 +705,16 @@ def device(sc):
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
 
 
-def main():
+def main(shape=GripV):
+    global SHAPE
+    SHAPE = shape
+    SHAPE.set_up_caps()
     opt = A.options()
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     fps = opt["fps"] if "-fps" in raw else DEFAULT_FPS
     bpy.ops.wm.open_mainfile(filepath=R.BLEND, load_ui=False)
     D = bpy.data
-    R.apply_variant("GripV", next(v for v in R.VARIANTS["GripV"] if v["name"] == VARIANT))
+    R.apply_variant(SHAPE.CONTROLLER, next(v for v in R.VARIANTS[SHAPE.CONTROLLER] if v["name"] == SHAPE.VARIANT))
     D.node_groups["global"].nodes["global parameters"].inputs[R.CASE_BAKE].default_value = False
     times = [i / fps for i in range(round(SECONDS * fps))]
     picked = range(len(times))
@@ -696,7 +724,7 @@ def main():
     elif opt["frames"]:
         a, b = (int(x) for x in opt["frames"].split("-"))
         picked = range(a - 1, b)
-    out = os.path.join(R.REPO, "build", "render", "animation", "assembly-" + time.strftime("%Y%m%d-%H%M%S"))
+    out = os.path.join(R.REPO, "build", "render", "animation", f"assembly-{SHAPE.CONTROLLER.lower()}-" + time.strftime("%Y%m%d-%H%M%S"))
     os.makedirs(out, exist_ok=True)
     show = None
     start = time.time()
