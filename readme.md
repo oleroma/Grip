@@ -21,7 +21,7 @@
 
 > [!CAUTION]
 > ## ⚠️ BETA: NOT A FINAL RELEASE
-> **This is the first public pre-release.** This version has **not been test printed yet**.
+> **This is the first public pre-release.**
 > Expect fit problems, files that change between versions and guides that are still drafts.
 > **Print one test part before the whole controller**, and please [send a fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml), good or bad. It helps tune the tolerances for everyone.
 
