@@ -1,4 +1,4 @@
-r"""How a GripV goes together (62 s): nuts, nut locks, bumpers, knob and button shafts into the case top; triggers,
+r"""How a GripV goes together (70 s): nuts, nut locks, bumpers, knob and button shafts into the case top; triggers,
 board, scroll wheel, sticks and pins into the case bottom; then the case closes, the four screws go in from below,
 the battery and its cover follow, and the caps go on last, because only a closed case gives something to press against.
 
@@ -16,7 +16,7 @@ trigger slides on from the trigger itself. The moves are in build_moves(), the c
 NOTES. The order is Olex's. Checked against the meshes:
   - nuts go into the case top through the seam and slide sideways onto the screw; the nut lock then fills the slot
   - shafts and the capacitive knob have a collar below the opening: they only go in from the inside
-  - a cap has two ridges that snap into the notches at the long ends of its shaft; it is hooked on one side first
+  - how a cap goes on: see grip_cap_animation.py
   - triggers have a step that stops them from the outside: they only go in from the inside, before the board
   - a screw slides freely up to its nut and turns only for the last bit, in the nut
   - the wheel tilts onto the peg of its support; together they slide in over the edge of the board, 2.3 mm or more up, and
@@ -48,11 +48,13 @@ except ImportError:     # plain Python: start Blender headless with this script,
 sys.path.insert(0, HERE)
 import grip_render as R
 import grip_animation as A        # options, mp4 and webp
+import grip_cap_animation as C    # the last part of the clip
 import grip_quick_look
 from mathutils import Matrix, Vector
 
 VARIANT = "GripV-standard-cap_knob"
-SECONDS = 62.0
+CAPS_FROM = 55.8                  # from here the clip of grip_cap_animation.py plays, up to its soft end
+SECONDS = 69.5
 DEFAULT_FPS = 8
 UNDER_LIGHT = 1.6                 # sun from below, only while the camera looks from there
 STEEL, KEY, BATTERY = "assembly steel", "assembly hex key", "assembly battery"
@@ -90,10 +92,7 @@ CAMERA_KEYS = [
     (48.8, 92, -50, (0, -24, 26), 160),
     (50.4, 96, -52, (0, -42, 16), 225),
     (54.2, 84, -54, (0, -42, 20), 215),
-    (55.6, -84, 44, (50, -32, 60), 78),
-    (58.0, -72, 46, (46, -32, 60), 80),
-    (59.4, -90, 50, (0, -42, 50), 190),
-    (62.0, -108, 44, (0, -42, 24), 225),
+    (55.8, -105.64, 46.65, (0, -40, 48), 186),       # where the caps clip starts
 ]
 TOP_AWAY = [(0.0, 0), (22.9, 0), (24.2, 230), (40.4, 230), (42.0, 0)]      # case top and all in it, mm up
 BOTTOM_AWAY = [(0.0, -190), (23.0, -190), (24.3, 0)]                       # case bottom and its parts
@@ -116,12 +115,10 @@ SHAFTS = {  # cap: switch place on the board (x, y), shaft turned a quarter (as 
     "select cap down right": (20, -31, False), "home cap": (0, -52, False),
 }
 SHAFT_MESH = "abxy button"        # every button uses the same shaft
-CAP_NOTCH_HEIGHT, CAP_NOTCH_REACH, CAP_NOTCH_DEPTH = 59.45, 2.94, 0.25     # mm, measured on the shaft and cap
 WHEEL_START = Vector((0, -45, 2.5))        # where the wheel gets its support: off the board, just above its height
 WHEEL_FOOT = Vector((18.2, -51.5, 40.6))   # lowest point of the wheel; it tilts round it onto the peg of the support
 WHEEL_TILT = 12
 AXLE_LEFT = Vector((-2.5, 0, 0))           # the axle in the encoder as far as it goes, clear of the wheel
-CAP_TILT = 22                     # degrees, while the first ridge is hooked in
 SCREWS = {  # pair: axis and seat of the head read from "screw bools", the case's underside there (mm), how fast the key drops out, way the nut slides in
     "front": dict(x=26.0, y=-8.2, seat=34.2, length=12, surface=30.6, key_out=14, slide=Vector((1, 0, 0))),
     "back": dict(x=69.85, y=-62.81, seat=21.2, length=25, surface=0.6, key_out=14, slide=Vector((4.62, -2.15, 0)).normalized()),
@@ -141,8 +138,6 @@ TRIGGERS = {  # way across the trigger, degrees on its arc at which it is clear 
 LEVEL = 0.9995                    # faces this level are shaded flat: smooth shading streaks across long thin ones
 BENT_AREA, BENT_ANGLE = 1.0, 14.0         # mm2 and degrees: more than the smoothing itself bends a face
 KEY_LEAVES = 0.9                  # s the hex key needs to drop out of the picture
-CAPS_IN_CLOSE_UP = 4              # the face buttons
-PRESS_START = 61.0
 MIRROR_X = Matrix.Scale(-1, 4, (1, 0, 0))
 
 
@@ -193,6 +188,11 @@ def tag(me, colour, layer_dir):
     me.attributes["rest_pos"].data.foreach_set("vector", rest)
     me.shade_smooth()
     me.set_sharp_from_angle(angle=math.radians(R.SMOOTH_ANGLE))
+    flatten(me)
+
+
+def flatten(me):
+    """Flat shading where smooth shading would show streaks or wedges."""
     for poly in me.polygons:
         if abs(poly.normal.z) > LEVEL:
             poly.use_smooth = False
@@ -352,7 +352,7 @@ def both_sides(x):
 
 
 def build_parts(D, coll):
-    names = list(COLOUR) + list(SHAFTS) + ["L1", "R1", "L2", "R2", "L4", "R4", SHAFT_MESH, "pin", "nut_lock",
+    names = list(COLOUR) + ["L1", "R1", "L2", "R2", "L4", "R4", SHAFT_MESH, "pin", "nut_lock",
                                            SCREW_MODEL, NUT_MODEL]
     meshes = evaluated_meshes(D, names)
     parts = Parts(D, coll)
@@ -466,20 +466,6 @@ def wheel_paths(slide, seconds, on_peg):
     return support, wheel
 
 
-def cap_path(x, y, turned):
-    """The way a cap goes on by hand: tilted, one ridge hooked into a notch of the shaft, then pressed down and
-    sideways until the other ridge snaps in. The notches are at both ends of the long side of the shaft."""
-    long_side = Vector((-1, 0, 0)) if turned else Vector((0, 1, 0))
-    axis = Vector((0, 0, 1)).cross(long_side)          # turning round it by a positive angle lifts the free side
-    notch = Vector((x, y, CAP_NOTCH_HEIGHT)) + long_side * CAP_NOTCH_REACH
-
-    def path(u):
-        fly, press = 1 - ease(u / 0.5), 1 - min(max((u - 0.72) / 0.22, 0), 1) ** 2
-        tilt = move(notch) @ Matrix.Rotation(math.radians(CAP_TILT) * press, 4, axis) @ move(-notch)
-        return move(Vector((0, 0, 38 * fly)) - long_side * CAP_NOTCH_DEPTH * press) @ tilt
-    return path
-
-
 def trigger_path(me, width_axis, degrees):
     """Down from above, then along the arc the trigger is bent on. The arc is found in the mesh: the circle most
     of its points lie on, seen from the side."""
@@ -575,9 +561,6 @@ def build_moves(parts):
     m["capacitive"] = Move(19.2, 1.2, straight((0, 0, -45)))
     for i, cap in enumerate(SHAFTS):
         m["shaft " + cap] = Move(19.9 + 0.14 * i, 1.0, straight((0, 0, -45)))
-        slow = i < CAPS_IN_CLOSE_UP
-        m[cap] = Move(55.4 + 0.65 * i, 1.7, cap_path(*SHAFTS[cap]), UP) if slow else \
-            Move(58.6 + 0.12 * (i - CAPS_IN_CLOSE_UP), 1.3, cap_path(*SHAFTS[cap]), UP)
     for i, name in enumerate(("R4", "L4", "R2", "L2")):
         axis, degrees = TRIGGERS["R" + name[1]]
         axis = Vector((-axis.x, axis.y, 0)) if name[0] == "L" else axis
@@ -601,17 +584,11 @@ def build_moves(parts):
 
 
 def group_keys(name):
-    if name in ("capacitive", "L1", "R1") or name in SHAFTS or name.startswith(("case_top", "shaft ", "nut")):
+    if name in ("capacitive", "L1", "R1") or name.startswith(("case_top", "shaft ", "nut")):
         return TOP_AWAY
     if name in BOARD_PARTS:
         return BOARD_AWAY
     return BOTTOM_AWAY
-
-
-def last_press(cap, t):
-    """At the end the buttons are pressed one after the other, 0.5 mm down."""
-    start = PRESS_START + 0.05 * list(SHAFTS).index(cap)
-    return -0.5 * math.sin(math.pi * min(max((t - start) / 0.45, 0), 1))
 
 
 def pose(parts, moves, t):
@@ -619,8 +596,7 @@ def pose(parts, moves, t):
         mv, away = moves.get(name), along(group_keys(name), t)
         o.hide_render = (mv is not None and mv.hidden(t)) or abs(away) > 165
         m = mv.matrix(t, parts.rest[name]) if mv else parts.rest[name]
-        cap = name.removeprefix("shaft ")
-        o.matrix_world = move((0, 0, away + (last_press(cap, t) if cap in SHAFTS else 0))) @ m
+        o.matrix_world = move((0, 0, away)) @ m
 
 
 def aim(cam, t):
@@ -652,6 +628,56 @@ def build_scene(D):
     return sc, coll
 
 
+class Assembly:
+    """Everything up to the closed case."""
+    caps = False
+
+    def __init__(self, D, low):
+        self.scene, coll = build_scene(D)
+        bpy.context.window.scene = self.scene        # not "render": Blender would work out its whole live case again
+        self.parts = build_parts(D, coll)
+        self.moves = build_moves(self.parts)
+        self.under = D.objects["render under"]
+        self.under.hide_render = False
+        device(self.scene)
+        if low:
+            grip_quick_look.apply(self.scene, self.parts.printed)
+
+    def pose(self, t):
+        pose(self.parts, self.moves, t)
+        el = aim(self.scene.camera, t)
+        self.under.data.energy = UNDER_LIGHT * ease(-math.sin(el) * 2)      # only while looking from below
+
+
+class Caps:
+    """The caps clip on the closed case. It starts with the view the assembly ends on."""
+    caps = True
+
+    def __init__(self, D, low):
+        D.objects["render under"].hide_render = True
+        if low:
+            grip_quick_look.plain_colours(D.materials[R.MATERIAL])       # before the clip makes its copies
+        R.set_trigger_dirs(D)
+        self.scene, self.buttons, self.cuts, self.plane, self.clip = C.build(D)
+        bpy.context.window.scene = self.scene
+        self.clicks = C.click_times(self.buttons)
+        for o in D.collections[C.SCENE].objects:
+            if o.type == "MESH" and "cutter" not in o.name:
+                flatten(o.data)
+        device(self.scene)
+        if low:
+            grip_quick_look.fast_settings(self.scene)
+
+    def pose(self, t):
+        C.pose(self.scene, self.buttons, self.cuts, self.plane, self.clip, self.clicks, t - CAPS_FROM)
+
+
+def device(sc):
+    if not R.enable_gpu():
+        sc.cycles.device = "CPU"
+        sc.cycles.denoiser = "OPENIMAGEDENOISE"
+
+
 def main():
     opt = A.options()
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -660,15 +686,7 @@ def main():
     D = bpy.data
     R.apply_variant("GripV", next(v for v in R.VARIANTS["GripV"] if v["name"] == VARIANT))
     D.node_groups["global"].nodes["global parameters"].inputs[R.CASE_BAKE].default_value = False
-    sc, coll = build_scene(D)
-    bpy.context.window.scene = sc        # not "render": Blender would work out its whole live case again
-    parts = build_parts(D, coll)
-    moves = build_moves(parts)
-    if not R.enable_gpu():
-        sc.cycles.device = "CPU"
-        sc.cycles.denoiser = "OPENIMAGEDENOISE"
-    if opt["quality"] == "low":
-        grip_quick_look.apply(sc, parts.printed)
+    low = opt["quality"] == "low"
     times = [i / fps for i in range(round(SECONDS * fps))]
     picked = range(len(times))
     if "-at" in raw:
@@ -679,14 +697,15 @@ def main():
         picked = range(a - 1, b)
     out = os.path.join(R.REPO, "build", "render", "animation", "assembly-" + time.strftime("%Y%m%d-%H%M%S"))
     os.makedirs(out, exist_ok=True)
-    under = D.objects["render under"]
-    under.hide_render = False
+    show = None
     start = time.time()
     print(f"PLAN: {len(picked)} frames at {fps} fps, quality {opt['quality']} -> {out}", flush=True)
     for i in picked:
         t = times[i]
-        pose(parts, moves, t)
-        under.data.energy = UNDER_LIGHT * ease(-math.sin(aim(sc.camera, t)) * 2)      # only while looking from below
+        if show is None or show.caps != (t >= CAPS_FROM):
+            show = Caps(D, low) if t >= CAPS_FROM else Assembly(D, low)
+        sc = show.scene
+        show.pose(t)
         sc.render.filepath = os.path.join(out, f"frame_{i + 1:04d}.png")
         bpy.ops.render.render(write_still=True, scene=sc.name)
         print("RENDERED", i + 1, f"{time.time() - start:.0f} s", flush=True)

@@ -15,6 +15,10 @@ def apply(sc, material):
     """Swap the nodes of `material` for one plain colour per face (R.COLOURS, by the attribute "grip_color") and cut
     the scene's render settings down. Only in memory: don't save the file after it."""
     plain_colours(material)
+    fast_settings(sc)
+
+
+def fast_settings(sc):
     sc.render.resolution_percentage = RESOLUTION_PERCENTAGE
     cy = sc.cycles
     cy.samples, cy.adaptive_min_samples = SAMPLES, 4
