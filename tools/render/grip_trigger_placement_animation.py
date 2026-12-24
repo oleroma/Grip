@@ -344,6 +344,12 @@ def add_captions(out, fps, count):
                            "-vf", "format=rgba," + draw, os.path.join(out, "frame_%04d.png")])
 
 
+def finish(out, fps):
+    """Turns a folder with every frame into the captioned clip, also when the frames were rendered in parts."""
+    add_captions(out, fps, round(SECONDS * fps))
+    A.make_mp4(out, fps)
+
+
 def main():
     opt = A.options()
     bpy.ops.wm.open_mainfile(filepath=R.BLEND, load_ui=False)
@@ -380,8 +386,7 @@ def main():
         print("RENDERED", n, f"{time.time() - start:.0f} s", flush=True)
     print("DONE", len(picked), "frames in", f"{time.time() - start:.0f} s", "->", out, flush=True)
     if len(picked) == total:                          # a test of some frames gives only those frames
-        add_captions(out, opt["fps"], total)
-        A.make_mp4(out, opt["fps"])
+        finish(out, opt["fps"])
 
 
 if __name__ == "__main__":
