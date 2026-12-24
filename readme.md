@@ -13,12 +13,6 @@
   <b>A procedural, 3D printable game controller case for the Alpakka, made with Blender geometry nodes.</b>
 </p>
 
-<p align="center">
-  <img src="media/readme/hero_gripx.webp" alt="GripX" width="32%">
-  <img src="media/readme/hero_gripv.webp" alt="GripV" width="32%">
-  <img src="media/readme/hero_gripd.webp" alt="GripD" width="32%">
-</p>
-
 > [!CAUTION]
 > ## ⚠️ BETA: NOT A FINAL RELEASE
 > **This is the first public pre-release.**
@@ -32,6 +26,9 @@
 </p>
 
 <p align="center">
+  <img src="media/readme/hero_gripx.webp" alt="GripX" width="32%">
+  <img src="media/readme/hero_gripv.webp" alt="GripV" width="32%">
+  <img src="media/readme/hero_gripd.webp" alt="GripD" width="32%">
   <img src="media/readme/gripx_side.webp" alt="GripX side" width="32%">
   <img src="media/readme/gripv_side.webp" alt="GripV side" width="32%">
   <img src="media/readme/gripd_side.webp" alt="GripD side" width="32%">
