@@ -1,14 +1,15 @@
 r"""The GripV sticks in one looping clip: how they tilt, what is inside, and what can be changed on them.
 
-  python tools/render/grip_stick_story.py [-fps 12] [-quality test|low|high] [-frames 1-60 | 10,50,90]
-      Same options as grip_animation.py; -quality test is a quick look without a GPU (640x480, few samples).
+  python tools/render/grip_stick_story.py [-fps 12] [-quality low|medium|high] [-frames 1-60 | 10,50,90]
+      Same options as grip_animation.py. -quality low is a quick look in plain colours, medium smooth plastic in the
+      full light, high the printed plastic.
       Grip.blend is opened and never saved. Writes build/render/animation/stick-story-<date-time>/
       frame_####.png, animation.mp4 and animation.webp.
 
 The story, in seconds (see SHOTS):
   1 tilt      both sticks roll round their full range
   2 inside    the front of the case top lifts away; the neck of the stick alone sets how far it can tilt:
-              18, 10 and 20 degrees in the same hole. Then the stick lifts off its module
+              18, 10 and 20 degrees in the same hole, with a counter that rolls along. Then the stick lifts off its module
   3 change    the left stick grows, its round top goes from a dome to a bowl, then square tops, gently curved
   4 family    six versions fan out of the hole and fold back into one
 
@@ -24,16 +25,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import grip_render as R           # with plain Python this starts Blender on this script and exits
 import grip_animation as A        # options, mp4 and webp
+import grip_quick_look as Q       # the low and medium quality
 import bpy
 from mathutils import Matrix, Vector
 
 VARIANT = "GripV-standard-cap_knob"
 VALUES = "GripV stick L parameters"
-QUALITY = {                                # percent of 1600x1200, samples, samples at least, light bounces
-    "test": (40, 6, 6, 3),                 # quick look on a machine with no GPU, without the wall lines on top skins
-    "low": (50, 24, 8, 8),
-}
-DARK = 2                                   # colour index, see grip_render.COLOURS
+QUICK = {"low": Q.apply, "medium": Q.apply_medium}     # high: the render material and settings as they are
+BUTTON, DARK = 1, 2                        # colour indexes, see grip_render.COLOURS
 
 PIVOT_Z = 45.2                             # the joystick modules turn about this height
 PIVOT_L = Vector((-23.5, -52.5, PIVOT_Z))
@@ -45,8 +44,8 @@ TOP = {"case top", "home cap", "abxy caps", "select caps", "dpad caps", "home", 
 FAR = 400.0
 BENT_AREA, BENT_ANGLE = 1.0, 14.0          # mm2 and degrees: more than the smoothing itself bends a face
 
-SECONDS = 25.2
-SHOTS = {"inside": 2.8, "range": 5.6, "opened": 9.1, "change": 12.2, "family": 20.8}   # start of each shot after the first
+SECONDS = 28.1
+SHOTS = {"inside": 2.8, "range": 5.4, "opened": 12.0, "change": 15.1, "family": 23.7}   # start of each shot after the first
 
 
 # ---------------------------------------------------------------- the motion
@@ -74,63 +73,72 @@ CAMERA_KEYS = [
     (0.0, (3, -48, 58, -32, 40, 118)),
     (3.0, (3, -48, 58, -14, 36, 112)),
     (3.3, (0, -49, 58, -12, 34, 108)),
-    (4.4, (-19, -52, 53, -10, 20, 62)), (5.6, (-21, -52, 55, -4, 18, 60)),
-    (9.0, (-22, -52, 55, 4, 18, 60)),
-    (10.8, (-21, -52, 58, 14, 18, 72)),
-    (12.4, (-23, -52, 60, -26, 38, 60)),
-    (13.6, (-23, -52, 62, -30, 26, 54)),
-    (15.0, (-23, -52, 62, -38, 24, 54)),
-    (16.4, (-23, -52, 60, -30, 52, 52)), (17.2, (-23, -52, 60, -26, 52, 52)),
-    (18.2, (-23, -52, 61, -34, 34, 56)),
-    (20.4, (-23, -52, 60, -52, 38, 58)),
-    (21.4, (-22, -50, 74, -20, 30, 130)),
-    (23.2, (-22, -50, 74, 4, 30, 130)),
+    (4.4, (-19, -52, 55, -10, 20, 62)), (5.6, (-20, -52, 57, -4, 18, 62)),
+    (11.9, (-21, -52, 57, 4, 18, 62)),
+    (13.7, (-21, -52, 58, 14, 18, 72)),
+    (15.3, (-23, -52, 60, -26, 38, 60)),
+    (16.5, (-23, -52, 62, -30, 26, 54)),
+    (17.9, (-23, -52, 62, -38, 24, 54)),
+    (19.3, (-23, -52, 60, -30, 52, 52)), (20.1, (-23, -52, 60, -26, 52, 52)),
+    (21.1, (-23, -52, 61, -34, 34, 56)),
+    (23.3, (-23, -52, 60, -52, 38, 58)),
+    (24.3, (-22, -50, 74, -20, 30, 130)),
+    (26.1, (-22, -50, 74, 4, 30, 130)),
     (SECONDS, (3, -48, 58, -32, 40, 118)),
 ]
 
 # Tilt of the sticks: (time, (share of the range, direction in degrees)). Direction 0 = right, 90 = away.
 TILT_L = [
     (0.2, (0, -90)), (0.6, (1, -90)), (2.3, (1, 270)), (2.8, (0, 270)),
-    (4.2, (0, 180)), (4.55, (1, 180)), (4.7, (1, 180)), (5.1, (-1, 180)), (5.25, (-1, 180)), (5.6, (0, 180)),
-    (6.0, (0, 180)), (6.3, (1, 180)), (6.55, (1, 180)), (6.85, (-1, 180)), (7.1, (-1, 180)), (7.4, (0, 180)),
-    (7.7, (0, 180)), (8.05, (1, 180)), (8.3, (1, 180)), (8.65, (-1, 180)), (8.9, (-1, 180)), (9.2, (0, 180)),
-    (14.2, (0, 0)), (14.5, (0.7, 0)), (14.8, (-0.7, 0)), (15.1, (0, 0)),
-    (16.4, (0, -90)), (16.7, (0.6, -120)), (17.05, (0.6, -60)), (17.35, (0, -90)),
-    (24.1, (0, 90)), (24.4, (0.6, 90)), (24.8, (0, 90)),
+    (4.2, (0, 180)), (4.55, (1, 180)), (4.7, (1, 180)), (5.2, (-1, 180)),     # leans on the hole edge while the range
+    (7.9, (-1, 180)), (8.4, (1, 180)), (11.2, (1, 180)), (11.6, (-1, 180)),   # goes to 10, then again while it goes to 20
+    (11.8, (-1, 180)), (12.1, (0, 180)),
+    (17.1, (0, 0)), (17.4, (0.7, 0)), (17.7, (-0.7, 0)), (18, (0, 0)),
+    (19.3, (0, -90)), (19.6, (0.6, -120)), (19.95, (0.6, -60)), (20.25, (0, -90)),
+    (27, (0, 90)), (27.3, (0.6, 90)), (27.7, (0, 90)),
 ]
 TILT_R = [
     (0.0, (0, 90)), (0.5, (1, 90)), (2.2, (1, -270)), (2.6, (0, -270)),
     (4.3, (0, 0)), (4.65, (1, 0)), (5.2, (-1, 0)), (5.7, (0, 0)),
-    (24.1, (0, 90)), (24.4, (0.6, 90)), (24.8, (0, 90)),
+    (27, (0, 90)), (27.3, (0.6, 90)), (27.7, (0, 90)),
 ]
-LID = [(2.8, 0), (3.7, 1), (11.2, 1), (12.1, 0)]                    # the cut-off front of the case top
+LID = [(2.8, 0), (3.7, 1), (14.1, 1), (15, 0)]                    # the cut-off front of the case top
 LID_MOVE = Vector((0, -25, 120))
-TOP_OFF = [(9.1, 0), (9.7, 60), (10.8, 60), (11.5, 0)]              # mm the rest of the case top lifts
-PULL_OFF = [(9.5, 0), (9.95, 12), (10.35, 12), (10.8, 0)]           # mm the left stick lifts off its module
-PULL_TURN = [(9.55, 0), (10.7, 360)]
+TOP_OFF = [(12, 0), (12.6, 60), (13.7, 60), (14.4, 0)]              # mm the rest of the case top lifts
+PULL_OFF = [(12.4, 0), (12.85, 12), (13.25, 12), (13.7, 0)]           # mm the left stick lifts off its module
+PULL_TURN = [(12.45, 0), (13.6, 360)]
 
 # Changes of the left stick. It stays on its module: at each switch it ducks and shrinks in a fast turn, the
 # menus change at the lowest point, and it springs up in its new shape.
-SWITCHES = [15.6, 17.7, 19.1, 20.5]
+SWITCHES = [18.5, 20.6, 22.0, 23.4]
 TURN_HALF = 0.36                                                     # s from the start of the turn to the switch
 DUCK = [(-0.3, 0), (-0.05, -1), (0.05, -1), (0.28, 0.35), (0.5, 0)]  # (s from the switch, share)
 DUCK_MM = {"stick heght": 3.0, "stick top radius": 2.2}
 MENU_KEYS = {                                                        # None: as the file has it
-    "top shape": [(17.7, "square"), (20.5, None)],
-    "texture type": [(17.7, "grid"), (20.5, None)],
-    "top curvature": [(15.6, "concave"), (17.7, "convex"), (19.1, "concave"), (20.5, None)],
+    "top shape": [(20.6, "square"), (23.4, None)],
+    "texture type": [(20.6, "grid"), (23.4, None)],
+    "top curvature": [(18.5, "concave"), (20.6, "convex"), (22, "concave"), (23.4, None)],
 }
 # Added to the value in the file. The curvature offsets are as far as the tops stay clean: a round top takes a
 # deep dome and bowl, a square one only a little (its corners fold and tear beyond that).
 NUMBER_KEYS = {
-    "stick heght": [(12.3, 0), (12.7, 6), (12.9, 6), (13.3, 0)],
-    "stick top radius": [(12.6, 0), (13.0, 1.5), (13.3, 1.5), (13.7, 0), (15.7, 0), (16.1, 0.8), (17.3, 0.8), (17.7, 0)],
-    "icosahedron curvature offset": [(13.4, 0), (14.2, 7), (14.7, 7), (15.5, -3), (15.7, -3), (16.5, 6.5),
-                                     (17.1, 6.5), (17.5, 0)],
-    "grid curvature offset": [(17.9, -4), (18.4, 4), (18.6, 4), (19.05, -4), (19.3, -8), (19.8, -1), (20.0, -1),
-                              (20.4, -8), (20.6, 0)],
-    "range degrees": [(5.6, 0), (5.95, -8), (7.35, -8), (7.7, 2), (9.1, 2), (9.5, 0)],
+    "stick heght": [(15.2, 0), (15.6, 6), (15.8, 6), (16.2, 0)],
+    "stick top radius": [(15.5, 0), (15.9, 1.5), (16.2, 1.5), (16.6, 0), (18.6, 0), (19, 0.8), (20.2, 0.8), (20.6, 0)],
+    "icosahedron curvature offset": [(16.3, 0), (17.1, 7), (17.6, 7), (18.4, -3), (18.6, -3), (19.4, 6.5),
+                                     (20, 6.5), (20.4, 0)],
+    "grid curvature offset": [(20.8, -4), (21.3, 4), (21.5, 4), (21.95, -4), (22.2, -8), (22.7, -1), (22.9, -1),
+                              (23.3, -8), (23.5, 0)],
 }
+
+# The tilt range, added to the 18 degrees in the file. It changes slowly enough to read the counter.
+RANGE_KEYS = [(5.4, 0), (7.7, -8), (8.6, -8), (11.1, 2), (12.2, 2), (12.5, 0)]
+
+# The counter next to the stick shows the range: its digits roll like the wheels of a mechanical counter.
+COUNTER_KEYS = [(4.2, 0.0), (4.5, 1.0), (11.8, 1.0), (12.1, 0.0)]    # its size: it grows in and shrinks away
+COUNTER_PLACE, COUNTER_FONT = Vector((-4.0, -52.5, 73.0)), os.path.join(R.REPO, "blender", "fonts", "Rubik-Bold.ttf")
+DIGIT_SIZE, DIGIT_DEPTH = 10.0, 1.2
+TENS_X, ONES_X, DEGREE_X = -6.4, 0.6, 6.4
+WHEEL_RADIUS, WHEEL_STEP, WHEEL_OPEN = 6.5, 55.0, 48.0               # mm, degrees between digits, degrees in view
 
 # The family: (menus, values added). They fan out from left to right behind the stick in the hole.
 FAMILY = [
@@ -161,13 +169,46 @@ def twirl(t):
     return sum(360 * ease((t - at + TURN_HALF) / (2 * TURN_HALF)) for at in SWITCHES)
 
 
+def range_at(t):
+    """What is added to the tilt range at t; gentler than the other keys, so the counter doesn't race."""
+    for (t0, a), (t1, b) in zip(RANGE_KEYS, RANGE_KEYS[1:]):
+        if t0 <= t < t1:
+            x = (t - t0) / (t1 - t0)
+            return a + (b - a) * x * x * (3 - 2 * x)
+    return 0
+
+
 def values_at(t):
     """What to add to the left stick's values at t."""
     added = {k: track(t, keys) for k, keys in NUMBER_KEYS.items()}
     duck = sum(track(t - at, DUCK) for at in SWITCHES)
     for k, mm in DUCK_MM.items():
         added[k] += mm * duck
+    added["range degrees"] = range_at(t)
     return added
+
+
+def counter_matrix(t, x, steps):
+    """Where a sign of the counter is at t: x mm from its middle, `steps` digits away from the front of its wheel.
+    None: out of view."""
+    size = track(t, COUNTER_KEYS)
+    angle = steps * WHEEL_STEP
+    if size <= 0 or abs(angle) >= WHEEL_OPEN:
+        return None
+    turn = track(t, CAMERA_KEYS)[3]
+    fade = min(1.0, 2.2 * (1 - abs(angle) / WHEEL_OPEN))
+    return (Matrix.Translation(COUNTER_PLACE) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Scale(size, 4)
+            @ Matrix.Translation((x, WHEEL_RADIUS, 0)) @ Matrix.Rotation(math.radians(angle), 4, "X")
+            @ Matrix.Translation((0, -WHEEL_RADIUS, 0)) @ Matrix.Scale(fade, 4))
+
+
+def wheel_steps(value, digit):
+    """(ones, tens): how many digits `digit` is away from the front of each wheel when the counter shows `value`.
+    The wheels rest a little on each number, and the tens wheel moves only while the ones go from 9 to 0."""
+    near = math.floor(value + 0.5)
+    value = near + 4 * (value - near) ** 3
+    tens = value // 10 + max(0.0, value % 10 - 9)
+    return (digit - value + 5) % 10 - 5, digit - tens
 
 
 def fan_matrix(i, t):
@@ -249,6 +290,20 @@ def tag(me, colour, direction):
     for p in bent:
         p.use_smooth = False
     return me
+
+
+def sign_mesh(text):
+    """A digit or the degree sign as a printed plastic part, upright, its middle on the origin."""
+    D = bpy.data
+    curve = D.curves.new("counter", "FONT")
+    curve.font = D.fonts.load(COUNTER_FONT, check_existing=True)
+    curve.body, curve.size, curve.extrude, curve.bevel_depth = text, DIGIT_SIZE, DIGIT_DEPTH, 0.15
+    curve.align_x = "CENTER"
+    o = D.objects.new("counter", curve)
+    me = D.meshes.new_from_object(o)
+    D.objects.remove(o)
+    me.transform(Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Translation((0, -0.35 * DIGIT_SIZE, 0)))
+    return tag(me, BUTTON, R.Z)
 
 
 def cut_all(meshes):
@@ -333,7 +388,7 @@ class LeftStick:
     def __init__(self, D):
         self.tree = D.node_groups[VALUES]
         self.node = self.tree.nodes[VALUES]
-        self.numbers = {k: self.node.inputs[k].default_value for k in NUMBER_KEYS}
+        self.numbers = {k: self.node.inputs[k].default_value for k in [*NUMBER_KEYS, "range degrees"]}
         self.menus = {k: self.tree.nodes[k].inputs["Menu"].default_value for k in MENU_KEYS}
         self.scene = D.scenes.new("stick story live")
         self.scene.collection.objects.link(D.objects["StickL"])
@@ -406,6 +461,9 @@ def build(D):
     stage.left_rest = stage.left.data
     stage.left_rest.use_fake_user = True
     stage.family = [stage.add(f"family {i}", live.bake(menus, added)) for i, (menus, added) in enumerate(FAMILY)]
+    stage.ones = [stage.add(f"ones {d}", sign_mesh(str(d))) for d in range(10)]
+    stage.tens = [stage.add(f"tens {d}", sign_mesh(str(d))) for d in range(3)]
+    stage.degree = stage.add("degree sign", sign_mesh("\u00b0"))
     print("STAGE READY", f"{time.time() - start:.0f} s", flush=True)
     return stage, live
 
@@ -440,8 +498,11 @@ def pose(stage, live, t):
     stage.shafts["right"].tilt(right)
     stage.left.matrix_world = left @ lift_matrix(PIVOT_L, up, turn)
     stage.right.matrix_world = right
-    for i, o in enumerate(stage.family):
-        place = fan_matrix(i, t)
+    places = [(o, fan_matrix(i, t)) for i, o in enumerate(stage.family)]
+    places += [(o, counter_matrix(t, ONES_X, wheel_steps(limit, d)[0])) for d, o in enumerate(stage.ones)]
+    places += [(o, counter_matrix(t, TENS_X, wheel_steps(limit, d)[1])) for d, o in enumerate(stage.tens)]
+    places.append((stage.degree, counter_matrix(t, DEGREE_X, 0)))
+    for o, place in places:
         o.hide_render = place is None
         o.matrix_world = place or Matrix.Identity(4)
 
@@ -460,14 +521,10 @@ def main():
     opt = A.options()
     bpy.ops.wm.open_mainfile(filepath=R.BLEND, load_ui=False)
     D = bpy.data
-    quick = QUALITY.get(opt["quality"])                       # None: high
     gp = D.node_groups["global"].nodes["global parameters"]
     keep = {k: gp.inputs[k].default_value for k in ("subdivision level", "voxel resolution")}
     R.apply_variant("GripV", next(v for v in R.VARIANTS["GripV"] if v["name"] == VARIANT))
-    if opt["quality"] == "test":
-        R.TOP_WALLS = 0
-        R.build_material()
-    if quick:
+    if opt["quality"] == "low":
         for k, value in keep.items():
             gp.inputs[k].default_value = value
     stage, live = build(D)
@@ -475,9 +532,8 @@ def main():
     if not R.enable_gpu():
         sc.cycles.device = "CPU"
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
-    if quick:
-        (sc.render.resolution_percentage, sc.cycles.samples, sc.cycles.adaptive_min_samples,
-         sc.cycles.max_bounces) = quick
+    if opt["quality"] in QUICK:
+        QUICK[opt["quality"]](sc, sc.view_layers[0].material_override)
     out = os.path.join(R.REPO, "build", "render", "animation", "stick-story-" + time.strftime("%Y%m%d-%H%M"))
     os.makedirs(out, exist_ok=True)
     frames = picked_frames(opt["frames"], round(SECONDS * opt["fps"]))
