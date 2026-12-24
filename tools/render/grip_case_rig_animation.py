@@ -1,18 +1,19 @@
 r"""Animation of the case fitting itself to a hand, with the handles of its case rig: GripV here, GripD and GripX in
 grip_case_rig_gripd_animation.py and grip_case_rig_gripx_animation.py, which run this script.
 
-Two see-through hands, bones showing, take the controller the way it is held. GripV: index on R1, middle on R2, ring on
+Two see-through hands take the controller the way it is held. GripV: index on R1, middle on R2, ring on
 R4, the pinky round the handle, the palm on the palm swell. GripD and GripX, the classic shapes, in two
 ways: one finger for R1 and R2 with the middle finger on R4, then a finger on each of them. The case starts
 too slim, then grows to meet the fingers and the palm. After that a big hand and a small hand each get their own case.
 It ends as it began, after one turn round the controller, so the clip loops. The rig moves the case; the hands keep
 their bone lengths and their fingertips stay on the controls.
 
-  python tools/render/grip_case_rig_animation.py [-hand hold.blend] [-fps 12] [-quality low|medium|high] [-frames 1-60] [-out name]
+  python tools/render/grip_case_rig_animation.py [-hand hold.blend] [-fps 12] [-quality low|medium|high] [-frames 1-60] [-bones] [-out name]
       -hand is another posed hand to use instead of blender/hand_gripv.blend: a .blend in Grip.blend's own mm with the
       armature "hand rig" posed on GripV (pose turns it into the other holds) and its skin "hand scan" (right hand;
       the left one is its mirror image).
       The model and the hold come from the grip_scan project.
+      -bones shows the bones inside the hands.
       The other options are the same as in grip_animation.py. -out names the folder, so several runs can share the frames of one clip.
       Everything is built in memory: Grip.blend is never saved.
       Writes build/render/animation/case-rig-<controller>-<date-time>/frame_####.png, animation.mp4 and animation.webp.
@@ -69,7 +70,7 @@ class GripV:
         ("thenar surface", 1):    [(0.4, -6), (4.1, 0), (5.2, 6), (7.4, -6), (9.4, 0)],
         ("case width", 0):        [(5.2, -7), (7.4, 4), (9.4, 0)],
     }
-    hand_size = [(5.2, 1.0), (7.4, -1.0), (9.4, 0.0)]     # 1 big, -1 small
+    hand_size = [(5.2, 1.0), (7.48, -1.0), (9.4, 0.0)]     # 1 big, -1 small
     palm = "palm swell"                     # the handle the palm goes with
     palm_flesh = 16.0                       # mm from the bones of the palm to its skin at most
     pose = None                             # the hand is stored in this hold
@@ -78,7 +79,7 @@ class GripV:
     other_holds = []
     # The hold of the scan has the index finger just above the bumper. Here it lies on the middle of R1's front.
     index_tip = Vector((26.5, 3.4, 41.5))
-    index_down = Vector((0, -2, 7))         # mm its middle joints go down with it
+    index_down = Vector((0, -4, 7))         # mm its middle joints go down with it
     small_hand_forward = Vector((3.5, 5, 3))    # a small hand holds the case further forward,
     small_index_back = Vector((3, 1, 0))    # and its index finger ends sooner.
     big_index_back = Vector((8, -2, 0))     # So does the big hand's, whose palm sits further out.
@@ -188,6 +189,7 @@ C = GripV                                   # the controller being shown: main()
 TRIGGER_BONES = ("R2 button top", "R4 button top")    # of the parts rig: they go sideways with the case width
 HAND_GROWTH = 0.15                          # a big hand is this much longer than the measured one
 SPRING_HZ, SPRING_DAMPING = 1.9, 0.42
+STEP_S = 0.45                               # how long a step takes, so neither the case nor a hand jumps to a new size
 HAND_IN = 0.9                               # when the hands start to come
 HAND_OUT = 2.1                              # and how long before the end they start to go
 CHANGE_S = 1.1                              # how long they take to change to another hold
@@ -210,13 +212,14 @@ def pop(x):
 
 
 def spring(steps, dt=1 / 480):
-    """Damped spring that chases the steps: a function of time. Eased to 0 in the last second, so the clip loops."""
+    """Damped spring that chases the eased steps: a function of time. Eased to 0 in the last second, so the clip loops."""
     t_end = C.seconds
     w = 2 * math.pi * SPRING_HZ
     x = v = 0.0
     out = []
+    keys = [(0.0, 0.0)] + list(steps)
     for n in range(round(t_end / dt) + 1):
-        goal = next((val for t, val in reversed(steps) if t <= n * dt), 0.0)
+        goal = sum((b[1] - a[1]) * smooth((n * dt - b[0]) / STEP_S) for a, b in zip(keys, keys[1:]))
         v += (w * w * (goal - x) - 2 * SPRING_DAMPING * w * v) * dt
         x += v * dt
         out.append(x * smooth(t_end - n * dt))
@@ -259,7 +262,7 @@ SAMPLES = (0.15, 0.4, 0.65, 0.9)            # where along a bone the distance to
 CLEAR_ROUNDS = 25
 PALM_STEP = 60                              # every so many points of the skin are checked on the palm
 THUMB_LIFT = 8.0                            # mm from a cap to the middle of the thumb tip
-SKIN_CLEAR, SKIN_EDGE = 0.02, 0.9          # how solid the skin is face on and at its outline
+SKIN_CLEAR, SKIN_EDGE = 0.10, 0.9          # how solid the skin is face on and at its outline
 WRIST_FADE = (7.0, -20.0)                   # mm behind the wrist where the skin is gone, and where it is full
 JOINT_R, BONE_R = 3.4, 1.9
 
@@ -501,7 +504,7 @@ def hand_shape(tree, now, a_hold, b_hold, change, arm, tops, width, size, t):
         goals[finger] = J[tip] + (ends[0][finger] - palm @ a_hold.joints[tip]).lerp(ends[1][finger] - palm @ b_hold.joints[tip], change)
     for finger in {"index", *b_hold.slides}:
         goals[finger] += C.small_index_back * small + C.big_index_back * max(0.0, size)
-    hold_turn = (palm @ now.rest["world"]).to_3x3().normalized() if C.pose else None
+    hold_turn = (palm @ now.rest["world"]).to_3x3().normalized()
     for finger, goal in goals.items():
         names = CHAINS[finger][1:]
         chain = [J[n] for n in names]
@@ -512,16 +515,15 @@ def hand_shape(tree, now, a_hold, b_hold, change, arm, tops, width, size, t):
         # Open hand: every bone turns towards the way the finger leaves the palm.
         straight = (J[names[0]] - J["wrist"]).normalized()
         bent = [b - a for a, b in zip(pts, pts[1:])]
-        if hold_turn and finger != "thumb":
+        if finger == "thumb":
+            for i, d in enumerate(bent):
+                bent[i] = Quaternion().slerp(d.rotation_difference(straight), 0.25 * opened) @ d
+        else:
             hinge = hold_turn @ now.rest[SEGMENTS[finger][0]].to_3x3().col[0]
             hinge.rotate((palm.to_3x3().normalized() @ (now.scan[names[1]] - now.scan[names[0]])).rotation_difference(bent[0]))
             bent = unbend(bent, straight, hinge, 0.75 * opened)
-            opened_now = 0.0                # done
-        else:
-            opened_now = opened
         for i, d in enumerate(bent):
-            turn = Quaternion().slerp(d.rotation_difference(straight), (0.25 if finger == "thumb" else 0.75) * opened_now)
-            pts[i + 1] = pts[i] + turn @ d
+            pts[i + 1] = pts[i] + d
         J.update(zip(names, pts))
     return {j: p + AWAY * away for j, p in J.items()}, Matrix.Translation(AWAY * away) @ palm
 
@@ -791,7 +793,7 @@ def main(controller=GripV):
             lowered[i + 1] = lowered[i] + (lowered[i + 1] - lowered[i]).normalized() * length
         hold.update(zip(names, reach(lowered, C.index_tip)))
     fade = build_skin(D, sc, rig, skin)
-    parts = build_hands(D, sc)
+    parts = build_hands(D, sc) if "-bones" in raw else None
     if not R.enable_gpu():
         sc.cycles.device = "CPU"
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
@@ -848,7 +850,8 @@ def main(controller=GripV):
         J, palm = hand_shape(grip_surface(D), now, a, b, change, arm, tops, -pull["case width"], size, t)
         pose_skin(rig, now, J, palm)
         fade.default_value = smooth((t - HAND_IN) / 0.7) * smooth((C.seconds - HAND_OUT + 0.75 - t) / 0.45)
-        place_hands(parts, J, size, t)
+        if parts:
+            place_hands(parts, J, size, t)
         az, el, far = through(C.camera, t)
         az, el = math.radians(az), math.radians(el)
         d = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
