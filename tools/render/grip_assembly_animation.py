@@ -70,7 +70,7 @@ STEPS = [  # start in s, caption
     (27.0, "7  Scroll wheel and sticks"),
     (31.0, "8  Alignment pins"),
     (32.4, "9  Close the case"),
-    (34.4, "10  Front screws, M2.5 x 12: through the case, then turned into the nut"),
+    (34.4, "10  Front screws, M2.5 x 12, turned into the nuts"),
     (42.0, "11  Back screws, M2.5 x 25"),
     (44.6, "12  Battery and cover"),
     (47.2, "13  Caps last: hook one notch, then press down and sideways"),
