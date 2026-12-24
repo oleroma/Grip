@@ -1,8 +1,10 @@
 r"""Assembly animation of the GripV caps: how a cap clicks onto its button shaft.
 
 A shaft comes up through its hole from inside the case until its collar stops it. In a cutaway the cap turns
-until its two ridges line up with the two grooves of the shaft, its walls spread over the shaft and the ridges
-snap into the grooves. Then every other cap clicks on, and all buttons are pressed once.
+until its two ridges line up with the two notches of the shaft, comes down tilted and hooks one ridge into its
+notch. Then it is pressed down and sideways until the second ridge snaps in. Every other cap goes on the same
+way, and all buttons are pressed once. (Pressing a cap on straight down is very hard: both walls would have to
+spread at once.)
 
   python tools/render/grip_cap_animation.py [-fps 12] [-quality preview|low|high] [-frames 1-60] [-stills 1,40,80]
       Same options as grip_animation.py, without -setup: nothing is saved in Grip.blend.
@@ -11,10 +13,10 @@ snap into the grooves. Then every other cap clicks on, and all buttons are press
       Writes build/render/animation/caps-<date-time>/.
 
 Every part is the real one, evaluated once from the scene "render" and copied into plain meshes that move.
-The spread of the cap is worked out from the ridge and groove in those meshes, not drawn by hand.
+The path of the tilted cap and how far its wall spreads are worked out from the ridge and notch in those meshes.
 
 Two things to know when building:
-  - the grooves are at the ends of the long side of the hole, so a cap goes on in two of its four turns
+  - the notches are at the ends of the long side of the hole, so a cap goes on in two of its four turns
   - Grip.blend keeps the cross and square caps a quarter turn off their shafts; the script turns them
     (their symbols look the same after a quarter turn)
 """
@@ -49,7 +51,7 @@ from mathutils.bvhtree import BVHTree
 
 SCENE = "cap animation"
 VARIANT = "GripV-standard-cap_knob"
-SECONDS = 11.5
+SECONDS = 13.8
 FADE = 0.4                       # s at the end that blend into the first frames, so the loop has no jump
 QUALITY = {"preview": (15, 4), "low": (32, 16), "high": (100, 160)}     # % of 1600x1200, samples
 HERO = "abxy caps down"          # the button of the cutaway: the front one, nothing stands before it
@@ -66,24 +68,26 @@ CUT_OPEN = (0.5, 1.6)
 SHAFT_UP = (1.4, 2.3)            # the hero's shaft rises to its stop
 CAP_IN = (2.1, 2.9)              # the cap comes in from above, its underside to the camera ...
 CAP_TURN = (3.0, 3.6)            # ... turns a quarter, so its ridges meet the grooves ...
-CAP_LEVEL = (3.4, 4.0)           # ... and lies down flat
+CAP_LEVEL = (3.4, 4.1)           # ... and tips over, one side lower
 CAP_CUT = (3.9, 4.4)             # now the cap is cut open too
-TOUCH = (4.0, 4.5)               # down until the ridges touch the shaft
-SPREAD = (4.5, 5.6)              # pressed on slowly, the walls spread
-SNAP = 5.7                       # the ridges are in the grooves
-CUT_CLOSE = (6.5, 7.3)
+LOWER = (4.0, 4.7)               # down, the lower ridge beside its notch
+HOOK = (4.8, 5.3)                # sideways: the first ridge goes into its notch
+ROLL = (5.5, 6.8)                # pressed down and sideways, the other wall spreads
+SNAP = 6.9                       # the second ridge is in its notch
+CUT_CLOSE = (7.8, 8.6)
 OTHERS_UP = (1.7, 2.4)           # the other shafts, behind the cutaway
-FIRST_CLICK = 7.6                # then the other caps, one after another
-CLICK_STEP = {"abxy caps": 0.32, "select caps": 0.12, "home cap": 0.16, "dpad caps": 0.14}
-DROP = 0.45                      # a cap's fall, before its click
-PRESS = 10.1                     # the wave of presses, spreading from the hero
+FIRST_CLICK = 9.2                # then the other caps, one after another
+CLICK_STEP = {"abxy caps": 0.5, "select caps": 0.16, "home cap": 0.2, "dpad caps": 0.18}
+DROP = 0.9                       # from the start of a cap's fall to its click: fall, hook, press
+PRESS = 12.5                     # the wave of presses, spreading from the hero
 PRESS_SPEED = 130.0              # mm/s
 
 HOVER = 9.0                      # mm above its place where the hero cap turns
 FALL = 38.0                      # mm the other caps fall
 SHAFT_BELOW = 17.0               # mm below its place where a shaft starts
-TOUCH_LIFT = 1.9                 # mm: ridges just above the shaft's edge
-LATCH_LIFT = 0.32                # mm: past the widest point, from here the cap snaps by itself
+HOOK_TILT = math.radians(24)     # the cap's tilt when its first ridge goes in
+LATCH_TILT = math.radians(4)     # from here the second ridge snaps in by itself
+ASIDE = 0.5                      # mm the cap stands to the side before it hooks: past the shaft, clear of the case
 CAP_TILT = math.radians(-70)     # how far the cap is tipped to show its underside
 DIP = 0.3                        # mm the button gives at the click
 PRESS_DEPTH = 1.5                # mm
@@ -96,12 +100,14 @@ CAMERA_KEYS = [
     (2.0, (49, -43, 53.5), (-0.10, -1.0, 0.20), 34),
     (2.9, (49, -43, 62.0), (-0.18, -1.0, 0.24), 34),
     (3.7, (49, -43, 62.0), (-0.18, -1.0, 0.24), 32),
-    (4.6, (49, -43, 59.2), (-0.10, -1.0, 0.16), 16),
-    (6.2, (49, -43, 59.2), (-0.10, -1.0, 0.16), 15),
-    (7.4, (49, -31, 58), (-0.45, -1.0, 0.95), 62),
-    (8.2, (49, -31, 58), (-0.45, -1.0, 0.95), 62),
-    (9.5, (0, -40, 54), (-0.28, -1.0, 1.10), 182),
-    (11.5, (0, -40, 54), (-0.28, -1.0, 1.10), 178),
+    (4.7, (49, -43, 60.6), (-0.10, -1.0, 0.16), 21),
+    (5.4, (49, -43, 60.6), (-0.10, -1.0, 0.16), 20),
+    (6.6, (49, -43, 59.4), (-0.10, -1.0, 0.16), 16),
+    (7.5, (49, -43, 59.4), (-0.10, -1.0, 0.16), 15),
+    (8.6, (49, -31, 60), (-0.45, -1.0, 0.95), 62),
+    (10.1, (49, -31, 60), (-0.45, -1.0, 0.95), 62),
+    (11.7, (0, -40, 54), (-0.28, -1.0, 1.10), 182),
+    (13.8, (0, -40, 54), (-0.28, -1.0, 1.10), 178),
 ]
 
 
@@ -199,35 +205,79 @@ def find_buttons(D, dg, case):
     return out
 
 
-class Spread:
-    """How far a cap's walls open while it is `lift` mm above its place, from the real ridge and groove."""
+def section(me, axis):
+    """Points (along axis, z), 0.04 mm apart, on the outline of a mesh cut through its middle."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    normal = (0, 1, 0) if axis == 0 else (1, 0, 0)
+    cut = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, 0), plane_no=normal)
+    out = []
+    for e in cut["geom_cut"]:
+        if isinstance(e, bmesh.types.BMEdge):
+            a, b = (np.array((v.co[axis], v.co.z)) for v in e.verts)
+            out += [a + (b - a) * x for x in np.linspace(0, 1, 2 + int(np.linalg.norm(b - a) / 0.04))]
+    bm.free()
+    return np.array(out)
 
-    def __init__(self, shaft, shaft_axis, cap, cap_axis):
-        s = np.abs(shaft[:, shaft_axis])
-        levels = sorted({round(z, 3) for z in shaft[:, 2] if z > cap[:, 2].min() - 0.5})
+
+class ClipOn:
+    """The path of a cap that rolls onto its shaft: its first ridge hooked in a notch on the - side, the + side
+    coming down. Worked out in the plane through both notches, around the middle of the cap."""
+
+    STEPS = 41
+    TOUCHING = 0.015     # mm the parts may overlap before it counts
+
+    def __init__(self, shaft, shaft_axis, cap_mesh, cap_axis):
+        levels = sorted({round(z, 3) for z in shaft[:, 2]})
         self.sz = np.array(levels)
-        self.sw = np.array([s[np.abs(shaft[:, 2] - z) < 0.002].max() for z in levels])
-        across = np.abs(cap[:, 1 - cap_axis])
-        wall = cap[(np.abs(cap[:, cap_axis]) < 3.3) & (across < 3.3)]    # the opening's own vertices
-        levels = sorted({round(z, 2) for z in wall[:, 2]})
-        self.cz = np.array(levels)
-        self.cw = np.array([np.abs(wall[np.abs(wall[:, 2] - z) < 0.01][:, cap_axis]).max() for z in levels])
-        self.top = self.cz.max()
-        self.ridge = self.cz[self.cw < self.cw.min() + 0.01].mean()
+        self.sw = np.array([np.abs(shaft[np.abs(shaft[:, 2] - z) < 0.002][:, shaft_axis]).max() for z in levels])
+        self.points = section(cap_mesh, cap_axis)
+        inner = self.points[np.abs(self.points[:, 0]) < 3.3]
+        inner = inner[inner[:, 1] < inner[:, 1].min() + 2.05]              # below the roof
+        self.top = inner[:, 1].max()
+        self.ridge = inner[np.abs(inner[:, 0]) < np.abs(inner[:, 0]).min() + 0.02][:, 1].mean()
+        self.wall = self.points[:, 0] > 2.5                                # the wall that spreads
+        self.tilts = np.linspace(0.0, HOOK_TILT, self.STEPS)
+        self.path = np.array([self.solve(a) for a in self.tilts])          # sideways, up, spread per tilt
 
-    def __call__(self, lift):
-        z = np.linspace(self.cz.min(), self.cz.max(), 400)
-        shaft = np.interp(z + lift, self.sz, self.sw, left=self.sw[0], right=0.0)
-        return max(0.0, float((shaft - np.interp(z, self.cz, self.cw)).max()) - 0.005)
+    def overlap(self, x, z):
+        return np.interp(z, self.sz, self.sw, left=0.0, right=0.0) - np.abs(x)
 
+    def turned(self, p, tilt):
+        c, s = math.cos(tilt), math.sin(tilt)
+        return p[:, 0] * c - p[:, 1] * s, p[:, 0] * s + p[:, 1] * c
 
-def spread_cap(co, axis, opening, spread):
-    """The cap's two walls bend outwards from its roof; `opening` mm at the ridges."""
-    bent = co.copy()
-    down = np.clip((spread.top - co[:, 2]) / (spread.top - spread.ridge), 0.0, 1.3)
-    side = np.clip(co[:, axis] / 1.5, -1.0, 1.0)
-    bent[:, axis] += opening * down * side
-    return bent
+    def solve(self, tilt):
+        """As far sideways as the first notch lets the cap go, and the spread the other wall then needs."""
+        x, z = self.turned(self.points[~self.wall], tilt)
+        best = None
+        for up in np.arange(-0.6, 1.6, 0.02):
+            for side in np.arange(-1.0, 0.4, 0.02)[::-1]:
+                if best and side - 0.05 * abs(up) <= best[0]:
+                    break
+                if self.overlap(x + side, z + up).max() <= self.TOUCHING:
+                    best = (side - 0.05 * abs(up), side, up)
+                    break
+        if best is None:
+            sys.exit(f"the cap does not fit on the shaft at {math.degrees(tilt):.0f} degrees")
+        _, side, up = best
+        wall = self.points[self.wall]
+        for spread in np.arange(0.0, 1.0, 0.01):
+            x, z = self.turned(self.bend(wall, 0, 1, spread), tilt)
+            if self.overlap(x + side, z + up).max() <= self.TOUCHING:
+                return side, up, spread
+        sys.exit("the cap's wall cannot spread far enough")
+
+    def at(self, tilt):
+        return [float(np.interp(tilt, self.tilts, self.path[:, i])) for i in range(3)]
+
+    def bend(self, co, axis, sign, spread):
+        """The wall on the `sign` side bends outwards from the cap's roof; `spread` mm at the ridge."""
+        bent = co.copy()
+        down = np.clip((self.top - co[:, -1]) / (self.top - self.ridge), 0.0, 1.3)
+        bent[:, axis] += sign * spread * down * np.clip(sign * co[:, axis] / 1.5, 0.0, 1.0)
+        return bent
 
 
 # ---------------------------------------------------------------- the scene
@@ -320,13 +370,15 @@ def build(D):
         me.transform(Matrix.Rotation(turn, 4, "Z"))
         b["shaft"] = add_part(D, coll, f"cap animation shaft {name}", me, origin, mat)
         b["cap"] = add_part(D, coll, f"cap animation cap {name}", b["mesh"], b["middle"], mat)
-        b["cap"].rotation_mode = "ZYX"                  # turn first, then tilt
+        b["cap"].rotation_mode = "QUATERNION"
 
     hero = buttons[HERO]
     hero["rest"] = coords(hero["cap"].data)
     shaft_co = coords(hero["shaft"].data) - np.array((0, 0, hero["middle"].z))
-    hero["spread"] = Spread(shaft_co, hero["hole_axis"], hero["rest"], hero["ridge_axis"])
-    print("SPREAD by lift", {x / 10: round(hero["spread"](x / 10), 3) for x in range(0, 21, 2)}, flush=True)
+    clip = ClipOn(shaft_co, hero["hole_axis"], hero["cap"].data, hero["ridge_axis"])
+    print("CLIP ON tilt: sideways, up, spread (mm)", flush=True)
+    for a, p in list(zip(clip.tilts, clip.path))[::4]:
+        print(f"  {math.degrees(a):4.1f}:", [round(float(v), 2) for v in p], flush=True)
     cuts = [(*add_cut(D, coll, ob, kind), opens, front) for ob, kind, opens, front in (
         (case_ob, "case", CUT_OPEN, -95), (hero["shaft"], "shaft", CUT_OPEN, -95), (hero["cap"], "cap", CAP_CUT, -50))]
 
@@ -335,7 +387,7 @@ def build(D):
     cam = D.objects.new(SCENE, cd)
     coll.objects.link(cam)
     sc.camera = cam
-    return sc, buttons, cuts
+    return sc, buttons, cuts, clip
 
 
 # ---------------------------------------------------------------- the motion
@@ -352,38 +404,56 @@ def click_times(buttons):
     return out
 
 
-def cap_lift(name, t, click):
-    """How far a cap is above its place, in mm."""
-    if name == HERO:
-        lift = HOVER + 16 * (1 - ease(t, CAP_IN)) - (HOVER - TOUCH_LIFT) * ease(t, TOUCH)
-        lift -= (TOUCH_LIFT - LATCH_LIFT) * ease(t, SPREAD)
-        return 0.0 if t >= SNAP else max(lift, LATCH_LIFT)
-    x = min(max((t - click + DROP) / DROP, 0.0), 1.0)
-    return FALL * (1 - x ** 1.8)
+def cap_pose(name, t, click, clip):
+    """(tilt, mm sideways, mm up, spread of the wall) of a cap on its way to its shaft."""
+    if t >= click:
+        return 0.0, 0.0, 0.0, 0.0
+    hero = name == HERO
+    fall, hook, roll = (LOWER, HOOK, ROLL) if hero else (
+        (click - DROP, click - 0.45), (click - 0.45, click - 0.3), (click - 0.27, click - 0.03))
+    tilt = HOOK_TILT * (ease(t, CAP_LEVEL) if hero else 1.0)
+    tilt -= (HOOK_TILT - LATCH_TILT) * ease(t, roll)
+    side, up, spread = clip.at(tilt)
+    away = 1 - ease(t, hook)
+    if hero:
+        high = HOVER * (1 - ease(t, fall)) + 16 * (1 - ease(t, CAP_IN))
+        aside = ASIDE * ease(t, CAP_LEVEL)
+    else:
+        x = min(max((t - fall[0]) / (fall[1] - fall[0]), 0.0), 1.0)
+        high, aside = FALL * (1 - x ** 1.8), ASIDE
+    if away > 0:                       # not hooked yet: beside its place, no contact
+        hooked = clip.at(HOOK_TILT)
+        side, up, spread = hooked[0] - aside * away, hooked[1] + high, 0.0
+    return tilt, side, up, spread
 
 
-def pose(D, sc, buttons, cuts, clicks, t):
+def pose(sc, buttons, cuts, clip, clicks, t):
     centre = buttons[HERO]["centre"]
     for name, b in buttons.items():
         hero, click = name == HERO, clicks[name]
-        lift = cap_lift(name, t, click)
+        tilt, side, lift, spread = cap_pose(name, t, click, clip)
         press = PRESS + (b["centre"] - centre).length / PRESS_SPEED
         pressed = -PRESS_DEPTH * ease(t, (press, press + 0.15)) * (1 - ease(t, (press + 0.2, press + 0.4)))
         both = bounce(t, click, DIP) + pressed
-        grown = 1.0 if hero else ease(t, (click - DROP, click - 0.6 * DROP))      # it grows in as it falls
+        grown = 1.0 if hero else ease(t, (click - DROP, click - 0.7 * DROP))      # it grows in as it falls
         up = ease(t, SHAFT_UP if hero else OTHERS_UP)
         b["shaft"].location = b["centre"] + Vector((0, 0, -SHAFT_BELOW * (1 - up) + both))
-        b["cap"].location = b["middle"] + Vector((0, 0, lift + both))
+        b["shaft"].hide_render = up == 0.0
+        # the cap: its quarter turn, then the tilt over its first notch, then (hero) tipped to show its underside
         early = math.pi / 2 * (1 - ease(t, CAP_TURN)) if hero else 0.0
-        tilt = CAP_TILT * (1 - ease(t, CAP_LEVEL)) if hero else 0.0
-        b["cap"].rotation_euler = (tilt, 0, b["turn"] + early)
+        shown = CAP_TILT * (1 - ease(t, CAP_LEVEL)) if hero else 0.0
+        along = Matrix.Rotation(0.0 if b["hole_axis"] == 0 else math.pi / 2, 3, "Z") @ Vector((1, 0, 0))
+        turn = Matrix.Rotation(b["turn"] + early, 3, "Z")
+        roll = Matrix.Rotation(-tilt, 3, Vector((0, 0, 1)).cross(along))
+        b["cap"].rotation_quaternion = (Matrix.Rotation(shown, 3, "X") @ roll @ turn).to_quaternion()
+        b["cap"].location = b["middle"] + along * side + Vector((0, 0, lift + both))
         b["cap"].scale = (max(grown, 0.01),) * 3
         b["cap"].hide_render = t < CAP_IN[0] if hero else grown == 0.0
-        b["shaft"].hide_render = up == 0.0
         if hero:
-            opening = b["spread"](lift) if lift > 0 else 0.0
+            ridge = Vector((1, 0, 0) if b["ridge_axis"] == 0 else (0, 1, 0))
+            sign = 1 if (Matrix.Rotation(b["turn"], 3, "Z") @ ridge).dot(along) > 0 else -1
             me = b["cap"].data
-            me.vertices.foreach_set("co", spread_cap(b["rest"], b["ridge_axis"], opening, b["spread"]).ravel())
+            me.vertices.foreach_set("co", clip.bend(b["rest"], b["ridge_axis"], sign, spread).ravel())
             me.update()
     for box, mod, opens, front in cuts:                 # the cut plane comes in from `front` (y in mm)
         amount = ease(t, opens) * (1 - ease(t, CUT_CLOSE))
@@ -430,7 +500,7 @@ def main():
     if opt["quality"] != "high":
         for k, val in keep.items():
             gp.inputs[k].default_value = val
-    sc, buttons, cuts = build(D)
+    sc, buttons, cuts, clip = build(D)
     bpy.context.window.scene = sc
     clicks = click_times(buttons)
     if not R.enable_gpu():
@@ -453,7 +523,7 @@ def main():
     start = time.time()
     print(f"PLAN: {len(picked)} frames at {opt['fps']} fps, quality {opt['quality']} -> {out}", flush=True)
     for n in picked:
-        pose(D, sc, buttons, cuts, clicks, (n - 1) / opt["fps"])
+        pose(sc, buttons, cuts, clip, clicks, (n - 1) / opt["fps"])
         sc.render.filepath = os.path.join(out, f"frame_{n:04d}.png")
         bpy.ops.render.render(write_still=True, scene=sc.name)
         print("RENDERED", n, f"{time.time() - start:.0f} s", flush=True)
