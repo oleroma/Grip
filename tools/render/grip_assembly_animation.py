@@ -56,7 +56,7 @@ STEEL, BATTERY = "assembly steel", "assembly battery"
 
 STEPS = [  # start in s, caption
     (0.3, "1  Four M2.5 nuts, up into the slots, then sideways"),
-    (3.1, "2  Nut locks behind the two front nuts"),
+    (3.1, "2  Nut locks behind the front nuts, then the back nuts"),
     (6.2, "3  Capacitive knob and button shafts, from the inside"),
     (10.4, "4  Caps click on from the outside"),
     (14.4, "5  Triggers, from the inside"),
