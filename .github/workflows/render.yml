@@ -27,7 +27,7 @@ on:
         required: true
       quality:
         type: choice
-        options: [high, low]
+        options: [high, medium, low] # medium: only scripts that know it
         default: high
       fps:
         description: Frames per second

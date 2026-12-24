@@ -2,9 +2,10 @@ r"""How a GripV goes together (70 s): nuts, nut locks, bumpers, knob and button 
 board, scroll wheel, sticks and pins into the case bottom; then the case closes, the four screws go in from below,
 the battery and its cover follow, and the caps go on last, because only a closed case gives something to press against.
 
-  python tools/render/grip_assembly_animation.py [-fps 8] [-quality low|high] [-frames 1-60]
+  python tools/render/grip_assembly_animation.py [-fps 8] [-quality low|medium|high] [-frames 1-60]
       Same options as grip_animation.py (there is no -setup). Frames may also be a list of seconds to look at:
-      -at 3,12.5,30. Low quality shows plain colours (grip_quick_look.py). Writes build/render/animation/assembly-<date-time>/ (frames, animation.mp4, animation.webp).
+      -at 3,12.5,30. Low and medium quality are
+      without the printed-plastic material (grip_quick_look.py). Writes build/render/animation/assembly-<date-time>/ (frames, animation.mp4, animation.webp).
 
 Grip.blend is only read. Every part is evaluated once into a plain mesh at its assembled place, and only moves
 after that, so a frame costs nothing but its render. The look (material, lights) is the one of the scene "render";
@@ -632,7 +633,7 @@ class Assembly:
     """Everything up to the closed case."""
     caps = False
 
-    def __init__(self, D, low):
+    def __init__(self, D, quality):
         self.scene, coll = build_scene(D)
         bpy.context.window.scene = self.scene        # not "render": Blender would work out its whole live case again
         self.parts = build_parts(D, coll)
@@ -640,8 +641,10 @@ class Assembly:
         self.under = D.objects["render under"]
         self.under.hide_render = False
         device(self.scene)
-        if low:
+        if quality == "low":
             grip_quick_look.apply(self.scene, self.parts.printed)
+        elif quality == "medium":
+            grip_quick_look.apply_medium(self.scene, self.parts.printed)
 
     def pose(self, t):
         pose(self.parts, self.moves, t)
@@ -653,10 +656,10 @@ class Caps:
     """The caps clip on the closed case. It starts with the view the assembly ends on."""
     caps = True
 
-    def __init__(self, D, low):
+    def __init__(self, D, quality):
         D.objects["render under"].hide_render = True
-        if low:
-            grip_quick_look.plain_colours(D.materials[R.MATERIAL])       # before the clip makes its copies
+        if quality != "high":
+            grip_quick_look.plain_colours(D.materials[R.MATERIAL], plastic=quality == "medium")      # before the clip makes its copies
         R.set_trigger_dirs(D)
         self.scene, self.buttons, self.cuts, self.plane, self.clip = C.build(D)
         bpy.context.window.scene = self.scene
@@ -665,8 +668,10 @@ class Caps:
             if o.type == "MESH" and "cutter" not in o.name:
                 flatten(o.data)
         device(self.scene)
-        if low:
+        if quality == "low":
             grip_quick_look.fast_settings(self.scene)
+        elif quality == "medium":
+            grip_quick_look.medium_settings(self.scene)
 
     def pose(self, t):
         C.pose(self.scene, self.buttons, self.cuts, self.plane, self.clip, self.clicks, t - CAPS_FROM)
@@ -686,7 +691,6 @@ def main():
     D = bpy.data
     R.apply_variant("GripV", next(v for v in R.VARIANTS["GripV"] if v["name"] == VARIANT))
     D.node_groups["global"].nodes["global parameters"].inputs[R.CASE_BAKE].default_value = False
-    low = opt["quality"] == "low"
     times = [i / fps for i in range(round(SECONDS * fps))]
     picked = range(len(times))
     if "-at" in raw:
@@ -703,7 +707,7 @@ def main():
     for i in picked:
         t = times[i]
         if show is None or show.caps != (t >= CAPS_FROM):
-            show = Caps(D, low) if t >= CAPS_FROM else Assembly(D, low)
+            show = Caps(D, opt["quality"]) if t >= CAPS_FROM else Assembly(D, opt["quality"])
         sc = show.scene
         show.pose(t)
         sc.render.filepath = os.path.join(out, f"frame_{i + 1:04d}.png")
