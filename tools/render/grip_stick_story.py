@@ -44,8 +44,8 @@ TOP = {"case top", "home cap", "abxy caps", "select caps", "dpad caps", "home", 
 FAR = 400.0
 BENT_AREA, BENT_ANGLE = 1.0, 14.0          # mm2 and degrees: more than the smoothing itself bends a face
 
-SECONDS = 28.1
-SHOTS = {"inside": 2.8, "range": 5.4, "opened": 12.0, "change": 15.1, "family": 23.7}   # start of each shot after the first
+SECONDS = 27.5
+SHOTS = {"inside": 2.8, "range": 5.8, "opened": 11.4, "change": 14.5, "family": 23.1}   # start of each shot after the first
 
 
 # ---------------------------------------------------------------- the motion
@@ -74,67 +74,67 @@ CAMERA_KEYS = [
     (3.0, (3, -48, 58, -14, 36, 112)),
     (3.3, (0, -49, 58, -12, 34, 108)),
     (4.4, (-19, -52, 55, -10, 20, 62)), (5.6, (-20, -52, 57, -4, 18, 62)),
-    (11.9, (-21, -52, 57, 4, 18, 62)),
-    (13.7, (-21, -52, 58, 14, 18, 72)),
-    (15.3, (-23, -52, 60, -26, 38, 60)),
-    (16.5, (-23, -52, 62, -30, 26, 54)),
-    (17.9, (-23, -52, 62, -38, 24, 54)),
-    (19.3, (-23, -52, 60, -30, 52, 52)), (20.1, (-23, -52, 60, -26, 52, 52)),
-    (21.1, (-23, -52, 61, -34, 34, 56)),
-    (23.3, (-23, -52, 60, -52, 38, 58)),
-    (24.3, (-22, -50, 74, -20, 30, 130)),
-    (26.1, (-22, -50, 74, 4, 30, 130)),
+    (11.3, (-21, -52, 57, 4, 18, 62)),
+    (13.1, (-21, -52, 58, 14, 18, 72)),
+    (14.7, (-23, -52, 60, -26, 38, 60)),
+    (15.9, (-23, -52, 62, -30, 26, 54)),
+    (17.3, (-23, -52, 62, -38, 24, 54)),
+    (18.7, (-23, -52, 60, -30, 52, 52)), (19.5, (-23, -52, 60, -26, 52, 52)),
+    (20.5, (-23, -52, 61, -34, 34, 56)),
+    (22.7, (-23, -52, 60, -52, 38, 58)),
+    (23.7, (-22, -50, 74, -20, 30, 130)),
+    (25.5, (-22, -50, 74, 4, 30, 130)),
     (SECONDS, (3, -48, 58, -32, 40, 118)),
 ]
 
 # Tilt of the sticks: (time, (share of the range, direction in degrees)). Direction 0 = right, 90 = away.
 TILT_L = [
     (0.2, (0, -90)), (0.6, (1, -90)), (2.3, (1, 270)), (2.8, (0, 270)),
-    (4.2, (0, 180)), (4.55, (1, 180)), (4.7, (1, 180)), (5.2, (-1, 180)),     # leans on the hole edge while the range
-    (7.9, (-1, 180)), (8.4, (1, 180)), (11.2, (1, 180)), (11.6, (-1, 180)),   # goes to 10, then again while it goes to 20
-    (11.8, (-1, 180)), (12.1, (0, 180)),
-    (17.1, (0, 0)), (17.4, (0.7, 0)), (17.7, (-0.7, 0)), (18, (0, 0)),
-    (19.3, (0, -90)), (19.6, (0.6, -120)), (19.95, (0.6, -60)), (20.25, (0, -90)),
-    (27, (0, 90)), (27.3, (0.6, 90)), (27.7, (0, 90)),
+    (4.1, (0, 0)), (4.4, (1, 0)), (11.2, (1, 0)), (11.5, (0, 0)),     # leans on the hole edge; see CIRCLES
+    (16.5, (0, 0)), (16.8, (0.7, 0)), (17.1, (-0.7, 0)), (17.4, (0, 0)),
+    (18.7, (0, -90)), (19, (0.6, -120)), (19.35, (0.6, -60)), (19.65, (0, -90)),
+    (26.4, (0, 90)), (26.7, (0.6, 90)), (27.1, (0, 90)),
 ]
 TILT_R = [
     (0.0, (0, 90)), (0.5, (1, 90)), (2.2, (1, -270)), (2.6, (0, -270)),
-    (4.3, (0, 0)), (4.65, (1, 0)), (5.2, (-1, 0)), (5.7, (0, 0)),
-    (27, (0, 90)), (27.3, (0.6, 90)), (27.7, (0, 90)),
+    (26.4, (0, 90)), (26.7, (0.6, 90)), (27.1, (0, 90)),
 ]
-LID = [(2.8, 0), (3.7, 1), (14.1, 1), (15, 0)]                    # the cut-off front of the case top
+# Quick full circles of the left stick along the hole edge, at 18, 10 and 20 degrees: (from, to).
+CIRCLES = [(4.4, 5.8), (7.0, 8.4), (9.8, 11.2)]
+TURNS, TURN_RAMP = 2, 0.15                                          # circles each time; share of it to get up to speed
+LID = [(2.8, 0), (3.7, 1), (13.5, 1), (14.4, 0)]                    # the cut-off front of the case top
 LID_MOVE = Vector((0, -25, 120))
-TOP_OFF = [(12, 0), (12.6, 60), (13.7, 60), (14.4, 0)]              # mm the rest of the case top lifts
-PULL_OFF = [(12.4, 0), (12.85, 12), (13.25, 12), (13.7, 0)]           # mm the left stick lifts off its module
-PULL_TURN = [(12.45, 0), (13.6, 360)]
+TOP_OFF = [(11.4, 0), (12, 60), (13.1, 60), (13.8, 0)]              # mm the rest of the case top lifts
+PULL_OFF = [(11.8, 0), (12.25, 12), (12.65, 12), (13.1, 0)]           # mm the left stick lifts off its module
+PULL_TURN = [(11.85, 0), (13, 360)]
 
 # Changes of the left stick. It stays on its module: at each switch it ducks and shrinks in a fast turn, the
 # menus change at the lowest point, and it springs up in its new shape.
-SWITCHES = [18.5, 20.6, 22.0, 23.4]
+SWITCHES = [17.9, 20.0, 21.4, 22.8]
 TURN_HALF = 0.36                                                     # s from the start of the turn to the switch
 DUCK = [(-0.3, 0), (-0.05, -1), (0.05, -1), (0.28, 0.35), (0.5, 0)]  # (s from the switch, share)
 DUCK_MM = {"stick heght": 3.0, "stick top radius": 2.2}
 MENU_KEYS = {                                                        # None: as the file has it
-    "top shape": [(20.6, "square"), (23.4, None)],
-    "texture type": [(20.6, "grid"), (23.4, None)],
-    "top curvature": [(18.5, "concave"), (20.6, "convex"), (22, "concave"), (23.4, None)],
+    "top shape": [(20, "square"), (22.8, None)],
+    "texture type": [(20, "grid"), (22.8, None)],
+    "top curvature": [(17.9, "concave"), (20, "convex"), (21.4, "concave"), (22.8, None)],
 }
 # Added to the value in the file. The curvature offsets are as far as the tops stay clean: a round top takes a
 # deep dome and bowl, a square one only a little (its corners fold and tear beyond that).
 NUMBER_KEYS = {
-    "stick heght": [(15.2, 0), (15.6, 6), (15.8, 6), (16.2, 0)],
-    "stick top radius": [(15.5, 0), (15.9, 1.5), (16.2, 1.5), (16.6, 0), (18.6, 0), (19, 0.8), (20.2, 0.8), (20.6, 0)],
-    "icosahedron curvature offset": [(16.3, 0), (17.1, 7), (17.6, 7), (18.4, -3), (18.6, -3), (19.4, 6.5),
-                                     (20, 6.5), (20.4, 0)],
-    "grid curvature offset": [(20.8, -4), (21.3, 4), (21.5, 4), (21.95, -4), (22.2, -8), (22.7, -1), (22.9, -1),
-                              (23.3, -8), (23.5, 0)],
+    "stick heght": [(14.6, 0), (15, 6), (15.2, 6), (15.6, 0)],
+    "stick top radius": [(14.9, 0), (15.3, 1.5), (15.6, 1.5), (16, 0), (18, 0), (18.4, 0.8), (19.6, 0.8), (20, 0)],
+    "icosahedron curvature offset": [(15.7, 0), (16.5, 7), (17, 7), (17.8, -3), (18, -3), (18.8, 6.5),
+                                     (19.4, 6.5), (19.8, 0)],
+    "grid curvature offset": [(20.2, -4), (20.7, 4), (20.9, 4), (21.35, -4), (21.6, -8), (22.1, -1), (22.3, -1),
+                              (22.7, -8), (22.9, 0)],
 }
 
-# The tilt range, added to the 18 degrees in the file. It changes slowly enough to read the counter.
-RANGE_KEYS = [(5.4, 0), (7.7, -8), (8.6, -8), (11.1, 2), (12.2, 2), (12.5, 0)]
+# The tilt range, added to the 18 degrees in the file. It changes between the circles.
+RANGE_KEYS = [(5.9, 0), (6.9, -8), (8.5, -8), (9.7, 2), (11.6, 2), (11.9, 0)]
 
 # The counter next to the stick shows the range: its digits roll like the wheels of a mechanical counter.
-COUNTER_KEYS = [(4.2, 0.0), (4.5, 1.0), (11.8, 1.0), (12.1, 0.0)]    # its size: it grows in and shrinks away
+COUNTER_KEYS = [(4.1, 0.0), (4.4, 1.0), (11.2, 1.0), (11.5, 0.0)]    # its size: it grows in and shrinks away
 COUNTER_PLACE, COUNTER_FONT = Vector((-4.0, -52.5, 73.0)), os.path.join(R.REPO, "blender", "fonts", "Rubik-Bold.ttf")
 DIGIT_SIZE, DIGIT_DEPTH = 10.0, 1.2
 TENS_X, ONES_X, DEGREE_X = -6.4, 0.6, 6.4
@@ -209,6 +209,18 @@ def wheel_steps(value, digit):
     value = near + 4 * (value - near) ** 3
     tens = value // 10 + max(0.0, value % 10 - 9)
     return (digit - value + 5) % 10 - 5, digit - tens
+
+
+def circling(t):
+    """Degrees the left stick has gone round the hole edge at t: an even speed, with a short start and stop."""
+    for begin, end in CIRCLES:
+        if begin < t < end:
+            x = (t - begin) / (end - begin)
+            top = 1 / (1 - TURN_RAMP)                               # speed between the ramps
+            from_end = min(x, 1 - x)
+            done = top * from_end ** 2 / (2 * TURN_RAMP) if from_end < TURN_RAMP else top * (from_end - TURN_RAMP / 2)
+            return 360 * TURNS * (done if x < 0.5 else 1 - done)
+    return 0.0
 
 
 def fan_matrix(i, t):
@@ -492,7 +504,8 @@ def pose(stage, live, t):
         o.hide_render = apart
 
     up, turn = track(t, PULL_OFF), twirl(t) + track(t, PULL_TURN)
-    left = tilt_matrix(PIVOT_L, *track(t, TILT_L), limit)
+    share, direction = track(t, TILT_L)
+    left = tilt_matrix(PIVOT_L, share, direction + circling(t), limit)
     right = tilt_matrix(PIVOT_R, *track(t, TILT_R), live.numbers["range degrees"])
     stage.shafts["left"].tilt(left)
     stage.shafts["right"].tilt(right)
