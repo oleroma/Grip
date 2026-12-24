@@ -80,12 +80,12 @@ SNAP = 6.9                       # the second ridge is in its notch
 CUT_CLOSE = (7.8, 8.6)
 FIRST_CLICK = 9.2                # then the other caps, one after another
 CLICK_STEP = {"abxy caps": 0.5, "select caps": 0.16, "home cap": 0.2, "dpad caps": 0.18}
-DROP = 0.9                       # from the start of a cap's fall to its click: fall, hook, press
+DROP = 1.1                       # from the start of a cap's fall to its click: fall, hook, press
 PRESS = 12.5                     # the wave of presses, spreading from the hero
 PRESS_SPEED = 130.0              # mm/s
 
 HOVER = 9.0                      # mm above its place where the hero cap turns
-FALL = 38.0                      # mm the other caps fall
+FALL = 95.0                      # mm the other caps come down: they start above the picture, at full size
 HOOK_TILT = math.radians(24)     # the cap's tilt when its first ridge goes in
 LATCH_TILT = math.radians(4)     # from here the second ridge snaps in by itself
 ASIDE = 0.5                      # mm the cap stands to the side before it hooks: past the shaft, clear of the case
@@ -462,7 +462,7 @@ def cap_pose(name, t, click, clip):
         aside = ASIDE * ease(t, CAP_LEVEL)
     else:
         x = min(max((t - fall[0]) / (fall[1] - fall[0]), 0.0), 1.0)
-        high, aside = FALL * (1 - x ** 1.8), ASIDE
+        high, aside = FALL * (1 - x) ** 2, ASIDE
     if away > 0:                       # not hooked yet: beside its place, no contact
         hooked = clip.at(HOOK_TILT)
         side, up, spread = hooked[0] - aside * away, hooked[1] + high, 0.0
@@ -477,7 +477,6 @@ def pose(sc, buttons, cuts, plane, clip, clicks, t):
         press = PRESS + (b["centre"] - centre).length / PRESS_SPEED
         pressed = -PRESS_DEPTH * ease(t, (press, press + 0.15)) * (1 - ease(t, (press + 0.2, press + 0.4)))
         both = bounce(t, click, DIP) + pressed
-        grown = 1.0 if hero else ease(t, (click - DROP, click - 0.7 * DROP))      # it grows in as it falls
         b["shaft"].location = b["centre"] + Vector((0, 0, both))
         # the cap: its quarter turn, then the tilt over its first notch, then (hero) tipped to show its underside
         early = math.pi / 2 * (1 - ease(t, CAP_TURN)) if hero else 0.0
@@ -487,8 +486,7 @@ def pose(sc, buttons, cuts, plane, clip, clicks, t):
         roll = Matrix.Rotation(-tilt, 3, Vector((0, 0, 1)).cross(along))
         b["cap"].rotation_quaternion = (Matrix.Rotation(shown, 3, "X") @ roll @ turn).to_quaternion()
         b["cap"].location = b["middle"] + along * side + Vector((0, 0, lift + both))
-        b["cap"].scale = (max(grown, 0.01),) * 3
-        b["cap"].hide_render = t < CAP_IN[0] if hero else grown == 0.0
+        b["cap"].hide_render = t < (CAP_IN[0] if hero else click - DROP)
         if hero:
             ridge = Vector((1, 0, 0) if b["ridge_axis"] == 0 else (0, 1, 0))
             sign = 1 if (Matrix.Rotation(b["turn"], 3, "Z") @ ridge).dot(along) > 0 else -1
