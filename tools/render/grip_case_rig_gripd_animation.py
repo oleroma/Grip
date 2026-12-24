@@ -1,6 +1,6 @@
 """The case rig animation with GripD. Everything is in grip_case_rig_animation.py, with the same options.
 
-  python tools/render/grip_case_rig_gripd_animation.py [-fps 12] [-quality low|high] [-frames 1-60] [-out name]
+  python tools/render/grip_case_rig_gripd_animation.py [-fps 12] [-quality low|medium|high] [-frames 1-60] [-out name]
 """
 import os
 import sys
