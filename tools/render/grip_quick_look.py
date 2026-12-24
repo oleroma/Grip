@@ -38,7 +38,7 @@ def medium_settings(sc):
     """The light of the full quality (grip_render.render_settings), with fewer pixels and samples."""
     sc.render.resolution_percentage = 80
     cy = sc.cycles
-    cy.samples, cy.adaptive_min_samples, cy.adaptive_threshold = 16, 8, 0.03       # denoised: 48 look the same
+    cy.samples, cy.adaptive_min_samples, cy.adaptive_threshold = 4, 4, 0.03        # denoised: a still looks the same with 48
     if not R.enable_gpu():
         cy.device, cy.denoiser = "CPU", "OPENIMAGEDENOISE"
 
