@@ -280,6 +280,17 @@ def start(number, parts, no_3mfs):
     print("Starts from build %d: %d files" % (number, len(files)))
 
 
+def move_record(path):
+    """Makes one of rebuild.py's records name the STLs of this checkout instead of those of the runner that built them."""
+    record = json.loads(path.read_text(encoding="utf-8"))
+    for entry in record.values():
+        stls = rebuild.recorded_stls(entry)
+        moved = {rebuild.key(REPO / stl[stl.index(STLS + "/"):]): was for stl, was in stls.items()}
+        stls.clear()
+        stls.update(moved)
+    path.write_text(json.dumps(record), encoding="utf-8")
+
+
 def place(number):
     """Puts the STLs and 3MFs of a full build in place, with rebuild.py's records."""
     number, release = find_build(number)
@@ -293,7 +304,9 @@ def place(number):
             raise SystemExit("Build %d has only STLs: a release needs the 3MFs too" % number)
         for name in names:
             if name.endswith((".stl", ".3mf", rebuild.RECORD)):
-                put(z, name)
+                rel = put(z, name)
+                if name.endswith(rebuild.RECORD):
+                    move_record(REPO / rel)
     path.unlink()
     print("The files of build %d are in place" % number)
 

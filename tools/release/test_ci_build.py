@@ -117,10 +117,11 @@ class StartTest(unittest.TestCase):
         self.assertEqual(state["stls"], {"GripX": ci.pipeline.FROM_BUILD, "GripV": ci.pipeline.FROM_BUILD})
 
     def place(self, names, about=None, changed=()):
+        record = json.dumps({"GripV_a.3mf": {"stls": {"/runner/Grip/" + self.A: "1"}, "settings": "s"}})
         def download(_asset, folder):
             with zipfile.ZipFile(folder / "x.zip", "w") as z:
                 for name in names:
-                    z.writestr(name, name)
+                    z.writestr(name, record if name == self.RECORD else name)
                 z.writestr("build.json", json.dumps(about or {}))
             return folder / "x.zip"
         with mock.patch.multiple(ci, REPO=self.repo, download=download, changed_sources=lambda *_: list(changed),
@@ -138,6 +139,8 @@ class StartTest(unittest.TestCase):
             self.assertFalse((self.repo / self.A).exists())
         (self.repo / "build/start/x.zip").unlink()
         self.assertEqual(self.place(files), sorted([self.A, "build/" + self.PROJECT, "build/" + self.RECORD]))
+        record = json.loads((self.repo / "build" / self.RECORD).read_text(encoding="utf-8"))
+        self.assertEqual(record["GripV_a.3mf"]["stls"], {ci.rebuild.key(self.repo / self.A): "1"})
 
     def test_only_stls_or_only_3mfs_take_no_old_3mfs(self):
         self.start(parts=True, no_3mfs=True)
