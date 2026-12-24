@@ -77,6 +77,7 @@ CUTAWAY_SLIDES = {
     "R2": [(3.3, 0), (3.6, -2), (3.95, 1), (4.1, 1), (4.35, -2), (4.95, -2), (5.25, 1), (5.4, 1), (5.7, 0)],
     "R4": [(3.7, 0), (4.1, -2), (4.45, 1), (4.6, 1), (4.85, -2), (4.95, -2), (5.25, 1), (5.4, 1), (5.7, 0)],
 }
+CASE_NUDGE_MM, CASE_NUDGES = 0.03, 6
 SURFACE_STEPS = 12
 SLIDE_LIMIT = 0.3        # radians a top may slide on its arc to stay level with the grip
 BUMPER_PIVOT = Vector((10.0, -9.0, 0.0))    # inner end of the flex arm of R1; it bends about there
@@ -103,10 +104,10 @@ class Shape(NamedTuple):
 
 
 REST = Shape()
-TURN_A = Shape(Fit(turn=6), Fit(turn=6))
-TURN_B = Shape(Fit(turn=-6), Fit(turn=-6))
-HIGHER = Shape(Fit(up=2, inward=1.5), Fit(up=2, inward=1.5), (1, 0))
-LOWER = Shape(Fit(up=-2, inward=-1.5), Fit(up=-2, inward=-1.5), (-2, 0))
+TURN_A = Shape(Fit(turn=9), Fit(turn=9))
+TURN_B = Shape(Fit(turn=-9), Fit(turn=-9))
+HIGHER = Shape(Fit(up=2.5, inward=5), Fit(up=2.5, inward=5), (1, 0))
+LOWER = Shape(Fit(up=-3, inward=-2), Fit(up=-3, inward=-2), (-2, 0))
 SHAPES = [REST, TURN_A, TURN_B, HIGHER, LOWER]
 SHAPE_KEYS = [(6.6, REST), (7.2, TURN_A), (8.0, TURN_B), (8.8, HIGHER), (9.7, LOWER), (10.5, REST)]
 
@@ -320,6 +321,18 @@ def mesh_points(o):
     return co.reshape(-1, 3) @ world[:3, :3].T + world[:3, 3]
 
 
+def keep_case_whole(D, triggers):
+    """At a few exact trigger positions Blender can't cut the openings and leaves out the whole case bottom.
+    A nudge too small to see brings it back."""
+    for tries in range(CASE_NUDGES + 1):
+        if len(mesh_points(D.objects["case_bottom"])):
+            return
+        for trigger in triggers.values():
+            trigger.handle.location.x += CASE_NUDGE_MM
+        print("NUDGE", tries + 1, flush=True)
+    sys.exit("The case bottom is empty, also after nudging the triggers")
+
+
 def switches(D):
     """Centre of the R2 and R4 switches on the board."""
     p = mesh_points(D.objects["R2R4"])
@@ -412,6 +425,7 @@ def main():
             longer, further = shape.bumper
             bumper["R1 button X"].location[0] = -longer
             bumper["R1 button height"].location[2] = further
+            keep_case_whole(D, triggers)
             R.set_trigger_dirs(D)
             shown = shape
         for name, trigger in triggers.items():
