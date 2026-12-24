@@ -4,7 +4,7 @@ the battery and its cover follow, and the caps go on last, because only a closed
 
   python tools/render/grip_assembly_animation.py [-fps 8] [-quality low|high] [-frames 1-60]
       Same options as grip_animation.py (there is no -setup). Frames may also be a list of seconds to look at:
-      -at 3,12.5,30. Writes build/render/animation/assembly-<date-time>/ (frames, animation.mp4, animation.webp).
+      -at 3,12.5,30. Low quality shows plain colours (grip_quick_look.py). Writes build/render/animation/assembly-<date-time>/ (frames, animation.mp4, animation.webp).
 
 Grip.blend is only read. Every part is evaluated once into a plain mesh at its assembled place, and only moves
 after that, so a frame costs nothing but its render. The look (material, lights) is the one of the scene "render";
@@ -48,6 +48,7 @@ except ImportError:     # plain Python: start Blender headless with this script,
 sys.path.insert(0, HERE)
 import grip_render as R
 import grip_animation as A        # options, mp4 and webp
+import grip_quick_look
 from mathutils import Matrix, Vector
 
 VARIANT = "GripV-standard-cap_knob"
@@ -651,22 +652,6 @@ def build_scene(D):
     return sc, coll
 
 
-def lighten(sc, mat):
-    """Low quality: 640x480 and few samples, without the shading that is finer than such a picture shows (the rays
-    that find the wall lines, the rounded edges). Fast enough for a computer without a graphics card."""
-    sc.render.resolution_percentage = 40
-    sc.cycles.samples = 10
-    sc.cycles.adaptive_min_samples = 4
-    sc.cycles.max_bounces = 4
-    nt = mat.node_tree
-    for link in list(nt.links):
-        if link.from_node.bl_idname in ("ShaderNodeRaycast", "ShaderNodeBevel"):
-            nt.links.remove(link)
-    for node in nt.nodes:
-        if node.bl_idname == "ShaderNodeAmbientOcclusion":
-            node.samples = 1
-
-
 def main():
     opt = A.options()
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -683,7 +668,7 @@ def main():
         sc.cycles.device = "CPU"
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
     if opt["quality"] == "low":
-        lighten(sc, parts.printed)
+        grip_quick_look.apply(sc, parts.printed)
     times = [i / fps for i in range(round(SECONDS * fps))]
     picked = range(len(times))
     if "-at" in raw:
