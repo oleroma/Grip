@@ -39,8 +39,10 @@ Blender loads your enabled add-ons, so Combi Export and Orca 3MF must be on.
 Grip.blend is read as saved and never saved, so save it before running.
 
 Matching is by the part's object name (or its File Name in Combi Export),
-any part of the name, case ignored. Files are compared by content, so a part
-exported again with the same geometry changes nothing downstream.
+any part of the name, case ignored. A word that is in no part's name picks
+single STLs by their file or folder name instead: capacitive_plate only that file, not
+capacitive_knob, and cap_plate every case top with a cap plate.
+Files are compared by content, so a part exported again with the same geometry changes nothing downstream.
 
 Each project's 3MF is written as build/3mf_builds/<scene>/<project>.3mf,
 replacing the last one (no numbered _001 copies). What each project was built
@@ -202,17 +204,62 @@ def preset_files(scene, preset):
             for folders, name in targets.iter_export_files(scene, preset)}
 
 
+def split_words(words, parts):
+    """(the words that are in a part's name, the words for file and folder names). parts: the names of each ticked part."""
+    names = [w for w in words if any(matches(part, [w]) for part in parts)]
+    return names, [w for w in words if w not in names]
+
+
+def ticked_parts(scene):
+    """[(object name, File Name)] of every ticked part in the scene's presets."""
+    return [(obj.name, obj.export_name) for preset in scene.batch_stl_presets for coll in preset.collections if coll.export
+            for obj in coll.objects if obj.export]
+
+
+def single_files(scene, preset, words, file_words):
+    """{file: its place in Combi Export's tree} of the STLs that file_words pick, without those of the parts words pick."""
+    if not file_words:
+        return {}
+    targets, common = addon_module("combi_export.targets"), addon_module("combi_export.common")
+    naming, engine = addon_module("combi_export.naming"), addon_module("combi_export.engine")
+    root, base = common.root_dir(scene), common.blend_dir()
+    out = {}
+    for ovrs, items in targets.group_by_signature(targets.iter_export_objects(scene, preset)).values():
+        for _combo, tags, paths in engine.generate_named_combinations(ovrs):
+            for coll, obj, bl_obj in items:
+                folders, name = targets.export_file_parts(preset, coll, obj, bl_obj, tags, paths)
+                in_part = words and matches([obj.name, obj.export_name], words)
+                if not in_part and matches([os.path.splitext(name)[0], *folders], file_words):
+                    out[os.path.join(naming.export_dir(root, folders, base), name)] = targets.tree_path(root, base, folders, name)
+    return out
+
+
+def export_preset(bpy, scene, index, **branch):
+    preset = scene.batch_stl_presets[index]
+    with bpy.context.temp_override(scene=scene, view_layer=scene.view_layers[0]):
+        result = bpy.ops.export_scene.batch_stl_multi(preset_index=index, **branch)
+    if 'FINISHED' not in result:
+        raise SystemExit("Export of %s did not finish: %s" % (preset.name, result))
+
+
 def export_stls(bpy, scene, words, list_only=False):
     """Exports every Combi Export preset of the scene that has a matching ticked part, with only the
     matching parts ticked (in memory: the .blend is not saved). Prints the parts picked per preset,
     and with list_only stops there. Returns the number of parts picked. Stops when an STL wasn't
     written: Combi Export only logs a part that is empty or whose file is locked, and leaves its old STL."""
     presets = scene.batch_stl_presets
+    everything = not words
+    words, file_words = split_words(words, ticked_parts(scene))
     total = 0
     failed = []
     unticked = []   # ticked again at the end: the 3MF build asks the ticked parts which object an STL comes from
     for index, preset in enumerate(presets):
         names, skipped = [], []
+        files = single_files(scene, preset, words, file_words)
+        before = file_times(files)
+        for tree_path in () if list_only else files.values():
+            export_preset(bpy, scene, index, branch=json.dumps(tree_path), branch_kind='FILE')
+        failed += ["%s: %s" % (preset.name, os.path.relpath(p, REPO)) for p in not_written(before)]
         for coll in preset.collections:
             if not coll.export:
                 continue
@@ -223,7 +270,7 @@ def export_stls(bpy, scene, words, list_only=False):
                 if not obj.export:
                     continue
                 label = obj.name if obj.export_name in ("", obj.name) else "%s (file %s)" % (obj.name, obj.export_name)
-                if matches([obj.name, obj.export_name], words):
+                if everything or words and matches([obj.name, obj.export_name], words):
                     keep += 1
                     names.append(label)
                 else:
@@ -234,17 +281,14 @@ def export_stls(bpy, scene, words, list_only=False):
                 coll.export = False
                 unticked.append(coll)
         picked = len(names)
-        total += picked
+        total += picked + len(files)
         print("\n=== %s: %d of %d parts" % (preset.name, picked, picked + len(skipped)), flush=True)
-        for n in names:
+        for n in names + sorted("only " + os.path.basename(p) for p in files):
             print("  + " + n)
         if not picked or list_only:
             continue
         before = file_times(preset_files(scene, preset))
-        with bpy.context.temp_override(scene=scene, view_layer=scene.view_layers[0]):
-            result = bpy.ops.export_scene.batch_stl_multi(preset_index=index)
-        if 'FINISHED' not in result:
-            raise SystemExit("Export of %s did not finish: %s" % (preset.name, result))
+        export_preset(bpy, scene, index)
         failed += ["%s: %s" % (preset.name, os.path.relpath(p, REPO)) for p in not_written(before)]
     for item in unticked:
         item.export = True

@@ -6,8 +6,9 @@ name: Fallback build
 # are made only for a release, with build_release.py.
 # All of it would be lost with the CI machine, so it goes into a draft release named build/<n>: only Olex
 # sees it, and it has no git tag. Its grip-parts zip holds every STL and 3MF where a PC build puts it, which
-# is what tools/release/ci_build.py loads. A PC build publishes nothing. With parts it exports only those STLs, to
-# try a change in minutes. With checks=true it only runs the full checks and marks the commit checked,
+# is what tools/release/ci_build.py loads. A PC build publishes nothing.
+# With parts it exports only those STLs and builds only the 3MFs they change; the rest comes from an earlier build, so
+# the zip is complete all the same. With only it makes only STLs, or only 3MFs (from an earlier build's STLs). With checks=true it only runs the full checks and marks the commit checked,
 # as agent-check pc does.
 # It never runs on a push. Keep its actions on the Node 24 runtime.
 on:
@@ -18,7 +19,16 @@ on:
         type: boolean
         default: false
       parts:
-        description: "Export only these STLs, no 3MFs (words as in rebuild.py, such as: =L1 pin)"
+        description: "Export only these STLs and build only the 3MFs they change (words as in rebuild.py, such as: cap_plate)"
+        type: string
+        default: ""
+      only:
+        description: Make only this
+        type: choice
+        options: ["", stls, 3mfs]
+        default: ""
+      from:
+        description: "The build that gives the rest (default: the newest one this branch has the commit of)"
         type: string
         default: ""
 
@@ -63,9 +73,14 @@ jobs:
       BLENDER_VERSION: 5.3.1
       BLENDER_SHA256: 32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
       PARTS: ${{ inputs.parts }}
+      ONLY: ${{ inputs.only }}
+      FROM: ${{ inputs.from }}
       # Not .agents/build-number, which claims a number by pushing a tag. GitHub counts this up by itself.
       BUILD_NUMBER: ${{ github.run_number }}
     steps:
+      - name: Check what to build
+        if: ${{ inputs.parts && inputs.only == '3mfs' }}
+        run: echo "::error::parts picks STLs, so it can't go with only 3MFs"; exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
@@ -119,22 +134,29 @@ jobs:
       - name: Quick tests
         run: bash .agents/hooks/quick-test
 
-      - name: Export only the chosen STLs
-        if: ${{ inputs.parts }}
-        run: |
-          read -ra words <<<"$PARTS"
-          python3 -B tools/release/pipeline.py build --steps stls "${words[@]}"
+      - name: Start from an earlier build
+        if: ${{ inputs.parts || inputs.only == '3mfs' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 -B tools/release/ci_build.py start ${FROM:+"$FROM"} ${PARTS:+--parts}
+          ${{ inputs.only == 'stls' && '--no-3mfs' || '' }}
 
       - name: STLs
-        if: ${{ !inputs.parts }}
+        if: ${{ !inputs.parts && inputs.only != '3mfs' }}
         run: BUILD_STEP=stls bash .agents/hooks/build
       - name: Get the STLs no part exports
-        if: ${{ !inputs.parts }}
+        if: ${{ inputs.only != 'stls' }}
         run: |
           left="$(find orca_slicer -name '*.stl' -size -2 -exec grep -lF 'https://git-lfs.github.com/spec/' {} + | paste -sd, || true)"
           if [[ -n "$left" ]]; then echo "$left"; git lfs pull -I "$left"; fi
+      - name: The chosen STLs, and the 3MFs they change
+        if: ${{ inputs.parts }}
+        run: |
+          read -ra words <<<"$PARTS"
+          python3 -B tools/release/pipeline.py build --steps "${ONLY:-stls,3mfs}" "${words[@]}"
       - name: 3MFs
-        if: ${{ !inputs.parts }}
+        if: ${{ !inputs.parts && inputs.only != 'stls' }}
         run: BUILD_STEP=3mfs bash .agents/hooks/build
 
       - name: Pack every STL and 3MF
@@ -145,7 +167,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           file="grip-parts-0.1.$BUILD_NUMBER.zip"
-          footer="CI build of $GITHUB_REF_NAME ($GITHUB_SHA)${PARTS:+, only these STLs: $PARTS}"
+          footer="CI build of $GITHUB_REF_NAME ($GITHUB_SHA)${ONLY:+, only ${ONLY^^}}${PARTS:+, only the parts $PARTS}"
+          if [[ -f build/start.json ]]; then
+            footer+=", the rest from build $(python3 -c 'import json; print(json.load(open("build/start.json"))["from"])')"
+          fi
           (cd build && sha256sum "$file") | tee -a "$GITHUB_STEP_SUMMARY"
           gh release create "build/$BUILD_NUMBER" "build/$file" --draft --target "$GITHUB_SHA" --title "0.1.$BUILD_NUMBER" \
             --notes "$(bash .agents/release-notes "$GITHUB_SHA" "$BUILD_NUMBER" "$footer")"

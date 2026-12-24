@@ -3,14 +3,22 @@
     python tools/release/ci_build.py get 7      download build 7 and unpack it into ci/7/
     python tools/release/ci_build.py get        the newest build
     python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/
-    python tools/release/ci_build.py pack x.zip     zip what the build here made; the workflow runs it
+
+The workflow runs these:
+
+    python tools/release/ci_build.py start 7 --parts    put the files of build 7 in place, for a build of some parts
+    python tools/release/ci_build.py pack x.zip         zip what the build here made
 
 A CI build (.github/workflows/fallback.yml) is a draft release named build/<n>. Its grip-parts zip, which the
-workflow makes with pack, holds every STL and 3MF the build made, under the path a build on the PC writes it to.
-get unpacks it in ci/<n>/:
+workflow makes with pack, holds every STL and 3MF the build made, under the path a build on the PC writes it to, but
+without build/. get unpacks it in ci/<n>/:
 
-    orca_slicer/<controller>/...         the STLs
-    build/3mf_builds/<controller>/...    the 3MFs, or the Builds folder chosen in the Orca tab
+    orca_slicer/<controller>/...   the STLs
+    3mf_builds/<controller>/...    the 3MFs, or the Builds folder chosen in the Orca tab
+
+A build of some parts, or of only the 3MFs, starts from an earlier build, and its zip is complete too: build.json in
+it says which build that was and which files are new. A build of only STLs has no 3MFs. When some STLs may be older
+than Grip.blend, the build is "partial": good for trying, but keep refuses it, so it never gets into git or a release.
 
 Release zips are made only for a release, by build_release.py.
 
@@ -33,19 +41,23 @@ import zipfile
 from bisect import bisect_left
 from concurrent.futures import ProcessPoolExecutor
 from itertools import product
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pipeline  # noqa: E402
+import rebuild  # noqa: E402
 from build_release import REPO_URL  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 SLUG = REPO_URL.split("github.com/")[1]
 MADE_FROM = ("blender/Grip.blend", "blender/boards", "blender/fonts")   # what the shape of an STL depends on
 STLS = "orca_slicer"
+BUILD = "build/"      # the folder of a PC build that git ignores; git ignores all of ci/, so it isn't needed there
+RECORDS = "build/3mf_builds"   # where rebuild.py keeps them
 PARTS_ZIP = "grip-parts-"   # the start of its name
 BUILDS = "ci"       # not in build/, so that a CI build is never taken for one made on the PC
-DONE = "build.json"   # in the folder of a build once all of it is unpacked: {"commit": ...}
+DONE = "build.json"   # in the folder of a build once all of it is unpacked: {"commit"}, and what pack says (about)
+START = "build/start.json"   # {"from": the build this one starts from, "partial", "files": {STL or 3MF: its hash there}}
 
 # How far two exports of one shape may be apart. The same part exported on Windows and on Linux differs by up to
 # 0.00004 mm, 0.012 mm3, 0.12 mm2 and 11 vertices; one engraved letter changes 0.06 mm3 or 1 mm2.
@@ -163,15 +175,24 @@ def gh(*args, **options):
     return r.stdout
 
 
-def find_build(number):
-    """The draft release of a build, or of the newest one for None."""
+def find_zip(number, release):
+    asset = next((a for a in release["assets"] if a["name"].startswith(PARTS_ZIP)), None)
+    if asset is None:
+        raise SystemExit("Build %d has no %s zip: it is an old one. Build again." % (number, PARTS_ZIP.rstrip("-")))
+    return asset
+
+
+def find_build(number, fits=lambda release: True):
+    """The draft release of a build, or for None of the newest one that fits."""
     releases = json.loads(gh("repos/%s/releases?per_page=100" % SLUG, stdout=subprocess.PIPE))
     builds = {int(r["tag_name"][6:]): r for r in releases
               if r["tag_name"].startswith("build/") and r["tag_name"][6:].isdigit()}
     if not builds:
         raise SystemExit("No CI builds on GitHub")
     if number is None:
-        number = max(builds)
+        number = next((n for n in sorted(builds, reverse=True) if fits(builds[n])), None)
+        if number is None:
+            raise SystemExit("None of the builds on GitHub fits: %s" % ", ".join(map(str, sorted(builds))))
     if number not in builds:
         raise SystemExit("No build %d on GitHub, only %s. Only the newest builds are kept."
                          % (number, ", ".join(map(str, sorted(builds)))))
@@ -179,23 +200,86 @@ def find_build(number):
 
 
 def pack(path):
-    """Zips the STLs and 3MFs the build made, each under its path in the repo."""
+    """Zips the STLs and 3MFs the build made, each under its path in the repo without build/, with rebuild.py's records
+    of what the 3MFs were built from."""
     made = sorted({rel for files in pipeline.load_state(REPO)["made"].values() for rel in files})
     if not made:
         raise SystemExit("No build made any STL or 3MF here")
+    info = {}
+    if (REPO / START).is_file():
+        start = json.loads((REPO / START).read_text(encoding="utf-8"))
+        new = [rel.removeprefix(BUILD) for rel in made if start["files"].get(rel) != pipeline.file_hash(REPO / rel)]
+        info = {"from": start["from"], "partial": start["partial"], "new": new}
+        print("From build %d, with %d new files:" % (start["from"], len(new)), *new, sep="\n  ")
+    records = [p.relative_to(REPO).as_posix() for p in (REPO / RECORDS).rglob(rebuild.RECORD)]
     path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        for rel in made:
-            z.write(REPO / rel, rel)
+        z.writestr(DONE, json.dumps(info, indent=1))
+        for rel in made + records:
+            z.write(REPO / rel, rel.removeprefix(BUILD))
     print("%d files, %d MB: %s" % (len(made), path.stat().st_size / 1e6, path))
+
+
+def about(path):
+    """What a build's zip says about it: {"from", "partial", "new"} when it started from another one."""
+    with zipfile.ZipFile(path) as z:
+        return json.loads(z.read(DONE)) if DONE in z.namelist() else {}
+
+
+def is_ancestor(commit):
+    """Whether the commit that is checked out has all of this one's changes. Asks GitHub: CI has only the last commit."""
+    head = git("rev-parse", "HEAD").stdout.strip()
+    r = subprocess.run(["gh", "api", "repos/%s/compare/%s...%s" % (SLUG, commit, head), "--jq", ".status"],
+                       capture_output=True, text=True)
+    return r.stdout.strip() in ("ahead", "identical")
+
+
+def start(number, parts, no_3mfs):
+    """Puts the files of an earlier build in place, for a build that makes only some again: its STLs, and with parts also
+    its 3MFs. Without a number it's the newest build of a commit this branch has."""
+    number, release = find_build(number, lambda r: is_ancestor(r["target_commitish"]))
+    folder = REPO / "build" / "start"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = download(find_zip(number, release), folder)
+    old = changed_sources(number, release["target_commitish"])
+    if old and not parts:
+        print("note: Build %d was made from another version of %s: parts whose shape changed since are the old ones"
+              % (number, ", ".join(old)))
+    scene_of = {folder: scene for scene, folders in rebuild.CONTROLLERS.items() for folder in folders}
+    made, files = {}, {}
+    with zipfile.ZipFile(path) as z:
+        names = z.namelist()
+        # Without the records nobody knows which STLs are in the 3MFs: then all of them are built again.
+        with_3mfs = parts and not no_3mfs and any(name.endswith(rebuild.RECORD) for name in names)
+        for name in names:
+            is_stl, is_record = name.endswith(".stl"), name.endswith(rebuild.RECORD)
+            if not (is_stl or with_3mfs and (is_record or name.endswith(".3mf"))):
+                continue
+            rel = name if name.startswith((STLS, BUILD)) else BUILD + name
+            (REPO / rel).parent.mkdir(parents=True, exist_ok=True)
+            with z.open(name) as src, open(REPO / rel, "wb") as out:
+                shutil.copyfileobj(src, out, 1 << 20)
+            if is_record:
+                continue
+            files[rel] = pipeline.file_hash(REPO / rel)
+            controller = PurePosixPath(rel).parts[1]
+            made.setdefault(scene_of.get(controller, controller) if is_stl else "3mfs", []).append(rel)
+    partial = bool(parts or old or about(path).get("partial"))
+    path.unlink()
+    pipeline.save_state(REPO, {"made": made, "stls": {scene: pipeline.FROM_BUILD for scene in made if scene != "3mfs"}})
+    pipeline.write_list(REPO, "stls")
+    (REPO / START).write_text(json.dumps({"from": number, "partial": partial, "files": files}), encoding="utf-8")
+    print("Starts from build %d: %d files" % (number, len(files)))
 
 
 def unpack(path, folder):
     """Unpacks the STLs and 3MFs of a build's zip. Returns their paths."""
     with zipfile.ZipFile(path) as z:
-        names = [name for name in z.namelist() if name.endswith((".stl", ".3mf"))]
-        z.extractall(folder, names)
-    return names
+        files = [info for info in z.infolist() if info.filename.endswith((".stl", ".3mf"))]
+        for info in files:
+            info.filename = info.filename.removeprefix(BUILD)   # in the zips of builds 8 and 10
+            z.extract(info, folder)
+    return [info.filename for info in files]
 
 
 def download(asset, folder):
@@ -217,18 +301,18 @@ def get(number):
     folder = REPO / BUILDS / str(number)
     if (folder / DONE).is_file():
         return get(number)
-    asset = next((a for a in release["assets"] if a["name"].startswith(PARTS_ZIP)), None)
-    if asset is None:
-        raise SystemExit("Build %d has no %s zip: it is an old one. Build again." % (number, PARTS_ZIP.rstrip("-")))
+    asset = find_zip(number, release)
     folder.mkdir(parents=True, exist_ok=True)
     # Ignores all of ci/ itself: the .gitignore of an older branch wouldn't.
     (REPO / BUILDS / ".gitignore").write_text("*\n", encoding="utf-8")
     print("Build %d: %d MB" % (number, asset["size"] / 1e6), flush=True)
     path = download(asset, folder)
-    names = unpack(path, folder)
+    names, info = unpack(path, folder), about(path)
     path.unlink()
     commit = release["target_commitish"]
-    (folder / DONE).write_text(json.dumps({"commit": commit}), encoding="utf-8")
+    (folder / DONE).write_text(json.dumps({"commit": commit, **info}, indent=1), encoding="utf-8")
+    if info:
+        print("From build %d, with %d new files:" % (info["from"], len(info["new"])), *info["new"], sep="\n  ")
     print("%d STLs and %d 3MFs are in %s" % (sum(n.endswith(".stl") for n in names),
                                              sum(n.endswith(".3mf") for n in names), folder))
     return number, folder, commit
@@ -241,16 +325,14 @@ def git(*args, check=True):
     return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, encoding="utf-8", check=check)
 
 
-def check_source(number, commit):
-    """Stops when the build was made from another Grip.blend than the one that is checked out."""
+def changed_sources(number, commit):
+    """The files of MADE_FROM that are others here than in the commit of the build."""
     if git("cat-file", "-e", commit + "^{commit}", check=False).returncode:
         git("fetch", "-q", "origin", commit, check=False)
     changed = git("diff", "--name-only", commit, "--", *MADE_FROM, check=False)
     if changed.returncode:
         raise SystemExit("Can't compare with the commit of build %d (%s): %s" % (number, commit[:7], changed.stderr.strip()))
-    if changed.stdout.strip():
-        raise SystemExit("Build %d was made from another version of %s than the one here. Build again, or check out %s."
-                         % (number, ", ".join(changed.stdout.split("\n")[:-1]), commit[:7]))
+    return changed.stdout.splitlines()
 
 
 def is_pointer(path):
@@ -265,7 +347,13 @@ def shape_changed(paths):
 
 def keep(number):
     number, folder, commit = get(number)
-    check_source(number, commit)
+    if json.loads((folder / DONE).read_text(encoding="utf-8")).get("partial"):
+        raise SystemExit("Build %d is partial: some of its STLs may be older than Grip.blend. Only the STLs of a full build "
+                         "go into git." % number)
+    others = changed_sources(number, commit)
+    if others:
+        raise SystemExit("Build %d was made from another version of %s than the one here. Build again, or check out %s."
+                         % (number, ", ".join(others), commit[:7]))
     pairs = [(new, REPO / new.relative_to(folder)) for new in sorted((folder / STLS).rglob("*.stl"))]
     dirty = {line[3:].strip('"') for line in git("status", "--porcelain", "-uall", "--", STLS).stdout.splitlines()}
     touched = [old.relative_to(REPO).as_posix() for _, old in pairs if old.relative_to(REPO).as_posix() in dirty]
@@ -300,10 +388,16 @@ def main():
     for name in ("get", "keep"):
         commands.add_parser(name).add_argument("build", nargs="?", type=lambda text: int(text.removeprefix("build/")),
                                                help="its number (default: the newest)")
+    starting = commands.add_parser("start")
+    starting.add_argument("build", nargs="?", type=int)
+    starting.add_argument("--parts", action="store_true", help="for a build of some parts: also take its 3MFs")
+    starting.add_argument("--no-3mfs", action="store_true", help="for a build of only STLs")
     commands.add_parser("pack").add_argument("zip", type=Path)
     args = parser.parse_args()
     if args.command == "pack":
         pack(args.zip)
+    elif args.command == "start":
+        start(args.build, args.parts, args.no_3mfs)
     else:
         {"get": get, "keep": keep}[args.command](args.build)
 
