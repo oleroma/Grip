@@ -13,9 +13,15 @@
   <b>A procedural, 3D printable game controller case for the Alpakka, made with Blender geometry nodes.</b>
 </p>
 
+<p align="center">
+  <img src="media/readme/hero_gripx.webp" alt="GripX" width="32%">
+  <img src="media/readme/hero_gripv.webp" alt="GripV" width="32%">
+  <img src="media/readme/hero_gripd.webp" alt="GripD" width="32%">
+</p>
+
 > [!CAUTION]
 > ## ⚠️ BETA: NOT A FINAL RELEASE
-> **This is the first public pre-release.** The parts print, assemble and fit on our printers, but they have **not been tested on yours yet**.
+> **This is the first public pre-release.**
 > Expect fit problems, files that change between versions and guides that are still drafts.
 > **Print one test part before the whole controller**, and please [send a fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml), good or bad. It helps tune the tolerances for everyone.
 
@@ -26,15 +32,12 @@
 </p>
 
 <p align="center">
-  <img src="media/readme/hero_gripx.webp" alt="GripD" width="49%">
-  <img src="media/readme/hero_gripv.webp" alt="GripV" width="49%">
-</p>
-
-<p align="center">
-  <img src="media/readme/gripx_side.webp" alt="GripX side" width="24%">
-  <img src="media/readme/gripx_bottom.webp" alt="GripX bottom" width="24%">
-  <img src="media/readme/gripv_side.webp" alt="GripV side" width="24%">
-  <img src="media/readme/gripv_bottom.webp" alt="GripV bottom" width="24%">
+  <img src="media/readme/gripx_side.webp" alt="GripX side" width="32%">
+  <img src="media/readme/gripv_side.webp" alt="GripV side" width="32%">
+  <img src="media/readme/gripd_side.webp" alt="GripD side" width="32%">
+  <img src="media/readme/gripx_bottom.webp" alt="GripX bottom" width="32%">
+  <img src="media/readme/gripv_bottom.webp" alt="GripV bottom" width="32%">
+  <img src="media/readme/gripd_bottom.webp" alt="GripD bottom" width="32%">
 </p>
 
 <p align="center">

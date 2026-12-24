@@ -569,7 +569,8 @@ def check(repo):
 
 
 def source_label(repo):
-    """'commit `abc1234`', noting uncommitted changes in orca_slicer/; None without git."""
+    """'commit `abc1234`', noting uncommitted changes in orca_slicer/; None without git. CI_BUILD: the number of the
+    CI build that release.yml put there, whose STLs git doesn't have."""
     try:
         commit = subprocess.run(["git", "-C", repo, "rev-parse", "--short", "HEAD"],
                                 capture_output=True, text=True, check=True).stdout.strip()
@@ -579,6 +580,8 @@ def source_label(repo):
         return None
     if not commit:
         return None
+    if os.environ.get("CI_BUILD"):
+        return "commit `%s`, CI build %s" % (commit, os.environ["CI_BUILD"])
     return "commit `%s`%s" % (commit, " with uncommitted changes in `%s/`" % ROOT if dirty else "")
 
 
@@ -821,8 +824,7 @@ def release_notes(scene, mine, zips, pre=True, repo=None):
     the release's own above it."""
     out = []
     if pre:
-        out += ["> [!CAUTION]", "> **Beta: not a final release.** The parts print, assemble and fit on our "
-                "printers, but they have not been tested on yours yet. Print one test part before the whole "
+        out += ["> [!CAUTION]", "> **Beta: not a final release.** Print one test part before the whole "
                 "controller, and please [send a fit report](%s), good or bad." % FIT_REPORT, ""]
     out += ["## Which zip to download", "",
             "Download **one** zip. Each holds every part of one version in every tolerance, its "

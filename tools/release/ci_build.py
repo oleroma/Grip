@@ -8,6 +8,7 @@ The workflow runs these:
 
     python tools/release/ci_build.py start 7 --parts    put the files of build 7 in place, for a build of some parts
     python tools/release/ci_build.py pack x.zip         zip what the build here made
+    python tools/release/ci_build.py place 7            put the files of build 7 in place, to make the release zips from
 
 A CI build (.github/workflows/fallback.yml) is a draft release named build/<n>. Its grip-parts zip, which the
 workflow makes with pack, holds every STL and 3MF the build made, under the path a build on the PC writes it to, but
@@ -20,7 +21,8 @@ A build of some parts, or of only the 3MFs, starts from an earlier build, and it
 it says which build that was and which files are new. A build of only STLs has no 3MFs. When some STLs may be older
 than Grip.blend, the build is "partial": good for trying, but keep refuses it, so it never gets into git or a release.
 
-Release zips are made only for a release, by build_release.py.
+Release zips are made only for a release, by build_release.py; .github/workflows/release.yml runs it in CI, on the files
+place puts there.
 
 keep gets the build first. It only changes files in orca_slicer/ and lists them; it commits nothing. The STLs
 have to come from the Grip.blend that is checked out, so it stops when that one is another than the build's. Blender
@@ -234,6 +236,15 @@ def is_ancestor(commit):
     return r.stdout.strip() in ("ahead", "identical")
 
 
+def put(z, name):
+    """Puts a file of a build's zip where a build on the PC writes it. Returns its path in the repo."""
+    rel = name if name.startswith((STLS, BUILD)) else BUILD + name
+    (REPO / rel).parent.mkdir(parents=True, exist_ok=True)
+    with z.open(name) as src, open(REPO / rel, "wb") as out:
+        shutil.copyfileobj(src, out, 1 << 20)
+    return rel
+
+
 def start(number, parts, no_3mfs):
     """Puts the files of an earlier build in place, for a build that makes only some again: its STLs, and with parts also
     its 3MFs. Without a number it's the newest build of a commit this branch has."""
@@ -255,10 +266,7 @@ def start(number, parts, no_3mfs):
             is_stl, is_record = name.endswith(".stl"), name.endswith(rebuild.RECORD)
             if not (is_stl or with_3mfs and (is_record or name.endswith(".3mf"))):
                 continue
-            rel = name if name.startswith((STLS, BUILD)) else BUILD + name
-            (REPO / rel).parent.mkdir(parents=True, exist_ok=True)
-            with z.open(name) as src, open(REPO / rel, "wb") as out:
-                shutil.copyfileobj(src, out, 1 << 20)
+            rel = put(z, name)
             if is_record:
                 continue
             files[rel] = pipeline.file_hash(REPO / rel)
@@ -270,6 +278,37 @@ def start(number, parts, no_3mfs):
     pipeline.write_list(REPO, "stls")
     (REPO / START).write_text(json.dumps({"from": number, "partial": partial, "files": files}), encoding="utf-8")
     print("Starts from build %d: %d files" % (number, len(files)))
+
+
+def move_record(path):
+    """Makes one of rebuild.py's records name the STLs of this checkout instead of those of the runner that built them."""
+    record = json.loads(path.read_text(encoding="utf-8"))
+    for entry in record.values():
+        stls = rebuild.recorded_stls(entry)
+        moved = {rebuild.key(REPO / stl[stl.index(STLS + "/"):]): was for stl, was in stls.items()}
+        stls.clear()
+        stls.update(moved)
+    path.write_text(json.dumps(record), encoding="utf-8")
+
+
+def place(number):
+    """Puts the STLs and 3MFs of a full build in place, with rebuild.py's records."""
+    number, release = find_build(number)
+    folder = REPO / "build" / "start"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = download(find_zip(number, release), folder)
+    check_full(number, about(path), release["target_commitish"])
+    with zipfile.ZipFile(path) as z:
+        names = z.namelist()
+        if not any(name.endswith(".3mf") for name in names):
+            raise SystemExit("Build %d has only STLs: a release needs the 3MFs too" % number)
+        for name in names:
+            if name.endswith((".stl", ".3mf", rebuild.RECORD)):
+                rel = put(z, name)
+                if name.endswith(rebuild.RECORD):
+                    move_record(REPO / rel)
+    path.unlink()
+    print("The files of build %d are in place" % number)
 
 
 def unpack(path, folder):
@@ -335,6 +374,17 @@ def changed_sources(number, commit):
     return changed.stdout.splitlines()
 
 
+def check_full(number, info, commit):
+    """Stops when some STLs of the build may be older than the Grip.blend that is checked out. info: about its zip."""
+    if info.get("partial"):
+        raise SystemExit("Build %d is partial: some of its STLs may be older than Grip.blend. Only the files of a full build "
+                         "go into git or a release." % number)
+    others = changed_sources(number, commit)
+    if others:
+        raise SystemExit("Build %d was made from another version of %s than the one here. Build again, or check out %s."
+                         % (number, ", ".join(others), commit[:7]))
+
+
 def is_pointer(path):
     with open(path, "rb") as f:
         return f.read(len(LFS_POINTER)) == LFS_POINTER
@@ -347,13 +397,7 @@ def shape_changed(paths):
 
 def keep(number):
     number, folder, commit = get(number)
-    if json.loads((folder / DONE).read_text(encoding="utf-8")).get("partial"):
-        raise SystemExit("Build %d is partial: some of its STLs may be older than Grip.blend. Only the STLs of a full build "
-                         "go into git." % number)
-    others = changed_sources(number, commit)
-    if others:
-        raise SystemExit("Build %d was made from another version of %s than the one here. Build again, or check out %s."
-                         % (number, ", ".join(others), commit[:7]))
+    check_full(number, json.loads((folder / DONE).read_text(encoding="utf-8")), commit)
     pairs = [(new, REPO / new.relative_to(folder)) for new in sorted((folder / STLS).rglob("*.stl"))]
     dirty = {line[3:].strip('"') for line in git("status", "--porcelain", "-uall", "--", STLS).stdout.splitlines()}
     touched = [old.relative_to(REPO).as_posix() for _, old in pairs if old.relative_to(REPO).as_posix() in dirty]
@@ -392,6 +436,7 @@ def main():
     starting.add_argument("build", nargs="?", type=int)
     starting.add_argument("--parts", action="store_true", help="for a build of some parts: also take its 3MFs")
     starting.add_argument("--no-3mfs", action="store_true", help="for a build of only STLs")
+    commands.add_parser("place").add_argument("build", type=int)
     commands.add_parser("pack").add_argument("zip", type=Path)
     args = parser.parse_args()
     if args.command == "pack":
@@ -399,7 +444,7 @@ def main():
     elif args.command == "start":
         start(args.build, args.parts, args.no_3mfs)
     else:
-        {"get": get, "keep": keep}[args.command](args.build)
+        {"get": get, "keep": keep, "place": place}[args.command](args.build)
 
 
 if __name__ == "__main__":
