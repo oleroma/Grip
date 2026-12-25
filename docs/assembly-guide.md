@@ -4,7 +4,7 @@ For GripX and GripD, see [their guide](assembly-guide-gripx-gripd.md).
 
 <p align="center"><img src="../media/readme/assembly_gripv.webp" alt="GripV assembly, from the nuts to the caps" width="100%"></p>
 
-The steps below follow this order.
+The steps below follow this order. [Download as MP4](../media/animations/gripv_assembly.mp4?raw=true).
 
 > **Draft.** Details marked *unverified* are inferred from the design. If something is wrong here, please say so in a [fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml).
 
