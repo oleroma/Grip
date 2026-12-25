@@ -1,7 +1,10 @@
 # Assembly guide: Grip (draft)
 
 
-https://github.com/user-attachments/assets/8e0b98e9-fa15-4aa7-92ec-afa23f886b2c
+
+
+https://github.com/user-attachments/assets/512cd9e0-0f4c-46ed-b1a9-3d4094917f97
+
 
 
 
