@@ -1,7 +1,5 @@
 # Assembly guide: Grip (draft)
 
-For GripX and GripD, see [their guide](assembly-guide-gripx-gripd.md).
-
 
 https://github.com/user-attachments/assets/8e0b98e9-fa15-4aa7-92ec-afa23f886b2c
 
