@@ -23,12 +23,10 @@
   <a href="https://github.com/oleroma/Grip/releases/tag/gripx-v0.1.0"><img src="media/readme/download-gripx.svg" alt="Download GripX" width="32%"></a>
   <a href="https://github.com/oleroma/Grip/releases/tag/gripv-v0.1.0"><img src="media/readme/download-gripv.svg" alt="Download GripV" width="32%"></a>
   <a href="https://github.com/oleroma/Grip/releases/tag/gripd-v0.1.0"><img src="media/readme/download-gripd.svg" alt="Download GripD" width="32%"></a>
-</p>
-
-<p align="center">
-  🔧 <a href="docs/assembly-guide-gripx-gripd.md"><b>Assembly guide: GripX and GripD</b></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
-  🔧 <a href="docs/assembly-guide.md"><b>Assembly guide: GripV</b></a>
+  <br>
+  <a href="docs/assembly-guide-gripx-gripd.md"><img src="media/readme/assembly-guide.svg" alt="GripX assembly guide" width="32%"></a>
+  <a href="docs/assembly-guide.md"><img src="media/readme/assembly-guide.svg" alt="GripV assembly guide" width="32%"></a>
+  <a href="docs/assembly-guide-gripx-gripd.md"><img src="media/readme/assembly-guide.svg" alt="GripD assembly guide" width="32%"></a>
 </p>
 
 <p align="center">

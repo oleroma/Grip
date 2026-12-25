@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="44" viewBox="-10 0 272 44">
+  <rect x="0.75" y="0.75" width="250.5" height="42.5" rx="12" fill="#232323" stroke="#4a4d52" stroke-width="1.5"/>
+  <g fill="none" stroke="#4493f8" stroke-width="3" stroke-linejoin="round">
+    <path d="M32 10.5 L42 16.25 V27.75 L32 33.5 L22 27.75 V16.25 Z"/>
+    <circle cx="32" cy="22" r="4.5"/>
+  </g>
+  <text x="62" y="28" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="17" font-weight="700" fill="#e6e6e6" letter-spacing="0.5">Assembly guide</text>
+</svg>
