@@ -53,6 +53,13 @@
 
 A printable case for the [Alpakka](https://inputlabs.io/alpakka). Every part is generated with geometry nodes in one Blender file. Releases have ready `.stl` files and OrcaSlicer `.3mf` projects.
 
+The case rig reshapes the grip to your hand: GripV (left) and GripD (right).
+
+<p align="center">
+  <img src="media/readme/case_rig_gripv.webp" alt="GripV held in two hands while the case rig changes its shape" width="49%">
+  <img src="media/readme/case_rig_gripd.webp" alt="GripD held in two hands while the case rig changes its shape" width="49%">
+</p>
+
 ## **SHAPES AND VERSIONS**
 
 | Shape | Look | D-pad | Capacitive part |
@@ -90,9 +97,9 @@ Case rig to control its shape.
 
 <p align="center"><img src="media/readme/customize.webp" alt="GripX case handles changing the shape" width="100%"></p>
 
-Stick settings.
+Sticks: tilt range, size, height, top shape and texture.
 
-<p align="center"><img src="media/readme/stick.webp" alt="GripV left stick changing its settings" width="100%"></p>
+<p align="center"><img src="media/readme/sticks.webp" alt="GripV stick changing its tilt range, size, top shape and texture" width="100%"></p>
 
 Trigger rig to control their position and angle.
 
@@ -104,7 +111,7 @@ Printed lying down, with snap-on caps: better feel, less squeak, tighter toleran
 
 ### FULL-SIZE RIGHT STICK
 
-Smaller button shafts and a thinner scroll wheel leave room for a full-size right stick with a shield, identical to the left one.
+Smaller button shafts and a thinner scroll wheel leave room for a full-size right stick with a shield. On GripV both sticks are identical.
 
 ### ADJUSTABLE TRIGGERS, NO SCREWS
 
