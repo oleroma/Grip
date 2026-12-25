@@ -1,52 +1,142 @@
-# Assembly guide (draft)
+# Assembly guide: Grip (draft)
 
-> **Draft, not checked step by step on a build.** The order and the checks below come from how the parts are designed in `Grip.blend`, the [printing guide](print-guide.md) and the development notes. Steps or details marked *unverified* are inferred and still need someone to try them. Photos and a video guide are still to come. If you assemble one, please send a [fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml) and tell us what was wrong here.
+
+
+
+https://github.com/user-attachments/assets/512cd9e0-0f4c-46ed-b1a9-3d4094917f97
+
+
+
 
 ## Before you start
 
-- **Printed parts:** everything on the [print list](../orca_slicer/README.md) for your shape, from the `default` tolerance folders (the zip also has `tight` and `loose` versions and tolerance grids, for when a part does not fit).
-- **Hardware:** Alpakka electronics, four M2.5 DIN 912 screws and nuts, a 2 mm hex key. See the [bill of materials](bom.md).
+- **Printed parts:** everything on the [print list](../orca_slicer/README.md) for your shape, from the `default` tolerance folders.
+- **Hardware:** Alpakka electronics, battery, four M2.5 DIN 912 screws and nuts, a 2 mm hex key. See the [bill of materials](bom.md).
 
 ### When a part is tight or loose
 
-Most fits come in three versions, `tight`, `default` and `loose`, in separate folders. If a part does not fit, reprint **only that part** from the neighbouring folder; the case stays, because these settings change the part and not its opening. The table in [Tolerances](../orca_slicer/README.md#start-with-default-reprint-only-what-does-not-fit) says which folder to use for each problem.
+Most fits come in three versions, `tight`, `default` and `loose`, in separate folders. If a part does not fit, reprint **only that part** from the neighbouring folder; the case stays. The table in [Tolerances](../orca_slicer/README.md#start-with-default-reprint-only-what-does-not-fit) says which folder to use for each problem.
 
-Some fits have no folders (caps in the case, sticks on the joystick, the battery cover, the pins, the board in its slot). For those, change the value in `Grip.blend` and export the part again: [Fit and tolerances](blender/customize/03-fit-and-tolerances.md) lists which value decides which fit.
-
-On GripX the three `cap_*` folders hold the same files for now, so reprinting a cap from another one changes nothing.
+Some fits have no folders (caps in the case, sticks on the joystick, the battery cover, the pins, the board in its slot, the GripX and GripD bumpers). For those, change the value in `Grip.blend` and export the part again: [Fit and tolerances](blender/customize/03-fit-and-tolerances.md).
 
 ## 1. Clean the prints
 
 - Remove all supports and brims. The PCB slot ledge, the trigger openings in the case bottom and the button holes in the case top need to be clean and smooth.
-- The PCB slot supports should come off in one piece if you printed them with a solid interface ([printing guide](print-guide.md#pcb-slot)). Check that the ledge around the slot is flat and complete.
-- On the case top, look for leftover support above R1 and L1 (the printing guide recommends tree supports there).
+- The PCB slot supports should come off in one piece if you printed them with a solid interface ([printing guide](print-guide.md#pcb-slot)).
+- On the case top, look for leftover support above R1 and L1.
 - Remove stringing, and any elephant's foot on parts that slide (button shafts, triggers, bumpers).
 
-**Check:** nothing sticks out into a hole or opening. Do not sand a part to make it fit before you have tried the next tolerance folder.
+**Check:** slide a button shaft, a trigger and a cap into place and take them out again. Do not sand a part to make it fit before you have tried the next tolerance folder.
 
-## 2. Test-fit the button shafts in the case top
+## 2. Nuts and nut locks into the case top
 
-Each button is a shaft and a cap. With the case top upside down, slide each shaft into its hole from the inside. The collar (stopper) on the shaft keeps it from going through.
+Turn the case top upside down.
 
-- Every button uses the same shaft, `buttons/default/button_D.stl`: all button holes are the same for now.
+1. Drop a nut into each of the four slots and push it sideways until it sits over the screw hole.
+2. Push a nut lock into the slot next to it, so the nut stays there.
 
-**Check:** each shaft slides in and out freely without catching, and does not wobble.
+Take your time: PLA can twist or bend while a nut is pressed in.
+
+**Check:** you can see through each nut into the screw hole.
+
+## 3. Bumpers into the case top
+
+Push L1 and R1 straight into the case top, with the round stem in its seat.
+
+**Check:** each bumper moves freely and does not catch on the case edge.
+
+## 4. Button shafts and capacitive part into the case top
+
+Slide the shafts into their holes from the inside, without their caps. The collar on the shaft keeps it from going through. Every button uses the same shaft, `button_D.stl`.
+
+The capacitive knob also goes in from the inside, in the middle of the face buttons. The plate surrounds the face buttons and has to be in before their caps (*unverified*).
+
+If your top takes the D-pad stick (`case_top_dpad_stick_…`), its six pieces replace the D-pad shafts and caps. Their order is not written up yet; see [D-pad stick](blender/customize/parts/dpad-stick.md) for what each piece does.
+
+**Check:** each shaft slides freely without catching, and does not wobble.
 
 | If | Then |
 | --- | --- |
-| a shaft sticks | print it from `buttons/loose/` (and its caps from `loose/` too) |
-| a shaft wobbles | print it from `buttons/tight/` (and its caps from `tight/` too) |
+| a shaft sticks | print it and its caps from `buttons/loose/` |
+| a shaft wobbles | print it and its caps from `buttons/tight/` |
 
-## 3. Clip on the caps
+## 5. Triggers into the case bottom
 
-Press each cap onto its shaft from the outside of the case, holding the shaft from the inside. Once the caps are on, they probably keep the shafts in the case (*unverified*).
+L2, R2, L4 and R4 have no hinge and no screw: each slides along an arc in its opening. Put them in **from the inside, before the board**. They do not fit from the outside, and the board covers the way in.
+
+**Check:** each trigger slides along its whole path without rubbing, and does not rattle.
+
+| If | Then |
+| --- | --- |
+| a trigger rubs or sticks | print it from `triggers/loose/` |
+| a trigger rattles | print it from `triggers/tight/` |
+
+## 6. Board into the case bottom
+
+Lower the board into its slot. It rests on a ledge around its edge. If you use the cable holder, it goes into the USB opening with the cable now (*unverified*).
+
+**Check:**
+
+- The board sits flat on the ledge all round. Do not press it in hard: if it does not go in, raise `PCB tolerance XY` and print the case bottom again ([PCB and cable](blender/customize/parts/pcb-and-cable.md)).
+- Each trigger clicks its switch after a little free travel, and does not click on its own.
+
+| If | Then |
+| --- | --- |
+| a trigger has a lot of free play before it clicks | print it from `press_tight/` |
+| a trigger clicks by itself or has no travel | print it from `press_loose/` |
+
+## 7. Scroll wheel
+
+It only goes together in this order:
+
+1. Put the wheel into its holder, off the board.
+2. Push the core into the encoder on the board, to the left until it stops.
+3. Slide the holder with the wheel in over the edge of the board, not from above.
+4. Push the core back to the right, into the wheel.
+
+**Check:** the wheel turns freely without wobbling. Its side play has no folders: `scroll wheel tolerance` ([Scroll wheel](blender/customize/parts/scroll-wheel.md)).
+
+## 8. Sticks
+
+Push each stick straight onto its joystick until it is fully seated. This has to happen now: a stick does not fit through the hole of the closed case.
+
+- GripV: both holes are the same, so any two sticks work.
+- GripX and GripD: the holes differ; use one stick from `StickL/` and one from `StickR/`.
+
+**Check:** the stick sits firmly. If it is loose or will not go on, change `shaft tolerance` ([Sticks](blender/customize/parts/sticks.md)).
+
+## 9. Pins, case top and screws
+
+1. Push the two pins into their holes in the case bottom, one on each side. The pin fit has no folders: change `xy tol` or `z tol` ([Pins](blender/customize/parts/pins.md)).
+2. Lower the case top onto the bottom, so the pins go into their holes. The shafts and bumpers are loose until then: keep them in place while you turn the top over. If it does not close, something is out of place; do not force it.
+3. Put the screws in from below: the two 12 mm ones at the front, the two 25 mm ones at the back. Tighten until the halves meet, and stop there.
+
+**Check:** the seam is closed all round, both sticks reach full tilt, and the triggers, bumpers and scroll wheel move. If something got stiffer when you tightened the screws, loosen them a little.
+
+| If (GripV bumpers) | Then |
+| --- | --- |
+| a bumper has a lot of free play before it clicks | print it from `press_tight/` |
+| a bumper clicks by itself or has no travel | print it from `press_loose/` |
+
+The GripX and GripD bumpers come in one fit: change `button press tol` ([Bumpers](blender/customize/parts/bumpers.md)).
+
+## 10. Battery and cover
+
+Plug the battery into the board, put it into the compartment in the case bottom and slide the cover on until it snaps in.
+
+**Check:** the cover sits flush and does not press on the battery or pinch the wire. The cover fit has no folders: change `x tolerance`, `y tolerance` or `compression offset` ([Battery cover](blender/customize/parts/battery-cover.md)).
+
+## 11. Caps
+
+Caps go on last, because only a closed case gives something to press against. Pressing a cap straight down is very hard. Instead:
+
+1. Tilt the cap and hook it onto one notch of the shaft.
+2. Press it down and sideways until the second notch snaps in.
 
 - Face buttons: `triangle` top, `circle` right, `cross` bottom, `square` left.
-- D-pad: four `dpad.stl` caps, each turned to its side. Select: four `select.stl`. Home: one `home.stl`.
-- If your top takes the rocker D-pad (`case_top_dpad_stick_…`), it replaces the D-pad shafts and caps. The order for its six pieces is not written up yet (*unverified*); see [D-pad stick](blender/customize/parts/dpad-stick.md) for what each piece does.
-- The capacitive knob or plate goes in the middle of the face buttons. The plate surrounds the face buttons, so it probably has to go on before their caps (*unverified*).
+- D-pad: four `dpad` caps, each turned to its side. Select: four `select`. Home: one `home`.
 
-**Check:** each cap snaps on and stays on when you pull lightly, the button presses down and comes back, and the cap does not rub on the edge of its hole.
+**Check:** each cap stays on when you pull lightly, the button presses and comes back, and the cap does not rub on its hole.
 
 | If | Then |
 | --- | --- |
@@ -55,80 +145,6 @@ Press each cap onto its shaft from the outside of the case, holding the shaft fr
 | a cap rubs on the case | no folder for this: raise `cap case tolerance` ([Buttons and caps](blender/customize/parts/buttons-and-caps.md)) |
 
 Caps belong to their shaft: a cap from `buttons/loose/` is made for the shaft from `buttons/loose/`.
-
-## 4. Put the sticks on the joystick modules
-
-Push each stick straight onto its joystick module's shaft until it is fully seated. Support the board under the module while you press, so the force does not go into the solder joints (*unverified* advice).
-
-- GripV: both stick holes are the same, so any two sticks work.
-- GripX: the left and right holes differ; use one stick from `StickL/` and one from `StickR/`.
-
-**Check:** the stick sits firmly without wobble. Once the case is closed (step 10), it should tilt evenly in every direction until its neck meets the edge of the hole, and the skirt should keep the hole covered.
-
-If a stick is loose or will not go on, there is no folder for it: change `shaft tolerance` ([Sticks](blender/customize/parts/sticks.md)). A GripV stick is shaped to meet the case at the tilt in its file name (`stick_14_deg.stl` stops at 14°); if it stops too early or too late for you, print another range.
-
-## 5. Fit the triggers into the case bottom
-
-L2, R2, L4 and R4 have no hinge and no screw. Each one is a curved bar that slides along an arc in a matching curved opening in the case bottom. Slide each one into its opening (probably from the inside, before the board goes in, *unverified*). L and R are mirror parts; check that each is on its own side.
-
-**Check:** the trigger slides along its whole path without rubbing or catching, and does not rattle side to side.
-
-| If | Then |
-| --- | --- |
-| a trigger rubs or sticks | print it from `triggers/loose/` (GripX: `<style>/triggers/<long or short>/loose/`) |
-| a trigger rattles | print it from `triggers/tight/` (GripX: `<style>/triggers/<long or short>/tight/`) |
-
-Press travel is checked in step 7, once the board is in.
-
-## 6. Place the bumpers
-
-L1 and R1 sit in the openings at the top edge of the case. Each has a round stem: the GripX bumpers pivot on it, while the GripV bumpers have an extra arm towards the centre that probably flexes instead ([Bumpers](blender/customize/parts/bumpers.md)). The back of each bumper reaches under the edge of the case top, which holds it once the case is closed. Set them in place in the case bottom (*unverified* order).
-
-- GripV: `bumpers/press_default/`. GripX: `<style>/bumpers/`.
-
-**Check:** the bumper moves freely on its stem and does not catch on the case edge. Press travel is checked in step 7 and again after closing.
-
-## 7. Put the board into its slot
-
-Lower the board into the slot in the case bottom. It rests on a ledge around its edge. If you use the cable holder, the USB cable and the holder go into the USB opening now (probably, *unverified*).
-
-The scroll wheel is three pieces: wheel, core and holder. Put them together and fit them over the encoder on the board, probably at this point (*unverified*). The wheel should spin freely without wobbling; its side play has no folders (`scroll wheel tolerance`, [Scroll wheel](blender/customize/parts/scroll-wheel.md)).
-
-**Check:**
-
-- The board sits flat on the ledge all round, without forcing. If it does not go in, the slot is too small for your printer: raise `PCB tolerance XY` and print the case bottom again ([PCB and cable](blender/customize/parts/pcb-and-cable.md)). Do not press the board in hard.
-- If the board sits slightly shifted front to back (the sticks look off-centre in their holes), the printing guide suggests turning on `pillars` in the global settings and printing the case again.
-- Each trigger clicks its switch with a little free travel before the click, and does not click on its own. The bumpers are only held once the case is closed, so check them in step 10.
-
-| If | Then |
-| --- | --- |
-| a trigger or bumper has a lot of free play before it clicks | print it from `press_tight/` (probably) |
-| a trigger or bumper clicks by itself or has no travel | print it from `press_loose/` (probably) |
-
-The GripX bumpers come in one fit only; to change it, `button press tol` on the GripX bumper nodes instead ([Bumpers](blender/customize/parts/bumpers.md)).
-
-## 8. Battery and cover
-
-The battery goes into the compartment in the underside of the case bottom and plugs into the board's battery connector. The compartment opens from the outside, so this step can probably also wait until the case is closed (*unverified*).
-
-Press the cover in until its lips snap into the case.
-
-**Check:** the cover sits flush, holds without rattling, does not press the battery hard and does not pinch the wire. The cover fit has no folders: change `x tolerance`, `y tolerance` or `compression offset` ([Battery cover](blender/customize/parts/battery-cover.md)).
-
-## 9. Alignment pins
-
-Push the two printed pins into their holes in the case bottom, one on each side. Each pin sits half in the bottom and half in the top, so the halves line up.
-
-**Check:** the pins go in by hand and stand straight. The pin fit has no folders: change `xy tol` or `z tol` ([Pins](blender/customize/parts/pins.md)).
-
-## 10. Close and screw
-
-1. **Nuts first.** Press an M2.5 nut into each of the four nut pockets (probably all in the case top, *unverified*). Take your time: the pockets are reinforced, but PLA can still twist or bend while a nut is pressed in ([printing guide](print-guide.md#solid-case)). The optional nut lock probably wedges a front nut in its slot (*unverified*).
-2. Check that every button, trigger and bumper is still in place.
-3. Lower the case top onto the bottom so the pins go into their holes. Do not force it: if it does not close, something is out of place.
-4. Put the screws in from the bottom (probably, *unverified*): the shorter pair at the front, the longer pair at the back. Tighten until the halves meet, and stop there; PLA threads and pockets do not take much force.
-
-**Check:** the seam is closed all round. Every button presses and returns, both sticks reach full tilt, the triggers and bumpers click and return, and the scroll wheel turns. If something got stiffer when you tightened the screws, loosen them a little. For a bumper with too much free play, or one that clicks by itself, use the press table in [step 7](#7-put-the-board-into-its-slot).
 
 ## Tell us how it went
 

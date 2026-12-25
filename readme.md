@@ -23,6 +23,10 @@
   <a href="https://github.com/oleroma/Grip/releases/tag/gripx-v0.1.0"><img src="media/readme/download-gripx.svg" alt="Download GripX" width="32%"></a>
   <a href="https://github.com/oleroma/Grip/releases/tag/gripv-v0.1.0"><img src="media/readme/download-gripv.svg" alt="Download GripV" width="32%"></a>
   <a href="https://github.com/oleroma/Grip/releases/tag/gripd-v0.1.0"><img src="media/readme/download-gripd.svg" alt="Download GripD" width="32%"></a>
+  <br>
+  <a href="docs/assembly-guide-gripx-gripd.md"><img src="media/readme/assembly-guide.svg" alt="GripX assembly guide" width="32%"></a>
+  <a href="docs/assembly-guide.md"><img src="media/readme/assembly-guide.svg" alt="GripV assembly guide" width="32%"></a>
+  <a href="docs/assembly-guide-gripx-gripd.md"><img src="media/readme/assembly-guide.svg" alt="GripD assembly guide" width="32%"></a>
 </p>
 
 <p align="center">
@@ -40,8 +44,6 @@
 <p align="center">
   🖨️ <a href="docs/print-guide.md"><b>Printing guide</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
-  🔧 <a href="docs/assembly-guide.md"><b>Assembly guide</b></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
   🧾 <a href="docs/bom.md"><b>Bill of materials</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   🖼️ <a href="gallery.md"><b>Gallery</b></a>
@@ -52,6 +54,13 @@
 ## **WHAT IS GRIP**
 
 A printable case for the [Alpakka](https://inputlabs.io/alpakka). Every part is generated with geometry nodes in one Blender file. Releases have ready `.stl` files and OrcaSlicer `.3mf` projects.
+
+The case rig reshapes the grip to your hand: GripV (left) and GripD (right).
+
+<p align="center">
+  <img src="media/readme/case_rig_gripv.webp" alt="GripV held in two hands while the case rig changes its shape" width="49%">
+  <img src="media/readme/case_rig_gripd.webp" alt="GripD held in two hands while the case rig changes its shape" width="49%">
+</p>
 
 ## **SHAPES AND VERSIONS**
 
@@ -86,17 +95,15 @@ One zip per combination.
 
 Every part is procedurally generated in Blender: change a value or drag a handle, and the case, buttons, sticks and triggers follow. Shape it to your hand and export.
 
-Case rig to control its shape.
 
-<p align="center"><img src="media/readme/customize.webp" alt="GripX case handles changing the shape" width="100%"></p>
+Sticks: tilt range, size, height, top shape and texture.
 
-Stick settings.
+<p align="center"><img src="media/readme/sticks.webp" alt="GripV stick changing its tilt range, size, top shape and texture" width="100%"></p>
 
-<p align="center"><img src="media/readme/stick.webp" alt="GripV left stick changing its settings" width="100%"></p>
+Triggers: position and angle.
 
-Trigger rig to control their position and angle.
+<p align="center"><img src="media/readme/triggers.webp" alt="GripV triggers and bumpers pressed and reshaped" width="100%"></p>
 
-<p align="center"><img src="media/readme/trigger.webp" alt="GripV triggers moving" width="100%"></p>
 
 ### HORIZONTALLY PRINTED BUTTONS
 
@@ -104,7 +111,7 @@ Printed lying down, with snap-on caps: better feel, less squeak, tighter toleran
 
 ### FULL-SIZE RIGHT STICK
 
-Smaller button shafts and a thinner scroll wheel leave room for a full-size right stick with a shield, identical to the left one.
+Smaller button shafts and a thinner scroll wheel leave room for a full-size right stick with a shield. On GripV both sticks are identical.
 
 ### ADJUSTABLE TRIGGERS, NO SCREWS
 
@@ -168,7 +175,7 @@ Test prints: GripV (top), GripX with grip texture (bottom).
 | I want to... | Go to |
 | --- | --- |
 | print a controller | [Download a release](https://github.com/oleroma/Grip/releases), then the [printing guide](docs/print-guide.md) and the [print list](orca_slicer/README.md) |
-| put it together | [Assembly guide](docs/assembly-guide.md) and [bill of materials](docs/bom.md) (drafts) |
+| put it together | Assembly guide for [GripV](docs/assembly-guide.md) or for [GripX and GripD](docs/assembly-guide-gripx-gripd.md), and the [bill of materials](docs/bom.md) (drafts) |
 | change a part to fit my hand or my printer | [Customize and export](docs/blender/customize/README.md) |
 | work on the Blender node system | [Contributor guide](docs/blender/develop/README.md) |
 | report how my print fit | [Open a fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml) |
