@@ -67,7 +67,7 @@ NEXT_STEPS = {
     ("agent-merge", "needs-testing"): "Ask Olex with a decision card: build and test again (recommended), or merge now. Build: step 3, and agent-merge again once he says it works. Merge now: agent-merge --unbuilt.",
     ("agent-merge", "not-built"): "Ask Olex with a decision card: build and check first (recommended), or merge now. Build: step 3. Merge now, or he already said so: agent-merge --unbuilt.",
     ("agent-merge", "needs-checks"): "Ask Olex with a decision card: run the full checks first (recommended), or merge now. Checks: agent-check auto <branch> --pc-online|--pc-offline (or pc, ci where Olex said so), then agent-merge again. Merge now, or he already said so: agent-merge --unbuilt.",
-    ("agent-merge", "not-released"): "Tell Olex it can merge once modules releases the engine, stop. --unbuilt doesn't change this.",
+    ("agent-merge", "not-released"): "Tell Olex it can merge once modules sends the released engine to this app, stop. --unbuilt doesn't change this.",
     ("agent-merge", "stuck"): "Show Olex the files, ask what to do, stop.",
     ("*", "stuck"): "Tell Olex what keeps failing, stop.",
     ("*", "no-build"): "Nothing to build or publish in a library repo: run the full checks (agent-check) instead.",
