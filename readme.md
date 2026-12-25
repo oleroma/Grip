@@ -100,6 +100,10 @@ Sticks: tilt range, size, height, top shape and texture.
 
 <p align="center"><img src="media/readme/sticks.webp" alt="GripV stick changing its tilt range, size, top shape and texture" width="100%"></p>
 
+Triggers: position and angle.
+
+<p align="center"><img src="media/readme/triggers.webp" alt="GripV triggers and bumpers pressed and reshaped" width="100%"></p>
+
 
 ### HORIZONTALLY PRINTED BUTTONS
 
