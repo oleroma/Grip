@@ -96,6 +96,9 @@ KEY_LEAVES = 0.9                  # s the hex key needs to drop out of the pictu
 MIRROR_X = Matrix.Scale(-1, 4, (1, 0, 0))
 
 
+WHOLE, WHOLE_WIDTH = (0, -40, 48), 186       # the view of the closed controller
+
+
 class GripV:
     """What differs between the controllers. Another one is a class like this in its own small script
     (grip_assembly_gripd_animation.py)."""
@@ -146,12 +149,16 @@ class GripV:
         (48.8, 92, -50, (0, -24, 26), 160),
         (50.4, 96, -52, (0, -42, 16), 225),
         (54.2, 84, -54, (0, -42, 20), 215),
-        (55.8, -105.64, 46.65, (0, -40, 48), 186),       # where the caps clip starts
+        (55.8, -105.64, 46.65, WHOLE, WHOLE_WIDTH),      # where the caps clip starts
     ]
 
     @staticmethod
     def set_up_caps():
-        """Fits the caps clip to this controller; it is made for GripV."""
+        """Fits the caps clip to this controller. It is made for GripV: only its wide views change, to the view
+        the assembly ends on, so the picture doesn't jump between the two."""
+        near = max(k[3] for k in C.CAMERA_KEYS) - 1
+        C.CAMERA_KEYS = [(t, WHOLE, d, WHOLE_WIDTH) if width > near else (t, target, d, width)
+                         for t, target, d, width in C.CAMERA_KEYS]
 
 
 SHAPE = GripV                     # main() sets it
