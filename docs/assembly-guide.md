@@ -1,12 +1,13 @@
-# Assembly guide: GripV (draft)
+
+https://github.com/user-attachments/assets/bd670f80-27ca-4706-8425-9cc643a3c6bd
+# Assembly guide: Grip (draft)
 
 For GripX and GripD, see [their guide](assembly-guide-gripx-gripd.md).
 
-<p align="center"><img src="../media/readme/assembly_gripv.webp" alt="GripV assembly, from the nuts to the caps" width="100%"></p>
 
-The steps below follow this order. [Download as MP4](../media/animations/gripv_assembly.mp4?raw=true).
+https://github.com/user-attachments/assets/8e0b98e9-fa15-4aa7-92ec-afa23f886b2c
 
-> **Draft.** Details marked *unverified* are inferred from the design. If something is wrong here, please say so in a [fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml).
+
 
 ## Before you start
 
