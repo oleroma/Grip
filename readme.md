@@ -26,6 +26,12 @@
 </p>
 
 <p align="center">
+  🔧 <a href="docs/assembly-guide-gripx-gripd.md"><b>Assembly guide: GripX and GripD</b></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  🔧 <a href="docs/assembly-guide.md"><b>Assembly guide: GripV</b></a>
+</p>
+
+<p align="center">
   <img src="media/readme/hero_gripx.webp" alt="GripX" width="32%">
   <img src="media/readme/hero_gripv.webp" alt="GripV" width="32%">
   <img src="media/readme/hero_gripd.webp" alt="GripD" width="32%">
@@ -39,8 +45,6 @@
 
 <p align="center">
   🖨️ <a href="docs/print-guide.md"><b>Printing guide</b></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
-  🔧 <b>Assembly guide:</b> <a href="docs/assembly-guide.md"><b>GripV</b></a>, <a href="docs/assembly-guide-gripx-gripd.md"><b>GripX and GripD</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
   🧾 <a href="docs/bom.md"><b>Bill of materials</b></a>
   &nbsp;&nbsp;·&nbsp;&nbsp;
