@@ -38,8 +38,6 @@ Turn the case top upside down.
 
 Take your time: PLA can twist or bend while a nut is pressed in.
 
-On GripD the two back slots are 3.2 mm shallower than the front ones, so the printed lock is too long there. Shorten it (*unverified*).
-
 **Check:** you can see through each nut into the screw hole.
 
 ## 3. Bumpers into the case top

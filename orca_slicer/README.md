@@ -68,7 +68,6 @@ Paths start in `GripV/`, or in the top folder of a release zip, at `default` tol
 | 1 | Battery cover | `parts/battery_cover/battery_cover.stl` | |
 | 1 | Cable holder | `parts/cable_holder/cable_holder.stl` | |
 | 2 | Pin | `parts/pins/pin.stl` | |
-| 4 | Nut lock | `parts/pins/nut_lock.stl` | one per nut |
 
 **Not printed:** see the [bill of materials](../docs/bom.md).
 
@@ -97,7 +96,6 @@ Paths start in `GripX/`, or in the top folder of a release zip, at `default` tol
 | 1 | Battery cover | `parts/battery_cover/battery_cover.stl` | |
 | 1 | Cable holder | `parts/cable_holder/cable_holder.stl` | |
 | 2 | Pin | `parts/pins/pin.stl` | |
-| 4 | Nut lock | `parts/pins/nut_lock.stl` | one per nut |
 
 **Not printed:** see the [bill of materials](../docs/bom.md).
 
@@ -127,13 +125,12 @@ Paths start in `GripD/`, or in the top folder of a release zip, at `default` tol
 | 1 | Battery cover | `parts/battery_cover/battery_cover.stl` | |
 | 1 | Cable holder | `parts/cable_holder/cable_holder.stl` | |
 | 2 | Pin | `parts/pins/pin.stl` | |
-| 4 | Nut lock | `parts/pins/nut_lock.stl` | one per nut; the two back slots are 3.2 mm shallower, so the lock is too long there |
 
 **Not printed:** see the [bill of materials](../docs/bom.md).
 
 ## Known gaps
 
-- **GripD nut lock:** made for the front slots. The back slots are 3.2 mm shallower.
+- **GripX and GripD caps:** the three `cap_*` folders hold the same files for now.
 
 Run `python tools/release/build_release.py --check` to list file problems.
 
