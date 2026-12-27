@@ -5,8 +5,8 @@ wakes up. It installs the build (agent-install); a failed install is reported in
 doesn't fail the build. Every PC build publishes its files as a pre-release on its build/<n> tag,
 as the CI fallback does, so Pipe on the phone can install it. The upload runs in the background, unless
 the phone needs it. Builds don't run the full checks: agent-check runs them once, before
-the merge. Before it builds, it stops with "other-build" when the repo's newest build came from
-another branch whose PR is still open (--replace builds anyway), and with "workflow-change" when
+the merge. Before it builds, it stops with "other-build" when the newest build of the same app came
+from another branch whose PR is still open (--replace builds anyway), and with "workflow-change" when
 the branch changed only pipeline files or documentation (only Olex passes --force).
 
 A repo whose build takes long can split it into steps, so Olex checks each one's result before the
@@ -204,25 +204,27 @@ class Build:
         return cmp["status"] in ("ahead", "identical")
 
     def guard_other_build(self, sha):
-        """Stops with other-build when the newest build is another open feature's, which Olex may
-        still be testing. A build that failed left nothing to test, so it doesn't count. When GitHub
+        """Stops with other-build when the newest build this one would replace is another open
+        feature's, which Olex may still be testing. A build that failed left nothing to test, and one of
+        the other apps (.agents/hooks/parts) isn't replaced, so neither counts. When GitHub
         can't answer, it stops too: replacing his build by mistake costs more than a build that waits."""
         c = self.c
         if self.replace:
             return
         if c.local_builds():
             here = self.newest_here()
-            tags, published = [(self.local_number() - 1, here)] if here else [], set()
+            tags, published = [(self.local_number() - 1, here)] if here else [], {}
         else:
             tags = c.build_tags()
-            published = c.published_numbers() if tags else set()
+            published = c.published_builds() if tags else {}
         if not tags:
             return
         if published is None:
             raise Finish("other-build", "Couldn't read the builds on GitHub, so it isn't clear whether the newest one belongs to another open feature. Not built.",
                          "Run agent-build again; if Olex says the newest build may be replaced, add --replace.")
         here = self.newest_here()
-        newest = next(((n, s) for n, s in tags if n in published or s[:7] == here), None)
+        newest = next(((n, s) for n, s in tags
+                       if (c.replaces(published[n]) if n in published else s[:7] == here)), None)
         if newest is None:
             return
         n, last = newest
@@ -238,7 +240,7 @@ class Build:
             if inside or inside is None:
                 what = "came from" if inside else "may have come from"
                 raise Finish("other-build",
-                             f"The newest build, build/{n}, {what} {pr['head']['ref']} (PR #{pr['number']}: {c.url('/pull/' + str(pr['number']))}), which is still open.",
+                             f"The newest build of the same app, build/{n}, {what} {pr['head']['ref']} (PR #{pr['number']}: {c.url('/pull/' + str(pr['number']))}), which is still open.",
                              "Olex may still be testing it; this build would replace it on the phone. Not built.",
                              "Ask Olex. If he says to go on, run agent-build again with --replace.")
 

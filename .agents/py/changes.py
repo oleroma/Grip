@@ -75,6 +75,12 @@ class Changes:
             return "🤖" if (self.repo / "gradlew").exists() else "🪟"
         return ("🤖" if "apk" in parts else "") + ("🪟" if any(p != "apk" for p in parts) else "")
 
+    def replaces(self, files):
+        """True if a build of this branch would replace a build with these files where Olex tests it: on
+        the phone when both have an APK, on the PC when both have something else."""
+        parts = self.parts()
+        return not parts or any((p == "apk") == f.endswith(".apk") for p in parts for f in files)
+
     def build_parts(self):
         return ",".join(self.parts()) or "all"
 

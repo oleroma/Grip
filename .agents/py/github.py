@@ -78,15 +78,16 @@ class GitHub:
     def has_files(self, n):
         return bool((self.release(n) or {}).get("assets"))
 
-    def published_numbers(self):
-        """The numbers of the newest builds that have files, or None when GitHub didn't answer. A build
+    def published_builds(self):
+        """{n: file names} of the newest builds that have files, or None when GitHub didn't answer. A build
         that failed isn't one: it leaves only its tag, since the number is claimed before the build."""
         rels = self.api(f"repos/{self.slug}/releases?per_page=100")
         artifacts = releases.artifact_builds(self.slug)
         if not isinstance(rels, list) or artifacts is None:
             return None
-        return set(artifacts) | {int(r["tag_name"].removeprefix("build/")) for r in rels
-                if re.match(r"^build/\d+$", r["tag_name"]) and r.get("assets")}
+        found = {int(r["tag_name"].removeprefix("build/")): r for r in rels
+                 if re.match(r"^build/\d+$", r["tag_name"]) and r.get("assets")}
+        return {n: [a["name"] for a in r["assets"]] for n, r in {**artifacts, **found}.items()}
 
     def main_build(self):
         """The commit of the newest published build of main itself (agent-publish), or ""."""

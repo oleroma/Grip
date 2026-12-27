@@ -1,0 +1,25 @@
+name: Ping
+description: Tells Pipe on the phone and the PC to look at this run now, not at its 15-minute check (.agents/ping). It never fails the run.
+inputs:
+  state:
+    description: started or ended
+    required: true
+runs:
+  using: composite
+  steps:
+    # Signs in to Google for a few minutes; no key is stored. The job needs "id-token: write".
+    - id: google
+      continue-on-error: true
+      uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+      with:
+        workload_identity_provider: projects/568512907653/locations/global/workloadIdentityPools/github/providers/oleroma
+        service_account: ci-pings@pipe-ec25f.iam.gserviceaccount.com
+        token_format: access_token
+        access_token_scopes: https://www.googleapis.com/auth/firebase.messaging,https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+        create_credentials_file: false
+    - if: ${{ steps.google.outcome == 'success' }}
+      shell: bash
+      env:
+        PING_TOKEN: ${{ steps.google.outputs.access_token }}
+        STATE: ${{ inputs.state }}
+      run: bash .agents/ping "$STATE"

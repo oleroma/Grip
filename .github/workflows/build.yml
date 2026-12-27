@@ -1,0 +1,161 @@
+name: Shared build
+
+# The CI build of every repo, the same file everywhere. A repo's fallback.yml says which machine it needs
+# and calls this. It does what a PC build does, with the same hooks in .agents/hooks/: quick tests, build,
+# publish (a pre-release on its build/<n> tag, or an artifact), then marks the commit built. With checks it
+# only runs the full checks and marks the commit checked. What the machine needs installed is in the repo's
+# .agents/hooks/tools/action.yml, if it needs anything.
+# Pipe and agent-build know the steps by their names. Keep the actions on the Node 24 runtime.
+on:
+  workflow_call:
+    inputs:
+      checks:
+        description: Only the full checks, no build
+        type: boolean
+        default: false
+      runner:
+        description: The machine it runs on
+        type: string
+        default: ubuntu-latest
+      timeout:
+        description: Minutes until GitHub stops it
+        type: number
+        required: true
+      ci-build-place:
+        description: The build is one APK, which may stay an artifact, as Olex chose in Pipe
+        type: boolean
+        default: false
+      # For a repo that shares one build or check among several machines. Each gets its part, passed to the
+      # hooks; the caller claims one build number for all, and marks the commit once every part passed.
+      part:
+        description: This machine's part
+        type: string
+        default: ""
+      number:
+        description: The build number of all parts
+        type: string
+        default: ""
+    outputs:
+      version:
+        description: The version it built
+        value: ${{ jobs.build.outputs.version }}
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout }}
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      PART: ${{ inputs.part }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Run ping, started
+        uses: ./.agents/ci/ping
+        with:
+          state: started
+      - name: Tools for the build
+        if: ${{ hashFiles('.agents/hooks/tools/action.yml') != '' }}
+        uses: ./.agents/hooks/tools
+        with:
+          part: ${{ inputs.part }}
+
+      - name: Quick tests
+        if: ${{ !inputs.checks }}
+        run: bash .agents/hooks/quick-test ${PART:+"$PART"}
+
+      - name: Build number
+        if: ${{ !inputs.checks }}
+        env:
+          NUMBER: ${{ inputs.number }}
+        run: n="${NUMBER:-$(bash .agents/build-number)}" && [ -n "$n" ] && echo "BUILD_NUMBER=$n" >> "$GITHUB_ENV"
+
+      # An APK's signing key comes from the repo's secrets, decoded for this step only.
+      - name: Build
+        if: ${{ !inputs.checks }}
+        id: build
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            export ANDROID_KEYSTORE="$RUNNER_TEMP/signing.jks"
+            printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d >"$ANDROID_KEYSTORE"
+          fi
+          unset ANDROID_KEYSTORE_B64
+          bash .agents/hooks/build ${PART:+"$PART"} | tee "$RUNNER_TEMP/build.out"
+          # The hook prints "build-file: <path> <version>" per file. Paths have no spaces.
+          lines="$(tr -d '\r' <"$RUNNER_TEMP/build.out" | sed -n 's/^build-file: //p')"
+          files="$(cut -d' ' -f1 <<<"$lines" | xargs)"
+          version="$(head -n 1 <<<"$lines" | cut -d' ' -f2)"
+          [ -n "$files" ] && [ -n "$version" ] || { echo "The build hook printed no build file."; exit 1; }
+          echo "files=$files" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          for file in $files; do
+            echo "- $(basename "$file")  SHA-256 \`$(sha256sum "$file" | cut -d' ' -f1)\`" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      # Pipe finds the artifact by its name, the APK's. A build of main is always a release, and so is any
+      # build when Olex chose releases for this repo in Pipe, or when GitHub refuses the artifact.
+      - name: Artifact or release
+        if: ${{ !inputs.checks && inputs.ci-build-place }}
+        id: place
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: ${{ steps.build.outputs.files }}
+        run: |
+          echo "place=$(bash .agents/python ci-build-place)" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$FILES")" >> "$GITHUB_OUTPUT"
+
+      - name: Publish as an artifact
+        if: ${{ !inputs.checks && steps.place.outputs.place == 'artifact' }}
+        id: artifact
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ${{ steps.place.outputs.name }}
+          path: ${{ steps.build.outputs.files }}
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+          overwrite: true # when the run is run again
+
+      # Another part may have made the release first: then this part's files are added to it.
+      - name: Publish as a release
+        if: ${{ !inputs.checks && steps.artifact.outcome != 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: ${{ steps.build.outputs.files }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          notes="$(bash .agents/release-notes "$GITHUB_SHA" "$BUILD_NUMBER" "CI fallback build of $GITHUB_REF_NAME ($GITHUB_SHA)")"
+          gh release create "build/$BUILD_NUMBER" $FILES --verify-tag --prerelease --title "$VERSION" --notes "$notes" ||
+            { [ -n "$PART" ] && gh release upload "build/$BUILD_NUMBER" $FILES; }
+
+      - name: Full checks
+        if: ${{ inputs.checks }}
+        run: bash .agents/hooks/full-check ${PART:+"$PART"}
+
+      # agent-build pc reuses this build, and agent-merge takes these checks as done, when they see the mark.
+      - name: Mark the commit built
+        if: ${{ !inputs.checks && !inputs.part }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: bash .agents/python ci-mark built "$VERSION"
+      - name: Mark the commit checked
+        if: ${{ inputs.checks && !inputs.part }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .agents/python ci-mark checked
+
+      - name: Post ping, ended
+        if: always()
+        uses: ./.agents/ci/ping
+        with:
+          state: ended

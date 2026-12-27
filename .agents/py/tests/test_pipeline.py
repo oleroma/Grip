@@ -128,7 +128,7 @@ class OtherBuild(RepoCase):
         c = self.ctx("agent-build")
         b = build.Build(c, ["pc"])
         c.build_tags = lambda: [(6, "f" * 40), (5, "a" * 40)][6 - newest:]
-        c.published_numbers = lambda: published
+        c.published_builds = lambda: {n: ["app.apk"] for n in published} if isinstance(published, set) else published
         c.api = lambda path, **_: [pr(1, "theirs")]
         owners = {"a" * 40: "b" * 40, "f" * 40: "b" * 40}
         b.contains = lambda old, new: owners[old] == new
@@ -140,6 +140,15 @@ class OtherBuild(RepoCase):
     def test_a_failed_build_doesnt_count(self):
         self.assertIn("build/5", self.ends("other-build", lambda: self.guard({5})).lines[0])
         self.assertIsNone(self.guard(set()))
+
+    def test_only_a_build_of_the_same_app_counts(self):
+        parts = self.repo / ".agents" / "hooks" / "parts"
+        parts.parent.mkdir(parents=True, exist_ok=True)
+        parts.write_text("echo exe\n")
+        self.assertIsNone(self.guard({6: ["app.apk"]}))
+        self.assertIn("build/5", self.ends("other-build", lambda: self.guard({6: ["app.apk"], 5: ["app.exe"]})).lines[0])
+        parts.write_text("echo exe\necho apk\n")
+        self.assertIn("build/6", self.ends("other-build", lambda: self.guard({6: ["app.apk"]})).lines[0])
 
     def test_an_installed_build_still_uploading_counts(self):
         builds = self.repo / "build" / "builds"
@@ -290,7 +299,7 @@ class Artifacts(RepoCase):
         with mock.patch.object(releases, "api", lambda path, **_: {"artifacts": [artifact(7, sha)]}), \
                 mock.patch.object(c, "api", lambda path, **_: [] if "per_page" in path else None), mock.patch.object(c, "gh", gh):
             self.assertTrue(c.published_build(sha))
-            self.assertEqual(c.published_numbers(), {7})
+            self.assertEqual(list(c.published_builds()), [7])
             self.assertEqual(c.release(7)["name"], "0.1-7")
             self.assertTrue(c.build_url(7, c.release(7)).endswith("/actions/runs/2007"))
             self.assertTrue(c.download_build(7, "out"))
@@ -328,6 +337,19 @@ class Artifacts(RepoCase):
         self.assertEqual(self.place({"ci_builds": "releases"}), "release")
         self.assertEqual(self.place({}, ref="main"), "release")
         self.assertEqual(self.place(None), "release")
+
+    def test_ci_marks_the_commit(self):
+        sent = []
+        env = {"GITHUB_SERVER_URL": "https://github.com", "GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": "7",
+               "GITHUB_SHA": "abc"}
+        with mock.patch.object(releases, "api", lambda path, method, fields: sent.append((path, fields)) or {}), \
+                mock.patch.dict(os.environ, env), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(releases.ci_mark(["built", "0.1.5"]), 0)
+            self.assertEqual(releases.ci_mark(["checked"]), 0)
+            self.assertEqual(releases.ci_mark(["built", ""]), 2)
+        self.assertEqual([(p, f["context"], f["description"]) for p, f in sent],
+                         [("repos/o/r/statuses/abc", "ci-build", "Built in CI: version 0.1.5"),
+                          ("repos/o/r/statuses/abc", "full-check", "Passed in CI")])
 
     def test_saving_on_the_pc_keeps_the_phones_choice(self):
         put = []
@@ -623,6 +645,13 @@ class Settings(RepoCase):
     def test_no_answer_isnt_no_settings(self):
         self.assertIn("error", self.get(lambda path, **_: None))
         self.assertEqual(self.get(lambda path, **_: [])["settings"], {})
+
+    def test_targets_of_builds_with_one_app_each_are_all_listed(self):
+        def api(path, **_):
+            return [{"tag_name": "build/8", "assets": [{"name": "app-0.1.8.apk"}]},
+                    {"tag_name": "build/7", "assets": [{"name": "App.exe"}]}] if "/releases" in path else []
+
+        self.assertEqual(self.get(api)["targets"], ["App.exe", "app.apk"])
 
     def test_a_target_not_in_the_newest_build_stays_listed(self):
         saved = {"targets": {"driver.zip": {"install": False}}}

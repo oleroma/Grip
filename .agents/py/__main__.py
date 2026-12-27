@@ -8,7 +8,7 @@ Which file does what:
   install.py        install
   publish.py        publish: main on the "latest" release
   switches.py       light, on-the-go
-  releases.py       build-number, release-notes, ci-build-place, update-latest, prune-releases, upload-build
+  releases.py       build-number, release-notes, ci-build-place, ci-mark, update-latest, prune-releases, upload-build
   repo_settings.py  repo-settings: a repo's own settings (.agents/pipe.json)
   settings.py       the PC's build profiles
   info.py           info: what Pipe shows before a run
@@ -57,6 +57,7 @@ COMMANDS = {
     "build-number": releases.build_number,
     "release-notes": releases.release_notes,
     "ci-build-place": releases.ci_build_place,
+    "ci-mark": releases.ci_mark,
     "update-latest": releases.update_latest,
     "prune-releases": releases.prune_releases,
     "upload-build": releases.upload_build,

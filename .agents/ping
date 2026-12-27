@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tells Pipe that this CI run started or ended, so it looks at GitHub now and not at its 15-minute check:
 # a notification to the phone, and the time on a small Google database that Pipe on the PC listens to.
-# Usage, in a fallback.yml job: bash .agents/ping started|ended, with PING_TOKEN from its "Tools for pings" step.
+# Usage: bash .agents/ping started|ended, with PING_TOKEN from the sign-in in ci/ping/action.yml, which CI jobs use.
 # A ping that doesn't get through never fails the run.
 set -uo pipefail
 state="${1:?Usage: ping started|ended}"

@@ -187,6 +187,26 @@ def ci_build_place(_args):
     return 0
 
 
+# ci-mark
+
+def ci_mark(args):
+    """Marks this CI run's commit: "built <version>", so that agent-build pc reuses the build, or
+    "checked", so that agent-merge takes the full checks as done."""
+    marks = {"built": ("ci-build", f"Built in CI: version {''.join(args[1:2])}"),
+             "checked": ("full-check", "Passed in CI")}
+    if not args or args[0] not in marks or (args[0] == "built" and not "".join(args[1:2])):
+        print("Usage: python .agents/py ci-mark built <version> | checked", file=sys.stderr)
+        return 2
+    context, description = marks[args[0]]
+    env = os.environ
+    page = f"{env['GITHUB_SERVER_URL']}/{env['GITHUB_REPOSITORY']}/actions/runs/{env['GITHUB_RUN_ID']}"
+    if api(f"repos/{env['GITHUB_REPOSITORY']}/statuses/{env['GITHUB_SHA']}", method="POST",
+           fields={"state": "success", "context": context, "description": description, "target_url": page}) is None:
+        print("GitHub didn't take the mark on the commit.", file=sys.stderr)
+        return 1
+    return 0
+
+
 def build_releases(s):
     """{n: pre-release} of every build/<n> on GitHub, or None when it didn't answer."""
     found = {}

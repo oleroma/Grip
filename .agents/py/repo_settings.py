@@ -165,8 +165,7 @@ def main(args):
         names = set()
         for r in rels:
             if re.match(r"^build/\d+$", r.get("tag_name", "")) and r.get("assets"):
-                names = {target_name(a["name"]) for a in r["assets"]}
-                break
+                names |= {target_name(a["name"]) for a in r["assets"]}
         releases.sh("git", "fetch", "-q", "origin", "main", quiet=True)
         rc, _ = releases.sh("git", "cat-file", "-e", f"origin/main:.agents/py/{Path(__file__).name}", quiet=True)
         print(json.dumps({"settings": old, "targets": sorted(names | set(old.get("targets") or {})), "sha": sha, "applies": rc == 0,
