@@ -8,6 +8,7 @@ Which file does what:
   install.py        install
   publish.py        publish: main on the "latest" release
   switches.py       light, on-the-go
+  parts.py          parts: the apps a branch changed
   releases.py       build-number, release-notes, ci-build-place, ci-mark, update-latest, prune-releases, upload-build
   repo_settings.py  repo-settings: a repo's own settings (.agents/pipe.json)
   settings.py       the PC's build profiles
@@ -36,6 +37,7 @@ import build  # noqa: E402
 import check  # noqa: E402
 import info  # noqa: E402
 import install  # noqa: E402
+import parts  # noqa: E402
 import publish  # noqa: E402
 import releases  # noqa: E402
 import repo_settings  # noqa: E402
@@ -54,6 +56,7 @@ COMMANDS = {
     "publish": publish.main_publish,
     "light": switches.main_light,
     "on-the-go": switches.main_on_the_go,
+    "parts": parts.main,
     "build-number": releases.build_number,
     "release-notes": releases.release_notes,
     "ci-build-place": releases.ci_build_place,

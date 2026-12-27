@@ -26,7 +26,8 @@ on:
         type: boolean
         default: false
       # For a repo that shares one build or check among several machines. Each gets its part, passed to the
-      # hooks; the caller claims one build number for all, and marks the commit once every part passed.
+      # hooks. What happens once per run is the caller's: the build number of all parts, the pings, and the
+      # mark on the commit once every part passed.
       part:
         description: This machine's part
         type: string
@@ -54,6 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Run ping, started
+        if: ${{ !inputs.part }}
         uses: ./.agents/ci/ping
         with:
           state: started
@@ -155,7 +157,7 @@ jobs:
         run: bash .agents/python ci-mark checked
 
       - name: Post ping, ended
-        if: always()
+        if: ${{ always() && !inputs.part }}
         uses: ./.agents/ci/ping
         with:
           state: ended

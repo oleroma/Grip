@@ -3,6 +3,7 @@
 import fnmatch
 import re
 
+import parts
 from base import die
 
 # Files no build uses (see .agents/docs/pipeline.md): fnmatch patterns, where * also matches "/".
@@ -63,10 +64,9 @@ class Changes:
     # Parts, emoji and merges without a build
 
     def parts(self):
-        if not (self.hooks / "parts").exists():
-            return []
-        r = self.run([self.bash, str(self.hooks / "parts")])
-        return [p.strip() for p in r.out.splitlines() if p.strip()]
+        """The apps this branch changed (parts.py); empty when the repo has only one."""
+        rules = parts.read(self.hooks)
+        return parts.of_files(rules, parts.changed_files(lambda *a: self.git(*a, check=False))) if rules else []
 
     def what_emoji(self):
         """🤖 an Android APK, 🪟 Windows files, both when the branch builds both."""

@@ -23,6 +23,7 @@ import check  # noqa: E402
 import core  # noqa: E402
 import info  # noqa: E402
 import install  # noqa: E402
+import parts  # noqa: E402
 import publish  # noqa: E402
 import releases  # noqa: E402
 import repo_settings  # noqa: E402
@@ -144,10 +145,10 @@ class OtherBuild(RepoCase):
     def test_only_a_build_of_the_same_app_counts(self):
         parts = self.repo / ".agents" / "hooks" / "parts"
         parts.parent.mkdir(parents=True, exist_ok=True)
-        parts.write_text("echo exe\n")
+        parts.write_text("* exe\n")
         self.assertIsNone(self.guard({6: ["app.apk"]}))
         self.assertIn("build/5", self.ends("other-build", lambda: self.guard({6: ["app.apk"], 5: ["app.exe"]})).lines[0])
-        parts.write_text("echo exe\necho apk\n")
+        parts.write_text("* exe apk\n")
         self.assertIn("build/6", self.ends("other-build", lambda: self.guard({6: ["app.apk"]})).lines[0])
 
     def test_an_installed_build_still_uploading_counts(self):
@@ -158,6 +159,48 @@ class OtherBuild(RepoCase):
 
     def test_no_answer_from_github_stops_it(self):
         self.ends("other-build", lambda: self.guard(None))
+
+
+class Parts(RepoCase):
+    """The apps a branch changed, from a list of files."""
+
+    LIST = "# a comment\nshared/*  exe apk\ntests/*  -\nandroid/*  apk\nsrc/*  exe\n"
+
+    def apps(self, *files):
+        rules = parts.read(self.write_list(self.LIST))
+        return parts.of_files(rules, files)
+
+    def write_list(self, text):
+        f = self.repo / ".agents" / "hooks" / "parts"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(text)
+        return f.parent
+
+    def test_the_first_line_that_matches_counts(self):
+        self.assertEqual(self.apps("android/app/Main.kt"), ["apk"])
+        self.assertEqual(self.apps("src/a/b.rs", "tests/x.py"), ["exe"])
+        self.assertEqual(self.apps("shared/core.rs"), ["exe", "apk"])
+
+    def test_all_apps_when_nothing_says_which(self):
+        for files in ([], ["README.md", ".agents/hooks/build"], ["tests/x.py"], ["build.toml"]):
+            self.assertEqual(self.apps(*files), ["exe", "apk"], files)
+
+    def test_a_branch_against_main_and_against_a_commit(self):
+        self.write_list(self.LIST)
+        c = self.ctx()
+        self.assertEqual(c.parts(), ["exe", "apk"])
+        self.git("checkout", "-q", "-b", "feature")
+        self.commit("src/é.rs", "one")
+        first = self.git("rev-parse", "HEAD")
+        self.commit("android/a.kt", "two")
+        self.assertEqual(c.parts(), ["exe", "apk"])
+        out = io.StringIO()
+        with mock.patch.object(releases, "REPO", self.repo), contextlib.redirect_stdout(out):
+            self.assertEqual(parts.main([first]), 0)
+        self.assertEqual(out.getvalue(), "apk\n")
+
+    def test_a_repo_with_one_app_has_no_parts(self):
+        self.assertEqual(self.ctx().parts(), [])
 
 
 class KeepBuilds(RepoCase):
@@ -649,7 +692,7 @@ class Settings(RepoCase):
     def test_targets_of_builds_with_one_app_each_are_all_listed(self):
         def api(path, **_):
             return [{"tag_name": "build/8", "assets": [{"name": "app-0.1.8.apk"}]},
-                    {"tag_name": "build/7", "assets": [{"name": "App.exe"}]}] if "/releases" in path else []
+                    {"tag_name": "latest", "assets": [{"name": "App.exe"}]}] if "/releases" in path else []
 
         self.assertEqual(self.get(api)["targets"], ["App.exe", "app.apk"])
 

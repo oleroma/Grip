@@ -164,7 +164,7 @@ def main(args):
         rels = releases.api(f"repos/{s}/releases?per_page=10") or []
         names = set()
         for r in rels:
-            if re.match(r"^build/\d+$", r.get("tag_name", "")) and r.get("assets"):
+            if re.match(r"^(build/\d+|latest)$", r.get("tag_name", "")) and r.get("assets"):
                 names |= {target_name(a["name"]) for a in r["assets"]}
         releases.sh("git", "fetch", "-q", "origin", "main", quiet=True)
         rc, _ = releases.sh("git", "cat-file", "-e", f"origin/main:.agents/py/{Path(__file__).name}", quiet=True)
