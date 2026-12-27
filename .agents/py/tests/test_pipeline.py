@@ -55,7 +55,7 @@ class RepoCase(unittest.TestCase):
         env = mock.patch.dict(os.environ, {**GIT_ENV, "PIPE_REPO": str(self.repo)})
         env.start()
         self.addCleanup(env.stop)
-        for v in PIPE_VARS:
+        for v in (*PIPE_VARS, "GITHUB_REPOSITORY"):  # CI names its own repo there.
             os.environ.pop(v, None)
         subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(remote)], check=True)
         subprocess.run(["git", "init", "-q", "-b", "main", str(self.repo)], check=True)
