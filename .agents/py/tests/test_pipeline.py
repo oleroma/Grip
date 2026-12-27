@@ -361,6 +361,32 @@ class UpdateLatest(RepoCase):
             self.assertEqual(releases.update_latest([]), 1)
         self.assertEqual(calls, [])
 
+    def test_a_merged_features_artifact_gets_on_latest(self):
+        sha = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "-c", "feature")
+        unmerged = self.commit("app.txt", "a")
+        calls = []
+        real = releases.sh
+        latest = {"name": "Development build", "body": "", "assets": [{"name": "app-0.1-3.apk"}]}
+
+        def sh(*args, **kw):
+            if args[0] == "gh":
+                calls.append(args[1:])
+                return 0, ""
+            return (0, "") if args[:2] == ("git", "fetch") else real(*args, **kw)
+
+        def api(path, **_):
+            if "/artifacts" in path:
+                return {"artifacts": [artifact(8, unmerged), artifact(7, sha)]}
+            return latest if path.endswith("/latest") else []
+
+        with mock.patch.multiple(releases, REPO=self.repo, api=api, sh=sh, build_tags=lambda: [(8, unmerged), (7, sha)]), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(releases.update_latest([]), 0)
+        self.assertEqual([c[:3] for c in calls if c[1] in ("download", "delete-asset", "upload")],
+                         [("run", "download", 2007), ("release", "delete-asset", "latest"), ("release", "upload", "latest")])
+        self.assertIn("- app-0.1-7.apk: build 7", calls[-1][-1])
+
 
 class Publish(RepoCase):
     def test_pc_replaces_another_features_build(self):

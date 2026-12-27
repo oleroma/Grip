@@ -223,19 +223,20 @@ def update_latest(_args):
     changes nothing: an unread new build would put an older one back."""
     s = slug()
     rels = build_releases(s)
-    if rels is None or sh("git", "fetch", "-q", "--force", "origin", "main", "--tags")[0] != 0:
+    artifacts = artifact_builds(s)
+    if rels is None or artifacts is None or sh("git", "fetch", "-q", "--force", "origin", "main", "--tags")[0] != 0:
         print("Couldn't read main or the builds: latest not changed.")
         return 1
     want = {}
     for n, sha in build_tags():
         if not on_main(sha):
             continue
-        for a in rels.get(n, {}).get("assets", []):
+        for a in rels.get(n, {}).get("assets") or artifacts.get(n, {}).get("assets", []):
             if excluded(a["name"]):
                 continue
             want.setdefault(part_key(a["name"]), (n, a["name"]))
     if not want:
-        print("No build on main has a pre-release yet.")
+        print("No build on main has files yet.")
         return 0
     latest = api(f"repos/{s}/releases/tags/latest")
     if not latest:
@@ -264,7 +265,10 @@ def update_latest(_args):
         for key, (n, name) in want.items():
             if name in on_latest and f"- {name}: build {n}" in body.splitlines():
                 continue
-            sh("gh", "release", "download", f"build/{n}", "-R", s, "-p", name, "-D", tmp, "--clobber", check=True)
+            if rels.get(n, {}).get("assets"):
+                sh("gh", "release", "download", f"build/{n}", "-R", s, "-p", name, "-D", tmp, "--clobber", check=True)
+            else:
+                sh("gh", "run", "download", artifacts[n]["run"], "-R", s, "-n", name, "-D", tmp, check=True)
             for old in on_latest:
                 if old != name and part_key(old) == key:
                     sh("gh", "release", "delete-asset", "latest", old, "-R", s, "-y")
@@ -284,7 +288,7 @@ def update_latest(_args):
         kept = next((line for line in body.splitlines() if line.startswith(f"- {old}: build")), f"- {old}: an older build")
         lines.append(kept)
     notes = ("Still in development, no stable release yet. Each file is the newest build from main; older "
-             "builds are on the build/<n> pre-releases.\n\n" + "\n".join(sorted(lines)))
+             "builds are on the build/<n> pre-releases or in their CI runs.\n\n" + "\n".join(sorted(lines)))
     sh("gh", "release", "edit", "latest", "-R", s, "--latest", "--notes", notes, check=True)
     return 0
 
