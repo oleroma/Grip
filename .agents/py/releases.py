@@ -395,9 +395,8 @@ def upload_build(args):
         if not c.gh("release", "create", f"build/{n}", *files, "-R", c.slug, "--verify-tag", "--prerelease",
                     "--title", version, "--notes", notes).ok:
             die(f"Publishing build {n} failed: gh release create didn't finish.")
-        # A private repo runs prune.yml only by hand, to spend no CI minutes, so each PC build
-        # refreshes the latest release and deletes old builds here. In a publish, agent-publish does.
-        if not os.environ.get("PIPE_PART_OF_RUN") and (c.api(f"repos/{c.slug}") or {}).get("private"):
+        # What prune.yml does after a CI build. In a publish, agent-publish does it.
+        if not os.environ.get("PIPE_PART_OF_RUN"):
             c.run([sys.executable, "-B", str(c.agents_dir / "py"), "update-latest"])
             c.run([sys.executable, "-B", str(c.agents_dir / "py"), "prune-releases"])
         raise Finish("done", f"Published build {n}: {c.url(f'/releases/tag/build/{n}')}")

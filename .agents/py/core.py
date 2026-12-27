@@ -234,7 +234,7 @@ class Ctx:
             self.save_record()
 
     def out(self, line):
-        """A line on the command's own output (not a status line), as agent-install's phone-away."""
+        """A line on the command's own output (not a status line)."""
         emit(line)
         self.log(line)
 

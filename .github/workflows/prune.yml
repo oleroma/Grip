@@ -3,13 +3,16 @@ name: Prune old builds
 # Puts the newest file of every part from main's builds on the "latest" release
 # (.agents/update-latest), then deletes old builds' build/<n> tags and pre-releases
 # or artifacts (.agents/prune-releases): keeps the newest build, the newest on main, and the newest of each
-# open PR. Runs after each push to main, so a merged feature's build gets on "latest" without building
-# main again, and when agent-publish starts it. In a public repo it also runs daily; a private one saves the CI minutes.
+# open PR. Both run after each CI build; a PC build does the same on the PC. After a merge only "latest"
+# is updated, so a merged feature's build gets there without building main again. A push that changes only
+# pipeline files or documentation starts nothing.
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: "17 3 * * *"
+    paths-ignore: [".agents/**", ".github/**", ".claude/**", ".gitstat/**", "docs/**", "**.md", .gitignore, .gitattributes]
+  workflow_run: # GitHub can't tell a build from a run of the full checks here, so it runs after both
+    workflows: [Fallback build]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -22,7 +25,7 @@ concurrency:
 
 jobs:
   prune:
-    if: github.event_name != 'schedule' || !github.event.repository.private
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -34,6 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bash .agents/update-latest
       - name: Delete old builds
+        if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash .agents/prune-releases

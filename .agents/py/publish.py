@@ -5,7 +5,7 @@ part, publishes it as a pre-release on its build/<n> tag, and puts its files on 
   agent-publish auto --pc-online|--pc-offline   in the cloud, with main checked out
   agent-publish pc [--anyway]   on the PC, in D:\\dev\\<repo>: agent-build pc main --force --replace, then
                                 update-latest; ends "use-ci" while on the go is on, without --anyway
-  agent-publish ci    in the cloud, with main checked out: builds in CI (fallback.yml), then prune.yml
+  agent-publish ci    in the cloud, with main checked out: builds in CI (fallback.yml), which starts prune.yml
 
 agent-light turns light builds on or off, for when Olex games or does other heavy work: every PC
 build and check, in every repo, runs at idle priority on half the cores with small memory, and stops
@@ -110,9 +110,7 @@ def publish(c, args):
         c.step("Latest release")
         if not c.run([sys.executable, "-B", str(c.agents_dir / "py"), "update-latest"]).ok:
             die(f"Published build {n}, but updating the latest release failed.")
-        if (c.api(f"repos/{c.slug}") or {}).get("private"):
-            # As after any PC build of a private repo (upload-build), whose prune.yml runs only by hand.
-            c.run([sys.executable, "-B", str(c.agents_dir / "py"), "prune-releases"])
+        c.run([sys.executable, "-B", str(c.agents_dir / "py"), "prune-releases"])
         c.status(f"📦 Main published as build {n} with every part: [latest release]({latest})")
         raise Finish("done", f"Published main as build {n}: {c.url(f'/releases/tag/build/{n}')}", f"Latest release: {latest}")
     if mode != "ci":
@@ -129,8 +127,6 @@ def publish(c, args):
     n = c.newest_build_tag(sha)
     if not n:
         die(f"The CI run passed but no build/<n> tag is on main's commit: {url}")
-    if not c.gh("workflow", "run", "prune.yml", "-R", c.slug, "--ref", "main").ok:
-        die(f"Published build {n}, but couldn't start prune.yml to update the latest release.")
     c.status(f"📦 Main published as build {n} with every part; the [latest release]({latest}) updates in a minute.")
     raise Finish("done", f"Published main as build {n}: {c.url(f'/releases/tag/build/{n}')}",
                  f"prune.yml is updating the latest release: {latest}")

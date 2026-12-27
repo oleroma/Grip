@@ -451,7 +451,6 @@ if sys.argv[1] == "build":
     def test_its_upload_leaves_latest_to_it(self):
         ran = []
         with mock.patch.object(core.Ctx, "gh", lambda *a, **k: mock.Mock(ok=True)), \
-                mock.patch.object(core.Ctx, "api", lambda *a, **k: {"private": True}), \
                 mock.patch.object(core.Ctx, "run", lambda c, args, **k: ran.append(args[-1])), \
                 contextlib.redirect_stdout(io.StringIO()):
             for part_of, expected in (("1", []), ("", ["update-latest", "prune-releases"])):
@@ -491,7 +490,7 @@ class OnTheGo(RepoCase):
     def test_a_build_goes_to_ci_with_its_flags(self):
         end = self.ends("use-ci", self.build("--replace").run)
         self.assertIn('"bash .agents/agent-build ci feature --replace"', end.lines[0])
-        self.assertIn("agent-install", end.lines[1])
+        self.assertIn("Pipe installs it", end.lines[1])
 
     def test_a_build_with_nothing_to_install_doesnt_ask_for_it(self):
         self.commit(".agents/hooks/local-builds", "")
@@ -499,7 +498,7 @@ class OnTheGo(RepoCase):
         self.git("push", "-q", "origin", "main")
         end = self.ends("use-ci", self.build("--step", "stls").run)
         self.assertIn('"bash .agents/agent-build ci feature"', end.lines[0])
-        self.assertNotIn("agent-install", " ".join(end.lines))
+        self.assertNotIn("Pipe installs it", " ".join(end.lines))
 
     def test_checks_and_publishing_go_to_ci(self):
         end = self.ends("use-ci", lambda: check.run(self.ctx("agent-check"), ["pc", "feature"]))
@@ -525,18 +524,17 @@ class OnTheGo(RepoCase):
 
 
 class Install(RepoCase):
-    def test_a_lock_of_a_dead_run_doesnt_keep_the_branch_from_being_checked_out(self):
-        for alive, checked_out in ((True, []), (False, ["feature"])):
-            c = self.ctx("agent-install")
-            c.api = lambda path, **_: [pr(1, "feature", state="open", base={"ref": "main"})]
-            c.lock_holder_alive = lambda pid, alive=alive: alive
-            got = []
-            c.checkout_pushed = lambda branch, got=got: got.append(branch) or True
-            c.git_ok = lambda *a, **_: True
-            c.lock_file.write_text("284 oryx main\n")
-            install.Install(c, []).show_branch("abc")
-            self.assertEqual(got, checked_out)
-            self.assertEqual(c.lock_file.exists(), alive)
+    def test_pipe_on_the_phone_installs_the_phone_app(self):
+        self.commit(".agents/hooks/install", 'shift; for f in "$@"; do echo "note: got $(basename "$f")"; done\n')
+        folder = self.repo / "build" / "builds" / "0.1.7-abc1234"
+        folder.mkdir(parents=True)
+        for name in ("app.apk", "app.exe"):
+            (folder / name).write_text("")
+        c = self.ctx("agent-install")
+        c.repo_settings = dict
+        with mock.patch.dict(os.environ, {"PIPE_IN_BUILD": "1"}):
+            end = self.ends("done", install.Install(c, ["0.1.7-abc1234"]).run)
+        self.assertEqual(end.lines[1:], ["app.apk: Pipe on the phone installs it.", "got app.exe"])
 
     def test_a_target_that_isnt_installed_leaves_the_hook_out(self):
         self.commit(".agents/hooks/install", "exit 1\n")
@@ -548,6 +546,16 @@ class Install(RepoCase):
         with mock.patch.dict(os.environ, {"PIPE_IN_BUILD": "1"}):
             end = self.ends("done", install.Install(c, ["0.1.7-abc1234"]).run)
         self.assertIn("app.exe: not installed", end.lines[1])
+
+
+class Lock(RepoCase):
+    def test_a_dead_runs_lock_goes_and_a_live_ones_stays(self):
+        for alive in (True, False):
+            c = self.ctx()
+            c.lock_holder_alive = lambda pid, alive=alive: alive
+            c.lock_file.write_text("284 oryx main\n")
+            c.drop_dead_lock()
+            self.assertEqual(c.lock_file.exists(), alive)
 
 
 class Cancel(RepoCase):

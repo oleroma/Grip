@@ -3,8 +3,8 @@
 A PC build posts its result on the feature's PR when it ends, so the thread agent watching that PR
 wakes up. It installs the build (agent-install); a failed install is reported in the summary but
 doesn't fail the build. Every PC build publishes its files as a pre-release on its build/<n> tag,
-as the CI fallback does, so Obtainium on the phone can install it; once the build is installed, that
-upload runs in the background. Builds don't run the full checks: agent-check runs them once, before
+as the CI fallback does, so Pipe on the phone can install it. The upload runs in the background, unless
+the phone needs it. Builds don't run the full checks: agent-check runs them once, before
 the merge. Before it builds, it stops with "other-build" when the repo's newest build came from
 another branch whose PR is still open (--replace builds anyway), and with "workflow-change" when
 the branch changed only pipeline files or documentation (only Olex passes --force).
@@ -110,7 +110,7 @@ class Build:
             flags = [f for f in ("--replace", "--force") if f in self.flags]
             c.stop_on_the_go(" ".join(["agent-build ci", self.branch or os_branch(), *flags]),
                              "CI builds every step at once." if self.only else "",
-                             "" if c.local_builds() else "Once its 📦 line shows, install it from the PC session: agent-install <n>.")
+                             "" if c.local_builds() else "Pipe installs it once its 📦 line shows.")
         if self.branch:
             c.git("fetch", "origin", self.branch, msg=f"Couldn't fetch {self.branch}.")
             if self.mode == "pc":
@@ -369,12 +369,8 @@ class Build:
         c.warn_unbuilt(c.sha)
         if self.only:
             c.status(f"🔨🖥️{what} {dict(self.steps)[self.only]}: running this step on the PC.")
-        elif "🤖" not in what:
-            c.status(f"🔨🖥️{what} Building on the PC.")
-        elif phone_count(c) > 0:
-            c.status(f"🔨🖥️{what} Building on the PC, installing to the phone.")
         else:
-            c.status(f"🔨🖥️{what} Building on the PC. Phone is offline: connect it before the build ends to have it installed.")
+            c.status(f"🔨🖥️{what} Building on the PC.")
         c.step("Prepare", "done")
 
         local = c.local_builds()
@@ -430,19 +426,19 @@ class Build:
         r = c.run([sys.executable, "-B", str(c.agents_dir / "py"), "install", dest.name],
                   env={"PIPE_RUN_FILE": "", "PIPE_IN_BUILD": "1"}, cancel_grace=0)
         installed = r.ok
-        away = []
         for line in r.out.splitlines():
-            if line.startswith(("result: ", "status: ", "Installed build ", "Install of build ")):
+            if line.startswith(("result: ", "status: ", "Installed build ", "Install of build ", "Nothing installed on the PC from build ")):
                 continue
             if line.startswith("log: "):
                 if not installed:
                     summary.append(f"Install log: {line[5:]}")
-            elif line.startswith("phone-away: "):
-                away.append(line[len("phone-away: "):])
             elif line.strip():
                 summary.append(line)
         c.step("Install", "done" if installed else "failed")
-        emoji = "📲" if any(f.name.endswith(".apk") for f in self.files) else "🪟"
+        for_phone = any(f.name.endswith(".apk") for f in self.files)
+        for_pc = any(not f.name.endswith(".apk") for f in self.files)
+        # How the install went, for the status lines: a phone app is installed by Pipe on the phone.
+        on_pc = "" if not for_pc else ", installed on the PC" if installed else ", not installed on the PC"
 
         if local:
             c.status(f"✅{what} Build {number} done, on the PC only.")
@@ -456,16 +452,16 @@ class Build:
                            f"PC build of {c.sha}"]).out.strip()
             up = [sys.executable, "-B", str(c.agents_dir / "py"), "upload-build", c.sha, number, self.version,
                   notes, *[str(dest / f.name) for f in self.files]]
-            if installed and not away:
+            if installed and not for_phone:
                 # The record's Publish step ends when the upload does.
                 spawn_detached(up, env={"UPLOAD_BACKGROUND": "1", "PIPE_RUN_FILE": str(c.record_file or "")})
                 summary += [f"Publishing in the background: {rel_url}",
                             f"A failed upload is posted on the PR; its log is {c.build_dir}/logs/upload-build-*.log."]
-                c.status(f"{emoji}📦 Build {number} installed, publishing: [build {number}]({rel_url})")
+                c.status(f"🪟📦 Build {number} installed, publishing: [build {number}]({rel_url})")
                 c.set_record(background="Publish")
             elif c.run(up, env={"PIPE_RUN_FILE": "", "PIPE_IN_BUILD": "1"}).ok:
                 summary.append(f"Published: {rel_url}")
-                c.status(f"📦 Build {number} published, not installed: [build {number}]({rel_url})")
+                c.status(f"📦 Build {number} published{on_pc}: [build {number}]({rel_url})")
                 c.step("Publish", "done")
             else:
                 summary.append(f"Publishing the build failed (see {c.build_dir}/logs/upload-build-*.log).")
@@ -474,12 +470,7 @@ class Build:
         else:
             summary.append("CI already published this build.")
             c.step("Publish", "skipped")
-            if installed and not away:
-                c.status(f"{emoji} Build {number} installed from CI: [build {number}]({rel_url})")
-            else:
-                c.status(f"📦 Build {number} not installed; it's published: [build {number}]({rel_url})")
-        if away:
-            summary.append("Not installed on the phone (the reason is above); Pipe or Obtainium can get the build from GitHub.")
+            c.status(f"📦 Build {number} published by CI{on_pc}: [build {number}]({rel_url})")
         if built_here:
             summary.append("Full checks: before the merge (agent-check).")
         raise Finish("done", *summary)
@@ -521,14 +512,6 @@ class Build:
 def os_branch():
     import os
     return os.environ.get("PIPE_BRANCH") or os.environ.get("AGENT_BRANCH", "")
-
-
-def phone_count(c):
-    import shutil as sh
-    if not sh.which("adb"):
-        return 0
-    out = c.run(["adb", "devices"]).out
-    return sum(1 for line in out.splitlines()[1:] if line.split("\t")[-1:] == ["device"])
 
 
 def main(args):
