@@ -34,6 +34,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write # signs in to Google for a few minutes to ping Pipe; no key is stored
 
 concurrency:
   group: fallback-${{ github.ref }}
@@ -47,10 +48,28 @@ jobs:
     permissions:
       contents: read
       statuses: write # marks the commit checked
+      id-token: write # signs in to Google for a few minutes to ping Pipe; no key is stored
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
+      # Pipe on the phone and the PC looks at this run at once instead of at its 15-minute check (.agents/ping).
+      - name: Tools for pings
+        id: google
+        continue-on-error: true
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/568512907653/locations/global/workloadIdentityPools/github/providers/oleroma
+          service_account: ci-pings@pipe-ec25f.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.messaging,https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+          create_credentials_file: false
+      - name: Run ping, started
+        if: ${{ steps.google.outcome == 'success' }}
+        shell: bash
+        env:
+          PING_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: bash .agents/ping started
 
       - name: Full checks
         run: bash .agents/hooks/full-check
@@ -63,12 +82,20 @@ jobs:
           -f state=success -f context=full-check -f description="Passed in CI"
           -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
+      - name: Post ping, ended
+        if: ${{ always() && steps.google.outcome == 'success' }}
+        shell: bash
+        env:
+          PING_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: bash .agents/ping ended
+
   build:
     if: ${{ !inputs.checks }}
     runs-on: ubuntu-latest
     timeout-minutes: 350 # GitHub stops a job after 6 hours
     permissions:
       contents: write # makes the draft release
+      id-token: write # signs in to Google for a few minutes to ping Pipe; no key is stored
     env:
       BLENDER_VERSION: 5.3.1
       BLENDER_SHA256: 32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
@@ -84,6 +111,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
+      # Pipe on the phone and the PC looks at this run at once instead of at its 15-minute check (.agents/ping).
+      - name: Tools for pings
+        id: google
+        continue-on-error: true
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/568512907653/locations/global/workloadIdentityPools/github/providers/oleroma
+          service_account: ci-pings@pipe-ec25f.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.messaging,https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+          create_credentials_file: false
+      - name: Run ping, started
+        if: ${{ steps.google.outcome == 'success' }}
+        shell: bash
+        env:
+          PING_TOKEN: ${{ steps.google.outputs.access_token }}
+        run: bash .agents/ping started
       # pipeline.py fetches origin to see if the add-ons are up to date: only this branch, not the
       # history of all of them.
       - name: Fetch only this branch
@@ -174,3 +218,21 @@ jobs:
           (cd build && sha256sum "$file") | tee -a "$GITHUB_STEP_SUMMARY"
           gh release create "build/$BUILD_NUMBER" "build/$file" --draft --target "$GITHUB_SHA" --title "0.1.$BUILD_NUMBER" \
             --notes "$(bash .agents/release-notes "$GITHUB_SHA" "$BUILD_NUMBER" "$footer")"
+
+      - name: Post ping, sign in again
+        id: google_again
+        if: always()
+        continue-on-error: true
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/568512907653/locations/global/workloadIdentityPools/github/providers/oleroma
+          service_account: ci-pings@pipe-ec25f.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.messaging,https://www.googleapis.com/auth/firebase.database,https://www.googleapis.com/auth/userinfo.email
+          create_credentials_file: false
+      - name: Post ping, ended
+        if: ${{ always() && steps.google_again.outcome == 'success' }}
+        shell: bash
+        env:
+          PING_TOKEN: ${{ steps.google_again.outputs.access_token }}
+        run: bash .agents/ping ended

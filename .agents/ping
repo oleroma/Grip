@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Tells Pipe that this CI run started or ended, so it looks at GitHub now and not at its 15-minute check:
+# a notification to the phone, and the time on a small Google database that Pipe on the PC listens to.
+# Usage, in a fallback.yml job: bash .agents/ping started|ended, with PING_TOKEN from its "Tools for pings" step.
+# A ping that doesn't get through never fails the run.
+set -uo pipefail
+state="${1:?Usage: ping started|ended}"
+google() { # google <method> <address>, with the body on stdin
+  curl -sS --fail-with-body --max-time 10 -o /dev/null -X "$1" -d @- \
+    -H "Authorization: Bearer $PING_TOKEN" -H "Content-Type: application/json" "$2" ||
+    echo "::warning::A ping to Pipe didn't get through: $2"
+}
+printf '{"message":{"topic":"ci","data":{"repo":"%s","run":"%s","state":"%s"},"android":{"priority":"HIGH","ttl":"600s"}}}' \
+  "${GITHUB_REPOSITORY#*/}" "$GITHUB_RUN_ID" "$state" |
+  google POST https://fcm.googleapis.com/v1/projects/pipe-ec25f/messages:send
+# Anyone can read it, so it holds only the time.
+printf '{".sv":"timestamp"}' | google PUT https://pipe-ec25f-default-rtdb.europe-west1.firebasedatabase.app/ping.json
+exit 0
