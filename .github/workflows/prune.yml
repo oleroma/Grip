@@ -2,7 +2,7 @@ name: Prune old builds
 
 # Puts the newest file of every part from main's builds on the "latest" release
 # (.agents/update-latest), then deletes old builds' build/<n> tags and pre-releases
-# (.agents/prune-releases): keeps the newest build, the newest on main, and the newest of each
+# or artifacts (.agents/prune-releases): keeps the newest build, the newest on main, and the newest of each
 # open PR. Runs after each push to main, daily, and when agent-publish starts it. In a private
 # repo it runs only when started by hand or by agent-publish: its PC builds prune instead (upload-build).
 on:
@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # builds CI kept as artifacts are deleted too
   pull-requests: read
 
 concurrency:

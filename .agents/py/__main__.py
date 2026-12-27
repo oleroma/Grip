@@ -42,6 +42,7 @@ COMMANDS = {
     "on-the-go": publish.main_on_the_go,
     "build-number": releases.build_number,
     "release-notes": releases.release_notes,
+    "ci-build-place": releases.ci_build_place,
     "update-latest": releases.update_latest,
     "prune-releases": releases.prune_releases,
     "upload-build": releases.upload_build,

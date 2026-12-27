@@ -37,6 +37,12 @@ def pr(number, ref, sha="b" * 40, repo="olex/app", **more):
     return {"number": number, "head": {"sha": sha, "ref": ref, "repo": {"full_name": repo}}, **more}
 
 
+def artifact(n, sha, name="", **more):
+    """A build CI kept as an artifact, as GitHub gives it."""
+    return {"id": 1000 + n, "name": name or f"app-0.1-{n}.apk", "expired": False, "created_at": "",
+            "workflow_run": {"id": 2000 + n, "head_sha": sha, "repository_id": 1, "head_repository_id": 1}, **more}
+
+
 class RepoCase(unittest.TestCase):
     """A clone of a local remote with one commit on main. ctx() makes a run in it."""
 
@@ -160,6 +166,8 @@ class Prune(RepoCase):
     def deleted(self, builds, unread=""):
         """The builds prune-releases would delete. builds: {n: (sha, has files)}. unread: a ref git can't fetch."""
         def api(path, **_):
+            if "/artifacts" in path:
+                return {"artifacts": []}
             if "/pulls" in path:
                 return [pr(1, "feature", self.git("rev-parse", "feature"))]
             if path.endswith("page=1"):
@@ -213,6 +221,8 @@ class Prune(RepoCase):
         def api(path, method=None, **_):
             if method == "DELETE":
                 gone.append(path)
+            if "/artifacts" in path:
+                return {"artifacts": []}
             if "/pulls" in path:
                 return [pr(1, "feature", shas[-1])]
             return rels if path.endswith("page=1") else []
@@ -223,6 +233,116 @@ class Prune(RepoCase):
                 contextlib.redirect_stdout(io.StringIO()):
             releases.prune_releases([])
         self.assertEqual([p.rsplit("/", 1)[1] for p in gone if "/releases/" in p], ["2", "1"])
+
+
+class Artifacts(RepoCase):
+    """Phone builds CI keeps as artifacts instead of pre-releases."""
+
+    def pruned(self, artifacts, tags):
+        gone = []
+
+        def api(path, method=None, **_):
+            if method == "DELETE":
+                gone.append(path.removeprefix("repos/olex/app/"))
+            if "/artifacts" in path:
+                return artifacts and {"artifacts": artifacts}
+            return [pr(1, "feature", self.git("rev-parse", "feature"))] if "/pulls" in path else []
+
+        real = releases.sh
+        with mock.patch.multiple(releases, REPO=self.repo, api=api, build_tags=lambda: tags,
+                                 sh=lambda *a, **k: (0, "") if a[:2] == ("git", "fetch") else real(*a, **k)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            releases.prune_releases([])
+        return gone
+
+    def test_the_newest_of_an_open_branch_stays(self):
+        self.git("switch", "-q", "-c", "merged")
+        merged = self.commit("other.txt", "a")
+        self.git("switch", "-q", "-c", "feature", "main")
+        old, new = (self.commit("app.txt", t) for t in ("a", "b"))
+        artifacts = [artifact(6, new), artifact(5, old), artifact(4, merged)]
+        tags = [(6, new), (5, old), (4, merged)]
+        self.assertEqual(self.pruned(artifacts, tags), ["actions/artifacts/1005", "git/refs/tags/build/5",
+                                                        "actions/artifacts/1004", "git/refs/tags/build/4"])
+        self.assertEqual(self.pruned(None, tags), [])
+
+    def found(self, *artifacts):
+        with mock.patch.object(releases, "api", lambda path, **_: {"artifacts": list(artifacts)}):
+            return releases.artifact_builds("olex/app")
+
+    def test_only_an_apk_of_the_repos_own_is_a_build(self):
+        fork = artifact(9, "a")
+        fork["workflow_run"]["head_repository_id"] = 2
+        self.assertEqual(list(self.found(artifact(7, "a", name="app-0.1.7.apk"), artifact(8, "a"), fork,
+                                         artifact(1, "a", name="frames-1-12"), artifact(2, "a", expired=True))), [7, 8])
+
+    def test_a_build_is_found_and_downloaded_as_an_artifact(self):
+        c = self.ctx()
+        sha = self.git("rev-parse", "HEAD")
+        self.git("push", "-q", "origin", "HEAD:refs/tags/build/7")
+        ran = []
+
+        def gh(*args, **_):
+            ran.append(args)
+            return mock.Mock(ok=True)
+
+        with mock.patch.object(releases, "api", lambda path, **_: {"artifacts": [artifact(7, sha)]}), \
+                mock.patch.object(c, "api", lambda path, **_: [] if "per_page" in path else None), mock.patch.object(c, "gh", gh):
+            self.assertTrue(c.published_build(sha))
+            self.assertEqual(c.published_numbers(), {7})
+            self.assertEqual(c.release(7)["name"], "0.1-7")
+            self.assertTrue(c.build_url(7, c.release(7)).endswith("/actions/runs/2007"))
+            self.assertTrue(c.download_build(7, "out"))
+        self.assertEqual(ran[-1][:3], ("run", "download", 2007))
+
+    def test_a_refused_artifact_is_published_only_once_its_release_is(self):
+        c = self.ctx()
+
+        def published(artifact_step, release_step):
+            steps = [{"name": "Publish as an artifact", "conclusion": artifact_step},
+                     {"name": "Publish as a release", "conclusion": release_step}]
+            with mock.patch.object(c, "run_jobs", lambda _: [{"steps": steps}]):
+                return c.fallback_published(1)
+
+        self.assertTrue(published("success", "skipped"))
+        self.assertTrue(published("skipped", "success"))
+        self.assertFalse(published("success", None))
+
+    def place(self, saved, ref="feature"):
+        def api(path, **_):
+            if saved is None:
+                return None
+            if "pipe.json" in path:
+                return {"sha": "1", "content": base64.b64encode(json.dumps(saved).encode()).decode()}
+            return [{"name": "pipe.json"}]
+
+        out = io.StringIO()
+        with mock.patch.multiple(releases, REPO=self.repo, api=api), contextlib.redirect_stdout(out), \
+                mock.patch.dict(os.environ, {"GITHUB_REF_NAME": ref}):
+            releases.ci_build_place([])
+        return out.getvalue().strip()
+
+    def test_where_ci_keeps_a_build(self):
+        self.assertEqual(self.place({}), "artifact")
+        self.assertEqual(self.place({"ci_builds": "releases"}), "release")
+        self.assertEqual(self.place({}, ref="main"), "release")
+        self.assertEqual(self.place(None), "release")
+
+    def test_saving_on_the_pc_keeps_the_phones_choice(self):
+        put = []
+
+        def api(path, method=None, fields=None, **_):
+            if method == "PUT":
+                put.append(json.loads(base64.b64decode(fields["content"])))
+                return {"commit": {}}
+            if "pipe.json" in path:
+                return {"sha": "1", "content": base64.b64encode(b'{"ci_builds": "releases"}').decode()}
+            return [{"name": "pipe.json"}]
+
+        with mock.patch.multiple(releases, REPO=self.repo, api=api), contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.object(sys, "stdin", io.StringIO('{"build": "ci"}')):
+            repo_settings.main(["set"])
+        self.assertEqual(put, [{"build": "ci", "ci_builds": "releases"}])
 
 
 class UpdateLatest(RepoCase):

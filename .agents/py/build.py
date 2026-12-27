@@ -282,7 +282,7 @@ class Build:
             die('The build hook printed no "build-file: <path> <version>" line.')
 
     def ci_build_release(self, sha):
-        """(n, version) of the newest pre-release CI built of <sha> (its ci-build status), or None."""
+        """(n, version) of the newest published build CI made of <sha> (its ci-build status), or None."""
         c = self.c
         statuses = c.api(f"repos/{c.slug}/commits/{sha}/statuses?per_page=100") or []
         if not any(s.get("state") == "success" and s.get("context") == "ci-build" for s in statuses):
@@ -298,11 +298,11 @@ class Build:
     def fetch_ci_build(self, n, folder):
         shutil.rmtree(folder, ignore_errors=True)
         folder.mkdir(parents=True)
-        self.c.gh("release", "download", f"build/{n}", "-R", self.c.slug, "-D", str(folder), check=True,
-                  msg=f"Couldn't download the files of build/{n}.")
+        if not self.c.download_build(n, folder):
+            die(f"Couldn't download the files of build/{n}.")
         self.files = sorted(p for p in folder.iterdir() if p.is_file())
         if not self.files:
-            die(f"The build/{n} pre-release has no files.")
+            die(f"Build {n} has no files.")
 
     def keep_builds(self, dest):
         """build/builds/<version>-<commit>/ per build, the newest files also in build/. Keeps the last
@@ -416,11 +416,11 @@ class Build:
         self.keep_builds(dest)
         if built_here:
             self.close_steps()
-        rel_url = c.url(f"/releases/tag/build/{number}")
+        rel_url = c.build_url(number, {} if built_here else c.release(number) or {})
         if built_here:
             summary = [f"Built {self.version}-{commit}:"]
         else:
-            summary = [f"Downloaded {self.version}-{commit} from its CI pre-release ({rel_url}), not built again:"]
+            summary = [f"Downloaded {self.version}-{commit} from its CI build ({rel_url}), not built again:"]
         summary += [f"File: {c.build_dir / f.name}" for f in self.files]
         if built_here:
             summary += self.hook_notes()
@@ -479,7 +479,7 @@ class Build:
             else:
                 c.status(f"📦 Build {number} not installed; it's published: [build {number}]({rel_url})")
         if away:
-            summary.append("Not installed on the phone (the reason is above); it can get the build from the pre-release.")
+            summary.append("Not installed on the phone (the reason is above); Pipe or Obtainium can get the build from GitHub.")
         if built_here:
             summary.append("Full checks: before the merge (agent-check).")
         raise Finish("done", *summary)

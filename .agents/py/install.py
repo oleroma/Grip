@@ -70,7 +70,7 @@ class Install:
         if n.isdigit() and not c.local_builds():
             rel = c.release(n)
             if not rel:
-                die(f"No build/{n} pre-release.")
+                die(f"No build {n} on GitHub.")
             title = rel.get("name") or ""
             # The title becomes a folder name: without "/" it stays inside build/builds/.
             if not VERSION_RE.match(title):
@@ -83,7 +83,7 @@ class Install:
             folder = builds / self.build_id
             if not folder.is_dir():
                 folder.mkdir(parents=True)
-                if not c.gh("release", "download", f"build/{n}", "-R", c.slug, "-D", str(folder)).ok:
+                if not c.download_build(n, folder):
                     shutil.rmtree(folder, ignore_errors=True)
                     die(f"Couldn't download the files of build/{n}.")
             self.show_branch(sha)

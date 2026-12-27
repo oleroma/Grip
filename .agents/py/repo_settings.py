@@ -9,6 +9,8 @@ pipe.json:
    "follow": {"build": ..., ...},           the same three, as set for every repo in Pipe's ⚙️ Settings
    "merge": "free",                         agent-merge needs no build or full checks and doesn't ask;
                                             without it, it stops and Olex chooses
+   "ci_builds": "releases",                 CI publishes each phone build as a pre-release; without it, it
+                                            keeps the build as an artifact (set in Pipe on the phone)
    "targets": {"oryx-win.exe": {"install": false}, ...},
    "profiles": {"normal": {...}, "light": {...}}}
 "profiles" overrides single values of the PC build profiles for this repo (settings.py has the
@@ -24,7 +26,7 @@ Gradle config, so every build has them, on the PC and in CI.
 
 Commands, for Pipe: repo-settings get      prints {"settings", "targets", "sha"} as JSON
                     repo-settings set      reads the repo's own settings as JSON on stdin, commits them
-                                           ("follow" is kept as it is)
+                                           ("follow" and "ci_builds" are kept as they are)
                     repo-settings follow   reads {"build": ..., ...} for every repo on stdin, commits
                                            it as "follow" when it changed
 """
@@ -62,6 +64,8 @@ def clean(data):
             out[k] = data[k]
     if data.get("merge") == "free":
         out["merge"] = "free"
+    if data.get("ci_builds") == "releases":
+        out["ci_builds"] = "releases"
     follow = clean_follow(data.get("follow"))
     if follow:
         out["follow"] = follow
@@ -135,6 +139,16 @@ def on_main(slug):
     return releases.api(f"repos/{slug}/contents/{PATH}?ref=main")
 
 
+def saved(current):
+    """The settings in on_main's answer, or None when GitHub didn't answer."""
+    if current is None:
+        return None
+    try:
+        return clean(json.loads(base64.b64decode(current["content"]).decode("utf-8")))
+    except (ValueError, KeyError):
+        return {}
+
+
 def main(args):
     s = releases.slug()
     cmd = args[0] if args else ""
@@ -145,12 +159,7 @@ def main(args):
         print(json.dumps({"error": error}) if cmd == "get" else f"result: failed\n{error}")
         return 0 if cmd == "get" else 1
     sha = current.get("sha", "")
-    old = {}
-    if sha:
-        try:
-            old = clean(json.loads(base64.b64decode(current["content"]).decode("utf-8")))
-        except (ValueError, KeyError):
-            old = {}
+    old = saved(current)
     if cmd == "get":
         rels = releases.api(f"repos/{s}/releases?per_page=10") or []
         names = set()
@@ -170,7 +179,8 @@ def main(args):
             print("result: failed\nThe settings weren't valid JSON.")
             return 1
         if cmd == "set":
-            new = clean({**(given if isinstance(given, dict) else {}), "follow": old.get("follow")})
+            new = clean({**(given if isinstance(given, dict) else {}), "follow": old.get("follow"),
+                         "ci_builds": old.get("ci_builds")})
         else:
             new = clean({**old, "follow": given})
         if new == old:

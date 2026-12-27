@@ -864,10 +864,18 @@ class Ctx:
     def release(self, n):
         if self.local_builds():
             return self.drafts().get(int(n))
-        return self.api(f"repos/{self.slug}/releases/tags/build/{n}")
+        rel = self.api(f"repos/{self.slug}/releases/tags/build/{n}")
+        return rel or (releases.artifact_builds(self.slug) or {}).get(int(n))
+
+    def download_build(self, n, folder):
+        """Downloads the files of build <n>, from its release or its artifact. True when it worked."""
+        rel = self.release(n) or {}
+        if rel.get("artifact"):
+            return self.gh("run", "download", rel["run"], "-R", self.slug, "-n", rel["assets"][0]["name"], "-D", str(folder)).ok
+        return self.gh("release", "download", f"build/{n}", "-R", self.slug, "-D", str(folder)).ok
 
     def published_build(self, sha):
-        """True if a build of <sha> was published: a build/<n> tag on it whose pre-release has files."""
+        """True if a build of <sha> was published: a build/<n> tag on it whose pre-release or artifact has files."""
         return any(s == sha and self.has_files(n) for n, s in self.known_tags())
 
     def has_files(self, n):
@@ -877,9 +885,10 @@ class Ctx:
         """The numbers of the newest builds that have files, or None when GitHub didn't answer. A build
         that failed isn't one: it leaves only its tag, since the number is claimed before the build."""
         rels = self.api(f"repos/{self.slug}/releases?per_page=100")
-        if not isinstance(rels, list):
+        artifacts = releases.artifact_builds(self.slug)
+        if not isinstance(rels, list) or artifacts is None:
             return None
-        return {int(r["tag_name"].removeprefix("build/")) for r in rels
+        return set(artifacts) | {int(r["tag_name"].removeprefix("build/")) for r in rels
                 if re.match(r"^build/\d+$", r["tag_name"]) and r.get("assets")}
 
     def main_build(self):
@@ -895,8 +904,9 @@ class Ctx:
         return ""
 
     def build_url(self, n, rel):
-        """The page of build <n>. A draft has no tag, so GitHub gives its page another address."""
-        return rel["html_url"] if rel.get("draft") else self.url(f"/releases/tag/build/{n}")
+        """The page of build <n>. A draft has no tag, so GitHub gives its page another address; an
+        artifact's page is its CI run."""
+        return rel["html_url"] if rel.get("draft") or rel.get("artifact") else self.url(f"/releases/tag/build/{n}")
 
     def release_lines(self, n):
         rel = self.release(n) or {}
@@ -1148,9 +1158,9 @@ class Ctx:
         def poll():
             if published[0] or not self.fallback_published(run_id):
                 return
-            published[0] = True
             n = self.newest_build_tag(sha)
-            if n:
+            if n and self.has_files(n):
+                published[0] = True
                 self.status(f"📦 Build {n} published: [build {n}]({self.build_url(n, self.release(n) or {})})")
                 for line in self.release_lines(n):
                     self.out(line)
@@ -1161,15 +1171,15 @@ class Ctx:
         return (self.api(f"repos/{self.slug}/actions/runs/{run_id}/jobs") or {}).get("jobs", [])
 
     def fallback_published(self, run_id):
+        """True once every job's "Publish" steps have ended well. A job may have two, a release for when
+        GitHub refused the artifact, so a skipped one doesn't count."""
         jobs = [j for j in self.run_jobs(run_id) if j.get("conclusion") != "skipped"]
         publish = []
         for j in jobs:
             steps = j.get("steps") or []
             if not steps and j.get("status") != "completed":
                 return False
-            p = next((s for s in steps if s["name"].startswith("Publish")), None)
-            if p is not None:
-                publish.append(p)
+            publish += [s for s in steps if s["name"].startswith("Publish") and s.get("conclusion") != "skipped"]
         return bool(publish) and all(p.get("conclusion") == "success" for p in publish)
 
     def failed_steps(self, run_id):

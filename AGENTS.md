@@ -41,7 +41,7 @@ When Olex says "sup", reply with one line per piece of current work, the ones th
 
 ## Builds
 - Everything made by building, testing or running the program (outputs, logs, screenshots, caches, downloads) goes in the repo's gitignored `build/` folder. Leave files other tools keep in the repo (such as `.delta/` and `.gitstat/`) alone.
-- Every build is a pre-release on its `build/<n>` tag; Olex can test it once its 📲 or 📦 line shows. When Olex asks to publish, run `bash .agents/agent-publish auto --pc-online|--pc-offline` with `main` checked out (`ci` when he says CI).
+- Every build is a pre-release on its `build/<n>` tag, or an artifact of its CI run; Olex can test it once its 📲 or 📦 line shows. When Olex asks to publish, run `bash .agents/agent-publish auto --pc-online|--pc-offline` with `main` checked out (`ci` when he says CI).
 - Keep builds fast: caches on and never cleaned, daemons kept running on the PC.
 
 ## Destructive actions

@@ -45,6 +45,11 @@ def main(_args):
             out["builds"].append({"n": int(m.group(1)), "version": r.get("name", ""),
                                   "published": r.get("published_at") or r.get("created_at", ""),
                                   "files": [a["name"] for a in r["assets"]]})
+    have = {b["n"] for b in out["builds"]}
+    for n, a in (releases.artifact_builds(s) or {}).items():
+        if n not in have:
+            out["builds"].append({"n": n, "version": a["name"], "published": a["created_at"],
+                                  "files": [f["name"] for f in a["assets"]]})
     out["builds"] = sorted(out["builds"], key=lambda b: -b["n"])[:NEWEST_BUILDS]
     print(json.dumps(out))
     return 0

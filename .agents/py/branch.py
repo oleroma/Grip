@@ -238,9 +238,10 @@ class Merge:
         if not sha:
             return "🔧 Not built: pipeline or docs changes only."
         b = c.newest_build_tag(sha)
-        body = (c.release(b) or {}).get("body", "") or ""
+        rel = c.release(b) or {}
+        body = rel.get("body", "") or ""
         where = "🖥️" if "PC build of" in body else "☁️"
-        return f"🔨{where}{c.what_emoji()} [Build {b}]({c.url(f'/releases/tag/build/{b}')}) · 📦 published{' · ⚠️ full checks skipped' if self.unchecked else ''}"
+        return f"🔨{where}{c.what_emoji()} [Build {b}]({c.build_url(b, rel)}) · 📦 published{' · ⚠️ full checks skipped' if self.unchecked else ''}"
 
     def merge_into_main(self):
         c = self.c

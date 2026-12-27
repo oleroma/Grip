@@ -82,6 +82,28 @@ def draft_builds(rels):
     return {int(m.group(1)): r for m, r in named if m}
 
 
+def artifact_builds(s):
+    """{n: build} of the APKs CI kept as artifacts (fallback.yml), each in the shape of a release, or None
+    when GitHub didn't answer. An artifact counts only when it's named exactly like its APK
+    (swipely-0.1-419.apk) and the repo's own code made it: a fork's run could give one any name."""
+    answer = api(f"repos/{s}/actions/artifacts?per_page=100")
+    if not isinstance(answer, dict) or "artifacts" not in answer:
+        return None
+    found = {}
+    for a in answer["artifacts"]:
+        m = re.match(r"^.+?-(\d+(?:\.\d+)+(?:-\d+)?)\.apk$", a["name"])
+        run = a.get("workflow_run") or {}
+        if not m or a.get("expired") or run.get("head_repository_id") != run.get("repository_id"):
+            continue
+        page = f"https://github.com/{s}/actions/runs/{run.get('id')}"
+        # GitHub lists the newest first: a build kept twice counts as its newer artifact.
+        found.setdefault(int(re.search(r"\d+$", m.group(1)).group()), {
+            "name": m.group(1), "html_url": page, "target_commitish": run.get("head_sha", ""),
+            "artifact": a["id"], "run": run.get("id"), "created_at": a.get("created_at", ""),
+            "assets": [{"name": a["name"], "browser_download_url": f"{page}/artifacts/{a['id']}"}]})
+    return found
+
+
 # How many of the newest draft builds prune-releases always keeps, to compare them.
 KEPT_DRAFTS = 3
 
@@ -147,6 +169,19 @@ def release_notes(args):
             out += [f"Same code as build {m}.", ""]
     out.append(footer)
     print("\n".join(out))
+    return 0
+
+
+# ci-build-place
+
+def ci_build_place(_args):
+    """Prints where this CI run keeps the phone build it made: "artifact", or "release" when Olex set
+    that for the repo in Pipe (pipe.json's "ci_builds"), when it builds main, whose files the "latest"
+    release takes from its pre-release, or when the settings can't be read."""
+    import repo_settings
+    settings = repo_settings.saved(repo_settings.on_main(slug()))
+    release = settings is None or settings.get("ci_builds") == "releases" or os.environ.get("GITHUB_REF_NAME") == "main"
+    print("release" if release else "artifact")
     return 0
 
 
@@ -258,7 +293,7 @@ def update_latest(_args):
 
 def prune_releases(args):
     """Deletes old builds: keeps the newest build, the newest on main and the newest of each open
-    PR's branch, and deletes the others' build/<n> tags and pre-releases, or their drafts. The last KEPT_DRAFTS drafts stay too. Only a build with files
+    PR's branch, and deletes the others' build/<n> tags and pre-releases, or their drafts or artifacts. The last KEPT_DRAFTS drafts stay too. Only a build with files
     counts as one of these: a failed build leaves its tag alone, and must not push out the last good
     one. Tags newer than the newest build with files stay too (an upload may still be running, and
     the newest tag holds the build count). Anything it can't read keeps everything."""
@@ -281,7 +316,11 @@ def prune_releases(args):
     if rels is None:
         print("Couldn't read the releases: nothing deleted.")
         return 1
-    published = {n for n, r in rels.items() if r.get("assets")}
+    artifacts = artifact_builds(s)
+    if artifacts is None:
+        print("Couldn't read the artifacts: nothing deleted.")
+        return 1
+    published = {n for n, r in rels.items() if r.get("assets")} | set(artifacts)
     drafts = [(n, r["target_commitish"]) for n, r in draft_builds(rels.values()).items()]
     tags = sorted(build_tags() + drafts, reverse=True)
     if not tags:
@@ -313,10 +352,12 @@ def prune_releases(args):
         if n in kept:
             continue
         if dry:
-            print(f"Would delete build {n}{' and its release' if n in rels else ''}.")
+            print(f"Would delete build {n}{' and its release' if n in rels else ' and its artifact' if n in artifacts else ''}.")
         else:
             if n in rels:
                 api(f"repos/{s}/releases/{rels[n]['id']}", method="DELETE")
+            if n in artifacts:
+                api(f"repos/{s}/actions/artifacts/{artifacts[n]['artifact']}", method="DELETE")
             api(f"repos/{s}/git/refs/tags/build/{n}", method="DELETE")
         gone += 1
     print(f"{'Would delete' if dry else 'Deleted'} {gone} old builds.")
