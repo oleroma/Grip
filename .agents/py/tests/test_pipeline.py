@@ -26,10 +26,11 @@ import install  # noqa: E402
 import publish  # noqa: E402
 import releases  # noqa: E402
 import repo_settings  # noqa: E402
+import switches  # noqa: E402
 
 GIT_ENV = {f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER")
            for what, value in (("NAME", "Test"), ("EMAIL", "test@example.com"))}
-PIPE_VARS = [v for v in os.environ if v.startswith(("PIPE_", "AGENT_")) and v != "PIPE_BASH"]
+PIPE_VARS = [v for v in os.environ if v.startswith("PIPE_") and v != "PIPE_BASH"]
 
 
 def pr(number, ref, sha="b" * 40, repo="olex/app", **more):
@@ -476,7 +477,7 @@ class OnTheGo(RepoCase):
         self.git("push", "-q", "origin", "main")
         self.git("push", "-q", "origin", "main:feature")
         with contextlib.redirect_stdout(io.StringIO()):
-            self.ends("done", lambda: publish.on_the_go(self.ctx("agent-on-the-go"), ["on"]))
+            self.ends("done", lambda: switches.on_the_go(self.ctx("agent-on-the-go"), ["on"]))
 
     def build(self, *args):
         return build.Build(self.ctx("agent-build"), ["pc", "feature", *args])
@@ -519,7 +520,7 @@ class OnTheGo(RepoCase):
 
     def test_off_builds_on_the_pc_again(self):
         with contextlib.redirect_stdout(io.StringIO()):
-            self.ends("done", lambda: publish.on_the_go(self.ctx("agent-on-the-go"), ["off"]))
+            self.ends("done", lambda: switches.on_the_go(self.ctx("agent-on-the-go"), ["off"]))
         self.goes_on(self.build().run)
 
 
@@ -804,6 +805,25 @@ class HandOn(RepoCase):
         self.assertEqual(len(reports), 1)
 
 
+    def test_a_branch_from_before_the_pipeline_says_what_to_do(self):
+        c = self.ctx("agent-build")
+        c.branch = "old"
+        self.assertIn("merge main into it", self.ends("failed", lambda: c.hand_on("build", "pc")).lines[0])
+
+
+class BuildNumber(RepoCase):
+    def test_counts_on_from_the_newest_tag(self):
+        def claim():
+            out = io.StringIO()
+            with mock.patch.object(releases, "REPO", self.repo), contextlib.redirect_stdout(out):
+                self.assertEqual(releases.build_number([]), 0)
+            return out.getvalue().strip()
+
+        self.assertEqual(claim(), "1")
+        self.git("push", "-q", "origin", "HEAD:refs/tags/build/99", "HEAD:refs/tags/build/100")
+        self.assertEqual(claim(), "101")
+
+
 class ReportPr(RepoCase):
     def test_posts_on_the_branchs_own_pr_when_the_branch_moved_on(self):
         c = self.ctx()
@@ -943,6 +963,8 @@ class LocalBuilds(RepoCase):
 
 class MergeUnbuilt(RepoCase):
     def merge(self, file):
+        self.commit(".agents/hooks/build", "")
+        self.git("push", "-q", "origin", "main")
         self.git("switch", "-q", "-c", "feature")
         self.commit(file, "new")
         c = self.ctx("agent-merge")
@@ -1012,6 +1034,37 @@ class MergeUnbuilt(RepoCase):
         self.assertEqual(repo_settings.clean({"merge": "free"}), {"merge": "free"})
         self.assertEqual(repo_settings.clean({"merge": "ask"}), {})
         self.assertEqual(repo_settings._describe({}, {"merge": "free"}), "merge without a build or checks")
+
+
+class LibraryMerge(RepoCase):
+    """A repo without a build hook: its merge can skip the checks, but there's no build to miss."""
+
+    def merge(self, *args):
+        self.git("switch", "-q", "-c", "feature")
+        self.commit("app.txt", "new")
+        c = self.ctx("agent-merge")
+        c.own_prs = lambda: []
+        c.checked = lambda sha: False
+        m = branch.Merge(c, list(args))
+        m.merge_into_main = lambda: core.die("reached the merge")
+        return m
+
+    def test_skipping_its_checks_doesnt_list_it_as_unbuilt(self):
+        m = self.merge("--unbuilt")
+        self.ends("failed", m.run)
+        self.assertEqual((m.unbuilt, m.unchecked), (False, True))
+        self.assertIn("full checks skipped", m.build_line())
+
+    def test_it_still_asks_for_its_checks(self):
+        self.ends("needs-checks", self.merge().run)
+
+    def test_an_old_list_of_unbuilt_merges_goes(self):
+        self.commit(".agents/unbuilt", f"{'a' * 40} all 71 wave-speed\n")
+        self.git("push", "-q", "origin", "main")
+        m = self.merge()
+        m.c.known_tags = lambda: []
+        m.track_unbuilt("72")
+        self.assertFalse((self.repo / ".agents" / "unbuilt").exists())
 
 
 class OncePerRun(RepoCase):

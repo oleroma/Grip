@@ -12,7 +12,9 @@ import os
 import re
 import shutil
 
-from core import Ctx, Finish, die
+import repo_settings
+from base import Finish, die
+from core import Ctx
 
 STEPS = ["Find the build", "Install"]
 VERSION_RE = re.compile(r"^[A-Za-z0-9._+-]+$")
@@ -69,7 +71,6 @@ class Install:
             c.start_record("install", STEPS, window=False)
             c.step("Find the build")
         paths = self.find()
-        import repo_settings
         rs = c.repo_settings()
         skipped = [p for p in paths if not repo_settings.installs(rs, p.name)]
         if skipped:

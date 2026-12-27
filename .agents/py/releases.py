@@ -54,15 +54,22 @@ def api(path, method=None, fields=None, paginate=False):
 def slug():
     if os.environ.get("GITHUB_REPOSITORY"):
         return os.environ["GITHUB_REPOSITORY"]
-    _, url = sh("git", "remote", "get-url", "origin")
-    url = re.sub(r"\.git$", "", url.strip())
-    m = re.search(r"[:/]([^/:]+/[^/]+)$", url)
+    return parse_slug(sh("git", "remote", "get-url", "origin")[1])
+
+
+def parse_slug(url):
+    """owner/repo from a remote's address."""
+    m = re.search(r"[:/]([^/:]+/[^/]+)$", re.sub(r"\.git$", "", url.strip()))
     return m.group(1) if m else ""
 
 
 def build_tags():
     """[(n, sha)] of the build/<n> tags on GitHub, newest first."""
-    _, out = sh("git", "ls-remote", "--tags", "origin", "refs/tags/build/*")
+    return parse_tags(sh("git", "ls-remote", "--tags", "origin", "refs/tags/build/*")[1])
+
+
+def parse_tags(out):
+    """[(n, sha)] from git ls-remote's lines, newest first."""
     tags = []
     for line in out.splitlines():
         m = re.match(r"^([0-9a-f]+)\s+refs/tags/build/([0-9]+)$", line)
@@ -112,14 +119,9 @@ KEPT_DRAFTS = 3
 
 def build_number(_args):
     """Prints the repo's next build number and claims it by pushing a build/<n> tag on HEAD, so two
-    builds never get the same number. A repo's count starts at .agents/hooks/first-build-number, if
-    it has one."""
-    first_file = REPO / ".agents" / "hooks" / "first-build-number"
-    first = int(re.sub(r"\D", "", first_file.read_text()) or 1) if first_file.exists() else 1
+    builds never get the same number."""
     for _ in range(NUMBER_TRIES):
-        _, out = sh("git", "ls-remote", "origin", "refs/tags/build/*")
-        nums = [int(m.group(1)) for m in re.finditer(r"refs/tags/build/([0-9]+)$", out, re.M)]
-        n = max(max(nums, default=0) + 1, first)
+        n = max((n for n, _ in build_tags()), default=0) + 1
         if sh("git", "push", "-q", "origin", f"HEAD:refs/tags/build/{n}")[0] == 0:
             print(n)
             return 0
@@ -375,7 +377,8 @@ def upload_build(args):
     the background once the build is installed. Its log is build/logs/upload-build-*.log; in the
     background, a failed upload is also posted on the feature's PR, and it ends the Publish step of
     the build's run record."""
-    from core import Ctx, Finish, die
+    from base import Finish, die
+    from core import Ctx
 
     c = Ctx("upload-build")
     c.sha, n, version, notes, *files = args
@@ -406,7 +409,7 @@ def upload_build(args):
 
 def end_publish(record, state):
     """Ends the Publish step in a build's run record, once the build itself has ended there."""
-    from core import now_iso, write_json
+    from base import now_iso, write_json
     deadline = time.time() + RECORD_WAIT_SECONDS
     while True:
         try:

@@ -29,19 +29,24 @@ Without <branch> it builds what's checked out where it runs.
 """
 
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 
-from core import Ctx, Finish, die, now_iso, spawn_detached, write_json
+from base import WINDOWS, Finish, die, now_iso, write_json
+from core import Ctx
 
 USAGE = ("Usage: agent-build pc <branch> [--replace] [--force] [--step <id>] [--anyway] | agent-build ci <branch> [--replace] [--force] | "
          "agent-build auto <branch> --pc-online|--pc-offline [--replace] [--force] [--step <id>]")
 PC_STEPS = ["Queue", "Prepare", "Quick tests", "Build number", "Build", "Install", "Publish"]
 STEPS_FILE = ".agents/hooks/build-steps"
 KEPT_BUILDS = 4
+CREATE_NO_WINDOW = 0x08000000
+CREATE_NEW_PROCESS_GROUP = 0x00000200
 VERSION_RE = re.compile(r"^[A-Za-z0-9._+-]+$")
 
 
@@ -108,7 +113,7 @@ class Build:
             die("A single step runs only on the PC, where the steps before it left their files.")
         if self.mode == "pc" and not self.anyway:
             flags = [f for f in ("--replace", "--force") if f in self.flags]
-            c.stop_on_the_go(" ".join(["agent-build ci", self.branch or os_branch(), *flags]),
+            c.stop_on_the_go(" ".join(["agent-build ci", self.branch or handed_branch(), *flags]),
                              "CI builds every step at once." if self.only else "",
                              "" if c.local_builds() else "Pipe installs it once its 📦 line shows.")
         if self.branch:
@@ -351,7 +356,7 @@ class Build:
     def build_pc(self):
         c = self.c
         c.report = lambda text: c.report_pr("PC build", text)
-        c.branch = c.branch or os_branch()
+        c.branch = c.branch or handed_branch()
         self.start_record("HEAD")
         if not self.partial:
             c.count_rounds(c.branch)
@@ -509,9 +514,23 @@ class Build:
         raise Finish("done", f"Built in CI: {url}", *checks, *c.release_lines(n))
 
 
-def os_branch():
-    import os
-    return os.environ.get("PIPE_BRANCH") or os.environ.get("AGENT_BRANCH", "")
+def spawn_detached(args, env=None):
+    """Starts a process that outlives this run (the background upload). On Windows it gets a hidden
+    console of its own, which every program it starts (git, gh) shares: a process with no console
+    at all (DETACHED_PROCESS) would make each of them open a visible console window."""
+    kwargs = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if WINDOWS:
+        kwargs["creationflags"] = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
+    else:
+        kwargs["start_new_session"] = True
+    full_env = dict(os.environ)
+    full_env.update(env or {})
+    subprocess.Popen(args, env=full_env, **kwargs)
+
+
+def handed_branch():
+    """The branch of a run handed on to the branch's own scripts, or ""."""
+    return os.environ.get("PIPE_BRANCH", "")
 
 
 def main(args):

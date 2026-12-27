@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import releases
 from build import STEPS_FILE, parse_steps
-from core import own_pr
+from github import own_pr
 
 NEWEST_BUILDS = 12
 

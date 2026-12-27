@@ -9,7 +9,10 @@ Usage:
   agent-check auto <branch> --pc-online|--pc-offline   ends "use-pc", or "pc-offline"
 """
 
-from core import Ctx, Finish, die
+import os
+
+from base import Finish, die
+from core import Ctx
 
 USAGE = "Usage: agent-check pc <branch> [--anyway] | agent-check ci <branch> | agent-check auto <branch> --pc-online|--pc-offline"
 PC_STEPS = ["Queue", "Prepare", "Full checks", "Mark checked"]
@@ -68,8 +71,7 @@ def run(c, args):
         c.checkout_branch(branch)
         c.hand_on("check", "pc")
 
-    import os
-    c.branch = os.environ.get("PIPE_BRANCH") or os.environ.get("AGENT_BRANCH", "")
+    c.branch = os.environ.get("PIPE_BRANCH", "")
     c.report = lambda text: c.report_pr("PC full checks", text)
     c.count_rounds(c.branch)
     c.start_record("checks", PC_STEPS)

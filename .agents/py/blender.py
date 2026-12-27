@@ -17,7 +17,7 @@ import threading
 import time
 from pathlib import Path
 
-from core import WINDOWS, kill_tree
+from base import WINDOWS, kill_tree
 
 RENDER_SETUP = Path(__file__).resolve().parent / "blender_render.py"
 POLL_SECONDS = 1

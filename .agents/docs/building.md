@@ -52,9 +52,8 @@ A repo whose build takes long can list steps in `.agents/hooks/build-steps`, one
 A hook starts Blender with `bash .agents/python blender <Blender arguments>` (`BLENDER` names the program when it isn't on the `PATH`). That applies the run's Blender settings from Pipe: threads, how much RAM must be free before it starts, the RAM above which it's stopped, and for Cycles renders the device (CPU, GPU or both) and tile size. EEVEE always renders on the GPU. It also puts Blender's memory in the run record, with that of any program it starts (an add-on may export in a second Blender). Blender can't be made to use less RAM: with a hard limit it crashes. Priority and cores apply to it as to everything a run starts.
 
 ## Git Bash traps
-- Git Bash turns arguments that look like Unix paths into Windows paths. Set `MSYS_NO_PATHCONV=1` for adb paths such as `/sdcard`, and write `cmd //c` instead of `cmd /c`.
+- Git Bash turns arguments that look like Unix paths into Windows paths: write `cmd //c` instead of `cmd /c`.
 - Use relative paths for tools' variables (the Rust repos set `CARGO_TARGET_DIR=build/target`), and `cygpath -w` where a Windows tool needs a full path.
-- Tools come from the `PATH` and their standard variables (`JAVA_HOME`, `ANDROID_HOME`), never a hardcoded path. A tool installed by hand goes in `D:\tools`.
 
 ## When the PC is off
 The build settings say what happens: the build waits for the PC, or runs on GitHub (the `fallback.yml` workflow), which publishes the same pre-release. When Olex says "CI", it runs on GitHub whatever they say (`agent-build ci`).

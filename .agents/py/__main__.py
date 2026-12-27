@@ -1,9 +1,22 @@
 """The pipeline: python .agents/py <command> [args]. Agents run it through the bash scripts in
 .agents/ (agent-build and so on), which find Python on any machine.
 
-Commands: start, commit, build, check, install, merge, publish, light, on-the-go (the agent-* scripts), and
-build-number, release-notes, update-latest, prune-releases, upload-build, watch, info,
-repo-settings and blender (their helpers, what Pipe asks, and what a hook starts Blender with).
+Which file does what:
+  branch.py         start, commit, merge: a feature branch's life. park: the PC's folder back on main
+  build.py          build
+  check.py          check: the full checks
+  install.py        install
+  publish.py        publish: main on the "latest" release
+  switches.py       light, on-the-go
+  releases.py       build-number, release-notes, ci-build-place, update-latest, prune-releases, upload-build
+  repo_settings.py  repo-settings: a repo's own settings (.agents/pipe.json)
+  settings.py       the PC's build profiles
+  info.py           info: what Pipe shows before a run
+  watch.py          watch: the console window of a PC run without Pipe
+  blender.py        blender: how a hook starts Blender (blender_render.py runs inside it)
+All of them run on core.py (Ctx, one run of a command), put together from records.py (the run record Pipe
+shows), pc.py (the build line, priority and the PC's folders), github.py (builds, PRs and CI runs) and
+changes.py (what a branch changed).
 """
 
 import sys
@@ -26,7 +39,8 @@ import install  # noqa: E402
 import publish  # noqa: E402
 import releases  # noqa: E402
 import repo_settings  # noqa: E402
-import settings  # noqa: E402
+import settings  # noqa: E402, F401
+import switches  # noqa: E402
 import watch  # noqa: E402
 
 COMMANDS = {
@@ -38,8 +52,8 @@ COMMANDS = {
     "check": check.main,
     "install": install.main,
     "publish": publish.main_publish,
-    "light": publish.main_light,
-    "on-the-go": publish.main_on_the_go,
+    "light": switches.main_light,
+    "on-the-go": switches.main_on_the_go,
     "build-number": releases.build_number,
     "release-notes": releases.release_notes,
     "ci-build-place": releases.ci_build_place,

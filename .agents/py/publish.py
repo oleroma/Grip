@@ -1,19 +1,9 @@
-"""agent-publish, agent-light and agent-on-the-go.
-
-agent-publish publishes main as it is now, when Olex asks: builds main's newest commit with every
+"""agent-publish: publishes main as it is now, when Olex asks: builds main's newest commit with every
 part, publishes it as a pre-release on its build/<n> tag, and puts its files on the "latest" release.
   agent-publish auto --pc-online|--pc-offline   in the cloud, with main checked out
   agent-publish pc [--anyway]   on the PC, in D:\\dev\\<repo>: agent-build pc main --force --replace, then
                                 update-latest; ends "use-ci" while on the go is on, without --anyway
   agent-publish ci    in the cloud, with main checked out: builds in CI (fallback.yml), which starts prune.yml
-
-agent-light turns light builds on or off, for when Olex games or does other heavy work: every PC
-build and check, in every repo, runs at idle priority on half the cores with small memory, and stops
-its build daemons when it ends. Usage, on the PC: agent-light on | off | status
-
-agent-on-the-go is for when Olex is away with the PC on battery: while it's on, in every repo, the PC only
-installs, and an agent's PC build, check or publish ends "use-ci". Runs Olex starts in Pipe go on.
-Usage, on the PC: agent-on-the-go on | off | status
 """
 
 import json
@@ -23,8 +13,10 @@ import sys
 import time
 from datetime import datetime
 
+from base import Finish, die
 from build import PC_STEPS
-from core import HANDED_ON_CANCEL_SECONDS, Ctx, Finish, die
+from core import Ctx
+from pc import HANDED_ON_CANCEL_SECONDS
 
 UPLOAD_WAIT_TRIES = 60
 UPLOAD_WAIT_SECONDS = 10
@@ -132,43 +124,6 @@ def publish(c, args):
                  f"prune.yml is updating the latest release: {latest}")
 
 
-def light(c, args):
-    what = args[0] if args else "status"
-    if what == "on":
-        c.light_file.write_text("")
-        c.status("🪶 Light builds on: idle priority, half the cores, small memory, no daemons left running.")
-    elif what == "off":
-        c.light_file.unlink(missing_ok=True)
-        c.status("🏎️ Full builds on: below normal priority, every core.")
-    elif what != "status":
-        die("Usage: agent-light on | off | status")
-    mode = "Light builds are on" if c.light_file.exists() else "Full builds are on"
-    raise Finish("done", f"{mode} (a running build keeps its settings until it ends).")
-
-
-def on_the_go(c, args):
-    what = args[0] if args else "status"
-    if what == "on":
-        c.on_the_go_file.write_text("")
-        c.status("🔋 On the go: the PC only installs, builds and checks run in CI.")
-    elif what == "off":
-        c.on_the_go_file.unlink(missing_ok=True)
-        c.status("🔌 On the go is off: the PC builds again.")
-    elif what != "status":
-        die("Usage: agent-on-the-go on | off | status")
-    raise Finish("done", f"On the go is {'on' if c.on_the_go_file.exists() else 'off'} (a run already going or waiting on the PC goes on).")
-
-
 def main_publish(args):
     ctx = Ctx("agent-publish")
     ctx.main(lambda: publish(ctx, args))
-
-
-def main_light(args):
-    ctx = Ctx("agent-light")
-    ctx.main(lambda: light(ctx, args))
-
-
-def main_on_the_go(args):
-    ctx = Ctx("agent-on-the-go")
-    ctx.main(lambda: on_the_go(ctx, args))

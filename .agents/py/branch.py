@@ -6,7 +6,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from core import HANDED_ON_CANCEL_SECONDS, Ctx, Finish, die, pipeline_file
+from base import Finish, die
+from changes import pipeline_file
+from core import Ctx
+from pc import HANDED_ON_CANCEL_SECONDS
 
 MAX_MERGE_ATTEMPTS = 3
 
@@ -121,8 +124,8 @@ def commit(c, args):
 class Merge:
     """Brings the latest main into the feature branch, then merges the branch into main.
     --unbuilt: only when Olex chooses to merge without the missing build or checks. It changes nothing
-    for a branch with only files no build uses, which needs neither. A branch that has its build only
-    skips the checks. Otherwise the merge commit's title ends in
+    for a branch with only files no build uses, which needs neither. A branch that has its build, or
+    needs none, only skips the checks. Otherwise the merge commit's title ends in
     "(unbuilt)" and the branch is listed in .agents/unbuilt, so every build warns about it until a
     later feature's build covers it.
     A repo whose build settings say "merge": "free" (repo_settings.py) merges without a build or checks,
@@ -140,6 +143,10 @@ class Merge:
         self.attempts_file = Path(base)
         self.files_file = Path(base + ".files")
         self.rules_file = Path(base + ".rules")
+
+    def needs_build(self):
+        """False in a library repo (no build hook) and where builds stay on the PC, out of GitHub's sight."""
+        return (self.c.hooks / "build").exists() and not self.c.local_builds()
 
     def has_build(self, sha):
         return self.c.published_build(sha)
@@ -190,13 +197,20 @@ class Merge:
                 return False
         return True
 
+    def passed(self, test):
+        """True if the branch as it is now passes <test> (has its build, or its full checks), or only
+        got commits since that no build uses."""
+        return self.built(test) or self.built_but_pipeline(test)
+
     def track_unbuilt(self, n):
         """Updates .agents/unbuilt on the branch before the merge."""
         c = self.c
         path = c.repo / ".agents" / "unbuilt"
         parts = c.build_parts()
         old = c.unbuilt_lines("HEAD")
-        if self.unbuilt:
+        if not self.needs_build():
+            lines = []
+        elif self.unbuilt:
             lines = list(old)
             if not any(line.split(" ")[2:3] == [n] for line in lines):
                 title = (c.api(f"repos/{c.slug}/pulls/{n}") or {}).get("title", "")
@@ -228,10 +242,11 @@ class Merge:
         c = self.c
         if self.unbuilt:
             return "⚠️ Not built: listed in .agents/unbuilt."
-        if c.local_builds():
-            return f"🖥️ Builds stay on the PC{' · ⚠️ full checks skipped' if self.unchecked else ''}."
+        skipped = " · ⚠️ full checks skipped" if self.unchecked else ""
         if not (c.hooks / "build").exists():
-            return "✅ No build: library repo, full checks passed."
+            return f"📚 Library repo, no build{skipped}."
+        if c.local_builds():
+            return f"🖥️ Builds stay on the PC{skipped}."
         sha = self.last_built()
         if not sha and self.free:
             return "✅ Not built: this repo merges without a build."
@@ -241,7 +256,7 @@ class Merge:
         rel = c.release(b) or {}
         body = rel.get("body", "") or ""
         where = "🖥️" if "PC build of" in body else "☁️"
-        return f"🔨{where}{c.what_emoji()} [Build {b}]({c.build_url(b, rel)}) · 📦 published{' · ⚠️ full checks skipped' if self.unchecked else ''}"
+        return f"🔨{where}{c.what_emoji()} [Build {b}]({c.build_url(b, rel)}) · 📦 published{skipped}"
 
     def merge_into_main(self):
         c = self.c
@@ -320,17 +335,13 @@ class Merge:
         if only or self.free:
             self.unbuilt = False
         skip = self.unbuilt or self.free
-        has_hook = (c.hooks / "build").exists() and not c.local_builds()
-        if self.unbuilt and c.local_builds():
+        if self.unbuilt and (not self.needs_build() or self.passed(self.has_build)):
             self.unbuilt = False
-            self.unchecked = not (self.built(c.checked) or self.built_but_pipeline(c.checked))
-        if self.unbuilt and has_hook and (self.built(self.has_build) or self.built_but_pipeline(self.has_build)):
-            self.unbuilt = False
-            self.unchecked = not (self.built(c.checked) or self.built_but_pipeline(c.checked))
-        if not skip and has_hook and not (self.built(self.has_build) or only or self.built_but_pipeline(self.has_build)):
+            self.unchecked = not self.passed(c.checked)
+        if not skip and not only and self.needs_build() and not self.passed(self.has_build):
             raise Finish("not-built", f"{c.git('rev-parse', '--short', 'HEAD')} has no published build (a PC build's upload may still be running).",
                          "Build it (step 3) and have Olex test it, then run agent-merge again.")
-        if not skip and not (self.built(c.checked) or only or self.built_but_pipeline(c.checked)):
+        if not skip and not only and not self.passed(c.checked):
             raise Finish("needs-checks", f"{c.git('rev-parse', '--short', 'HEAD')} hasn't had its full checks.",
                          f"Run them with agent-check auto {c.branch} --pc-online|--pc-offline (AGENTS.md step 5), then run agent-merge again.")
 
@@ -345,7 +356,7 @@ class Merge:
             if overlap and not skip:
                 raise Finish("needs-testing", "Merged the latest main. It changed files this feature also changed:", *overlap,
                              "Build again (step 3). Once Olex says it still works, run agent-merge again.")
-            if overlap and not self.free and not c.local_builds():
+            if overlap and not self.free and self.needs_build():
                 self.unbuilt = True  # its build doesn't hold main's changes to the same files
             self.merge_into_main()
         unmerged = c.git("diff", "--name-only", "--diff-filter=U", check=False).splitlines()
@@ -414,9 +425,7 @@ def merge_pc(c, args):
         c.git("worktree", "remove", "--force", str(wt), check=False)
 
     c.cleanups.append(remove_worktree)
-    own = wt / ".agents" / "py"
-    cmd = ([sys.executable, "-B", str(own), "merge", *flags] if own.is_dir()
-           else [c.bash, str(wt / ".agents" / "agent-merge"), *flags])
+    cmd = [sys.executable, "-B", str(wt / ".agents" / "py"), "merge", *flags]
     env = dict(os.environ, PIPE_ROOT=str(c.root), PIPE_MERGE_WORKTREE="1")
     p = subprocess.Popen(cmd, cwd=str(wt), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          stdin=subprocess.DEVNULL)
