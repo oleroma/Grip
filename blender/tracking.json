@@ -11469,14 +11469,12 @@
             "[Separate Bundle] nut height -> nut height [Group Output]",
             "[Separate Bundle] nut lock height -> nut lock height [Group Output]",
             "[Separate Bundle] nut pocket length -> nut pocket length [Group Output]",
-            "[Separate Bundle] nut slot depth tolerance offset -> nut slot depth tolerance offset [Group Output]",
             "[Separate Bundle] nut slot hideout depth -> nut slot hideout depth [Group Output]",
             "[Separate Bundle] nut width -> nut width [Group Output]",
             "[Separate Bundle] position -> position [Group Output]",
             "[Separate Bundle] reinforcer offset -> reinforcer offset [Group Output]",
             "[Separate Bundle] reinforcer top offset -> reinforcer top offset [Group Output]",
             "[Separate Bundle] rotation -> rotation [Group Output]",
-            "[Separate Bundle] screw end slot offset -> screw end slot offset [Group Output]",
             "[Separate Bundle] screw head hole diameter -> screw head hole diameter [Group Output]",
             "[Separate Bundle] screw head hole height -> screw head hole height [Group Output]",
             "[Separate Bundle] screw hole diameter -> screw hole diameter [Group Output]",
@@ -11523,14 +11521,12 @@
             "[cancel out transform] Geometry -> False [Switch]",
             "[screw outputs.001] nut height -> nut height [screw.001]",
             "[screw outputs.001] nut pocket length -> nut pocket length [screw.001]",
-            "[screw outputs.001] nut slot depth tolerance offset -> nut slot depth tolerance offset [screw.001]",
             "[screw outputs.001] nut slot hideout depth -> nut slot hideout depth [screw.001]",
             "[screw outputs.001] nut width -> nut width [screw.001]",
             "[screw outputs.001] position -> position [screw.001]",
             "[screw outputs.001] reinforcer offset -> reinforcer offset [screw.001]",
             "[screw outputs.001] reinforcer top offset -> reinforcer top offset [screw.001]",
             "[screw outputs.001] rotation -> rotation [screw.001]",
-            "[screw outputs.001] screw end slot offset -> screw end slot offset [screw.001]",
             "[screw outputs.001] screw head hole diameter -> screw head hole diameter [screw.001]",
             "[screw outputs.001] screw head hole height -> screw head hole height [screw.001]",
             "[screw outputs.001] screw hole diameter -> screw hole diameter [screw.001]",
@@ -11540,14 +11536,12 @@
             "[screw outputs] nut height -> nut height [screw]",
             "[screw outputs] nut lock height -> nut lock height [screw]",
             "[screw outputs] nut pocket length -> nut pocket length [screw]",
-            "[screw outputs] nut slot depth tolerance offset -> nut slot depth tolerance offset [screw]",
             "[screw outputs] nut slot hideout depth -> nut slot hideout depth [screw]",
             "[screw outputs] nut width -> nut width [screw]",
             "[screw outputs] position -> position [screw]",
             "[screw outputs] reinforcer offset -> reinforcer offset [screw]",
             "[screw outputs] reinforcer top offset -> reinforcer top offset [screw]",
             "[screw outputs] rotation -> rotation [screw]",
-            "[screw outputs] screw end slot offset -> screw end slot offset [screw]",
             "[screw outputs] screw head hole diameter -> screw head hole diameter [screw]",
             "[screw outputs] screw head hole height -> screw head hole height [screw]",
             "[screw outputs] screw hole diameter -> screw hole diameter [screw]",
@@ -14530,7 +14524,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -14874,7 +14868,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -16536,7 +16530,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -17543,7 +17537,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -18163,7 +18157,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripX",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
