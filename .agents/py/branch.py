@@ -50,7 +50,10 @@ def start(c, args):
     merge_head = Path(c.git("rev-parse", "--git-path", "MERGE_HEAD"))
     if not merge_head.is_absolute():
         merge_head = c.repo / merge_head
-    if current == name:
+    # A cloud session may open on a branch that already has this name, without a commit yet: it still needs one.
+    unstarted = current == name and not merge_head.exists() and not c.pr_number(name) \
+        and c.git_ok("merge-base", "--is-ancestor", "HEAD", "origin/main")
+    if current == name and not unstarted:
         if c.git_ok("ls-remote", "--exit-code", "origin", f"refs/heads/{name}"):
             if c.pr_number(name):
                 die(f"{name} is already pushed: this is its feature branch.")
@@ -73,12 +76,13 @@ def start(c, args):
             raise Finish("other-agent", "Another feature holds the repo. Open draft PRs into main:", *drafts,
                          f"If this task isn't a feature, run agent-start --continue {name}.",
                          "Otherwise make no branch: ask Olex whether to wait for it to merge or to send this task to that feature's thread.")
-    if c.git_ok("show-ref", "--verify", "--quiet", f"refs/heads/{name}") or \
-            c.git_ok("ls-remote", "--exit-code", "origin", f"refs/heads/{name}"):
+    if not unstarted and (c.git_ok("show-ref", "--verify", "--quiet", f"refs/heads/{name}") or
+                          c.git_ok("ls-remote", "--exit-code", "origin", f"refs/heads/{name}")):
         die(f"A branch named {name} already exists. Pick another name.")
     # The branch starts where the agent worked, with its edits, if any, as the first commit. GitHub
     # won't open a PR without a commit, so with no edits it starts with an empty one.
-    c.git("switch", "--no-track", "-c", name)
+    if not unstarted:
+        c.git("switch", "--no-track", "-c", name)
     c.stage_all()
     if c.git("diff", "--cached", "--name-only", check=False):
         c.git("commit", "-m", f"Start {name}")

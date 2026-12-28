@@ -112,6 +112,29 @@ class Start(RepoCase):
         self.ends("failed", lambda: branch.start(c, ["feature"]))
         self.ends("done", self.start)
 
+    def start_needing_a_commit(self):
+        """GitHub opens a PR only for a branch with a commit main doesn't have."""
+        c = self.ctx("agent-start")
+
+        def api(path, method=None, **_):
+            if method == "POST" and self.git("rev-list", "--count", "origin/main..origin/feature") == "0":
+                core.die("No commits between main and feature")
+            return {"html_url": "https://pr"} if method == "POST" else []
+
+        c.api = api
+        return branch.start(c, ["feature"])
+
+    def test_already_on_the_named_branch_without_commits(self):
+        self.git("switch", "-q", "-c", "feature")
+        (self.repo / "app.txt").write_text("two")
+        self.ends("done", self.start_needing_a_commit)
+        self.assertEqual(self.git("show", "origin/feature:app.txt"), "two")
+
+    def test_the_named_branch_pushed_without_commits(self):
+        self.git("switch", "-q", "-c", "feature")
+        self.git("push", "-q", "origin", "feature")
+        self.ends("done", self.start_needing_a_commit)
+
     def test_from_no_branch(self):
         self.git("checkout", "-q", "--detach")
         self.ends("done", self.start)
