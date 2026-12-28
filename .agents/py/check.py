@@ -1,5 +1,6 @@
-"""agent-check: before the merge (step 5), or when Olex says "check": runs the full checks (the
-full-check hook) once on <branch>'s newest commit and marks the commit checked for agent-merge.
+"""agent-check: right after the merge (step 5), before it in a repo set to check first, or when Olex says
+"check": runs the full checks (the full-check hook) once on <branch>'s newest commit and marks the commit
+checked for agent-merge. A failure on a merged branch ends "main-broken": main holds the same code.
 On the PC it checks out <branch> in the repo and posts its result on the feature's PR, like
 agent-build pc; in CI it runs fallback.yml with checks only.
 
@@ -34,7 +35,7 @@ def run(c, args):
     if mode == "ci":
         if not branch:
             die(USAGE)
-        c.git("fetch", "origin", branch, msg=f"Couldn't fetch {branch}.")
+        c.git("fetch", "origin", branch, "main", msg=f"Couldn't fetch {branch}.")
         # CI checks what's pushed: no checkout, so Pipe can start them while the PC builds.
         if branch == "main":
             die("On main: run this on a feature branch.")
@@ -42,7 +43,7 @@ def run(c, args):
         c.head = f"origin/{branch}"
         c.count_rounds(c.branch)
         c.warn_own_checks()
-        sha = c.git("rev-parse", c.head)
+        sha = c.sha = c.git("rev-parse", c.head)
         if c.checked(sha):
             c.status(f"✅ Full checks already passed at {sha[:7]}.")
             raise Finish("done", f"The full checks already passed at {sha[:7]}.")
@@ -52,9 +53,9 @@ def run(c, args):
             failed = c.failed_steps(run_id)
             c.ci_tail(run_id)
             c.checks_failed(f"Full checks failed in CI at {sha[:7]}: {url}", f"Failed: {failed}", *c.tail,
-                            "Fix them, build again (step 3), then run agent-check again.")
+                            f"Failed on {branch}.")
         c.status(f"✅ Full checks passed in CI at {sha[:7]}.")
-        raise Finish("done", f"Full checks passed in CI at {sha[:7]}: {url}", "agent-merge can merge it now.")
+        raise Finish("done", f"Full checks passed in CI at {sha[:7]}: {url}")
 
     if mode != "pc":
         die(USAGE)
@@ -64,7 +65,7 @@ def run(c, args):
     # build outputs), then run the branch's own agent-check.
     if branch:
         c.branch = branch
-        c.git("fetch", "origin", branch, msg=f"Couldn't fetch {branch}.")
+        c.git("fetch", "origin", branch, "main", msg=f"Couldn't fetch {branch}.")
         c.sha = c.git("rev-parse", f"origin/{branch}")
         c.report = lambda text: c.report_pr("PC full checks", text)
         c.start_record("checks", PC_STEPS)
@@ -85,16 +86,16 @@ def run(c, args):
     if c.checked(c.sha):
         c.status(f"✅ Full checks already passed at {commit}.")
         raise Finish("done", f"The full checks already passed at {commit}.")
-    c.status("🔎 Running the full checks before the merge.")
+    c.status("🔎 Running the full checks.")
     if not c.run_hook("full-check", out_file, step="Full checks"):
         c.status(f"❌ Full checks failed at {commit}.")
         c.checks_failed(f"Full checks failed at {commit}.", *c.tail,
-                        "Fix them, build again (step 3), then run agent-check again.")
+                        f"Failed on {c.branch}.")
     c.step("Mark checked")
     if not c.mark_checked(c.sha, "Passed on the PC"):
         die(f"Full checks passed, but marking {commit} checked on GitHub failed.")
     c.status(f"✅ Full checks passed at {commit}.")
-    raise Finish("done", f"Full checks passed at {commit}. agent-merge can merge it now.")
+    raise Finish("done", f"Full checks passed at {commit}.")
 
 
 def main(args):

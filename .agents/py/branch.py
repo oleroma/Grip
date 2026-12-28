@@ -128,15 +128,20 @@ class Merge:
     needs none, only skips the checks. Otherwise the merge commit's title ends in
     "(unbuilt)" and the branch is listed in .agents/unbuilt, so every build warns about it until a
     later feature's build covers it.
-    A repo whose build settings say "merge": "free" (repo_settings.py) merges without a build or checks,
-    never asks and lists nothing. A repo whose builds stay on the PC (.agents/hooks/local-builds) needs
-    only the checks: GitHub, and so this script in the cloud, can't tell whether it was built."""
+    The full checks run after the merge, on the branch: it holds the main it merged into, so it's the same
+    code. It then ends "run-checks". Two cases want them before the merge: a repo whose build settings say
+    "merge": "check-first" (repo_settings.py), and a merge from Pipe, with no agent there to fix main.
+    A repo whose settings say "merge": "free" merges without a build or checks, never asks and lists nothing.
+    A repo whose builds stay on the PC (.agents/hooks/local-builds) needs only the checks: GitHub, and so
+    this script in the cloud, can't tell whether it was built."""
 
     def __init__(self, c, args):
         self.c = c
         self.unbuilt = "--unbuilt" in args
         self.unchecked = False
         self.free = False
+        self.check_first = False
+        self.check_after = False
         c.require_feature_branch()
         base = c.git("rev-parse", "--path-format=absolute", "--git-path",
                      f"agent-merge-attempts-{c.branch.replace('/', '-')}")
@@ -240,9 +245,9 @@ class Merge:
 
     def build_line(self):
         c = self.c
+        skipped = " · ⚠️ full checks skipped" if self.unchecked else " · 🔎 full checks next" if self.check_after else ""
         if self.unbuilt:
-            return "⚠️ Not built: listed in .agents/unbuilt."
-        skipped = " · ⚠️ full checks skipped" if self.unchecked else ""
+            return f"⚠️ Not built: listed in .agents/unbuilt{skipped}."
         if not (c.hooks / "build").exists():
             return f"📚 Library repo, no build{skipped}."
         if c.local_builds():
@@ -285,11 +290,12 @@ class Merge:
             rules = [f"rules-changed: AGENTS.md changed on main since {old[:7]}. Read AGENTS.md again before more work."]
         # The PC's merge runs in a worktree under build/merge/: merge_pc moves the repo itself.
         back = [] if os.environ.get("PIPE_MERGE_WORKTREE") else [c.back_to_main(lock=False)]
+        word = "run-checks" if self.check_after else "done"
         if self.unbuilt:
-            raise Finish("done", f"Merged {c.branch} into main unbuilt: {pr_url}",
+            raise Finish(word, f"Merged {c.branch} into main unbuilt: {pr_url}",
                          "Listed in .agents/unbuilt: every build warns about it until a later feature's build covers it.",
                          "The feature branch is kept.", *back, *rules)
-        raise Finish("done", f"Merged {c.branch} into main: {pr_url}", "The feature branch is kept.", *back, *rules)
+        raise Finish(word, f"Merged {c.branch} into main: {pr_url}", "The feature branch is kept.", *back, *rules)
 
     def stop_test_engine(self):
         """Stops for a PR titled "TEST ...": modules opened it so Olex can try an engine that isn't released."""
@@ -305,6 +311,7 @@ class Merge:
         self.stop_test_engine()
         c.git("fetch", "origin")
         self.free = c.repo_settings().get("merge") == "free"
+        self.check_first = c.repo_settings().get("merge") == "check-first" or bool(os.environ.get("PIPE_MERGE_WORKTREE"))
         # The main this feature started from: the merge says when AGENTS.md changed since.
         if not self.rules_file.exists() or not self.rules_file.read_text().strip():
             self.rules_file.write_text(c.git("merge-base", "HEAD", "origin/main") + "\n")
@@ -337,11 +344,12 @@ class Merge:
         skip = self.unbuilt or self.free
         if self.unbuilt and (not self.needs_build() or self.passed(self.has_build)):
             self.unbuilt = False
-            self.unchecked = not self.passed(c.checked)
+            self.unchecked = self.check_first and not self.passed(c.checked)
         if not skip and not only and self.needs_build() and not self.passed(self.has_build):
             raise Finish("not-built", f"{c.git('rev-parse', '--short', 'HEAD')} has no published build (a PC build's upload may still be running).",
                          "Build it (step 3) and have Olex test it, then run agent-merge again.")
-        if not skip and not only and not self.passed(c.checked):
+        self.check_after = not self.check_first and not only and not self.free and not self.passed(c.checked)
+        if self.check_first and not skip and not only and not self.passed(c.checked):
             raise Finish("needs-checks", f"{c.git('rev-parse', '--short', 'HEAD')} hasn't had its full checks.",
                          f"Run them with agent-check auto {c.branch} --pc-online|--pc-offline (AGENTS.md step 5), then run agent-merge again.")
 

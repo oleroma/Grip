@@ -911,6 +911,20 @@ class ReportPr(RepoCase):
         c.report_pr("PC build", "result: done")
         self.assertEqual(posted, ["repos/olex/app/issues/7/comments"])
 
+    def test_posts_on_the_merged_pr_after_the_merge(self):
+        c = self.ctx()
+        c.branch, c.sha = "feature", "a" * 40
+        posted = []
+
+        def api(path, method=None, **_):
+            if method == "POST":
+                posted.append(path)
+            return [{"number": 8, "merged_at": None}, {"number": 7, "merged_at": "2026-12-28"}] if "state=closed" in path else []
+
+        c.api = api
+        c.report_pr("PC full checks", "result: main-broken")
+        self.assertEqual(posted, ["repos/olex/app/issues/7/comments"])
+
 
 class CiMain(RepoCase):
     def test_where_ci_builds_are_published_main_goes_through_publish(self):
@@ -1024,10 +1038,13 @@ class LocalBuilds(RepoCase):
         return m
 
     def test_a_merge_asks_only_for_the_checks(self):
-        self.ends("needs-checks", self.merge(checked=False).run)
+        m = self.merge(checked=False)
+        m.c.repo_settings = lambda: {"merge": "check-first"}
+        self.ends("needs-checks", m.run)
         m = self.merge()
         self.assertIn("reached the merge", self.ends("failed", m.run).lines[0])
         m = self.merge("--unbuilt", checked=False)
+        m.c.repo_settings = lambda: {"merge": "check-first"}
         self.assertIn("reached the merge", self.ends("failed", m.run).lines[0])
         self.assertEqual((m.unbuilt, m.unchecked), (False, True))
         self.assertIn("stay on the PC", m.build_line())
@@ -1052,9 +1069,9 @@ class MergeUnbuilt(RepoCase):
     def test_a_code_branch_is(self):
         self.assertTrue(self.merge("app.txt"))
 
-    def built(self, *args, checked=False):
-        self.git("switch", "-q", "-c", "feature")
-        self.commit("app.txt", "new")
+    def built(self, *args, checked=False, file="app.txt"):
+        self.git("switch", "-q", "-C", "feature", "main")
+        self.commit(file, "new")
         hook = self.repo / ".agents" / "hooks" / "build"
         hook.parent.mkdir(parents=True, exist_ok=True)
         hook.write_text("")
@@ -1066,11 +1083,31 @@ class MergeUnbuilt(RepoCase):
         m.merge_into_main = lambda: core.die("reached the merge")
         return m
 
-    def test_a_built_branch_without_checks_stops(self):
-        self.ends("needs-checks", self.built().run)
+    def test_a_built_branch_merges_and_its_checks_run_after(self):
+        m = self.built()
+        self.assertIn("reached the merge", self.ends("failed", m.run).lines[0])
+        self.assertEqual((m.unbuilt, m.unchecked, m.check_after), (False, False, True))
+        m = self.built("--unbuilt")
+        self.ends("failed", m.run)
+        self.assertEqual((m.unbuilt, m.unchecked, m.check_after), (False, False, True))
+
+    def test_checked_already_or_nothing_to_check(self):
+        for file, checked in (("app.txt", True), ("README.md", False)):
+            m = self.built(checked=checked, file=file)
+            self.assertIn("reached the merge", self.ends("failed", m.run).lines[0])
+            self.assertFalse(m.check_after, file)
+
+    def test_the_checks_come_first_where_olex_chose_so_and_from_pipe(self):
+        m = self.built()
+        m.c.repo_settings = lambda: {"merge": "check-first"}
+        self.ends("needs-checks", m.run)
+        m = self.built()
+        with mock.patch.dict(os.environ, {"PIPE_MERGE_WORKTREE": "1"}):
+            self.ends("needs-checks", m.run)
 
     def test_a_built_branch_can_skip_its_checks_and_isnt_listed(self):
         m = self.built("--unbuilt")
+        m.c.repo_settings = lambda: {"merge": "check-first"}
         self.ends("failed", m.run)
         self.assertEqual((m.unbuilt, m.unchecked), (False, True))
 
@@ -1086,7 +1123,7 @@ class MergeUnbuilt(RepoCase):
         m.c.repo_settings = lambda: {"merge": "free"}
         m.merge_into_main = lambda: core.die("reached the merge")
         self.ends("failed", m.run)
-        self.assertEqual((m.unbuilt, m.unchecked), (False, False))
+        self.assertEqual((m.unbuilt, m.unchecked, m.check_after), (False, False, False))
         self.assertIn("without a build", m.build_line())
 
     def test_an_engine_that_isnt_released_never_merges(self):
@@ -1104,8 +1141,105 @@ class MergeUnbuilt(RepoCase):
 
     def test_the_merge_setting_is_kept_and_described(self):
         self.assertEqual(repo_settings.clean({"merge": "free"}), {"merge": "free"})
+        self.assertEqual(repo_settings.clean({"merge": "check-first"}), {"merge": "check-first"})
         self.assertEqual(repo_settings.clean({"merge": "ask"}), {})
         self.assertEqual(repo_settings._describe({}, {"merge": "free"}), "merge without a build or checks")
+        self.assertEqual(repo_settings._describe({"merge": "free"}, {}), "full checks after a merge")
+
+
+class CheckAfterMerge(RepoCase):
+    """The whole way on a local remote: merge, then the full checks on the merged branch."""
+
+    def setUp(self):
+        super().setUp()
+        self.commit(".agents/hooks/parts", "android/* apk\nsrc/* exe\n")
+        self.git("push", "-q", "origin", "main")
+        self.git("switch", "-q", "-c", "feature")
+        self.commit("src/a.rs", "new")
+        self.git("push", "-q", "-u", "origin", "feature")
+        # main moved on in another app: the merge has to bring that in first.
+        self.git("switch", "-q", "main")
+        self.commit("android/b.kt", "other")
+        self.git("push", "-q", "origin", "main")
+        self.git("switch", "-q", "feature")
+
+    def merge(self):
+        c = self.ctx("agent-merge")
+        c.own_prs = lambda: [pr(7, "feature", title="Feature")]
+        c.pr_number = lambda b: "7"
+        c.pr_ready = lambda n: None
+        c.checked = lambda sha: False
+
+        def api(path, method=None, **_):
+            if not path.endswith("/merge"):
+                return None
+            self.git("switch", "-q", "main")
+            self.git("merge", "-q", "--no-ff", "--no-edit", "feature")
+            self.git("push", "-q", "origin", "main")
+            self.git("switch", "-q", "feature")
+            return {"merged": True}
+
+        c.api = api
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.ends("run-checks", branch.Merge(c, []).run)
+        self.assertIn("full checks next", out.getvalue())
+        self.assertIn("agent-check auto", c.next_step("run-checks"))
+
+    def check(self, passes):
+        c = self.ctx("agent-check")
+        c.checked = lambda sha: False
+        c.run_fallback = lambda checks: (passes, "1", "https://ci")
+        c.failed_steps = lambda run: "Full checks"
+        c.ci_tail = lambda run: None
+        with contextlib.redirect_stdout(io.StringIO()):
+            return self.ends("done" if passes else "main-broken", lambda: check.run(c, ["ci", "feature"]))
+
+    def test_the_checks_after_the_merge(self):
+        self.merge()
+        self.check(True)
+        for _ in range(4):  # it never turns into "stuck": the fix has its own branch
+            self.check(False)
+
+    def test_a_fix_that_keeps_failing_stops_after_three_tries(self):
+        """A build that passes in between doesn't start the count over."""
+        self.git("switch", "-q", "-c", "fix-feature")
+        self.commit("src/a.rs", "fix")
+        ends = []
+        for _ in range(3):
+            b = self.ctx("agent-build")
+            b.count_rounds("fix-feature")
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+                b.finish("done", [])
+            c = self.ctx("agent-check")
+            c.count_rounds("fix-feature")
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(core.Finish) as end:
+                c.checks_failed("x")
+            ends.append(end.exception.word)
+        self.assertEqual(ends, ["checks-failed", "checks-failed", "stuck"])
+
+    def test_a_failure_before_the_merge_is_the_features(self):
+        c = self.ctx("agent-check")
+        c.sha = self.git("rev-parse", "HEAD")
+        self.ends("checks-failed", lambda: c.checks_failed("x"))
+
+    def test_a_failed_build_of_main_isnt_a_failed_check(self):
+        c = self.ctx("agent-build")
+        c.sha = self.git("rev-parse", "origin/main")
+        self.ends("checks-failed", lambda: c.checks_failed("x"))
+
+    def test_a_merged_branch_still_checks_only_the_apps_it_changed(self):
+        self.assertEqual(self.ctx().parts(), ["exe"])
+        self.merge()
+        self.git("switch", "-q", "feature")  # the merge went back to main
+        c = self.ctx()
+        self.assertEqual(c.parts(), ["exe"])
+        self.assertEqual(c.branch_changes(), ["src/a.rs"])
+        # Also once main has moved on after it.
+        self.git("switch", "-q", "main")
+        self.commit("android/c.kt", "later")
+        self.git("push", "-q", "origin", "main")
+        self.git("switch", "-q", "feature")
+        self.assertEqual(self.ctx().parts(), ["exe"])
 
 
 class LibraryMerge(RepoCase):
@@ -1123,12 +1257,16 @@ class LibraryMerge(RepoCase):
 
     def test_skipping_its_checks_doesnt_list_it_as_unbuilt(self):
         m = self.merge("--unbuilt")
+        m.c.repo_settings = lambda: {"merge": "check-first"}
         self.ends("failed", m.run)
         self.assertEqual((m.unbuilt, m.unchecked), (False, True))
         self.assertIn("full checks skipped", m.build_line())
 
-    def test_it_still_asks_for_its_checks(self):
-        self.ends("needs-checks", self.merge().run)
+    def test_its_checks_run_after_the_merge(self):
+        m = self.merge()
+        self.ends("failed", m.run)
+        self.assertTrue(m.check_after)
+        self.assertIn("full checks next", m.build_line())
 
     def test_an_old_list_of_unbuilt_merges_goes(self):
         self.commit(".agents/unbuilt", f"{'a' * 40} all 71 wave-speed\n")

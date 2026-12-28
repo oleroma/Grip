@@ -30,7 +30,7 @@ class Changes:
 
     def branch_changes(self):
         """The files this branch's own commits changed since main, without what merges of main brought in."""
-        base = self.git("merge-base", self.head, "origin/main", check=False)
+        base = parts.left_main(lambda *a: self.git(*a, check=False), self.head)
         if not base:
             return []
         out = self.git("log", "--first-parent", "--no-merges", "--format=", "--name-only", f"{base}..{self.head}", check=False)
@@ -39,6 +39,10 @@ class Changes:
     def only_pipeline_changes(self):
         changes = self.branch_changes()
         return bool(changes) and all(pipeline_file(f) for f in changes), changes
+
+    def on_main(self, sha):
+        """True once <sha> is merged into main."""
+        return self.git_ok("merge-base", "--is-ancestor", sha, "origin/main")
 
     def warn_own_checks(self):
         hooks = [f.rsplit("/", 1)[1] for f in self.branch_changes()

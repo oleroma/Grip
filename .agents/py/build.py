@@ -4,7 +4,7 @@ A PC build posts its result on the feature's PR when it ends, so the thread agen
 wakes up. It installs the build (agent-install); a failed install is reported in the summary but
 doesn't fail the build. Every PC build publishes its files as a pre-release on its build/<n> tag,
 as the CI fallback does, so Pipe on the phone can install it. The upload runs in the background, unless
-the phone needs it. Builds don't run the full checks: agent-check runs them once, before
+the phone needs it. Builds don't run the full checks: agent-check runs them once, at
 the merge. Before it builds, it stops with "other-build" when the newest build of the same app came
 from another branch whose PR is still open (--replace builds anyway), and with "workflow-change" when
 the branch changed only pipeline files or documentation (only Olex passes --force).
@@ -450,7 +450,7 @@ class Build:
         if local:
             c.status(f"✅{what} Build {number} done, on the PC only.")
             raise Finish("done", *summary, "On the PC only: nothing was tagged or published.",
-                         "Full checks: before the merge (agent-check).")
+                         "Full checks: at the merge (agent-check).")
 
         c.step("Publish")
         c.link(f"build {number}", rel_url)
@@ -479,7 +479,7 @@ class Build:
             c.step("Publish", "skipped")
             c.status(f"📦 Build {number} published by CI{on_pc}: [build {number}]({rel_url})")
         if built_here:
-            summary.append("Full checks: before the merge (agent-check).")
+            summary.append("Full checks: at the merge (agent-check).")
         raise Finish("done", *summary)
 
     # Away from the PC
@@ -512,7 +512,7 @@ class Build:
         n = c.newest_build_tag(c.git("rev-parse", c.head))
         if not n:
             die(f"The fallback run passed but no build of this commit is on GitHub: {url}")
-        checks = [] if c.branch == "main" else ["Full checks: before the merge (agent-check)."]
+        checks = [] if c.branch == "main" else ["Full checks: at the merge (agent-check)."]
         raise Finish("done", f"Built in CI: {url}", *checks, *c.release_lines(n))
 
 

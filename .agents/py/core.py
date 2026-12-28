@@ -45,9 +45,11 @@ NEXT_STEPS = {
     ("*", "cancelled"): "Olex stopped it in Pipe: wait for him.",
     ("*", "other-build"): "Tell Olex which build of which feature it would replace. If he says go on, build again with --replace.",
     ("*", "workflow-change"): "Olex tests pipeline changes himself: tell him what changed and how to test it, and don't run it. agent-merge accepts it without a build.",
+    ("agent-check", "main-broken"): "Main is broken: fix it now, without asking (AGENTS.md step 5).",
     ("*", "conflicts"): "Resolve them, then run {script} again.",
     ("agent-merge", "needs-testing"): "Ask Olex with a decision card: build and test again (recommended), or merge now. Build: step 3, and agent-merge again once he says it works. Merge now: agent-merge --unbuilt.",
-    ("agent-merge", "not-built"): "Ask Olex with a decision card: build and check first (recommended), or merge now. Build: step 3. Merge now, or he already said so: agent-merge --unbuilt.",
+    ("agent-merge", "run-checks"): "Post the merge message, then run agent-check auto <branch> --pc-online|--pc-offline (or pc, ci where Olex said so) on the merged branch: it's the same code as main. Don't wait for Olex.",
+    ("agent-merge", "not-built"): "Ask Olex with a decision card: build first (recommended), or merge now. Build: step 3. Merge now, or he already said so: agent-merge --unbuilt.",
     ("agent-merge", "needs-checks"): "Ask Olex with a decision card: run the full checks first (recommended), or merge now. Checks: agent-check auto <branch> --pc-online|--pc-offline (or pc, ci where Olex said so), then agent-merge again. Merge now, or he already said so: agent-merge --unbuilt.",
     ("agent-merge", "not-released"): "Tell Olex it can merge once modules sends the released engine to this app, stop. --unbuilt doesn't change this.",
     ("agent-merge", "stuck"): "Show Olex the files, ask what to do, stop.",
@@ -398,9 +400,11 @@ class Ctx(Records, Pc, GitHub, Changes):
     # Failed rounds, per branch, counted in .git
 
     def count_rounds(self, branch):
+        """Counts this script's failed rounds in a row on <branch>. Each script has its own count: a build
+        that passes doesn't start the count of failed full checks over."""
         if branch:
             path = self.git("rev-parse", "--path-format=absolute", "--git-path",
-                            f"agent-failed-rounds-{branch.replace('/', '-')}", check=False)
+                            f"{self.script}-failed-rounds-{branch.replace('/', '-')}", check=False)
             self.rounds_file = Path(path) if path else None
 
     def checks_failed(self, *lines):
@@ -412,6 +416,8 @@ class Ctx(Records, Pc, GitHub, Changes):
                 n = 0
             n += 1
             self.rounds_file.write_text(f"{n}\n")
+        if self.script == "agent-check" and self.on_main(self.sha or self.git("rev-parse", self.head)):
+            raise Finish("main-broken", *lines)
         if n >= FAILED_ROUNDS_LIMIT:
             self.status(f"🧱 Failed {n} rounds in a row: stopped.")
             raise Finish("stuck", *lines, f"Failed {n} rounds in a row: tell Olex what keeps failing and stop.")

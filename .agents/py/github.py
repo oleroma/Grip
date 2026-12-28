@@ -130,6 +130,10 @@ class GitHub:
         pr = next((p["number"] for p in prs if self.branch and p["head"]["ref"] == self.branch), None)
         if pr is None:
             pr = next((p["number"] for p in prs if p["head"]["sha"] == sha), None)
+        if pr is None and self.branch:
+            # The checks after a merge: its PR is closed.
+            closed = self.api(f"repos/{self.slug}/pulls?head={self.owner}:{self.branch}&base=main&state=closed")
+            pr = next((p["number"] for p in closed or [] if p.get("merged_at")), None)
         if pr is None:
             return
         body = f"{what} of {sha[:7]} finished:\n\n```\n{text}\n```\n\n_Posted by {self.script} pc._"

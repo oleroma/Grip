@@ -7,8 +7,9 @@ pipe.json:
    "checks": "pc" | "ci" | "pc-or-ci",      where agent-check auto runs the full checks
    "publish": "pc" | "ci" | "pc-or-ci",     where agent-publish auto builds main
    "follow": {"build": ..., ...},           the same three, as set for every repo in Pipe's ⚙️ Settings
-   "merge": "free",                         agent-merge needs no build or full checks and doesn't ask;
-                                            without it, it stops and Olex chooses
+   "merge": "check-first" | "free",         check-first: the full checks have to pass before agent-merge
+                                            merges; free: it needs no build or checks and doesn't ask;
+                                            without it, it merges and the full checks run after
    "ci_builds": "releases",                 CI publishes each phone build as a pre-release; without it, it
                                             keeps the build as an artifact (set in Pipe on the phone)
    "targets": {"oryx-win.exe": {"install": false}, ...},
@@ -42,6 +43,7 @@ import settings as pc_settings
 
 WHERE = ("pc", "ci", "pc-or-ci")
 KINDS = ("build", "checks", "publish")
+MERGE = {"check-first": "full checks before a merge", "free": "merge without a build or checks"}
 PATH = ".agents/pipe.json"
 
 
@@ -62,8 +64,8 @@ def clean(data):
     for k in KINDS:
         if data.get(k) in WHERE:
             out[k] = data[k]
-    if data.get("merge") == "free":
-        out["merge"] = "free"
+    if data.get("merge") in MERGE:
+        out["merge"] = data["merge"]
     if data.get("ci_builds") == "releases":
         out["ci_builds"] = "releases"
     follow = clean_follow(data.get("follow"))
@@ -114,7 +116,7 @@ def _describe(old, new):
         elif k not in new and where(old, k) != where(new, k):
             parts.append(f"{k} on {where(new, k)} (every repo's setting)")
     if old.get("merge") != new.get("merge"):
-        parts.append("merge without a build or checks" if "merge" in new else "ask before merging without a build or checks")
+        parts.append(MERGE.get(new.get("merge"), "full checks after a merge"))
     for name in ("normal", "light"):
         a, b = (old.get("profiles") or {}).get(name, {}), (new.get("profiles") or {}).get(name, {})
         for k in pc_settings.KEYS:
