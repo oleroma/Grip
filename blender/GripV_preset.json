@@ -273,6 +273,25 @@
                                                             "sweep_count": "2"
                                                         }
                                                     ]
+                                                },
+                                                {
+                                                    "name": "top thickness",
+                                                    "override_type": "FLOAT",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "2",
+                                                            "value_menu": "",
+                                                            "use_tag": true,
+                                                            "tag": "grid",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
                                                 }
                                             ]
                                         }
@@ -541,6 +560,71 @@
                                                             "value_menu": "True",
                                                             "use_tag": true,
                                                             "tag": "cap_knob",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
+                                    "group": "GripV hollow parameters",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "GripV hollow parameters [NodeCombineBundle]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "top grid",
+                                                    "override_type": "BOOLEAN",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "False",
+                                                            "use_tag": false,
+                                                            "tag": "",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "True",
+                                                            "use_tag": true,
+                                                            "tag": "top_grid",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "name": "top thickness",
+                                                    "override_type": "FLOAT",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "2",
+                                                            "value_menu": "",
+                                                            "use_tag": true,
+                                                            "tag": "grid",
                                                             "use_dir": false,
                                                             "dir_tag": "",
                                                             "use_sweep": false,
@@ -1818,9 +1902,13 @@
                     "case_hollow/case_bottom_hollow.stl",
                     "case_hollow/case_middle_plate.stl",
                     "case_hollow/case_top_hollow_cap_knob.stl",
+                    "case_hollow/case_top_hollow_cap_knob_top_grid.stl",
                     "case_hollow/case_top_hollow_cap_plate.stl",
+                    "case_hollow/case_top_hollow_cap_plate_top_grid.stl",
                     "case_hollow/case_top_hollow_dpad_stick_cap_knob.stl",
-                    "case_hollow/case_top_hollow_dpad_stick_cap_plate.stl"
+                    "case_hollow/case_top_hollow_dpad_stick_cap_knob_top_grid.stl",
+                    "case_hollow/case_top_hollow_dpad_stick_cap_plate.stl",
+                    "case_hollow/case_top_hollow_dpad_stick_cap_plate_top_grid.stl"
                 ]
             },
             {

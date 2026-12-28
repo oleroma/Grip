@@ -15549,7 +15549,7 @@
                             "smooth grid": 3,
                             "smooth sdf": 3,
                             "stick offset": 3.0,
-                            "top grid": true,
+                            "top grid": false,
                             "top thickness": 0.96,
                             "voxel remesh size": 0.0
                         },
@@ -16550,16 +16550,26 @@
                             "parts offset": 1.6,
                             "smooth grid": 3,
                             "stick offset": 3.0,
-                            "top grid": false,
-                            "top thickness": 2.4
+                            "top grid": true,
+                            "top thickness": 0.96
                         },
                         "properties": {
                             "define_signature": false
                         }
                     },
+                    "Comment": {
+                        "properties": {
+                            "text": "## Comment"
+                        }
+                    },
                     "Group Output": {
                         "properties": {
                             "is_active_output": true
+                        }
+                    },
+                    "Value": {
+                        "inputs": {
+                            "Value": 2.4
                         }
                     }
                 }
