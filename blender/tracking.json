@@ -7564,9 +7564,8 @@
             "[Menu Switch] lattice -> Boolean[1] [Boolean Math.001]",
             "[Menu Switch] lattice -> lattice [Combine Bundle]",
             "[Menu Switch] standard -> Boolean[0] [Boolean Math]",
-            "[Menu Switch] standard -> Input [Reroute.003]",
+            "[Menu Switch] standard -> solid [Combine Bundle]",
             "[Reroute.001] Output -> hollow [Combine Bundle]",
-            "[Reroute.003] Output -> solid [Combine Bundle]",
             "[Switch.001] Output -> screws [Combine Bundle]",
             "[Switch.006] Output -> hollow top [Combine Bundle]",
             "[Switch] Output -> Menu [Menu Switch.004 (indent pattern)]",
@@ -9783,14 +9782,11 @@
         ],
         "old GripV hollow parameters": [
             "[Join Bundle] Bundle -> Bundle [Group Output]",
-            "[Switch] Output -> top thickness [top face parameters]",
             "[Value.001] Value -> False [Switch]",
             "[Value] Value -> True [Switch]",
             "[global outputs] voxel size -> voxel remesh size [hollow parameters]",
             "[hollow parameters] Bundle -> Bundle [Join Bundle]",
-            "[top face parameters] Bundle -> Bundle [Join Bundle]",
-            "[top grid (top grid)] Boolean -> Switch [Switch]",
-            "[top grid (top grid)] Boolean -> top grid [top face parameters]"
+            "[top grid (top grid)] Boolean -> Switch [Switch]"
         ],
         "old GripV home": [
             "[Index Switch] Output -> text [marks parameters]",
@@ -9807,8 +9803,7 @@
         "old GripV lattice parameters": [
             "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[fill parameters] Bundle -> Bundle [Join Bundle]",
-            "[hollow lattice parameters] Bundle -> Bundle [Join Bundle]",
-            "[top face parameters] Bundle -> Bundle [Join Bundle]"
+            "[hollow lattice parameters] Bundle -> Bundle [Join Bundle]"
         ],
         "old GripV lever R1L1": [
             "[Index Switch] Output -> text [marks parameters]",
@@ -9975,8 +9970,7 @@
         "old GripX hollow parameters": [
             "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[global outputs] voxel size -> voxel remesh size [hollow parameters]",
-            "[hollow parameters] Bundle -> Bundle [Join Bundle]",
-            "[top face parameters] Bundle -> Bundle [Join Bundle]"
+            "[hollow parameters] Bundle -> Bundle [Join Bundle]"
         ],
         "old GripX home": [
             "[Index Switch] Output -> text [marks parameters]",
@@ -13459,19 +13453,16 @@
             "[Separate Bundle] stick offset -> stick offset [Group Output]",
             "[Separate Bundle] top grid -> top grid [Group Output]",
             "[Separate Bundle] top thickness -> top thickness [Group Output]",
+            "[Switch.001] Output -> False [Switch]",
             "[Switch] Output -> Bundle [Separate Bundle]",
+            "[global outputs.001] hollow -> Switch [Switch.001]",
             "[global outputs] lattice -> Switch [Switch]",
             "[selector.001] selected bundle -> True [Switch]",
-            "[selector] selected bundle -> False [Switch]"
+            "[selector] selected bundle -> True [Switch.001]",
+            "[top face parameters] Bundle -> False [Switch.001]"
         ],
         "top face parameters": [
-            "[Combine Bundle] Bundle -> Bundle [Group Output]",
-            "[Group Input] grid thickness -> grid thickness [Combine Bundle]",
-            "[Group Input] parts offset -> parts offset [Combine Bundle]",
-            "[Group Input] smooth grid -> smooth grid [Combine Bundle]",
-            "[Group Input] stick offset -> stick offset [Combine Bundle]",
-            "[Group Input] top grid -> top grid [Combine Bundle]",
-            "[Group Input] top thickness -> top thickness [Combine Bundle]"
+            "[Combine Bundle] Bundle -> Bundle [Group Output]"
         ],
         "top module": [
             "[Group Input.001] Geometry -> Input[1] [texture]",
@@ -15558,7 +15549,7 @@
                             "smooth grid": 3,
                             "smooth sdf": 3,
                             "stick offset": 3.0,
-                            "top grid": false,
+                            "top grid": true,
                             "top thickness": 0.96,
                             "voxel remesh size": 0.0
                         },
@@ -16547,6 +16538,28 @@
                             "use rig": false,
                             "variant": "GripV",
                             "voxel resolution": "low"
+                        }
+                    }
+                }
+            },
+            "top face parameters": {
+                "nodes": {
+                    "Combine Bundle": {
+                        "inputs": {
+                            "grid thickness": 1.2,
+                            "parts offset": 1.6,
+                            "smooth grid": 3,
+                            "stick offset": 3.0,
+                            "top grid": false,
+                            "top thickness": 2.4
+                        },
+                        "properties": {
+                            "define_signature": false
+                        }
+                    },
+                    "Group Output": {
+                        "properties": {
+                            "is_active_output": true
                         }
                     }
                 }
