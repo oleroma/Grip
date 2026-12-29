@@ -225,10 +225,25 @@ def case_from_stls(D):
         o = bpy.context.object
         out[name] = me = o.data
         D.objects.remove(o)
+        close(me)
         tag(me, 0, R.Z)
     bpy.context.window.scene = before
     D.scenes.remove(scene)
     return out
+
+
+def close(me):
+    """Mends the few spots where the import leaves an exported case open, so the caps clip can cut it: it keeps one of
+    two faces that lie on each other back to back. The other goes too."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if any(e.is_boundary for e in f.edges)
+                               and any(len(e.link_faces) > 2 for e in f.edges)], context="FACES")
+    if any(e.is_boundary for e in bm.edges):
+        sys.exit(f"{me.name} is still open: the caps clip can't cut it")
+    bm.to_mesh(me)
+    bm.free()
 
 
 def split_off(me, group):

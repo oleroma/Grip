@@ -181,4 +181,5 @@ class GripVHollow(G.GripV):
 
 
 if __name__ == "__main__":
+    G.CASE_ANGLE = 44                        # with 36, thin faces on the exported case show as dark specks at its inner edges
     G.main(GripVHollow)

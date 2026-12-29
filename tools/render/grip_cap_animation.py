@@ -328,12 +328,12 @@ def add_part(D, coll, name, me, centre, mat):
 
 
 def is_closed(me):
-    """No open or shared edges: only then can the boolean cut it."""
+    """No open edges (one where the part touches itself, with four faces, is fine): only then can the boolean cut it."""
     uses = np.zeros(len(me.edges), dtype=np.int32)
     loops = np.empty(len(me.loops), dtype=np.int32)
     me.loops.foreach_get("edge_index", loops)
     np.add.at(uses, loops, 1)
-    return bool((uses == 2).all())
+    return bool((uses > 0).all() and (uses % 2 == 0).all())
 
 
 def clipped_material(mat):
@@ -404,6 +404,7 @@ def build(D, ready={}):
     cuts = []
     for leaf, me in body.items():
         closed = is_closed(me)
+        print("CUT" if closed else "NOT CLOSED, clipped", leaf, flush=True)
         ob = add_part(D, coll, f"cap animation {leaf}", me, origin, mat if closed else clipped)
         if closed:
             cuts.append((*add_cut(D, coll, ob, CUT_KINDS.get(leaf, "dark")), CUT_OPEN, CUT_FRONT))
