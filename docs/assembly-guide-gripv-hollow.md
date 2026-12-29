@@ -1,8 +1,10 @@
 # Assembly guide: GripV hollow (draft)
 
-[Standard GripV instead](assembly-guide.md)
 
-[Watch the assembly clip](../media/animations/gripv_hollow_assembly.mp4)
+
+https://github.com/user-attachments/assets/415af1a3-6027-4b34-8498-d26412aae9c2
+
+
 
 ## Before you start
 
