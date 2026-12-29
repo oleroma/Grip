@@ -163,6 +163,10 @@ class GripV:
         return move((0, 0, along(keys, t)))
 
     @staticmethod
+    def bend(parts, t):
+        """For a part that flexes on its way in."""
+
+    @staticmethod
     def moves(parts):
         return {**nut_moves(parts), **top_moves(17.4), **trigger_moves(parts, 24.2), **board_moves(28.7),
                 **pin_moves(), **screw_moves(parts), **battery_moves(52.7)}
@@ -695,6 +699,7 @@ def pose(parts, moves, t):
         o.hide_render = (mv is not None and mv.hidden(t)) or abs(group.translation.z) > AWAY
         m = mv.matrix(t, parts.rest[name]) if mv else parts.rest[name]
         o.matrix_world = group @ m
+    SHAPE.bend(parts, t)
 
 
 def aim(cam, t):
