@@ -551,6 +551,7 @@ def picked_frames(text, count):
 def main():
     opt = A.options()
     bpy.ops.wm.open_mainfile(filepath=R.BLEND, load_ui=False)
+    bpy.context.window.scene = bpy.data.scenes.new("empty")         # not the file's: Blender would work out its live case
     D = bpy.data
     gp = D.node_groups["global"].nodes["global parameters"]
     keep = {k: gp.inputs[k].default_value for k in ("subdivision level", "voxel resolution")}

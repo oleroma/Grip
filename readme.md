@@ -20,25 +20,25 @@
 > **Print one test part before the whole controller**, and please [send a fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml), good or bad. It helps tune the tolerances for everyone.
 
 <p align="center">
-  <a href="https://github.com/oleroma/Grip/releases/tag/gripx-v0.1.0"><img src="media/readme/download-gripx.svg" alt="Download GripX" width="32%"></a>
-  <a href="https://github.com/oleroma/Grip/releases/tag/gripv-v0.1.0"><img src="media/readme/download-gripv.svg" alt="Download GripV" width="32%"></a>
   <a href="https://github.com/oleroma/Grip/releases/tag/gripd-v0.1.0"><img src="media/readme/download-gripd.svg" alt="Download GripD" width="32%"></a>
+  <a href="https://github.com/oleroma/Grip/releases/tag/gripv-v0.1.0"><img src="media/readme/download-gripv.svg" alt="Download GripV" width="32%"></a>
+  <a href="https://github.com/oleroma/Grip/releases/tag/gripx-v0.1.0"><img src="media/readme/download-gripx.svg" alt="Download GripX" width="32%"></a>
   <br>
-  <a href="docs/assembly-guide-gripx-gripd.md"><img src="media/readme/assembly-guide.svg" alt="GripX assembly guide" width="32%"></a>
-  <a href="docs/assembly-guide.md"><img src="media/readme/assembly-guide.svg" alt="GripV assembly guide" width="32%"></a>
   <a href="docs/assembly-guide-gripx-gripd.md"><img src="media/readme/assembly-guide.svg" alt="GripD assembly guide" width="32%"></a>
+  <a href="docs/assembly-guide-gripv.md"><img src="media/readme/assembly-guide.svg" alt="GripV assembly guide" width="32%"></a>
+  <a href="docs/assembly-guide-gripx-gripd.md"><img src="media/readme/assembly-guide.svg" alt="GripX assembly guide" width="32%"></a>
 </p>
 
 <p align="center">
-  <img src="media/readme/hero_gripx.webp" alt="GripX" width="32%">
-  <img src="media/readme/hero_gripv.webp" alt="GripV" width="32%">
   <img src="media/readme/hero_gripd.webp" alt="GripD" width="32%">
-  <img src="media/readme/gripx_side.webp" alt="GripX side" width="32%">
-  <img src="media/readme/gripv_side.webp" alt="GripV side" width="32%">
+  <img src="media/readme/hero_gripv.webp" alt="GripV" width="32%">
+  <img src="media/readme/hero_gripx.webp" alt="GripX" width="32%">
   <img src="media/readme/gripd_side.webp" alt="GripD side" width="32%">
-  <img src="media/readme/gripx_bottom.webp" alt="GripX bottom" width="32%">
-  <img src="media/readme/gripv_bottom.webp" alt="GripV bottom" width="32%">
+  <img src="media/readme/gripv_side.webp" alt="GripV side" width="32%">
+  <img src="media/readme/gripx_side.webp" alt="GripX side" width="32%">
   <img src="media/readme/gripd_bottom.webp" alt="GripD bottom" width="32%">
+  <img src="media/readme/gripv_bottom.webp" alt="GripV bottom" width="32%">
+  <img src="media/readme/gripx_bottom.webp" alt="GripX bottom" width="32%">
 </p>
 
 <p align="center">
@@ -175,7 +175,7 @@ Test prints: GripV (top), GripX with grip texture (bottom).
 | I want to... | Go to |
 | --- | --- |
 | print a controller | [Download a release](https://github.com/oleroma/Grip/releases), then the [printing guide](docs/print-guide.md) and the [print list](orca_slicer/README.md) |
-| put it together | Assembly guide for [GripV](docs/assembly-guide.md) or for [GripX and GripD](docs/assembly-guide-gripx-gripd.md), and the [bill of materials](docs/bom.md) (drafts) |
+| put it together | Assembly guide for [GripV](docs/assembly-guide-gripv.md) or for [GripX and GripD](docs/assembly-guide-gripx-gripd.md), and the [bill of materials](docs/bom.md) (drafts) |
 | change a part to fit my hand or my printer | [Customize and export](docs/blender/customize/README.md) |
 | work on the Blender node system | [Contributor guide](docs/blender/develop/README.md) |
 | report how my print fit | [Open a fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml) |

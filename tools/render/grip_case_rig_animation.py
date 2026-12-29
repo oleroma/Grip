@@ -749,6 +749,7 @@ def main(controller=GripV):
         sys.exit("no -setup here: this animation is built in memory only")
     hand_file = os.path.abspath(raw[raw.index("-hand") + 1]) if "-hand" in raw else HAND
     bpy.ops.wm.open_mainfile(filepath=R.BLEND, load_ui=False)
+    bpy.context.window.scene = bpy.data.scenes.new("empty")         # not the file's: Blender would work out its live case
     D = bpy.data
     sc = D.scenes[A.SCENE]
     gp = D.node_groups["global"].nodes["global parameters"]

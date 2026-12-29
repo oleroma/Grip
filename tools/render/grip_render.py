@@ -1158,7 +1158,7 @@ READERS = {
     "abxy parameters / abxy parameters / knob": ("cap", "knob"),
 }
 LAYER_WORD = re.compile(r"\bGrip[VXD] ")
-NOT_MATCHED = (GLOBALS + "hollow top", "hollow parameters / top grid", SHOW + " /")
+NOT_MATCHED = (GLOBALS + "hollow top", "hollow parameters / top grid", "top face parameters / ", SHOW + " /")
 
 
 def match_conditions(v):

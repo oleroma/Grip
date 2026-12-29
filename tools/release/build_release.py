@@ -98,7 +98,6 @@ NOTICE = ("Grip is an independent project, not affiliated with or endorsed by Mi
 GUIDES = [
     ("Print list and tolerances", PRINT_LISTS),
     ("Printing guide", "docs/print-guide.md"),
-    ("Customize and export your own parts", "docs/blender/customize/README.md"),
     ("Report how your print fit", REPO_URL + "/issues/new?template=fit-report.yml"),
 ]
 
@@ -806,10 +805,10 @@ NOTES_GUIDES = [
     ("README: what Grip is, pictures and the gallery", REPO_URL + "#readme"),
     ("Printing guide", "docs/print-guide.md"),
     ("Print list", PRINT_LISTS),
-    ("Assembly guide", "docs/assembly-guide.md"),
+    ("Assembly guide", "docs/assembly-guide-%s.md"),      # by shape, see ASSEMBLY_GUIDES
     ("Bill of materials", "docs/bom.md"),
-    ("Customize and export your own parts", "docs/blender/customize/README.md"),
 ]
+ASSEMBLY_GUIDES = {"GripV": "gripv", "GripX": "gripx-gripd", "GripD": "gripx-gripd"}
 FIT_REPORT = REPO_URL + "/issues/new?template=fit-report.yml"
 
 
@@ -863,7 +862,8 @@ def release_notes(scene, mine, zips, pre=True, repo=None):
     screws = " (standard case only)" if "hollow" in bodies else ""     # the hollow case has none
     out += ["- %s" % (t % screws if "%s" in t else t) for t in NOTES_NEEDS if bodies != {"hollow"} or "%s" not in t]
     out += ["", "Full list in the [bill of materials](%s)." % link("docs/bom.md"), "", "## Guides", ""]
-    out += ["- [%s](%s)" % (title, link(path)) for title, path in NOTES_GUIDES]
+    out += ["- [%s](%s)" % (title, link(path % ASSEMBLY_GUIDES[scene.folder] if "%s" in path else path))
+            for title, path in NOTES_GUIDES if "%s" not in path or scene.folder in ASSEMBLY_GUIDES]
     out += ["- [Report how your print fit](%s)" % FIT_REPORT,
             "", "## License", "",
             "Personal use under [%s](%s). Commercial use needs a separate licence. Credits: %s."

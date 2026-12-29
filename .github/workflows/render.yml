@@ -51,6 +51,10 @@ on:
         description: In how many parts to split the frames, one machine each (up to 256; what doesn't fit at once waits)
         type: string
         default: "20"
+      files:
+        description: "Only for a script that reads exported STLs: their paths, with commas between"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -82,10 +86,12 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .git/lfs
-          key: lfs-render-${{ hashFiles('blender/*.blend') }}
+          key: &lfs-key lfs-render-${{ hashFiles('blender/*.blend') }}${{ inputs.files && format('-{0}-{1}', inputs.script, hashFiles('orca_slicer/**/*.stl')) || '' }}
           restore-keys: lfs-render-
       - name: Get the .blend files
-        run: git lfs pull -I "blender/*.blend" && git lfs prune
+        env:
+          FILES: ${{ inputs.files }}
+        run: git lfs pull -I "blender/*.blend${FILES:+,$FILES}" && git lfs prune
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         id: blender
@@ -166,10 +172,12 @@ jobs:
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .git/lfs
-          key: lfs-render-${{ hashFiles('blender/*.blend') }}
+          key: *lfs-key
           fail-on-cache-miss: true
       - name: Put the .blend files in place
-        run: git lfs checkout blender/*.blend
+        env:
+          FILES: ${{ inputs.files }}
+        run: git lfs checkout blender/*.blend ${FILES//,/ }
       - &blender
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:

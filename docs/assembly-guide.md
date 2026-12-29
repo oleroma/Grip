@@ -1,4 +1,6 @@
-# Assembly guide: Grip (draft)
+# Assembly guide: GripV standard (draft)
+
+[Hollow GripV instead](assembly-guide-gripv-hollow.md)
 
 
 
@@ -10,14 +12,12 @@ https://github.com/user-attachments/assets/512cd9e0-0f4c-46ed-b1a9-3d4094917f97
 
 ## Before you start
 
-- **Printed parts:** everything on the [print list](../orca_slicer/README.md) for your shape, from the `default` tolerance folders.
+- **Printed parts:** everything on the [print list](../orca_slicer/README.md) for GripV with the standard case, from the `default` tolerance folders.
 - **Hardware:** Alpakka electronics, battery, four M2.5 DIN 912 screws and nuts, a 2 mm hex key. See the [bill of materials](bom.md).
 
 ### When a part is tight or loose
 
 Most fits come in three versions, `tight`, `default` and `loose`, in separate folders. If a part does not fit, reprint **only that part** from the neighbouring folder; the case stays. The table in [Tolerances](../orca_slicer/README.md#start-with-default-reprint-only-what-does-not-fit) says which folder to use for each problem.
-
-Some fits have no folders (caps in the case, sticks on the joystick, the battery cover, the pins, the board in its slot, the GripX and GripD bumpers). For those, change the value in `Grip.blend` and export the part again: [Fit and tolerances](blender/customize/03-fit-and-tolerances.md).
 
 ## 1. Clean the prints
 
@@ -51,7 +51,7 @@ Slide the shafts into their holes from the inside, without their caps. The colla
 
 The capacitive knob also goes in from the inside, in the middle of the face buttons. The plate surrounds the face buttons and has to be in before their caps (*unverified*).
 
-If your top takes the D-pad stick (`case_top_dpad_stick_…`), its six pieces replace the D-pad shafts and caps. Their order is not written up yet; see [D-pad stick](blender/customize/parts/dpad-stick.md) for what each piece does.
+If your top takes the D-pad stick (`case_top_dpad_stick_…`), its six pieces (`parts/dpad_stick/`) replace the D-pad shafts and caps. The stick comes up through the case top and carries the cap. Under it, the rocker presses the four D-pad switches and pivots on the ball, which sits in the ball support. The rocker support goes under the rocker. The order to put them together is not written up yet.
 
 **Check:** each shaft slides freely without catching, and does not wobble.
 
@@ -77,7 +77,7 @@ Lower the board into its slot. It rests on a ledge around its edge. If you use t
 
 **Check:**
 
-- The board sits flat on the ledge all round. Do not press it in hard: if it does not go in, raise `PCB tolerance XY` and print the case bottom again ([PCB and cable](blender/customize/parts/pcb-and-cable.md)).
+- The board sits flat on the ledge all round. Do not press it in hard.
 - Each trigger clicks its switch after a little free travel, and does not click on its own.
 
 | If | Then |
@@ -89,44 +89,67 @@ Lower the board into its slot. It rests on a ledge around its edge. If you use t
 
 It only goes together in this order:
 
-1. Put the wheel into its holder, off the board.
-2. Push the core into the encoder on the board, to the left until it stops.
-3. Slide the holder with the wheel in over the edge of the board, not from above.
-4. Push the core back to the right, into the wheel.
+1. Snap the printed support off the holder: the bent plate under it. Bend it to and fro until it breaks.
+2. Put the wheel into its holder, off the board.
+3. Push the core into the encoder on the board, to the left until it stops.
+4. Slide the holder with the wheel in over the edge of the board, not from above.
+5. Push the core back to the right, into the wheel.
 
-**Check:** the wheel turns freely without wobbling. Its side play has no folders: `scroll wheel tolerance` ([Scroll wheel](blender/customize/parts/scroll-wheel.md)).
+**Check:** the wheel turns freely without wobbling.
 
 ## 8. Sticks
 
 Push each stick straight onto its joystick until it is fully seated. This has to happen now: a stick does not fit through the hole of the closed case.
 
-- GripV: both holes are the same, so any two sticks work.
-- GripX and GripD: the holes differ; use one stick from `StickL/` and one from `StickR/`.
+Both holes are the same, so any two sticks work. There are 12 shapes, and each comes with a maximum tilt of 10°, 12°, 14°, 16°, 18° or 20°. The more tilt, the thinner the neck.
 
-**Check:** the stick sits firmly. If it is loose or will not go on, change `shaft tolerance` ([Sticks](blender/customize/parts/sticks.md)).
+The zip holds one stick: `circle/convex/icosahedron`, 18°. All others are in [`orca_slicer/GripV/parts/sticks/`](../orca_slicer/GripV/parts/sticks/), in the folder named under each picture. The number in the file name is the tilt.
+
+In each picture pair, the left stick has the most tilt (20°) and the right one the least (10°):
+
+<table>
+  <tr>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_concave_grid_20_deg.webp" alt="circle/concave/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_concave_grid_10_deg.webp" alt="circle/concave/grid, 10°" width="49%"><br>20° ... 10°<br><b>circle/concave/<br>grid</b><br>Round, curved in, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_concave_icosahedron_20_deg.webp" alt="circle/concave/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_concave_icosahedron_10_deg.webp" alt="circle/concave/icosahedron, 10°" width="49%"><br>20° ... 10°<br><b>circle/concave/<br>icosahedron</b><br>Round, curved in, triangles.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_concave_grid_20_deg.webp" alt="square/concave/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_concave_grid_10_deg.webp" alt="square/concave/grid, 10°" width="49%"><br>20° ... 10°<br><b>square/concave/<br>grid</b><br>Square, curved in, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_concave_icosahedron_20_deg.webp" alt="square/concave/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_concave_icosahedron_10_deg.webp" alt="square/concave/icosahedron, 10°" width="49%"><br>20° ... 10°<br><b>square/concave/<br>icosahedron</b><br>Square, curved in, triangles.</td>
+  </tr>
+  <tr>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_convex_grid_20_deg.webp" alt="circle/convex/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_convex_grid_10_deg.webp" alt="circle/convex/grid, 10°" width="49%"><br>20° ... 10°<br><b>circle/convex/<br>grid</b><br>Round, curved out, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_convex_icosahedron_20_deg.webp" alt="circle/convex/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_convex_icosahedron_10_deg.webp" alt="circle/convex/icosahedron, 10°" width="49%"><br>20° ... 10°<br><b>circle/convex/<br>icosahedron</b><br>Round, curved out, triangles.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_convex_grid_20_deg.webp" alt="square/convex/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_convex_grid_10_deg.webp" alt="square/convex/grid, 10°" width="49%"><br>20° ... 10°<br><b>square/convex/<br>grid</b><br>Square, curved out, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_convex_icosahedron_20_deg.webp" alt="square/convex/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_convex_icosahedron_10_deg.webp" alt="square/convex/icosahedron, 10°" width="49%"><br>20° ... 10°<br><b>square/convex/<br>icosahedron</b><br>Square, curved out, triangles.</td>
+  </tr>
+  <tr>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_flat_grid_20_deg.webp" alt="circle/flat/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_flat_grid_10_deg.webp" alt="circle/flat/grid, 10°" width="49%"><br>20° ... 10°<br><b>circle/flat/<br>grid</b><br>Round, flat, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_flat_icosahedron_20_deg.webp" alt="circle/flat/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_flat_icosahedron_10_deg.webp" alt="circle/flat/icosahedron, 10°" width="49%"><br>20° ... 10°<br><b>circle/flat/<br>icosahedron</b><br>Round, flat, triangles.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_flat_grid_20_deg.webp" alt="square/flat/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_flat_grid_10_deg.webp" alt="square/flat/grid, 10°" width="49%"><br>20° ... 10°<br><b>square/flat/<br>grid</b><br>Square, flat, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_flat_icosahedron_20_deg.webp" alt="square/flat/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_flat_icosahedron_10_deg.webp" alt="square/flat/icosahedron, 10°" width="49%"><br>20° ... 10°<br><b>square/flat/<br>icosahedron</b><br>Square, flat, triangles.</td>
+  </tr>
+</table>
+
+**Check:** the stick sits firmly.
 
 ## 9. Pins, case top and screws
 
-1. Push the two pins into their holes in the case bottom, one on each side. The pin fit has no folders: change `xy tol` or `z tol` ([Pins](blender/customize/parts/pins.md)).
+1. Push the two pins into their holes in the case bottom, one on each side.
 2. Lower the case top onto the bottom, so the pins go into their holes. The shafts and bumpers are loose until then: keep them in place while you turn the top over. If it does not close, something is out of place; do not force it.
 3. Put the screws in from below: the two 12 mm ones at the front, the two 25 mm ones at the back. Tighten until the halves meet, and stop there.
 
 **Check:** the seam is closed all round, both sticks reach full tilt, and the triggers, bumpers and scroll wheel move. If something got stiffer when you tightened the screws, loosen them a little.
 
-| If (GripV bumpers) | Then |
+| If | Then |
 | --- | --- |
 | a bumper has a lot of free play before it clicks | print it from `press_tight/` |
 | a bumper clicks by itself or has no travel | print it from `press_loose/` |
 | a bumper sticks or moves stiffly on its stem | print it from `stem_loose/` |
 | a bumper wobbles on its stem | print it from `stem_tight/` |
 
-The GripX and GripD bumpers come in one fit: change `button press tol` ([Bumpers](blender/customize/parts/bumpers.md)).
-
 ## 10. Battery and cover
 
 Plug the battery into the board, put it into the compartment in the case bottom and slide the cover on until it snaps in.
 
-**Check:** the cover sits flush and does not press on the battery or pinch the wire. The cover fit has no folders: change `x tolerance`, `y tolerance` or `compression offset` ([Battery cover](blender/customize/parts/battery-cover.md)).
+**Check:** the cover sits flush and does not press on the battery or pinch the wire.
 
 ## 11. Caps
 
@@ -138,13 +161,12 @@ Caps go on last, because only a closed case gives something to press against. Pr
 - Face buttons: `triangle` top, `circle` right, `cross` bottom, `square` left.
 - D-pad: four `dpad` caps, each turned to its side. Select: four `select`. Home: one `home`.
 
-**Check:** each cap stays on when you pull lightly, the button presses and comes back, and the cap does not rub on its hole.
+**Check:** each cap stays on when you pull lightly, and the button presses and comes back.
 
 | If | Then |
 | --- | --- |
 | a cap falls off | print it from `cap_tight/`, in the same folder as its shaft |
 | a cap does not go on, or cracks | print it from `cap_loose/` |
-| a cap rubs on the case | no folder for this: raise `cap case tolerance` ([Buttons and caps](blender/customize/parts/buttons-and-caps.md)) |
 
 Caps belong to their shaft: a cap from `buttons/loose/` is made for the shaft from `buttons/loose/`.
 
