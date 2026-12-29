@@ -60,15 +60,16 @@ TOOLTIPS = {
     "global parameters": {
         "variant": "Controller shape to build: GripV, GripX (Xbox style), GripD (DualSense style) or GripS (SNES style). Match it to the scene you are in. The export presets set it themselves.",
         "board": "Controller board the case is made for: alpakka or osumgp. The parts move to the board's buttons, sticks and triggers (files in blender/boards/).",
-        "body type": "Inside of the case: standard (solid), indent (solid with a surface pattern), hollow (thin shell on a middle plate) or lattice (shell made of strips).",
+        "body type": "Inside of the case: standard (solid) or hollow (thin shell on a middle plate). Pattern fill adds a pattern to either.",
         "subdivision level": "Smoothness of the case surface. Keep it low while editing; the case exports use very high.",
-        "voxel resolution": "Detail of the shell of hollow, lattice and hollow top bodies. Higher is smoother but much slower. The case exports use high.",
-        "fill type": "Surface pattern of the indent body. Ignored by the other bodies. Do not use manual: it is unfinished and breaks the case.",
+        "voxel resolution": "Detail of the shell of hollow and hollow top bodies, and of the pattern. Higher is smoother but much slower. The case exports use high.",
+        "pattern fill": "Pattern on the outer wall: none, indent (pockets pressed into the surface) or lattice (the wall becomes strips). Lattice needs the hollow body; a standard body ignores it.",
+        "fill type": "Which pattern the indent uses. Ignored without a pattern fill; the lattice follows its own curves. Do not use manual: it is unfinished and breaks the case.",
         "hollow top": "GripV with a standard body: makes the top half a light shell while the bottom stays solid.",
         "ribs": "Shell bodies: adds stiffening ribs inside the top half.",
-        "pillars": "Adds support pillars inside the case bottom. Turn it on if the PCB sits shifted and the sticks look off centre. Not used by the hollow body.",
-        "screws": "Solid bodies: cuts the screw holes and nut pockets. Turn it off only if you hold the case together another way.",
-        "screws hollow": "Shell bodies: adds solid bosses around the screws so they have material to bite into.",
+        "pillars": "Adds support pillars inside the case bottom. Turn it on if the PCB sits shifted and the sticks look off centre. Not used by the hollow body, unless it has the lattice.",
+        "screws": "Standard body: cuts the screw holes and nut pockets. Turn it off only if you hold the case together another way.",
+        "screws hollow": "Hollow body: adds solid bosses around the screws so they have material to bite into.",
         "stock bumpers": "Uses fixed, hand-modelled L1/R1 bumpers and openings instead of the generated, adjustable ones.",
         "top wire cutouts": "Cuts wire channels into the case top.",
         "R4 wire cutouts": "Cuts a wire channel into both case halves for the L4/R4 back paddle wiring.",  # guess
@@ -400,9 +401,9 @@ TOOLTIPS = {
         "PCB support edge": "Width of the ledge the board rests on.",
         "PCB tolerance XY": "Gap around the board. It enlarges the slot, so the case bottom needs a reprint.",
     },
-    # Shell bodies (hollow, lattice, and the GripV hollow top)
+    # Shell bodies (hollow, and the GripV hollow top)
     "hollow parameters": {
-        "shell thickness": "Wall thickness of the shell. The lattice body does not use it.",
+        "shell thickness": "Wall thickness of the shell. The lattice does not use it.",
         "protect geometry": "Thickness of the solid bosses grown around every opening and screw. The openings are cut through them, so this sets how strong those walls are.",
         "band remesh width": "Width of the band the shell's distance field is computed in. Technical; leave it.",
         "voxel remesh size": "Voxel size of the shell. Linked to the global voxel resolution; change that instead.",

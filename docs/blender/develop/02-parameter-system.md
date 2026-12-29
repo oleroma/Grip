@@ -39,8 +39,8 @@ Some derived values are worth knowing:
 
 - `variant`: one menu, GripV / GripX / GripD. `variant index`: GripV = 0, GripX = 1, GripD = 2 (a new variant is a new menu item).
 - `GripX layer`: on for GripX and GripD (GripD is built on top of GripX). `GripD layer`: on for GripD only. These are the only variant flags; the geometry that used to read `gripx` / `gripD` reads them.
-- `solid`, `hollow`, `lattice`: from `body type`; they gate features in the case (see [Case pipeline](03-case-pipeline.md#how-the-body-type-gates-other-features)).
-- `fill type` is forced to `cubic` unless the body is `indent`.
+- `solid`, `hollow`: from `body type`. `indent`, `lattice`: from `pattern fill`; `lattice` is only on with the `hollow` body. `solid` and `hollow` stay on with a pattern. The four flags gate features in the case (see [Case pipeline](03-case-pipeline.md#how-the-body-type-gates-other-features)).
+- `fill type` is forced to `cubic` unless there is a pattern fill.
 
 The export add-on overrides global settings by addressing `global` › `global parameters` › input name.
 

@@ -373,8 +373,27 @@
                                                 {
                                                     "value_string": "",
                                                     "value_menu": "standard",
+                                                    "use_tag": false,
+                                                    "tag": "",
+                                                    "use_dir": false,
+                                                    "dir_tag": "",
+                                                    "use_sweep": false,
+                                                    "sweep_range": "",
+                                                    "sweep_start": "0",
+                                                    "sweep_step": "1",
+                                                    "sweep_count": "2"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "pattern fill",
+                                            "override_type": "MENU",
+                                            "values": [
+                                                {
+                                                    "value_string": "",
+                                                    "value_menu": "none",
                                                     "use_tag": true,
-                                                    "tag": "*",
+                                                    "tag": "standard",
                                                     "use_dir": false,
                                                     "dir_tag": "",
                                                     "use_sweep": false,
@@ -670,6 +689,25 @@
                                                     "value_menu": "hollow",
                                                     "use_tag": true,
                                                     "tag": "*",
+                                                    "use_dir": false,
+                                                    "dir_tag": "",
+                                                    "use_sweep": false,
+                                                    "sweep_range": "",
+                                                    "sweep_start": "0",
+                                                    "sweep_step": "1",
+                                                    "sweep_count": "2"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "pattern fill",
+                                            "override_type": "MENU",
+                                            "values": [
+                                                {
+                                                    "value_string": "",
+                                                    "value_menu": "none",
+                                                    "use_tag": false,
+                                                    "tag": "",
                                                     "use_dir": false,
                                                     "dir_tag": "",
                                                     "use_sweep": false,

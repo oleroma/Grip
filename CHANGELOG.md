@@ -34,6 +34,8 @@ Reshape the grip by dragging handles in the viewport, no hand scan needed ([how 
 
 ### Fill (indent)
 
+- New global `pattern fill` (none / indent / lattice), split off from `body type`, which is now only standard / hollow. The indent works on both bodies, so a **hollow case can have the indent** too. The lattice needs the hollow body; a standard body ignores it. Old `indent` = standard + indent, old `lattice` = hollow + lattice, with the same result as before.
+- In a shell the inner wall now follows the pockets, so the wall keeps its `shell thickness` behind them.
 - GripX gyroid and voronoi indents use milwud's April fill values (commit 416d9b8), translated onto today's fill inputs by node logic; GripV gets Olex's last tuning before the fill refactor for all six patterns.
 - New in `indent`: seam protection (`protect seam`, a band of plain material where the case halves meet, set by `protect flat surface` / `smooth flat surface`), an internal `mirror along seam` switch (off), and *Smooth Geometry* on the meshed voxels (`smooth meshed voxels`). Voronoi `randomness` is now a parameter.
 
