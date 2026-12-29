@@ -92,7 +92,16 @@ The group `indent` builds a closed volume, and the half is intersected with it. 
 5. **Depth**: smooth union with the basemesh shrunk by `fill depth` (blended over `fill depth smooth`), then smooth intersection with the basemesh grown by `boundary offset`.
 6. **Mesh**: the grid is meshed (*Grid to Mesh*) and smoothed with *Smooth Geometry* for `smooth meshed voxels` iterations (0 = off), then its faces are flipped (*Flip Faces*).
 
-In a shell the same field is used twice. `indent` also outputs the finished outer surface and a second one, the pockets moved inwards by `shell thickness`. `hollow` takes the first minus the second, so the wall keeps its thickness behind every pocket. `inner rim` trims the ledge and its supports with the outer one, so they don't show through the pockets.
+In a shell the same field is used twice. `indent` also outputs the finished outer surface and a second one, the inner wall. `hollow` takes the first minus the second, so the wall keeps its thickness behind every pocket. The inner wall is made in two steps:
+
+- *trim to the case* (Maximum) cuts the outer surface, which is grown by `boundary offset`, back to the case. What is left is the outside that gets printed.
+- `even offset` moves that surface inwards by `shell thickness`. The field is not a real distance around the pockets, so adding `shell thickness` to it would give an uneven wall. Instead, every point reads the field `shell thickness` further out, in the direction of the *Grid Gradient*. The output is only right at 0, so don't offset it again with an Add.
+
+Behind sharp ridge corners the wall stays a bit thicker. With `voxel resolution` low, the voxels are almost as big as the wall and can leave holes in it: use medium or high.
+
+The nodes of the older inner wall (*Math.003*, *Math.004*, *Math.006*, *Math.022*, *Grid to Mesh.003*) are still in the group, unused.
+
+`inner rim` trims the ledge and its supports with the outer one, so they don't show through the pockets.
 
 Where the values come from: GripX gyroid and voronoi use milwud's April fill (Grip commit 416d9b8, `gripr1.blend`), translated by node logic onto these inputs; GripV uses Olex's last tuning before the fill refactor (commit 3d86469). The current numbers are in `tracking.json` (`… indent parameters`).
 

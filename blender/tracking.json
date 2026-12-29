@@ -7136,6 +7136,18 @@
             "[Math.005] Value -> Value [Group Output]",
             "[Vector Math.002] Value -> Value[0] [Math.005]"
         ],
+        "even offset": [
+            "[Grid Gradient] Gradient -> Grid [Sample Grid (way out of the wall)]",
+            "[Group Input] Distance -> Scale [Vector Math.001]",
+            "[Group Input] Grid -> Grid [Grid Gradient]",
+            "[Group Input] Grid -> Grid [Sample Grid.001]",
+            "[Position] Position -> Vector[1] [Vector Math.002 (step outwards)]",
+            "[Sample Grid (way out of the wall)] Value -> Vector[0] [Vector Math]",
+            "[Sample Grid.001] Value -> Value [Group Output]",
+            "[Vector Math.001] Vector -> Vector[0] [Vector Math.002 (step outwards)]",
+            "[Vector Math.002 (step outwards)] Vector -> Position [Sample Grid.001]",
+            "[Vector Math] Vector -> Vector[0] [Vector Math.001]"
+        ],
         "extra": [
             "[Group Input.001] Geometry -> Input[0] [extra operations]",
             "[Group Input] Menu -> part [selector]",
@@ -7868,9 +7880,9 @@
             "[Grid to Mesh.002] Mesh -> Geometry [smooth meshed voxels (smooth meshed voxels)]",
             "[Group] smooth meshed voxels -> Iterations [smooth meshed voxels (smooth meshed voxels)]",
             "[Math.001] Value -> Value[1] [Math]",
+            "[Math.002 (trim to the case)] Value -> Grid [even offset]",
             "[Math.003] Value -> Value[1] [Math.004]",
             "[Math.004] Value -> Grid [Grid to Mesh.003]",
-            "[Math.004] Value -> Value[1] [Group Output]",
             "[Math.005] Value -> Grid [Grid to Mesh.004]",
             "[Math.005] Value -> Value[0] [Math]",
             "[Math.006] Value -> Value[0] [Math.004]",
@@ -7879,10 +7891,13 @@
             "[Math.022] Value -> Value[1] [Math.006]",
             "[Math] Value -> Grid [Grid to Mesh.002]",
             "[Math] Value -> Value[0] [Group Output]",
+            "[Math] Value -> Value[0] [Math.002 (trim to the case)]",
             "[Sample Grid] Value -> Value[0] [Math.001]",
             "[Sample Grid] Value -> Value[0] [Math.003]",
             "[Sample Grid] Value -> Value[0] [Math.020]",
+            "[Sample Grid] Value -> Value[1] [Math.002 (trim to the case)]",
             "[basemesh to sdf] basemesh sdf -> Grid [Sample Grid]",
+            "[even offset] Value -> Value[1] [Group Output]",
             "[fill limit] Value -> Value[0] [Math.005]",
             "[fill limit] Value -> Value[0] [Math.006]",
             "[indent outputs.001] fill depth -> Value[1] [Math.020]",
@@ -7897,6 +7912,7 @@
             "[mesh to grid topology] Topology -> Topology [Field to Grid]",
             "[pattern field] Value -> Value [Field to Grid]",
             "[protect parts] Value -> Value [fill limit]",
+            "[shell outputs.001] shell thickness -> Distance [even offset]",
             "[shell outputs.001] shell thickness -> Value[1] [Math.003]",
             "[shell outputs.001] shell thickness -> Value[1] [Math.022]",
             "[smooth meshed voxels (smooth meshed voxels)] Geometry -> Mesh [Flip Faces]"
@@ -11687,11 +11703,6 @@
             "[Group Input] Value[0] -> Value[0] [Math.016 (sdf inflate)]",
             "[Group Input] Value[1] -> Value[1] [Math.016 (sdf inflate)]",
             "[Math.016 (sdf inflate)] Value -> Value [Group Output]"
-        ],
-        "sdf shrink": [
-            "[Group Input] Value[0] -> Value[0] [Math.020]",
-            "[Group Input] Value[1] -> Value[1] [Math.020]",
-            "[Math.020] Value -> Value [Group Output]"
         ],
         "sdf union": [
             "[Group Input] Value[0] -> Value[0] [Math.005 (sdf union)]",
