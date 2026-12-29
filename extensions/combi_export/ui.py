@@ -93,12 +93,16 @@ def draw_tree_dict(layout, tree_node, current_path="", toggled_list=None, duplic
         row.label(text=str(f), icon=ICONS['OBJECT'])
         if f != TREE_LIMITED: draw_branch_export(row, preset_index, [*names, f], 'FILE')
 
-def merge_tooltip(hits, dead, scope):
+LIFT_NOTE = ("Adds a file in this folder, the other files stay as they are. "
+             "Settings that make folders below it keep the values of the Blender file")
+
+def merge_tooltip(hits, dead, scope, lifted=False):
     """`hits` / `dead` are lists of (kind, name) keys."""
     lines = [f"{name}  ({scope.desc((kind, name))})" for kind, name in hits]
     if dead:
         lines += [f"{name}  ({scope.desc((kind, name))}) cannot exist here" for kind, name in dead]
         lines.append("No branch contains all of these names together, so this block and everything inside it never applies")
+    elif lifted: lines.append(LIFT_NOTE)
     elif any(scope.is_branch(k) for k in hits):
         lines.append("This block and everything inside it only applies to the branches that contain these names")
     else:
@@ -127,6 +131,7 @@ def value_info(ng_ptr, node, inp, val, res, scope):
         lines += [f"Merges into {name}  ({scope.desc((kind, name))})" for kind, name in hits]
         lines += [f"{name}  ({scope.desc((kind, name))}) cannot exist here" for kind, name in dead]
         if dead: lines.append("No branch contains all of these names together, so this value never applies")
+        elif scope.is_lifted(res): lines.append(LIFT_NOTE)
         elif any(scope.is_branch(k) for k in hits): lines.append("This value only applies to the branches that contain these names")
         else: lines.append("Its folders / name tokens go inside these existing ones")
     if dead: icon = ICONS['ERROR']
@@ -153,7 +158,7 @@ def merge_state(res, scope):
     if d_names: segments.append(" / ".join(d_names))
     if t_names: segments.append("name " + " + ".join(t_names))
     text = ("Never applies: " if dead else "Merges into ") + " · ".join(segments)
-    return bool(dead), text, merge_tooltip(hits, dead, scope)
+    return bool(dead), text, merge_tooltip(hits, dead, scope, scope.is_lifted(res))
 
 def predict_table(nodegroups):
     """Merge predictions of a non-empty override table, built in export order like the exporter walks it (see

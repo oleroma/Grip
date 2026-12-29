@@ -264,13 +264,15 @@ def upstream_scope(item):
     if not steps: return scope, empty
 
     # Resolve the chain of override lists that lead to the item, plus the item's position in its own list.
-    lists, pos = [scene.batch_stl_global_nodegroups], {}
+    lists, settings, pos = [scene.batch_stl_global_nodegroups], [("", "")], {}
     if steps[0][0] == "batch_stl_presets":
         owner = scene
         for attr, idx in steps:
             if attr == "nodegroups" or attr == "batch_stl_global_nodegroups": break
             owner = getattr(owner, attr)[int(idx)]
             lists.append(owner.nodegroups)
+            settings.append((owner.preset_prefix, "Preset root directory") if attr == "batch_stl_presets" else
+                            (owner.sub_path, "Collection sub-folder" if attr == "collections" else "Object sub-folder"))
     for attr, idx in steps:
         if attr in ("nodegroups", "batch_stl_global_nodegroups", "nodes", "inputs"): pos[attr if attr != "batch_stl_global_nodegroups" else "nodegroups"] = int(idx)
     own = lists[-1]
@@ -289,8 +291,10 @@ def upstream_scope(item):
         for node in ng.nodes: add_node(ng, ng_ptr, node, ng_ctx, not scope_dead(res))
         scope.close_group()
 
-    for lst in lists[:-1]:
-        for ng in lst: add_group(ng)
+    for lst, setting in zip(lists, settings):
+        scope.add_setting(*setting)
+        if lst is not own:
+            for ng in lst: add_group(ng)
 
     g = pos.get("nodegroups", len(own))
     for ng in list(own)[:g]: add_group(ng)

@@ -8,7 +8,7 @@ from .common import COUNT_LIMIT, blend_dir, root_dir
 from .nodes import cached_menu_items
 from .naming import build_export_dir_parts, clash_key, export_dir, format_export_filename
 from .paths import parts_below, relative_below
-from .engine import (_known_branch_dirs, generate_named_combinations, get_flat_overrides, get_override_signature,
+from .engine import (_known_branch_dirs, attach_folders, generate_named_combinations, get_flat_overrides, get_override_signature,
     named_values, resolve_overrides)
 
 SUPPORTED_OBJECT_TYPES = {"MESH", "CURVE", "SURFACE", "META", "FONT"}
@@ -165,7 +165,9 @@ def iter_export_objects(scene, preset, global_ovrs=None):
             bl_obj = c_ptr.all_objects.get(obj_prop.name)
             if not bl_obj or bl_obj.type not in SUPPORTED_OBJECT_TYPES: continue
             ovrs = resolve_overrides(col_ovrs + get_flat_overrides(obj_prop.nodegroups, "OBJECT"))
-            yield c_idx, c, obj_prop, bl_obj, filter_overrides_for_object(ovrs, bl_obj)
+            ovrs = filter_overrides_for_object(ovrs, bl_obj)
+            attach_folders(ovrs, preset.preset_prefix, c.sub_path, obj_prop.sub_path)
+            yield c_idx, c, obj_prop, bl_obj, ovrs
 
 def group_by_signature(export_objects):
     """{override signature: (overrides, [(collection entry, object entry, object)])}: objects with the same overrides
