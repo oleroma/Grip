@@ -12,7 +12,7 @@ A controller is released when its folder in `orca_slicer/` has a `release.json`.
 }
 ```
 
-`release.json` holds only the release's own rules (`skip`, `only`, `drop`, below):
+`release.json` holds only the release's own rules (`skip`, `only`, `drop`, `belongs`, below):
 
 ```json
 {
@@ -39,7 +39,9 @@ The OrcaSlicer projects (`.3mf`) come from `build/3mf_builds/` instead, which is
 
 5. **`drop`.** `"drop": {"dpad_stick": ["dpad_*"]}` leaves the files whose name matches a pattern out of every zip with that word, unless the file carries the word itself. So the D-pad stick zips get no D-pad button caps (`dpad_D_CD.stl`), but keep `dpad_stick_cap.stl`. Use it for shared parts that one choice replaces.
 
-6. **`skip`.** Not a file rule: `"skip": [["hollow", "stock_bumpers"], ["stock_bumpers", "dpad_stick"]]` leaves out every zip that has all words of one entry, so GripV builds no hollow zip with stock bumpers and no stock bumpers zip with the D-pad stick.
+6. **`belongs`.** `"belongs": {"stock_bumpers": ["l1_stock.stl"]}` puts the files whose name matches a pattern only into the zips with that word. Use it for a file that belongs to one choice but has no choice word in its name.
+
+7. **`skip`.** Not a file rule: `"skip": [["hollow", "stock_bumpers"], ["stock_bumpers", "dpad_stick"]]` leaves out every zip that has all words of one entry, so GripV builds no hollow zip with stock bumpers and no stock bumpers zip with the D-pad stick.
 
 So the one rule when exporting is: **put a choice word in the name of a file or folder that belongs to that choice only, and leave choice words out of everything all variants need.**
 
@@ -53,7 +55,8 @@ Examples for `GripV-hollow-dpad_stick-cap_knob`:
 | `case_standard/case_bottom_standard.stl` | standard | no |
 | `parts/buttons/default/button_D.stl` | none | yes |
 | `parts/buttons/loose/button_L.stl` | none | no, not `default` |
-| `build/3mf_builds/GripV_parts_dpad_stick_cap_knob.3mf` | dpad_stick, cap_knob | yes |
+| `build/3mf_builds/GripV_parts_hollow_dpad_stick_cap_knob.3mf` | hollow, dpad_stick, cap_knob | yes |
+| `build/3mf_builds/GripV_parts_dpad_stick_cap_knob.3mf` | dpad_stick, cap_knob | no, left out by `drop` |
 
 ## Use
 
@@ -129,11 +132,11 @@ build/release/
       PRINT_LIST.md
       LICENSE
       GripV_case_hollow_dpad_stick_cap_knob.3mf
-      GripV_parts_dpad_stick_cap_knob.3mf
+      GripV_parts_hollow_dpad_stick_cap_knob.3mf
       case_hollow/case_bottom_hollow.stl ...
       parts/buttons/default/button_D.stl
       parts/buttons/default/cap_default/circle_D_CD.stl ...
-      parts/bumpers/press_default/L1_PD.stl ...
+      parts/bumpers/press_default/stem_default/L1_PD_SD.stl ...
     GripV-hollow-dpad_stick-cap_knob-v0.1.0.zip
     ...
     SHA256SUMS.txt

@@ -22,10 +22,11 @@ Parts that fit into each other come in `tight`, `default` and `loose`. Tuned on 
 | `tight/`, `default/`, `loose/` | `tolerance` | button shafts, triggers |
 | `cap_tight/`, `cap_default/`, `cap_loose/` | `cap tolerance` | caps |
 | `press_tight/`, `press_default/`, `press_loose/` | `press tolerance` | triggers, GripV bumpers |
+| `stem_tight/`, `stem_default/`, `stem_loose/` | bumper stem tolerance | GripV bumpers |
 
-File names carry the same letters: `L2_D_PD.stl` is tolerance `default`, press `default`; `cross_D_CD.stl` is shaft `default`, cap `default`.
+File names carry the same letters: `L2_D_PD.stl` is tolerance `default`, press `default`; `cross_D_CD.stl` is shaft `default`, cap `default`; `L1_PD_SD.stl` is press `default`, stem `default`.
 
-The `_tol` and `_tol_grid` OrcaSlicer projects put all fits of a part on one plate, to test them in one print.
+The `_tol_grid` OrcaSlicer projects put all fits of a part on one plate, to test them in one print.
 
 ### Start with default, reprint only what does not fit
 
@@ -41,6 +42,8 @@ The case stays: these settings change the part, not its opening.
 | a trigger rattles | the trigger from `tight/` |
 | a trigger or bumper has free play before the click | the part from `press_tight/` |
 | a trigger or bumper clicks on its own | the part from `press_loose/` |
+| a GripV bumper sticks or moves stiffly on its stem | the bumper from `stem_loose/` |
+| a GripV bumper wobbles on its stem | the bumper from `stem_tight/` |
 
 Caps belong to their shaft: when you change the shaft folder, reprint its caps from the new folder.
 
@@ -62,7 +65,7 @@ Paths start in `GripV/`, or in the top folder of a release zip, at `default` tol
 | 1 | Home cap | `parts/buttons/default/cap_default/home_D_CD.stl` | |
 | 1 | Capacitive part | `parts/capacitive/capacitive_knob.stl` or `capacitive_plate.stl` | the one the case top names |
 | 1 each | Triggers L2, R2, back paddles L4, R4 | `parts/triggers/default/press_default/` | |
-| 1 each | Bumpers L1, R1 | `parts/bumpers/press_default/L1_PD.stl`, `R1_PD.stl` | `_stock_bumpers` files in the stock bumpers zip |
+| 1 each | Bumpers L1, R1 | `parts/bumpers/press_default/stem_default/` `L1_PD_SD.stl`, `R1_PD_SD.stl` | hollow case: `press_loose/stem_default/` `L1_PL_SD.stl`, `R1_PL_SD.stl`; stock bumpers: `parts/bumpers/` `L1_stock.stl`, `R1_stock.stl` |
 | 2 | Stick | `parts/sticks/<top>/<curvature>/<texture>/` | any two; the number is the tilt range in degrees |
 | 1 each | Rocker D-pad | `parts/dpad_stick/` | `dpad_stick` tops only |
 | 1 each | Scroll wheel, core, holder | `parts/scrollwheel/` | |

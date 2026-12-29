@@ -117,6 +117,8 @@ Push each stick straight onto its joystick until it is fully seated. This has to
 | --- | --- |
 | a bumper has a lot of free play before it clicks | print it from `press_tight/` |
 | a bumper clicks by itself or has no travel | print it from `press_loose/` |
+| a bumper sticks or moves stiffly on its stem | print it from `stem_loose/` |
+| a bumper wobbles on its stem | print it from `stem_tight/` |
 
 The GripX and GripD bumpers come in one fit: change `button press tol` ([Bumpers](blender/customize/parts/bumpers.md)).
 
