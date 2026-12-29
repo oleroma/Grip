@@ -80,7 +80,6 @@ class GripVHollow(G.GripV):
     CASE_STLS = {"case_top": STLS + "case_top_hollow_cap_knob_top_grid.stl",
                  "case_middle_plate": STLS + "case_middle_plate.stl", "case_bottom": STLS + "case_bottom_hollow.stl"}
     FASTENED = False
-    SNAP_OFF = 3.0
     rest = {}                                # {part: (mesh, its points where they belong, their middle)}, kept by bend()
     BOTTOM_AWAY = [(0.0, -190), (6.6, -190), (7.9, 0)]
     # (time, mm up: front edge, right corner, left corner, middle of the edge at the player)

@@ -9,6 +9,7 @@
       "standard": {
         "global / global parameters / body type": "standard",
         "global / global parameters / hollow top": true,
+        "top face parameters / Combine Bundle / top grid": false,
         "GripV hollow parameters / GripV hollow parameters / top grid": false,
         "GripV hollow parameters / GripV hollow parameters / top thickness": 0.96
       },

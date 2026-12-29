@@ -1,4 +1,4 @@
-r"""How a GripV goes together (70 s): nuts, nut locks, bumpers, knob and button shafts into the case top; triggers,
+r"""How a GripV goes together (73 s): nuts, nut locks, bumpers, knob and button shafts into the case top; triggers,
 board, scroll wheel, sticks and pins into the case bottom; then the case closes, the four screws go in from below,
 the battery and its cover follow, and the caps go on last, because only a closed case gives something to press against.
 
@@ -21,6 +21,7 @@ NOTES. The order is Olex's. Checked against the meshes:
   - how a cap goes on: see grip_cap_animation.py
   - triggers have a step that stops them from the outside: they only go in from the inside, before the board
   - a screw slides freely up to its nut and turns only for the last bit, in the nut
+  - the wheel's holder is printed with a support (vertex group "fdm supports"): it is snapped off first
   - the wheel tilts onto the peg of its support; together they slide in over the edge of the board, 2.3 mm or more up, and
     settle into its slot. The axle waits in the encoder, 2.5 mm to the left of its place, where it is clear of the wheel
 """
@@ -54,7 +55,7 @@ import grip_cap_animation as C    # the last part of the clip
 import grip_quick_look
 from mathutils import Matrix, Vector
 
-SECONDS = 69.5
+SECONDS = 72.5
 DEFAULT_FPS = 8
 UNDER_LIGHT = 1.6                 # sun from below, only while the camera looks from there
 STEEL, KEY, BATTERY = "assembly steel", "assembly hex key", "assembly battery"
@@ -83,6 +84,7 @@ WHEEL_START = -45                 # mm along Y: where the wheel gets its support
 HOLDER, HOLDER_SUPPORT = "scrollwheel holder", "scrollwheel holder support"
 SUPPORT_GROUP = "fdm supports"             # its vertex group: a printed support, snapped off before assembly
 HOLDER_MIDDLE = Vector((19.6, -51.5, 46))  # it turns about this to show its underside
+SNAP_OFF = 3.0                             # s: how long that takes; then the wheel comes
 SUPPORT_HINGE = Vector((16.2, -51.5, 41))  # the edge the support bends about until it breaks off
 WHEEL_FOOT = Vector((18.2, -51.5, 40.6))   # lowest point of the wheel; it tilts round it onto the peg of the support
 WHEEL_TILT = 12
@@ -105,11 +107,10 @@ class GripV:
     """What differs between the controllers. Another one is a class like this in its own small script
     (grip_assembly_gripd_animation.py, grip_assembly_hollow_animation.py)."""
     CONTROLLER, VARIANT = "GripV", "GripV-standard-cap_knob"
-    CAPS_FROM = 55.8                  # from here the clip of grip_cap_animation.py plays, up to its soft end
+    CAPS_FROM = 58.8                  # from here the clip of grip_cap_animation.py plays, up to its soft end
     CASE_STLS = {}                    # case parts taken from exported STLs (path in the repo) instead of Grip.blend
     FASTENED = True                   # with screws, nuts, nut locks and alignment pins
-    SNAP_OFF = 0.0                    # s for snapping the printed support off the wheel's holder; 0: not shown
-    TOP_AWAY = [(0.0, 0), (22.9, 0), (24.2, 230), (40.4, 230), (42.0, 0)]      # case top and all in it, mm up
+    TOP_AWAY = [(0.0, 0), (22.9, 0), (24.2, 230), (43.4, 230), (45.0, 0)]      # case top and all in it, mm up
     BOTTOM_AWAY = [(0.0, -190), (23.0, -190), (24.3, 0)]                       # case bottom and its parts
     BOARD_AWAY = [(0.0, 170), (26.6, 170), (27.4, 45), (27.6, 45), (28.6, 0)]
     SCREWS = {  # pair: axis and seat of the head read from "screw bools", the case's underside there (mm), how fast the
@@ -142,23 +143,25 @@ class GripV:
         (24.2, -66, 52, (0, -44, 30), 235),
         (27.0, -58, 48, (0, -40, 30), 215),
         (28.4, -66, 42, (8, -50, 40), 190),
-        (29.4, -80, 36, (14, -92, 50), 84),
-        (31.8, -80, 38, (14, -90, 50), 80),
-        (32.7, -84, 44, (12, -54, 50), 66),
-        (33.8, -84, 44, (12, -54, 50), 66),
-        (34.7, -84, 46, (12, -66, 50), 92),
-        (36.0, -84, 46, (13, -54, 50), 62),
-        (36.9, -82, 46, (13, -54, 50), 62),
-        (37.9, -60, 44, (4, -44, 46), 175),
-        (38.8, -54, 44, (4, -44, 46), 175),
-        (40.4, -50, 40, (0, -42, 40), 205),
-        (42.2, 96, 8, (4, -30, 40), 215),
-        (43.4, 82, -40, (24, -8, 26), 84),
-        (47.6, 76, -44, (24, -8, 28), 74),
-        (48.8, 92, -50, (0, -24, 26), 160),
-        (50.4, 96, -52, (0, -42, 16), 225),
-        (54.2, 84, -54, (0, -42, 20), 215),
-        (55.8, -105.64, 46.65, WHOLE, WHOLE_WIDTH),      # where the caps clip starts
+        (29.3, -78, 34, (19, -98, 47), 50),
+        (31.1, -76, 34, (19, -98, 47), 47),
+        (32.4, -80, 36, (14, -92, 50), 84),
+        (34.8, -80, 38, (14, -90, 50), 80),
+        (35.7, -84, 44, (12, -54, 50), 66),
+        (36.8, -84, 44, (12, -54, 50), 66),
+        (37.7, -84, 46, (12, -66, 50), 92),
+        (39.0, -84, 46, (13, -54, 50), 62),
+        (39.9, -82, 46, (13, -54, 50), 62),
+        (40.9, -60, 44, (4, -44, 46), 175),
+        (41.8, -54, 44, (4, -44, 46), 175),
+        (43.4, -50, 40, (0, -42, 40), 205),
+        (45.2, 96, 8, (4, -30, 40), 215),
+        (46.4, 82, -40, (24, -8, 26), 84),
+        (50.6, 76, -44, (24, -8, 28), 74),
+        (51.8, 92, -50, (0, -24, 26), 160),
+        (53.4, 96, -52, (0, -42, 16), 225),
+        (57.2, 84, -54, (0, -42, 20), 215),
+        (58.8, -105.64, 46.65, WHOLE, WHOLE_WIDTH),      # where the caps clip starts
     ]
 
     @classmethod
@@ -174,7 +177,7 @@ class GripV:
     @staticmethod
     def moves(parts):
         return {**nut_moves(parts), **top_moves(17.4), **trigger_moves(parts, 24.2), **board_moves(28.7),
-                **pin_moves(), **screw_moves(parts), **battery_moves(52.7)}
+                **pin_moves(), **screw_moves(parts), **battery_moves(55.7)}
 
     @staticmethod
     def set_up_caps():
@@ -446,7 +449,7 @@ def build_parts(D, coll):
         if name == SHAFT_MESH or name in hardware:
             continue
         me = meshes[name]
-        if name == HOLDER and SHAPE.SNAP_OFF:
+        if name == HOLDER:
             piece = split_off(me, D.objects[HOLDER].vertex_groups[SUPPORT_GROUP].index)
             tag(piece, COLOUR[HOLDER], R.Z)
             parts.add(HOLDER_SUPPORT, piece)
@@ -557,9 +560,8 @@ def wheel_paths(slide, seconds, on_peg):
 
     def support(u):
         t = u * seconds
-        shown = Matrix.Rotation(math.radians(along([(0.5, 0), (1.1, -112), (2.4, -112), (3.0, 0)], t)), 4, "X") \
-            if SHAPE.SNAP_OFF else Matrix()
-        return move(both(t - SHAPE.SNAP_OFF)) @ move(HOLDER_MIDDLE) @ shown @ move(-HOLDER_MIDDLE)
+        shown = Matrix.Rotation(math.radians(along([(0.5, 0), (1.1, -112), (2.4, -112), (3.0, 0)], t)), 4, "X")
+        return move(both(t - SNAP_OFF)) @ move(HOLDER_MIDDLE) @ shown @ move(-HOLDER_MIDDLE)
 
     def snapped(u):
         """The printed support: bent to and fro on the holder until it breaks, then it drops out of the picture."""
@@ -696,9 +698,8 @@ def board_moves(at):
     m = {}
     support, snapped, wheel = wheel_paths(slide=5.3, seconds=1.2, on_peg=2.9)
     m[HOLDER] = Move(at, 1.2, support, UP)
-    if SHAPE.SNAP_OFF:
-        m[HOLDER_SUPPORT] = Move(at, 1.2, snapped, UP, leaves=2.0)
-    at += SHAPE.SNAP_OFF
+    m[HOLDER_SUPPORT] = Move(at, 1.2, snapped, UP, leaves=2.0)
+    at += SNAP_OFF
     m[WHEEL] = Move(at + 1.1, 1.2, lambda u: wheel(u, late=1.1), UP)
     axle = stages([(0.0, Vector((6, 0, 40))), (0.9, Vector((6, 0, 0))), (1.0, Vector((6, 0, 0))), (1.8, AXLE_LEFT),
                    (4.3, AXLE_LEFT), (5.0, Vector())])
@@ -709,12 +710,12 @@ def board_moves(at):
 
 
 def pin_moves():
-    return {"pin " + side: Move(39.0 + 0.2 * i, 1.0, straight((0, 0, 40), 0.2), UP) for i, side in enumerate("RL")}
+    return {"pin " + side: Move(42.0 + 0.2 * i, 1.0, straight((0, 0, 40), 0.2), UP) for i, side in enumerate("RL")}
 
 
 def screw_moves(parts):
     m = {}
-    for name, start, seconds in (("front R", 43.3, 4.4), ("front L", 48.4, 2.3), ("back R", 50.0, 2.5), ("back L", 50.3, 2.5)):
+    for name, start, seconds in (("front R", 46.3, 4.4), ("front L", 51.4, 2.3), ("back R", 53.0, 2.5), ("back L", 53.3, 2.5)):
         for kind in ("screw", "key"):
             path = screw_path(name.split()[0], parts.rest["screw " + name], kind == "key")
             m[f"{kind} {name}"] = Move(start, seconds, path, leaves=KEY_LEAVES if kind == "key" else 0.0)

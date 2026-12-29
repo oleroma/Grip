@@ -89,10 +89,11 @@ Lower the board into its slot. It rests on a ledge around its edge. If you use t
 
 It only goes together in this order:
 
-1. Put the wheel into its holder, off the board.
-2. Push the core into the encoder on the board, to the left until it stops.
-3. Slide the holder with the wheel in over the edge of the board, not from above.
-4. Push the core back to the right, into the wheel.
+1. Snap the printed support off the holder: the bent plate under it. Bend it to and fro until it breaks.
+2. Put the wheel into its holder, off the board.
+3. Push the core into the encoder on the board, to the left until it stops.
+4. Slide the holder with the wheel in over the edge of the board, not from above.
+5. Push the core back to the right, into the wheel.
 
 **Check:** the wheel turns freely without wobbling. Its side play has no folders: `scroll wheel tolerance` ([Scroll wheel](blender/customize/parts/scroll-wheel.md)).
 
