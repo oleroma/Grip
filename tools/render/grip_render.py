@@ -1723,7 +1723,7 @@ def write_gallery(views):
             continue
         nav.append(f'<a href="#{controller}">{controller}</a>')
         body.append(f'<h2 id="{controller}">{controller}</h2>')
-        for v in VARIANTS[controller]:
+        for v in with_cosmetic(controller):
             name = variant_name(controller, v)
             shots = [w for w in order if os.path.exists(os.path.join(folder, name, f"{w}.png"))]
             if not shots:

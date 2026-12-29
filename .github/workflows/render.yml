@@ -15,7 +15,8 @@ run-name: Render ${{ inputs.pictures || inputs.script }} from ${{ inputs.branch 
 # It also renders still pictures of the variants, with grip_render.py: give `pictures` instead of `script`, as on that
 # script's command line:
 #   gh workflow run render.yml -f branch=<branch> -f pictures="hollow-cap_knob hollow-cap_plate top exploded"
-# Every machine first bakes the case of its variant. The pictures come as <variant>/<view>.png in pictures.zip, in the
+# Every machine first bakes the case of its variant, except for a look such as -indent, whose case is worked out live
+# for every picture: use a part per picture there. The pictures come as <variant>/<view>.png in pictures.zip, in the
 # draft release renders/pictures.
 #
 # If one part fails, "Re-run failed jobs" renders only that part and then joins them all.
@@ -128,7 +129,7 @@ jobs:
           if os.environ["PICTURES"]:
               import grip_render as R
               picks = R.parse_picks([f"[{w[1:]}]" if w.startswith("-") else w for w in os.environ["PICTURES"].split()])
-              plan = [(v["name"], R.views_for(c, v, picks) or []) for c in R.VARIANTS for v in R.VARIANTS[c]]
+              plan = [(v["name"], R.views_for(c, v, picks) or []) for c in R.VARIANTS for v in R.with_cosmetic(c)]
               each = max(1, -(-sum(len(views) for _, views in plan) // int(os.environ["PARTS"])))   # a machine
               parts = [" ".join([name] + views[i:i + each]) for name, views in plan for i in range(0, len(views), each)]
               with open(os.environ["GITHUB_OUTPUT"], "a") as f:
@@ -196,9 +197,10 @@ jobs:
         run: |
           export BLENDER=~/blender/blender
           read -ra words <<< "$FRAMES" # a variant and its views
-          python3 tools/render/grip_render.py -bake "${words[0]}"
+          if [[ "${words[0]}" == *-indent ]]; then case=live; else case=baked; fi
+          if [[ "$case" == baked ]]; then python3 tools/render/grip_render.py -bake "${words[0]}"; fi
           python3 tools/render/grip_render.py "${words[@]}" | tee render.log
-          grep -q "^CASE .* baked" render.log || { echo "::error::The case was not baked"; exit 1; }
+          grep -q "^CASE .* $case" render.log || { echo "::error::The case was not $case"; exit 1; }
           mkdir -p "build/frames/${words[0]}"
           find build/render/tests -name '*.png' -exec mv -t "build/frames/${words[0]}" {} +
           count="$(find build/frames -name '*.png' | wc -l)"
