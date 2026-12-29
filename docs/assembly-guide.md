@@ -19,8 +19,6 @@ https://github.com/user-attachments/assets/512cd9e0-0f4c-46ed-b1a9-3d4094917f97
 
 Most fits come in three versions, `tight`, `default` and `loose`, in separate folders. If a part does not fit, reprint **only that part** from the neighbouring folder; the case stays. The table in [Tolerances](../orca_slicer/README.md#start-with-default-reprint-only-what-does-not-fit) says which folder to use for each problem.
 
-Some fits have no folders (caps in the case, sticks on the joystick, the battery cover, the pins, the board in its slot, the GripX and GripD bumpers). For those, change the value in `Grip.blend` and export the part again: [Fit and tolerances](blender/customize/03-fit-and-tolerances.md).
-
 ## 1. Clean the prints
 
 - Remove all supports and brims. The PCB slot ledge, the trigger openings in the case bottom and the button holes in the case top need to be clean and smooth.
@@ -79,7 +77,7 @@ Lower the board into its slot. It rests on a ledge around its edge. If you use t
 
 **Check:**
 
-- The board sits flat on the ledge all round. Do not press it in hard: if it does not go in, raise `PCB tolerance XY` and print the case bottom again ([PCB and cable](blender/customize/parts/pcb-and-cable.md)).
+- The board sits flat on the ledge all round. Do not press it in hard.
 - Each trigger clicks its switch after a little free travel, and does not click on its own.
 
 | If | Then |
@@ -97,7 +95,7 @@ It only goes together in this order:
 4. Slide the holder with the wheel in over the edge of the board, not from above.
 5. Push the core back to the right, into the wheel.
 
-**Check:** the wheel turns freely without wobbling. Its side play has no folders: `scroll wheel tolerance` ([Scroll wheel](blender/customize/parts/scroll-wheel.md)).
+**Check:** the wheel turns freely without wobbling.
 
 ## 8. Sticks
 
@@ -106,11 +104,11 @@ Push each stick straight onto its joystick until it is fully seated. This has to
 - GripV: both holes are the same, so any two sticks work.
 - GripX and GripD: the holes differ; use one stick from `StickL/` and one from `StickR/`.
 
-**Check:** the stick sits firmly. If it is loose or will not go on, change `shaft tolerance` ([Sticks](blender/customize/parts/sticks.md)).
+**Check:** the stick sits firmly.
 
 ## 9. Pins, case top and screws
 
-1. Push the two pins into their holes in the case bottom, one on each side. The pin fit has no folders: change `xy tol` or `z tol` ([Pins](blender/customize/parts/pins.md)).
+1. Push the two pins into their holes in the case bottom, one on each side.
 2. Lower the case top onto the bottom, so the pins go into their holes. The shafts and bumpers are loose until then: keep them in place while you turn the top over. If it does not close, something is out of place; do not force it.
 3. Put the screws in from below: the two 12 mm ones at the front, the two 25 mm ones at the back. Tighten until the halves meet, and stop there.
 
@@ -123,13 +121,11 @@ Push each stick straight onto its joystick until it is fully seated. This has to
 | a bumper sticks or moves stiffly on its stem | print it from `stem_loose/` |
 | a bumper wobbles on its stem | print it from `stem_tight/` |
 
-The GripX and GripD bumpers come in one fit: change `button press tol` ([Bumpers](blender/customize/parts/bumpers.md)).
-
 ## 10. Battery and cover
 
 Plug the battery into the board, put it into the compartment in the case bottom and slide the cover on until it snaps in.
 
-**Check:** the cover sits flush and does not press on the battery or pinch the wire. The cover fit has no folders: change `x tolerance`, `y tolerance` or `compression offset` ([Battery cover](blender/customize/parts/battery-cover.md)).
+**Check:** the cover sits flush and does not press on the battery or pinch the wire.
 
 ## 11. Caps
 
@@ -141,13 +137,12 @@ Caps go on last, because only a closed case gives something to press against. Pr
 - Face buttons: `triangle` top, `circle` right, `cross` bottom, `square` left.
 - D-pad: four `dpad` caps, each turned to its side. Select: four `select`. Home: one `home`.
 
-**Check:** each cap stays on when you pull lightly, the button presses and comes back, and the cap does not rub on its hole.
+**Check:** each cap stays on when you pull lightly, and the button presses and comes back.
 
 | If | Then |
 | --- | --- |
 | a cap falls off | print it from `cap_tight/`, in the same folder as its shaft |
 | a cap does not go on, or cracks | print it from `cap_loose/` |
-| a cap rubs on the case | no folder for this: raise `cap case tolerance` ([Buttons and caps](blender/customize/parts/buttons-and-caps.md)) |
 
 Caps belong to their shaft: a cap from `buttons/loose/` is made for the shaft from `buttons/loose/`.
 

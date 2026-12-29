@@ -13,8 +13,6 @@
 
 Most fits come in three versions, `tight`, `default` and `loose`, in separate folders. If a part does not fit, reprint **only that part** from the neighbouring folder; the case stays. The table in [Tolerances](../orca_slicer/README.md#start-with-default-reprint-only-what-does-not-fit) says which folder to use for each problem.
 
-Some fits have no folders (caps in the case, sticks on the joystick, the battery cover, the middle plate). For those, change the value in `Grip.blend` and export the part again: [Fit and tolerances](blender/customize/03-fit-and-tolerances.md).
-
 ## 1. Clean the prints
 
 - Remove all supports and brims. The groove around the edge of the middle plate, the ridges inside both case halves that click into it, the trigger openings in the case bottom and the button holes in the case top need to be clean and smooth.
@@ -53,7 +51,7 @@ The plate goes in before the triggers and the board. Don't press it in all round
 3. The left corner.
 4. The middle of the edge on your side.
 
-**Check:** the ridge inside the case bottom sits in the groove of the plate all round, with no gap. The fit has no folders: see [The middle plate](blender/customize/04-case.md#the-middle-plate-shell-bodies).
+**Check:** the ridge inside the case bottom sits in the groove of the plate all round, with no gap.
 
 ## 5. Triggers into the case bottom
 
@@ -93,7 +91,7 @@ It only goes together in this order:
 4. Slide the holder with the wheel in over the edge of the board, not from above.
 5. Push the core back to the right, into the wheel.
 
-**Check:** the wheel turns freely without wobbling. Its side play has no folders: `scroll wheel tolerance` ([Scroll wheel](blender/customize/parts/scroll-wheel.md)).
+**Check:** the wheel turns freely without wobbling.
 
 ## 8. Sticks
 
@@ -101,7 +99,7 @@ Push each stick straight onto its joystick until it is fully seated. This has to
 
 Both holes are the same, so any two sticks work.
 
-**Check:** the stick sits firmly. If it is loose or will not go on, change `shaft tolerance` ([Sticks](blender/customize/parts/sticks.md)).
+**Check:** the stick sits firmly.
 
 ## 9. Case top
 
@@ -119,7 +117,6 @@ If it does not close, something is out of place; do not force it.
 | If | Then |
 | --- | --- |
 | a bumper has a lot of free play before it clicks | print it from `press_default/` (the hollow case starts with `press_loose/`) |
-| a bumper clicks by itself or has no travel | no looser folder: change `press tolerance` ([Bumpers](blender/customize/parts/bumpers.md)) |
 | a bumper sticks or moves stiffly on its stem | print it from `stem_loose/` |
 | a bumper wobbles on its stem | print it from `stem_tight/` |
 
@@ -127,7 +124,7 @@ If it does not close, something is out of place; do not force it.
 
 Plug the battery into the board, put it into the compartment in the case bottom and slide the cover on until it snaps in.
 
-**Check:** the cover sits flush and does not press on the battery or pinch the wire. The cover fit has no folders: change `x tolerance`, `y tolerance` or `compression offset` ([Battery cover](blender/customize/parts/battery-cover.md)).
+**Check:** the cover sits flush and does not press on the battery or pinch the wire.
 
 ## 11. Caps
 
@@ -139,13 +136,12 @@ Caps go on last, because only a closed case gives something to press against. Pr
 - Face buttons: `triangle` top, `circle` right, `cross` bottom, `square` left.
 - D-pad: four `dpad` caps, each turned to its side. Select: four `select`. Home: one `home`.
 
-**Check:** each cap stays on when you pull lightly, the button presses and comes back, and the cap does not rub on its hole.
+**Check:** each cap stays on when you pull lightly, and the button presses and comes back.
 
 | If | Then |
 | --- | --- |
 | a cap falls off | print it from `cap_tight/`, in the same folder as its shaft |
 | a cap does not go on, or cracks | print it from `cap_loose/` |
-| a cap rubs on the case | no folder for this: raise `cap case tolerance` ([Buttons and caps](blender/customize/parts/buttons-and-caps.md)) |
 
 Caps belong to their shaft: a cap from `buttons/loose/` is made for the shaft from `buttons/loose/`.
 
