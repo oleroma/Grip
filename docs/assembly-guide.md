@@ -51,7 +51,7 @@ Slide the shafts into their holes from the inside, without their caps. The colla
 
 The capacitive knob also goes in from the inside, in the middle of the face buttons. The plate surrounds the face buttons and has to be in before their caps (*unverified*).
 
-If your top takes the D-pad stick (`case_top_dpad_stick_…`), its six pieces replace the D-pad shafts and caps. Their order is not written up yet; see [D-pad stick](blender/customize/parts/dpad-stick.md) for what each piece does.
+If your top takes the D-pad stick (`case_top_dpad_stick_…`), its six pieces (`parts/dpad_stick/`) replace the D-pad shafts and caps. The stick comes up through the case top and carries the cap. Under it, the rocker presses the four D-pad switches and pivots on the ball, which sits in the ball support. The rocker support goes under the rocker. The order to put them together is not written up yet.
 
 **Check:** each shaft slides freely without catching, and does not wobble.
 

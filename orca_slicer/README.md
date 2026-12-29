@@ -2,7 +2,7 @@
 
 <!-- tools/release/build_release.py copies the "## Print list" section below whose heading names the controller (GripV, GripX, GripD) into the PRINT_LIST.md of each of its zips. -->
 
-Every printable part, exported from `blender/Grip.blend` as `.stl`, plus OrcaSlicer projects (`.3mf`). Easiest start: a [release zip](https://github.com/oleroma/Grip/releases), which holds one version with its files and projects.
+Every printable part as `.stl`, plus OrcaSlicer projects (`.3mf`). Easiest start: a [release zip](https://github.com/oleroma/Grip/releases), which holds one version with its files and projects.
 
 > **Files that look empty?** They are Git LFS pointers. See [LFS](../readme.md#lfs-and-file-download).
 
