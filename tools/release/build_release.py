@@ -822,6 +822,10 @@ def raw(path):
     return "%s/raw/%s/%s" % (REPO_URL, BRANCH, path)
 
 
+def download_url(tag, asset):
+    return "%s/releases/download/%s/%s" % (REPO_URL, tag, asset)
+
+
 def render_img(release, repo=None):
     """The gallery top view of a zip's variant (media/gallery/<id>/top.webp)
     as an image for the release table; empty when repo is given and it is not there."""
@@ -831,9 +835,9 @@ def render_img(release, repo=None):
     return '<img src="%s" alt="%s" width="100%%">' % (raw(path), release.id)
 
 
-def release_notes(scene, mine, zips, pre=True, repo=None):
-    """The text of a GitHub release: which zip to pick (with a top render of
-    each variant), what else is
+def release_notes(scene, mine, zips, tag, pre=True, repo=None):
+    """The text of the GitHub release <tag>: which zip to pick (each name downloads
+    its zip, with a top render of each variant), what else is
     needed, the guides, a beta note and the licence. No title: GitHub shows
     the release's own above it."""
     out = []
@@ -851,8 +855,8 @@ def release_notes(scene, mine, zips, pre=True, repo=None):
     # An HTML table: a Markdown one cannot set column widths.
     out += ['<table>', '<tr><th width="%s">Zip</th><th width="%s">Variant</th></tr>' % TABLE_COLS]
     for r, z in zip(mine, zips):
-        out.append('<tr><td width="%s"><code>%s</code></td><td width="%s">%s</td></tr>'
-                   % (TABLE_COLS[0], z, TABLE_COLS[1], render_img(r, repo)))
+        out.append('<tr><td width="%s"><a href="%s"><code>%s</code></a></td><td width="%s">%s</td></tr>'
+                   % (TABLE_COLS[0], download_url(tag, z), z, TABLE_COLS[1], render_img(r, repo)))
     out += ['</table>', ""]
     explain = [t for t, w in zip(NOTES_EXPLAIN, ("hollow", "cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
     out += ["- %s" % t for t in explain]
@@ -931,7 +935,7 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
                 f.write("%s  %s\n" % (sha256_file(os.path.join(out_dir, n)), n))
         notes = os.path.join(out_dir, "%s-notes.md" % tag)
         with open(notes, "w", encoding="utf-8", newline="\n") as f:
-            f.write(release_notes(scene, mine, names, pre=pre or replace, repo=repo))
+            f.write(release_notes(scene, mine, names, tag, pre=pre or replace, repo=repo))
         files = [os.path.join(out_dir, n) for n in names] + [sums]
         if replace:
             is_pre, assets = release_assets(tag, run)
