@@ -1007,6 +1007,65 @@
                                     ]
                                 }
                             ]
+                        },
+                        {
+                            "group": "GripV R1L1 parameters",
+                            "sub_path": "",
+                            "tag": "",
+                            "nodes": [
+                                {
+                                    "name": "Menu Switch.001 [MENU_SWITCH]",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "inputs": [
+                                        {
+                                            "name": "Menu",
+                                            "override_type": "MENU",
+                                            "values": [
+                                                {
+                                                    "value_string": "",
+                                                    "value_menu": "default",
+                                                    "use_tag": true,
+                                                    "tag": "SD",
+                                                    "use_dir": true,
+                                                    "dir_tag": "stem_*",
+                                                    "use_sweep": false,
+                                                    "sweep_range": "",
+                                                    "sweep_start": "0",
+                                                    "sweep_step": "1",
+                                                    "sweep_count": "2"
+                                                },
+                                                {
+                                                    "value_string": "",
+                                                    "value_menu": "tight",
+                                                    "use_tag": true,
+                                                    "tag": "ST",
+                                                    "use_dir": true,
+                                                    "dir_tag": "stem_*",
+                                                    "use_sweep": false,
+                                                    "sweep_range": "",
+                                                    "sweep_start": "0",
+                                                    "sweep_step": "1",
+                                                    "sweep_count": "2"
+                                                },
+                                                {
+                                                    "value_string": "",
+                                                    "value_menu": "loose",
+                                                    "use_tag": true,
+                                                    "tag": "SL",
+                                                    "use_dir": true,
+                                                    "dir_tag": "stem_*",
+                                                    "use_sweep": false,
+                                                    "sweep_range": "",
+                                                    "sweep_start": "0",
+                                                    "sweep_step": "1",
+                                                    "sweep_count": "2"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
                         }
                     ]
                 },
@@ -1915,18 +1974,42 @@
                 "name": "Parts",
                 "files": [
                     "parts/battery_cover/battery_cover.stl",
-                    "parts/bumpers/press_default/L1_PD.stl",
-                    "parts/bumpers/press_default/L1_PD_stock_bumpers.stl",
-                    "parts/bumpers/press_default/R1_PD.stl",
-                    "parts/bumpers/press_default/R1_PD_stock_bumpers.stl",
-                    "parts/bumpers/press_loose/L1_PL.stl",
-                    "parts/bumpers/press_loose/L1_PL_stock_bumpers.stl",
-                    "parts/bumpers/press_loose/R1_PL.stl",
-                    "parts/bumpers/press_loose/R1_PL_stock_bumpers.stl",
-                    "parts/bumpers/press_tight/L1_PT.stl",
-                    "parts/bumpers/press_tight/L1_PT_stock_bumpers.stl",
-                    "parts/bumpers/press_tight/R1_PT.stl",
-                    "parts/bumpers/press_tight/R1_PT_stock_bumpers.stl",
+                    "parts/bumpers/press_default/stem_default/L1_PD_SD.stl",
+                    "parts/bumpers/press_default/stem_default/L1_PD_SD_stock_bumpers.stl",
+                    "parts/bumpers/press_default/stem_default/R1_PD_SD.stl",
+                    "parts/bumpers/press_default/stem_default/R1_PD_SD_stock_bumpers.stl",
+                    "parts/bumpers/press_default/stem_loose/L1_PD_SL.stl",
+                    "parts/bumpers/press_default/stem_loose/L1_PD_SL_stock_bumpers.stl",
+                    "parts/bumpers/press_default/stem_loose/R1_PD_SL.stl",
+                    "parts/bumpers/press_default/stem_loose/R1_PD_SL_stock_bumpers.stl",
+                    "parts/bumpers/press_default/stem_tight/L1_PD_ST.stl",
+                    "parts/bumpers/press_default/stem_tight/L1_PD_ST_stock_bumpers.stl",
+                    "parts/bumpers/press_default/stem_tight/R1_PD_ST.stl",
+                    "parts/bumpers/press_default/stem_tight/R1_PD_ST_stock_bumpers.stl",
+                    "parts/bumpers/press_loose/stem_default/L1_PL_SD.stl",
+                    "parts/bumpers/press_loose/stem_default/L1_PL_SD_stock_bumpers.stl",
+                    "parts/bumpers/press_loose/stem_default/R1_PL_SD.stl",
+                    "parts/bumpers/press_loose/stem_default/R1_PL_SD_stock_bumpers.stl",
+                    "parts/bumpers/press_loose/stem_loose/L1_PL_SL.stl",
+                    "parts/bumpers/press_loose/stem_loose/L1_PL_SL_stock_bumpers.stl",
+                    "parts/bumpers/press_loose/stem_loose/R1_PL_SL.stl",
+                    "parts/bumpers/press_loose/stem_loose/R1_PL_SL_stock_bumpers.stl",
+                    "parts/bumpers/press_loose/stem_tight/L1_PL_ST.stl",
+                    "parts/bumpers/press_loose/stem_tight/L1_PL_ST_stock_bumpers.stl",
+                    "parts/bumpers/press_loose/stem_tight/R1_PL_ST.stl",
+                    "parts/bumpers/press_loose/stem_tight/R1_PL_ST_stock_bumpers.stl",
+                    "parts/bumpers/press_tight/stem_default/L1_PT_SD.stl",
+                    "parts/bumpers/press_tight/stem_default/L1_PT_SD_stock_bumpers.stl",
+                    "parts/bumpers/press_tight/stem_default/R1_PT_SD.stl",
+                    "parts/bumpers/press_tight/stem_default/R1_PT_SD_stock_bumpers.stl",
+                    "parts/bumpers/press_tight/stem_loose/L1_PT_SL.stl",
+                    "parts/bumpers/press_tight/stem_loose/L1_PT_SL_stock_bumpers.stl",
+                    "parts/bumpers/press_tight/stem_loose/R1_PT_SL.stl",
+                    "parts/bumpers/press_tight/stem_loose/R1_PT_SL_stock_bumpers.stl",
+                    "parts/bumpers/press_tight/stem_tight/L1_PT_ST.stl",
+                    "parts/bumpers/press_tight/stem_tight/L1_PT_ST_stock_bumpers.stl",
+                    "parts/bumpers/press_tight/stem_tight/R1_PT_ST.stl",
+                    "parts/bumpers/press_tight/stem_tight/R1_PT_ST_stock_bumpers.stl",
                     "parts/cable_holder/cable_holder.stl",
                     "parts/capacitive/capacitive_knob.stl",
                     "parts/capacitive/capacitive_plate.stl",

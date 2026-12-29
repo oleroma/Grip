@@ -1566,6 +1566,7 @@
             "[Join Bundle] Bundle -> Bundle [Group Output]",
             "[Menu (type)] Menu -> Menu [Menu Switch (type items)]",
             "[Menu (type)] Menu -> type [GripV R1L1 parameters marks (marks)]",
+            "[Menu Switch.001 (stem tolerance)] Output -> stem tolerance [GripV R1L1 parameters]",
             "[tolerance set (button tolerance)] Value -> button press tol [GripV R1L1 parameters]"
         ],
         "GripV R2 parameters": [
@@ -14976,6 +14977,17 @@
                         },
                         "properties": {
                             "data_type": "BOOLEAN"
+                        }
+                    },
+                    "Menu Switch.001 (stem tolerance)": {
+                        "inputs": {
+                            "Menu": "default",
+                            "default": -0.025,
+                            "loose": 0.025,
+                            "tight": -0.075
+                        },
+                        "properties": {
+                            "data_type": "FLOAT"
                         }
                     },
                     "tolerance set (button tolerance)": {
