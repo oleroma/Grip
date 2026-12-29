@@ -62,7 +62,8 @@ HERO = "abxy caps down"          # the button of the cutaway: the front one, not
 SHAFT = "abxy"
 SHAFT_LEAVES = ["abxy", "select", "home", "dpad"]
 CASE = "case top"
-CUT_KINDS = {"case top": "case", "case bottom": "case", "battery cover": "case", "PCB": "board"}   # others: "dark"
+CUT_KINDS = {"case top": "case", "case bottom": "case", "battery cover": "case", "case middle plate": "case",
+             "PCB": "board"}   # others: "dark"
 CAP_LEAVES = ["abxy caps", "select caps", "home cap", "dpad caps"]
 
 CUT_FRONT = -95                  # y in mm, just before the case: where the cut starts
@@ -375,11 +376,15 @@ def add_cut(D, coll, ob, kind):
     return box, m
 
 
-def build(D):
+def build(D, ready={}):
+    """ready: {collection: mesh} of parts that come from elsewhere, so Blender doesn't work them out."""
     src = D.scenes[R.SCENE]
+    for o in [o for o in src.objects if o.get("grip_leaf") in ready]:
+        D.objects.remove(o)
     bpy.context.window.scene = src
     dg = bpy.context.evaluated_depsgraph_get()
-    body = {leaf: leaf_mesh(D, dg, leaf) for leaf, *_ in R.LEAVES if leaf not in CAP_LEAVES + SHAFT_LEAVES}
+    body = {leaf: leaf_mesh(D, dg, leaf) for leaf, *_ in R.LEAVES if leaf not in [*CAP_LEAVES, *SHAFT_LEAVES, *ready]}
+    body.update(ready)
     body = {leaf: me for leaf, me in body.items() if me}
     shaft = leaf_mesh(D, dg, SHAFT)
     buttons = find_buttons(D, dg, body[CASE])
