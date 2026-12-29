@@ -21,8 +21,8 @@ A build of some parts, or of only the 3MFs, starts from an earlier build, and it
 it says which build that was and which files are new. A build of only STLs has no 3MFs. When some STLs may be older
 than Grip.blend, the build is "partial": good for trying, but keep refuses it, so it never gets into git or a release.
 
-Release zips are made only for a release, by build_release.py; .github/workflows/release.yml runs it in CI, on the files
-place puts there.
+A build makes no release zips: build_release.py does, and .github/workflows/release.yml runs it in CI, on the files place
+puts there. It publishes them, or only adds them to the draft of the build, where nothing here reads them.
 
 keep gets the build first. It only changes files in orca_slicer/ and lists them; it commits nothing. The STLs
 have to come from the Grip.blend that is checked out, so it stops when that one is another than the build's. Blender
