@@ -146,6 +146,7 @@ def metal_material(D):
 def make_parts():
     """Open Grip.blend, copy its evaluated parts into a scene of plain meshes and write that to PARTS_FILE."""
     bpy.ops.wm.open_mainfile(filepath=R.BLEND, load_ui=False)
+    bpy.context.window.scene = bpy.data.scenes.new("empty")         # not the file's: Blender would work out its live case
     D = bpy.data
     variant = next(v for v in R.VARIANTS["GripV"] if v["name"] == VARIANT)
     R.apply_variant("GripV", variant)

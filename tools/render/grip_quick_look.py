@@ -44,7 +44,8 @@ def medium_settings(sc):
 
 
 def plain_colours(material, plastic=False):
-    """One colour per face: dull, or with `plastic` glossy and with glowing LEDs."""
+    """One colour per face: dull, or with `plastic` glossy. The LEDs don't glow: with so few samples their light
+    changes from frame to frame, which flickers."""
     nt, count = material.node_tree, len(R.COLOURS)
     nt.nodes.clear()
     index = nt.nodes.new("ShaderNodeAttribute")
@@ -69,11 +70,3 @@ def plain_colours(material, plastic=False):
     nt.links.new(shader.outputs[0], out.inputs["Surface"])
     if plastic:
         shader.inputs["Roughness"].default_value, shader.inputs["Specular IOR Level"].default_value = 0.42, 0.45
-        glow = nt.nodes.new("ShaderNodeMath")       # the last colour is the LEDs
-        glow.operation, glow.inputs[1].default_value = "GREATER_THAN", count - 1.5
-        power = nt.nodes.new("ShaderNodeMath")
-        power.operation, power.inputs[1].default_value = "MULTIPLY", R.LED_STRENGTH
-        nt.links.new(index.outputs["Fac"], glow.inputs[0])
-        nt.links.new(glow.outputs[0], power.inputs[0])
-        nt.links.new(power.outputs[0], shader.inputs["Emission Strength"])
-        shader.inputs["Emission Color"].default_value = (*R.COLOURS[-1][1], 1)

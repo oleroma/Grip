@@ -560,6 +560,7 @@ def main():
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     stills = [int(n) for n in raw[raw.index("-stills") + 1].split(",")] if "-stills" in raw else None
     bpy.ops.wm.open_mainfile(filepath=R.BLEND, load_ui=False)
+    bpy.context.window.scene = bpy.data.scenes.new("empty")         # not the file's: Blender would work out its live case
     D = bpy.data
     v = next(v for v in R.VARIANTS["GripV"] if v["name"] == VARIANT)
     gp = D.node_groups["global"].nodes["global parameters"]
