@@ -304,20 +304,20 @@ class ReleaseTest(unittest.TestCase):
         scene = scenes[0]
         mine = [r for r in rels if r.scene is scene]
         names = ["%s-v0.1.0.zip" % r.id for r in mine]
-        text = br.release_notes(scene, mine, names)
+        text = br.release_notes(scene, mine, names, "gripv-v0.1.0")
         self.assertFalse([l for l in text.splitlines() if l.startswith("# ")])  # GitHub shows the title itself
         self.assertIn("**Beta: not a final release.**", text)
         for n in names:
-            self.assertIn("<code>%s</code>" % n, text)
+            self.assertIn('<a href="%s/releases/download/gripv-v0.1.0/%s"><code>%s</code></a>' % (br.REPO_URL, n, n), text)
         self.assertIn("<table>", text)
         self.assertIn("fit-report.yml", text)
-        self.assertNotIn("**Beta: not a final release.**", br.release_notes(scene, mine, names, pre=False))
+        self.assertNotIn("**Beta: not a final release.**", br.release_notes(scene, mine, names, "gripv-v0.1.0", pre=False))
 
     def test_release_notes_screws(self):
         scene = br.load_scenes(self.repo)[0]
         def notes(body):
             mine = [r for r in br.releases([scene]) if body in r.id]
-            return br.release_notes(scene, mine, [r.id for r in mine])
+            return br.release_notes(scene, mine, [r.id for r in mine], "gripv-v0.1.0")
         self.assertIn("nuts (standard case only).", notes(""))      # both cases in one release
         self.assertIn("The **hollow** case", notes(""))
         self.assertIn("4 M2.5 nuts.", notes("standard"))
