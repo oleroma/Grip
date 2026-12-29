@@ -346,7 +346,7 @@ def walk_override_branch(overrides, combo, known_before=None, named=None):
 
     Returns (active_input_ids, tags_by_level, paths_by_level). Both combination generation and export naming use this
     walker, so they always agree on which overrides apply to which branch. `named`: a dict to fill with {parameter:
-    (input, new folders, new filename tokens)}, the names each active value adds (see variant_in_folder)."""
+    (input, new folders, new filename tokens)}, the names each active value adds (see named_values)."""
     if known_before is None: known_before = _known_branch_dirs(overrides)
     chosen = {}
     for ovr, inp in combo:
@@ -403,13 +403,12 @@ def walk_override_branch(overrides, combo, known_before=None, named=None):
 
     return active, tags_by_level, paths_by_level
 
-def variant_in_folder(overrides, combo, known_before=None):
-    """What tells a variant from the others in its folder: {(parameter, value)} of the values that add a filename token
-    but no folder. Variants in two folders with the same set are each other's counterparts, whatever their files are
-    called: big/Box_big_red and small/Box_small_red, where the size also names the folder."""
+def named_values(overrides, combo, known_before=None):
+    """{parameter (override_param_key): (value, folders, filename tokens)} of the values that apply to a variant, in the
+    order they name its file. The names are the ones each value adds, none for a value without naming."""
     named = {}
     walk_override_branch(overrides, combo, known_before, named)
-    return frozenset((param, repr(get_input_value(inp))) for param, (inp, new_dirs, new_tags) in named.items() if new_tags and not new_dirs)
+    return {param: (get_input_value(inp), dirs, tags) for param, (inp, dirs, tags) in named.items()}
 
 def generate_named_combinations(overrides, known_before=None):
     """Yield (combo, tags_by_level, paths_by_level) for every variant. The naming comes from the same walk that decides
