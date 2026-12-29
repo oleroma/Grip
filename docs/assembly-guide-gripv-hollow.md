@@ -101,49 +101,26 @@ Both holes are the same, so any two sticks work. There are 12 shapes, and each c
 
 The zip holds one stick: `circle/convex/icosahedron`, 18°. All others are in [`orca_slicer/GripV/parts/sticks/`](../orca_slicer/GripV/parts/sticks/), in the folder named under each picture. The number in the file name is the tilt.
 
-**20°, the most tilt:**
+In each picture pair, the left stick has the most tilt (20°) and the right one the least (10°):
 
 <table>
   <tr>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_concave_grid_20_deg.webp" alt="circle/concave/grid" width="100%"><br><b>circle/concave/<br>grid</b><br>Round, curved in, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_concave_icosahedron_20_deg.webp" alt="circle/concave/icosahedron" width="100%"><br><b>circle/concave/<br>icosahedron</b><br>Round, curved in, triangles.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_concave_grid_20_deg.webp" alt="square/concave/grid" width="100%"><br><b>square/concave/<br>grid</b><br>Square, curved in, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_concave_icosahedron_20_deg.webp" alt="square/concave/icosahedron" width="100%"><br><b>square/concave/<br>icosahedron</b><br>Square, curved in, triangles.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_concave_grid_20_deg.webp" alt="circle/concave/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_concave_grid_10_deg.webp" alt="circle/concave/grid, 10°" width="49%"><br>20° · 10°<br><b>circle/concave/<br>grid</b><br>Round, curved in, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_concave_icosahedron_20_deg.webp" alt="circle/concave/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_concave_icosahedron_10_deg.webp" alt="circle/concave/icosahedron, 10°" width="49%"><br>20° · 10°<br><b>circle/concave/<br>icosahedron</b><br>Round, curved in, triangles.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_concave_grid_20_deg.webp" alt="square/concave/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_concave_grid_10_deg.webp" alt="square/concave/grid, 10°" width="49%"><br>20° · 10°<br><b>square/concave/<br>grid</b><br>Square, curved in, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_concave_icosahedron_20_deg.webp" alt="square/concave/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_concave_icosahedron_10_deg.webp" alt="square/concave/icosahedron, 10°" width="49%"><br>20° · 10°<br><b>square/concave/<br>icosahedron</b><br>Square, curved in, triangles.</td>
   </tr>
   <tr>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_convex_grid_20_deg.webp" alt="circle/convex/grid" width="100%"><br><b>circle/convex/<br>grid</b><br>Round, curved out, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_convex_icosahedron_20_deg.webp" alt="circle/convex/icosahedron" width="100%"><br><b>circle/convex/<br>icosahedron</b><br>Round, curved out, triangles.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_convex_grid_20_deg.webp" alt="square/convex/grid" width="100%"><br><b>square/convex/<br>grid</b><br>Square, curved out, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_convex_icosahedron_20_deg.webp" alt="square/convex/icosahedron" width="100%"><br><b>square/convex/<br>icosahedron</b><br>Square, curved out, triangles.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_convex_grid_20_deg.webp" alt="circle/convex/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_convex_grid_10_deg.webp" alt="circle/convex/grid, 10°" width="49%"><br>20° · 10°<br><b>circle/convex/<br>grid</b><br>Round, curved out, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_convex_icosahedron_20_deg.webp" alt="circle/convex/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_convex_icosahedron_10_deg.webp" alt="circle/convex/icosahedron, 10°" width="49%"><br>20° · 10°<br><b>circle/convex/<br>icosahedron</b><br>Round, curved out, triangles.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_convex_grid_20_deg.webp" alt="square/convex/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_convex_grid_10_deg.webp" alt="square/convex/grid, 10°" width="49%"><br>20° · 10°<br><b>square/convex/<br>grid</b><br>Square, curved out, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_convex_icosahedron_20_deg.webp" alt="square/convex/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_convex_icosahedron_10_deg.webp" alt="square/convex/icosahedron, 10°" width="49%"><br>20° · 10°<br><b>square/convex/<br>icosahedron</b><br>Square, curved out, triangles.</td>
   </tr>
   <tr>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_flat_grid_20_deg.webp" alt="circle/flat/grid" width="100%"><br><b>circle/flat/<br>grid</b><br>Round, flat, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_flat_icosahedron_20_deg.webp" alt="circle/flat/icosahedron" width="100%"><br><b>circle/flat/<br>icosahedron</b><br>Round, flat, triangles.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_flat_grid_20_deg.webp" alt="square/flat/grid" width="100%"><br><b>square/flat/<br>grid</b><br>Square, flat, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_flat_icosahedron_20_deg.webp" alt="square/flat/icosahedron" width="100%"><br><b>square/flat/<br>icosahedron</b><br>Square, flat, triangles.</td>
-  </tr>
-</table>
-
-**10°, the least tilt:**
-
-<table>
-  <tr>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_concave_grid_10_deg.webp" alt="circle/concave/grid" width="100%"><br><b>circle/concave/<br>grid</b><br>Round, curved in, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_concave_icosahedron_10_deg.webp" alt="circle/concave/icosahedron" width="100%"><br><b>circle/concave/<br>icosahedron</b><br>Round, curved in, triangles.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_concave_grid_10_deg.webp" alt="square/concave/grid" width="100%"><br><b>square/concave/<br>grid</b><br>Square, curved in, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_concave_icosahedron_10_deg.webp" alt="square/concave/icosahedron" width="100%"><br><b>square/concave/<br>icosahedron</b><br>Square, curved in, triangles.</td>
-  </tr>
-  <tr>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_convex_grid_10_deg.webp" alt="circle/convex/grid" width="100%"><br><b>circle/convex/<br>grid</b><br>Round, curved out, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_convex_icosahedron_10_deg.webp" alt="circle/convex/icosahedron" width="100%"><br><b>circle/convex/<br>icosahedron</b><br>Round, curved out, triangles.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_convex_grid_10_deg.webp" alt="square/convex/grid" width="100%"><br><b>square/convex/<br>grid</b><br>Square, curved out, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_convex_icosahedron_10_deg.webp" alt="square/convex/icosahedron" width="100%"><br><b>square/convex/<br>icosahedron</b><br>Square, curved out, triangles.</td>
-  </tr>
-  <tr>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_flat_grid_10_deg.webp" alt="circle/flat/grid" width="100%"><br><b>circle/flat/<br>grid</b><br>Round, flat, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_flat_icosahedron_10_deg.webp" alt="circle/flat/icosahedron" width="100%"><br><b>circle/flat/<br>icosahedron</b><br>Round, flat, triangles.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_flat_grid_10_deg.webp" alt="square/flat/grid" width="100%"><br><b>square/flat/<br>grid</b><br>Square, flat, grid.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_flat_icosahedron_10_deg.webp" alt="square/flat/icosahedron" width="100%"><br><b>square/flat/<br>icosahedron</b><br>Square, flat, triangles.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_flat_grid_20_deg.webp" alt="circle/flat/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_flat_grid_10_deg.webp" alt="circle/flat/grid, 10°" width="49%"><br>20° · 10°<br><b>circle/flat/<br>grid</b><br>Round, flat, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_circle_flat_icosahedron_20_deg.webp" alt="circle/flat/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_circle_flat_icosahedron_10_deg.webp" alt="circle/flat/icosahedron, 10°" width="49%"><br>20° · 10°<br><b>circle/flat/<br>icosahedron</b><br>Round, flat, triangles.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_flat_grid_20_deg.webp" alt="square/flat/grid, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_flat_grid_10_deg.webp" alt="square/flat/grid, 10°" width="49%"><br>20° · 10°<br><b>square/flat/<br>grid</b><br>Square, flat, grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripv/stick_square_flat_icosahedron_20_deg.webp" alt="square/flat/icosahedron, 20°" width="49%"><img src="../media/sticks/gripv/stick_square_flat_icosahedron_10_deg.webp" alt="square/flat/icosahedron, 10°" width="49%"><br>20° · 10°<br><b>square/flat/<br>icosahedron</b><br>Square, flat, triangles.</td>
   </tr>
 </table>
 
