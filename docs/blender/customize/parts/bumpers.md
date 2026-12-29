@@ -25,7 +25,7 @@ There are two designs:
 | Input | What it changes |
 |---|---|
 | `stem radius` | size of the stem. **On GripV this input is fed by a separate *Value* node next to it; change that node, not the input.** |
-| `stem tolerance` | play of the stem in its seat |
+| `stem tolerance` | play of the stem in its seat. On GripV it comes from a *Menu Switch* with tight, default and loose values. |
 
 ## Press face
 
@@ -67,4 +67,4 @@ There are two designs:
 
 ## Export
 
-GripV exports L1 and R1 in the "Parts" preset at each `press tolerance` (folders `press_*`). GripX exports one L1 and R1 per style in the "Bumpers" preset, straight into `<style>/bumpers/`, because the GripX bumpers do not read `press tolerance` (see above).
+GripV exports L1 and R1 in the "Parts" preset at each `press tolerance` and stem tolerance (folders `press_*/stem_*`), and the stock bumpers once, as `L1_stock.stl` and `R1_stock.stl`. GripX exports one L1 and R1 per style in the "Bumpers" preset, straight into `<style>/bumpers/`, because the GripX bumpers do not read `press tolerance` (see above).

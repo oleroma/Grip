@@ -26,8 +26,8 @@ FILES = [
     "parts/buttons/loose/button_L.stl",
     "parts/buttons/default/cap_default/circle_D_CD.stl",
     "parts/buttons/default/cap_loose/circle_D_CL.stl",
-    "parts/bumpers/press_default/L1_PD.stl",
-    "parts/bumpers/press_tight/L1_PT.stl",
+    "parts/bumpers/press_default/stem_default/L1_PD_SD.stl",
+    "parts/bumpers/press_tight/stem_loose/L1_PT_SL.stl",
     "parts/dpad_stick/rocker.stl",
     "parts/cap_knob/cap_knob.stl",
     "parts/sticks/a/stick_a.stl",
@@ -54,7 +54,7 @@ CONFIG = {
 
 def write_config(repo, config):
     """Write GripV's variants file and release.json from {group: [words], only/skip/drop: ...}."""
-    rules = {k: v for k, v in config.items() if k in (br.ONLY, br.SKIP, br.DROP)}
+    rules = {k: v for k, v in config.items() if k in br.RULES}
     groups = {k: {w: {} for w in v} for k, v in config.items() if k not in rules}
     os.makedirs(os.path.join(repo, br.VARIANTS), exist_ok=True)
     with open(br.config_path(repo, "GripV"), "w") as f:
@@ -95,7 +95,7 @@ class ReleaseTest(unittest.TestCase):
     def test_grid_folder(self):
         self.assertEqual(br.zip_path("3mf_builds/GripX_triggers_short_tol_grid.3mf"),
                          "tolerance_grids/GripX_triggers_short_tol_grid.3mf")
-        self.assertEqual(br.zip_path("3mf_builds/GripV_bumpers_tol.3mf"), "tolerance_grids/GripV_bumpers_tol.3mf")
+        self.assertEqual(br.zip_path("3mf_builds/GripV_bumpers_tol_grid.3mf"), "tolerance_grids/GripV_bumpers_tol_grid.3mf")
         self.assertEqual(br.zip_path("3mf_builds/GripV_parts_cap_knob.3mf"), "GripV_parts_cap_knob.3mf")
         self.assertEqual(br.zip_path("parts/buttons/default/button_D.stl"), "parts/buttons/default/button_D.stl")
 
@@ -109,8 +109,8 @@ class ReleaseTest(unittest.TestCase):
             "parts/buttons/loose/button_L.stl",
             "parts/buttons/default/cap_default/circle_D_CD.stl",
             "parts/buttons/default/cap_loose/circle_D_CL.stl",
-            "parts/bumpers/press_default/L1_PD.stl",
-            "parts/bumpers/press_tight/L1_PT.stl",
+            "parts/bumpers/press_default/stem_default/L1_PD_SD.stl",
+            "parts/bumpers/press_tight/stem_loose/L1_PT_SL.stl",
             "parts/dpad_stick/rocker.stl",
             "parts/cap_knob/cap_knob.stl",
             "parts/sticks/a/stick_a.stl",
@@ -167,6 +167,20 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn("parts/dpad_stick/dpad_stick_cap.stl", stick)
         self.assertIn("parts/buttons/default/cap_default/circle_D_CD.stl", stick)
         self.assertIn("parts/buttons/default/cap_default/dpad_D_CD.stl", buttons)
+
+    def test_belongs(self):
+        scene = os.path.join(self.repo, br.ROOT, "GripV")
+        with open(os.path.join(scene, "parts", "bumpers", "L1_stock.stl"), "w") as f:
+            f.write("x")
+        write_config(self.repo, dict(CONFIG, belongs={"dpad_stick": ["l1_stock.stl"]}))
+        rels = self.rels()
+        self.assertIn("parts/bumpers/L1_stock.stl", rels["GripV-hollow-dpad_stick-cap_knob"].files)
+        self.assertNotIn("parts/bumpers/L1_stock.stl", rels["GripV-hollow-dpad_buttons-cap_knob"].files)
+
+    def test_belongs_unknown_word(self):
+        write_config(self.repo, dict(CONFIG, belongs={"nope": ["x*"]}))
+        with self.assertRaises(br.BuildError):
+            br.load_scenes(self.repo)
 
     def test_drop_unknown_word(self):
         write_config(self.repo, dict(CONFIG, drop={"nope": ["x*"]}))

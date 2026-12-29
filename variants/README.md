@@ -21,7 +21,7 @@ files directly: the release builder (`tools/release`) and the render script (`to
 To add a variant, add a word with its overrides to a group. To add a new kind of choice, add a group.
 
 Each tool keeps its own rules about the variants:
-- **release**: `orca_slicer/<controller>/release.json` (`skip`, `only`, `drop`), see
+- **release**: `orca_slicer/<controller>/release.json` (`skip`, `only`, `drop`, `belongs`), see
   [tools/release](../tools/release/README.md). A controller without one is not released.
 - **renders**: `SKIP` and `VIEWS` at the top of `tools/render/grip_render.py`. After changing the
   variants, run `python tools/render/grip_render.py -setup` so the case bakes get a Bake node per variant.
