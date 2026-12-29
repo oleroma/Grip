@@ -3,7 +3,7 @@ name: Fallback build
 # The fallback for a PC build (AGENTS.md step 3), started by agent-build ci or agent-check ci on a branch:
 #   gh workflow run fallback.yml --ref <branch> -f checks=false
 # It does what a PC build does: quick tests, then every STL and 3MF (.agents/hooks/build). The release zips
-# are made only for a release, with build_release.py.
+# aren't made here: release.yml makes them from the draft.
 # All of it would be lost with the CI machine, so it goes into a draft release named build/<n>: only Olex
 # sees it, and it has no git tag. Its grip-parts zip holds every STL and 3MF where a PC build puts it, which
 # is what tools/release/ci_build.py loads. A PC build publishes nothing.

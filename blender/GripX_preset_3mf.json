@@ -147,6 +147,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_case.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.06.00.51",
                     "OrcaSlicer": "2.4.1"
@@ -1453,6 +1454,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_case.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -2763,6 +2765,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_parts.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -4430,6 +4433,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_buttons_tol_grid.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.06.00.51",
                     "OrcaSlicer": "2.4.1"
@@ -8386,6 +8390,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_bumpers.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -8658,6 +8663,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_bumpers.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -8947,6 +8953,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_parts.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -10575,6 +10582,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_case.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -11129,6 +11137,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_parts.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -12793,6 +12802,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_case.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.06.00.51",
                     "OrcaSlicer": "2.4.1"
@@ -13347,6 +13357,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_parts.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -14975,6 +14986,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_case.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -15529,6 +15541,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_parts.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -17193,6 +17206,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_case.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.06.00.51",
                     "OrcaSlicer": "2.4.1"
@@ -17747,6 +17761,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_parts.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -19511,6 +19526,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_case.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -20065,6 +20081,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_parts.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -21865,6 +21882,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_case.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.06.00.51",
                     "OrcaSlicer": "2.4.1"
@@ -22419,6 +22437,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_parts.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -24183,6 +24202,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_case.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -24737,6 +24757,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_parts.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -26537,6 +26558,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_case.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.06.00.51",
                     "OrcaSlicer": "2.4.1"
@@ -27106,6 +27128,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_triggers_short_tol_grid.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -28705,6 +28728,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_triggers_long_tol_grid.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -30285,6 +30309,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripX/GripX_triggers_short_tol_grid.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -31869,6 +31894,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_parts.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.08.01.55",
                     "OrcaSlicer": "2.4.1"
@@ -33536,6 +33562,7 @@
                     }
                 },
                 "profiles_from": "../orca_slicer/GripD/GripD_buttons_tol_grid.3mf",
+                "presets": "",
                 "orca_metadata": {
                     "Application": "BambuStudio-02.06.00.51",
                     "OrcaSlicer": "2.4.1"

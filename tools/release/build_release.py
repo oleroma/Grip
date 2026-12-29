@@ -776,6 +776,8 @@ WORD_LABELS = {"standard": "standard", "hollow": "hollow", "dpad_stick": "D-pad 
                "cap_plate": "plate", "stock_bumpers": "stock"}
 PLAIN_LABELS = {"dpad": "D-pad buttons", "bumpers": "generated"}
 NOTES_EXPLAIN = [
+    "The **standard** case is solid and closed with screws. The **hollow** case is a thin shell without "
+    "screws: a middle plate holds the board and locks the top and bottom together.",
     "The **capacitive part** is the Alpakka's touch surface: the **knob** is a small round part next to the "
     "face buttons, the **plate** is a plate around them.",
     "**D-pad buttons** are four separate buttons; the **D-pad stick** is a rocker D-pad.",
@@ -784,7 +786,7 @@ NOTES_EXPLAIN = [
 ]
 NOTES_NEEDS = [
     "[Alpakka](https://inputlabs.io/alpakka) electronics.",
-    "4 M2.5 DIN 912 screws and 4 M2.5 nuts.",
+    "4 M2.5 DIN 912 screws and 4 M2.5 nuts%s.",
     "PLA, and a little conductive PLA for the capacitive part if you want the touch function.",
 ]
 NOTES_GUIDES = [
@@ -840,11 +842,13 @@ def release_notes(scene, mine, zips, pre=True, repo=None):
         out.append('<tr><td width="%s"><code>%s</code></td><td width="%s">%s</td></tr>'
                    % (TABLE_COLS[0], z, TABLE_COLS[1], render_img(r, repo)))
     out += ['</table>', ""]
-    explain = [t for t, w in zip(NOTES_EXPLAIN, ("cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
+    explain = [t for t, w in zip(NOTES_EXPLAIN, ("hollow", "cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
     out += ["- %s" % t for t in explain]
     out += ["", "If a part does not fit, print its `tight` or `loose` version from the zip and reprint only "
                 "that part.", "", "## What else you need", ""]
-    out += ["- %s" % t for t in NOTES_NEEDS]
+    bodies = set(dict(r.choice).get("body") for r in mine)
+    screws = " (standard case only)" if "hollow" in bodies else ""     # the hollow case has none
+    out += ["- %s" % (t % screws if "%s" in t else t) for t in NOTES_NEEDS if bodies != {"hollow"} or "%s" not in t]
     out += ["", "Full list in the [bill of materials](%s)." % link("docs/bom.md"), "", "## Guides", ""]
     out += ["- [%s](%s)" % (title, link(path)) for title, path in NOTES_GUIDES]
     out += ["- [Report how your print fit](%s)" % FIT_REPORT,

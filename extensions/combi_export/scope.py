@@ -2,7 +2,7 @@
 permutations, for the merge highlights and the upstream suggestions of the naming fields (ARCHITECTURE.md, Merge
 Predictions)."""
 from .nodes import clean_node_name
-from .naming import SCOPE_KINDS, segment_tags, split_path_parts, split_tag_parts, split_value_tag_parts, value_parts
+from .naming import SCOPE_KINDS, folder_setting_parts, is_name_step, segment_tags, split_path_parts, split_tag_parts, split_value_tag_parts, value_parts
 from .engine import MockInput, MockOverride, get_input_value, parse_sweep_values
 
 # --- Merge predictions -------------------------------------------------------------------------------------------
@@ -19,6 +19,9 @@ from .engine import MockInput, MockOverride, get_input_value, parse_sweep_values
 # - A context is the set of branch keys a block is merged into (plus what those names themselves require).
 # - A name created inside a merged block exists only in that context, e.g. "X" made under a block merged into "A"
 #   is never available inside a block merged into "C".
+# - The folders of the plain settings (preset root directory, collection / object sub-folder) are recorded too
+#   (add_setting): a chain that ends in one lifts the file into it. What a lift keeps from applying further down is not
+#   predicted: names below the folder stay on offer.
 
 def block_parts(block, kind):
     """Folder names (sub_path) or filename tokens (tag) a node group / node block adds."""
@@ -73,6 +76,10 @@ class BranchScope:
         self._group = None
 
     def __contains__(self, key): return key in self.entries
+    def is_setting(self, key): return self.entries.get(key, {}).get("setting", False)
+    def is_lifted(self, res):
+        """Whether a merge result {kind: (hits, dead)} ends in a folder of a plain setting (engine.attach_folders)."""
+        return bool(res["dir"][0]) and not scope_dead(res) and self.is_setting(("dir", res["dir"][0][-1]))
     def desc(self, key): return self.entries[key]["desc"]
     def is_branch(self, key): return key in self.entries and self.entries[key]["known"]
 
@@ -119,6 +126,8 @@ class BranchScope:
         block or value that never applies (`alive` False) never exist, but a value's names still are branch names:
         the exporter knows them, so anchoring to them is dead."""
         e = self.entries.setdefault(key, {"desc": desc, "known": False, "inst": []})
+        if e.get("setting") and desc != e["desc"]:  # from here on the name means the folder an override makes
+            e.update(desc=desc, setting=False, inst=[])
         if group is not None: e["known"] = True
         if not alive: return None
         self.seq += 1
@@ -129,6 +138,15 @@ class BranchScope:
         inst = {"group": group, "alt": alt, "reqs": reqs, "needs": needs, "pos": self.seq, "base": key not in ctx}
         e["inst"].append(inst)
         return inst
+
+    def add_setting(self, text, desc):
+        """Record the folders of a plain folder setting at this point of the stack. A name an override above it makes
+        keeps meaning that one (engine._lift_chain)."""
+        for name in folder_setting_parts(text):
+            key = ("dir", name)
+            if not is_name_step(name) or key in self.entries and not self.is_setting(key): continue
+            self.add(key, desc, frozenset())
+            self.entries[key]["setting"] = True
 
     def satisfiable(self, ctx, budget=4000):
         """Whether one choice of values gives a branch with every key of `ctx`: each name through one of its instances
@@ -194,6 +212,8 @@ class BranchScope:
             nxt = {}
             for c, cur, merged in states:
                 found = self.candidates(key, c, cur)
+                # A folder of a plain setting is only named from the start of a chain: after a new folder it is new too
+                if self.is_setting(key) and any(not m for _p, m in merged): found = []
                 # A name merges into one of its instances, which brings the branches it requires (_merged): a plain
                 # name too, so 'Y/Y' only merges into a second Y made under I0=C together with I0=C. A branch name
                 # must merge.
@@ -322,7 +342,8 @@ class BranchScope:
             for kind in SCOPE_KINDS:
                 if v_alive:
                     # The exporter knows every name a value names, merged ones too (value_branch_names)
-                    for n in res[kind][0]: self.entries[(kind, n)]["known"] = True
+                    for n in res[kind][0]:
+                        if not self.is_setting((kind, n)): self.entries[(kind, n)]["known"] = True
                     for n in fresh[kind]: self.add((kind, n), descs[kind], v_ctx, group, alt)
                 else:
                     for n in self.segmentation(kind, parts[kind][0], ctx): self.add((kind, n), descs[kind], v_ctx, group, alt, False)

@@ -7,6 +7,7 @@ Back to the [README](readme.md).
 - [GripX](#gripx)
 - [GripD](#gripd)
 - [GripV: Standard](#gripv-standard)
+- [GripV: Hollow](#gripv-hollow)
 
 ## GripX
 
@@ -120,6 +121,44 @@ Back to the [README](readme.md).
 <p align="center">
   <img src="media/gallery/GripV-standard-dpad_stick-cap_knob/exploded.webp" alt="GripV-standard-dpad_stick-cap_knob exploded" width="49%">
   <img src="media/gallery/GripV-standard-dpad_stick-cap_knob/top.webp" alt="GripV-standard-dpad_stick-cap_knob top" width="49%">
+</p>
+
+## GripV: Hollow
+
+### D-pad buttons, capacitive plate
+
+`GripV-hollow-cap_plate`
+
+<p align="center">
+  <img src="media/gallery/GripV-hollow-cap_plate/exploded.webp" alt="GripV-hollow-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripV-hollow-cap_plate/top.webp" alt="GripV-hollow-cap_plate top" width="49%">
+</p>
+
+### D-pad buttons, capacitive knob
+
+`GripV-hollow-cap_knob`
+
+<p align="center">
+  <img src="media/gallery/GripV-hollow-cap_knob/exploded.webp" alt="GripV-hollow-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripV-hollow-cap_knob/top.webp" alt="GripV-hollow-cap_knob top" width="49%">
+</p>
+
+### D-pad stick, capacitive plate
+
+`GripV-hollow-dpad_stick-cap_plate`
+
+<p align="center">
+  <img src="media/gallery/GripV-hollow-dpad_stick-cap_plate/exploded.webp" alt="GripV-hollow-dpad_stick-cap_plate exploded" width="49%">
+  <img src="media/gallery/GripV-hollow-dpad_stick-cap_plate/top.webp" alt="GripV-hollow-dpad_stick-cap_plate top" width="49%">
+</p>
+
+### D-pad stick, capacitive knob
+
+`GripV-hollow-dpad_stick-cap_knob`
+
+<p align="center">
+  <img src="media/gallery/GripV-hollow-dpad_stick-cap_knob/exploded.webp" alt="GripV-hollow-dpad_stick-cap_knob exploded" width="49%">
+  <img src="media/gallery/GripV-hollow-dpad_stick-cap_knob/top.webp" alt="GripV-hollow-dpad_stick-cap_knob top" width="49%">
 </p>
 
 More angles (front, back, side, bottom, 3/4 and detail) for every version are in [`media/renders/`](media/renders/).
