@@ -78,7 +78,12 @@ SHAFTS = {  # cap: switch place on the board (x, y), shaft turned a quarter (as 
     "select cap down right": (20, -31, True), "home cap": (0, -52, True),
 }
 SHAFT_MESH = "abxy button"        # every button uses the same shaft
+WHEEL_HIGH = 2.5                  # mm above its place the wheel's holder slides over the edge of the board
 WHEEL_START = -45                 # mm along Y: where the wheel gets its support, off the board
+HOLDER, HOLDER_SUPPORT = "scrollwheel holder", "scrollwheel holder support"
+SUPPORT_GROUP = "fdm supports"             # its vertex group: a printed support, snapped off before assembly
+HOLDER_MIDDLE = Vector((19.6, -51.5, 46))  # it turns about this to show its underside
+SUPPORT_HINGE = Vector((16.2, -51.5, 41))  # the edge the support bends about until it breaks off
 WHEEL_FOOT = Vector((18.2, -51.5, 40.6))   # lowest point of the wheel; it tilts round it onto the peg of the support
 WHEEL_TILT = 12
 AXLE_LEFT = Vector((-2.5, 0, 0))           # the axle in the encoder as far as it goes, clear of the wheel
@@ -103,7 +108,7 @@ class GripV:
     CAPS_FROM = 55.8                  # from here the clip of grip_cap_animation.py plays, up to its soft end
     CASE_STLS = {}                    # case parts taken from exported STLs (path in the repo) instead of Grip.blend
     FASTENED = True                   # with screws, nuts, nut locks and alignment pins
-    WHEEL_HIGH = 2.5                  # mm above its place the wheel's support slides over the edge of the board
+    SNAP_OFF = 0.0                    # s for snapping the printed support off the wheel's holder; 0: not shown
     TOP_AWAY = [(0.0, 0), (22.9, 0), (24.2, 230), (40.4, 230), (42.0, 0)]      # case top and all in it, mm up
     BOTTOM_AWAY = [(0.0, -190), (23.0, -190), (24.3, 0)]                       # case bottom and its parts
     BOARD_AWAY = [(0.0, 170), (26.6, 170), (27.4, 45), (27.6, 45), (28.6, 0)]
@@ -221,6 +226,20 @@ def case_from_stls(D):
     bpy.context.window.scene = before
     D.scenes.remove(scene)
     return out
+
+
+def split_off(me, group):
+    """Takes the points of a vertex group (its number) out of `me`; returns them as a new mesh."""
+    import bmesh
+    inside = {v.index for v in me.vertices if any(g.group == group and g.weight > 0 for g in v.groups)}
+    piece = me.copy()
+    for mesh, keep in ((piece, True), (me, False)):
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if (v.index in inside) != keep], context="VERTS")
+        bm.to_mesh(mesh)
+        bm.free()
+    return piece
 
 
 def print_direction(me):
@@ -427,6 +446,10 @@ def build_parts(D, coll):
         if name == SHAFT_MESH or name in hardware:
             continue
         me = meshes[name]
+        if name == HOLDER and SHAPE.SNAP_OFF:
+            piece = split_off(me, D.objects[HOLDER].vertex_groups[SUPPORT_GROUP].index)
+            tag(piece, COLOUR[HOLDER], R.Z)
+            parts.add(HOLDER_SUPPORT, piece)
         direction = print_direction(me) if name in R.TRIGGERS else R.X if name in (WHEEL, AXLE) else R.Z
         tag(me, COLOUR.get(name, 1), direction)
         parts.add(name, me)
@@ -528,18 +551,29 @@ def stages(keys):
 def wheel_paths(slide, seconds, on_peg):
     """The support waits off the board, the wheel comes down beside its peg and tilts onto it (upright `on_peg` s after the
     support started); `slide` s after that start both go along Y over the board and settle in its slot."""
-    begin, along_y = Vector((0, WHEEL_START, SHAPE.WHEEL_HIGH)), Vector((0, 0, SHAPE.WHEEL_HIGH))
+    begin, along_y = Vector((0, WHEEL_START, WHEEL_HIGH)), Vector((0, 0, WHEEL_HIGH))
     both = stages([(slide, begin), (slide + 1.6, along_y), (slide + 1.7, along_y), (slide + 2.1, Vector())])
     down = stages([(on_peg - 1.7, Vector((-6, 0, 30))), (on_peg - 0.9, Vector((-4, 0, 4))), (on_peg - 0.5, Vector())])
 
     def support(u):
-        return move(both(u * seconds))
+        t = u * seconds
+        shown = Matrix.Rotation(math.radians(along([(0.5, 0), (1.1, -112), (2.4, -112), (3.0, 0)], t)), 4, "X") \
+            if SHAPE.SNAP_OFF else Matrix()
+        return move(both(t - SHAPE.SNAP_OFF)) @ move(HOLDER_MIDDLE) @ shown @ move(-HOLDER_MIDDLE)
+
+    def snapped(u):
+        """The printed support: bent to and fro on the holder until it breaks, then it drops out of the picture."""
+        t = u * seconds
+        bent = Matrix.Rotation(math.radians(along([(1.3, 0), (1.5, 9), (1.65, 0), (1.85, 13), (2.0, 4), (2.2, 40)], t)), 4, "Y")
+        off = Vector((0, 0, -5)) * ease((t - 2.05) / 0.3)
+        return move((0, 0, -130 * max(t - 2.2, 0) ** 2)) @ support(min(u, 2.4 / seconds)) \
+            @ move(SUPPORT_HINGE + off) @ bent @ move(-SUPPORT_HINGE)
 
     def wheel(u, late):
         t = u * seconds + late
         tilt = Matrix.Rotation(-math.radians(along([(on_peg - 0.45, WHEEL_TILT), (on_peg, 0)], t)), 4, "Y")
         return move(both(t) + down(t)) @ move(WHEEL_FOOT) @ tilt @ move(-WHEEL_FOOT)
-    return support, wheel
+    return support, snapped, wheel
 
 
 def trigger_path(me, width_axis, degrees):
@@ -660,8 +694,11 @@ def trigger_moves(parts, at):
 def board_moves(at):
     """Scroll wheel and sticks, onto the board."""
     m = {}
-    support, wheel = wheel_paths(slide=5.3, seconds=1.2, on_peg=2.9)
-    m["scrollwheel holder"] = Move(at, 1.2, support, UP)
+    support, snapped, wheel = wheel_paths(slide=5.3, seconds=1.2, on_peg=2.9)
+    m[HOLDER] = Move(at, 1.2, support, UP)
+    if SHAPE.SNAP_OFF:
+        m[HOLDER_SUPPORT] = Move(at, 1.2, snapped, UP, leaves=2.0)
+    at += SHAPE.SNAP_OFF
     m[WHEEL] = Move(at + 1.1, 1.2, lambda u: wheel(u, late=1.1), UP)
     axle = stages([(0.0, Vector((6, 0, 40))), (0.9, Vector((6, 0, 0))), (1.0, Vector((6, 0, 0))), (1.8, AXLE_LEFT),
                    (4.3, AXLE_LEFT), (5.0, Vector())])
@@ -794,6 +831,7 @@ def main(shape=GripV):
     fps = opt["fps"] if "-fps" in raw else DEFAULT_FPS
     bpy.ops.wm.open_mainfile(filepath=R.BLEND, load_ui=False)
     D = bpy.data
+    bpy.context.window.scene = D.scenes.new("empty")         # not the file's: Blender would work out its live case
     R.apply_variant(SHAPE.CONTROLLER, next(v for v in R.VARIANTS[SHAPE.CONTROLLER] if v["name"] == SHAPE.VARIANT))
     D.node_groups["global"].nodes["global parameters"].inputs[R.CASE_BAKE].default_value = False
     times = [i / fps for i in range(round(SECONDS * fps))]
