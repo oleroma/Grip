@@ -46,13 +46,14 @@ Caps belong to their shaft: when you change the shaft folder, reprint its caps f
 
 ## Print list: GripV
 
-Paths start in `GripV/`, or in the top folder of a release zip, at `default` tolerance. Projects: `GripV_case_standard.3mf`, `GripV_parts.3mf`.
+Paths start in `GripV/`, or in the top folder of a release zip, at `default` tolerance. Projects: `GripV_case_standard.3mf` or `GripV_case_hollow.3mf`, `GripV_parts.3mf`.
 
 | Qty | Part | File | Notes |
 | ---: | --- | --- | --- |
-| 1 | Case bottom | `case_standard/case_bottom_standard.stl` | |
-| 1 | Case top | `case_standard/case_top_standard_<dpad>_<cap>.stl` | the name says which D-pad and capacitive part it takes |
-| – | Reinforcers | `case_standard/reinforcers_standard.stl` | not a part: a slicer modifier on the case bottom and top (100% infill, concentric sparse and internal solid infill) that adds material around the screw holes. The case project has it set up. |
+| 1 | Case bottom | `case_standard/case_bottom_standard.stl`, or `case_hollow/case_bottom_hollow.stl` | |
+| 1 | Case top | `case_standard/case_top_standard_<dpad>_<cap>.stl`, or `case_hollow/case_top_hollow_<dpad>_<cap>.stl` | the name says which D-pad and capacitive part it takes; `_top_grid` tops have a perforated top layer instead of a solid one |
+| 1 | Middle plate | `case_hollow/case_middle_plate.stl` | hollow case only: it holds the board and locks the top and bottom together |
+| – | Reinforcers | `case_standard/reinforcers.stl` | standard case only; not a part: a slicer modifier on the case bottom and top (100% infill, concentric sparse and internal solid infill) that adds material around the screw holes. The case project has it set up. |
 | 9 | Button shaft (ABXY, Home, Select) | `parts/buttons/default/button_D.stl` | every button uses this shaft |
 | 4 | D-pad shaft | `parts/buttons/default/button_D.stl` | D-pad buttons only |
 | 1 each | Face button caps | `parts/buttons/default/cap_default/` `triangle_D_CD.stl`, `circle_D_CD.stl`, `cross_D_CD.stl`, `square_D_CD.stl` | |

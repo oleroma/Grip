@@ -39,7 +39,7 @@ The OrcaSlicer projects (`.3mf`) come from `build/3mf_builds/` instead, which is
 
 5. **`drop`.** `"drop": {"dpad_stick": ["dpad_*"]}` leaves the files whose name matches a pattern out of every zip with that word, unless the file carries the word itself. So the D-pad stick zips get no D-pad button caps (`dpad_D_CD.stl`), but keep `dpad_stick_cap.stl`. Use it for shared parts that one choice replaces.
 
-6. **`skip`.** Not a file rule: `"skip": [["hollow"], ["stock_bumpers", "dpad_stick"]]` leaves out every zip that has all words of one entry, so GripV builds no hollow zip and no stock bumpers zip with the D-pad stick.
+6. **`skip`.** Not a file rule: `"skip": [["hollow", "stock_bumpers"], ["stock_bumpers", "dpad_stick"]]` leaves out every zip that has all words of one entry, so GripV builds no hollow zip with stock bumpers and no stock bumpers zip with the D-pad stick.
 
 So the one rule when exporting is: **put a choice word in the name of a file or folder that belongs to that choice only, and leave choice words out of everything all variants need.**
 
@@ -216,7 +216,7 @@ python tools/release/ci_build.py keep 7     put its STLs whose shape changed int
 - `commit-stls` runs `keep` on GitHub (`.github/workflows/commit-stls.yml`) and never commits to `main`. Only Olex starts it.
 - `keep` commits nothing, so tries never get into git by themselves. It stops when the build was made from another `Grip.blend` than the one checked out, or when STLs it would replace have changes that aren't committed.
 - Linux rounds a little differently, so most STLs of a CI build have other bytes than those from Windows. `keep` compares shapes and leaves those alone.
-- A full build has every part, also those in no release zip, such as the hollow case.
+- A full build has every part, also those in no release zip.
 - GitHub keeps only the last 3 builds, the newest one of each open PR and the newest one of `main`, so `get` the ones you want to compare.
 
 It never publishes a release: that stays `build_release.py --publish`.
