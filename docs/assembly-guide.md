@@ -12,7 +12,7 @@ https://github.com/user-attachments/assets/512cd9e0-0f4c-46ed-b1a9-3d4094917f97
 
 ## Before you start
 
-- **Printed parts:** everything on the [print list](../orca_slicer/README.md) for your shape, from the `default` tolerance folders.
+- **Printed parts:** everything on the [print list](../orca_slicer/README.md) for GripV with the standard case, from the `default` tolerance folders.
 - **Hardware:** Alpakka electronics, battery, four M2.5 DIN 912 screws and nuts, a 2 mm hex key. See the [bill of materials](bom.md).
 
 ### When a part is tight or loose
@@ -101,8 +101,7 @@ It only goes together in this order:
 
 Push each stick straight onto its joystick until it is fully seated. This has to happen now: a stick does not fit through the hole of the closed case.
 
-- GripV: both holes are the same, so any two sticks work.
-- GripX and GripD: the holes differ; use one stick from `StickL/` and one from `StickR/`.
+Both holes are the same, so any two sticks work.
 
 **Check:** the stick sits firmly.
 
@@ -114,7 +113,7 @@ Push each stick straight onto its joystick until it is fully seated. This has to
 
 **Check:** the seam is closed all round, both sticks reach full tilt, and the triggers, bumpers and scroll wheel move. If something got stiffer when you tightened the screws, loosen them a little.
 
-| If (GripV bumpers) | Then |
+| If | Then |
 | --- | --- |
 | a bumper has a lot of free play before it clicks | print it from `press_tight/` |
 | a bumper clicks by itself or has no travel | print it from `press_loose/` |

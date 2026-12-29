@@ -1,4 +1,4 @@
-# Assembly guide: Grip (draft)
+# Assembly guide: GripX and GripD (draft)
 
 
 
@@ -99,8 +99,7 @@ It only goes together in this order:
 
 Push each stick straight onto its joystick until it is fully seated. This has to happen now: a stick does not fit through the hole of the closed case.
 
-- GripV: both holes are the same, so any two sticks work.
-- GripX and GripD: the holes differ; use one stick from `StickL/` and one from `StickR/`.
+The holes differ: use one stick from `StickL/` and one from `StickR/`.
 
 **Check:** the stick sits firmly.
 
@@ -111,13 +110,6 @@ Push each stick straight onto its joystick until it is fully seated. This has to
 3. Put the screws in from below: the two 12 mm ones at the front, the two 25 mm ones at the back. Tighten until the halves meet, and stop there.
 
 **Check:** the seam is closed all round, both sticks reach full tilt, and the triggers, bumpers and scroll wheel move. If something got stiffer when you tightened the screws, loosen them a little.
-
-| If (GripV bumpers) | Then |
-| --- | --- |
-| a bumper has a lot of free play before it clicks | print it from `press_tight/` |
-| a bumper clicks by itself or has no travel | print it from `press_loose/` |
-| a bumper sticks or moves stiffly on its stem | print it from `stem_loose/` |
-| a bumper wobbles on its stem | print it from `stem_tight/` |
 
 ## 10. Battery and cover
 

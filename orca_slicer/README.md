@@ -40,8 +40,8 @@ The case stays: these settings change the part, not its opening.
 | a cap does not go on, or cracks | the cap from `cap_loose/`, next to its shaft |
 | a trigger rubs or sticks | the trigger from `loose/` |
 | a trigger rattles | the trigger from `tight/` |
-| a trigger or bumper has free play before the click | the part from `press_tight/` |
-| a trigger or bumper clicks on its own | the part from `press_loose/` |
+| a trigger or GripV bumper has free play before the click | the part from `press_tight/` |
+| a trigger or GripV bumper clicks on its own | the part from `press_loose/` |
 | a GripV bumper sticks or moves stiffly on its stem | the bumper from `stem_loose/` |
 | a GripV bumper wobbles on its stem | the bumper from `stem_tight/` |
 
