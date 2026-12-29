@@ -10,8 +10,8 @@ marked faces, operators.py and ui.py make the tab. See README.md.
 """
 import sys
 
-_MODULES = ("seams", "supports", "reload3mf", "layout", "orca_keys", "build3mf", "paths", "combi", "props",
-            "blender_seams", "blender_supports", "operators", "ui")
+_MODULES = ("seams", "supports", "reload3mf", "layout", "orca_keys", "plate_names", "build3mf", "paths", "combi",
+            "props", "blender_seams", "blender_supports", "operators", "ui")
 
 if "bpy" in locals():
     # Reload Scripts runs this file again but keeps the submodules: reload them too, dependencies first

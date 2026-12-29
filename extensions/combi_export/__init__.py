@@ -46,7 +46,7 @@ classes = props.classes + operators.classes + export_operator.classes + ui.class
 # Open state of the override tables (Global, Preset, Collection, Object)
 UI_OPEN_PROPS = tuple(OVERRIDES_OPEN_PROPS.values())
 WM_PROPS = ("batch_stl_jobs", "batch_stl_verbose_console", "batch_stl_ui_tips", "batch_stl_collapsed_dirs", "batch_stl_info_tab",
-            "batch_stl_info_global") + UI_OPEN_PROPS
+            "batch_stl_info_global", "batch_stl_match_values") + UI_OPEN_PROPS
 SCENE_PROPS = ("batch_stl_data_version", "batch_stl_root_dir", "batch_stl_presets", "batch_stl_preset_index", "batch_stl_global_nodegroups",
                "batch_stl_save_json")
 
@@ -72,6 +72,7 @@ def register():
             "and an input whose node group or node merges into an upstream branch shows the merge icon at its row start")))
     WM.batch_stl_ui_tips = bpy.props.BoolProperty(default=False)
     WM.batch_stl_collapsed_dirs = bpy.props.StringProperty(default="[]")
+    WM.batch_stl_match_values = bpy.props.StringProperty(default="[]")  # the last ticks of BATCH_STL_OT_export_matching
     WM.batch_stl_info_tab = bpy.props.EnumProperty(items=[('LOG', "Console Log", "", ICONS['CONSOLE'], 0), ('TREE', "Tree View", "", ICONS['TREE'], 1)], name="Info Tab", default='LOG', update=lambda s, c: mark_dirty())
     WM.batch_stl_info_global = bpy.props.BoolProperty(name="Global Mode", default=False, update=lambda s, c: mark_dirty())
 

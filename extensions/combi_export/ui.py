@@ -41,9 +41,9 @@ def draw_export_progress(layout, presets, show_names=False):
         row.operator("batch_stl.cancel_export", text="", icon=ICONS['CANCEL']).preset_uid = preset.uid
 
 def draw_branch_export(row, preset_index, names, kind):
-    """The export button of a folder or file row of the tree: exports only that branch (Shift: every folder of
-    its name, or the same file in every folder, at its depth). Not drawn without a preset (the tree of every preset), greyed out while the
-    preset is exporting (it runs one export at a time)."""
+    """The export button of a folder or file row of the tree: exports only that branch (Shift: every folder of its
+    name at its depth, or a popup that picks files by the clicked file's values). Not drawn without a preset (the tree of
+    every preset), greyed out while the preset is exporting (it runs one export at a time)."""
     if preset_index < 0: return
     job = get_job(bpy.context.scene.batch_stl_presets[preset_index])
     row = row.row(align=True)
@@ -93,12 +93,16 @@ def draw_tree_dict(layout, tree_node, current_path="", toggled_list=None, duplic
         row.label(text=str(f), icon=ICONS['OBJECT'])
         if f != TREE_LIMITED: draw_branch_export(row, preset_index, [*names, f], 'FILE')
 
-def merge_tooltip(hits, dead, scope):
+LIFT_NOTE = ("Adds a file in this folder, the other files stay as they are. "
+             "Settings that make folders below it keep the values of the Blender file")
+
+def merge_tooltip(hits, dead, scope, lifted=False):
     """`hits` / `dead` are lists of (kind, name) keys."""
     lines = [f"{name}  ({scope.desc((kind, name))})" for kind, name in hits]
     if dead:
         lines += [f"{name}  ({scope.desc((kind, name))}) cannot exist here" for kind, name in dead]
         lines.append("No branch contains all of these names together, so this block and everything inside it never applies")
+    elif lifted: lines.append(LIFT_NOTE)
     elif any(scope.is_branch(k) for k in hits):
         lines.append("This block and everything inside it only applies to the branches that contain these names")
     else:
@@ -127,6 +131,7 @@ def value_info(ng_ptr, node, inp, val, res, scope):
         lines += [f"Merges into {name}  ({scope.desc((kind, name))})" for kind, name in hits]
         lines += [f"{name}  ({scope.desc((kind, name))}) cannot exist here" for kind, name in dead]
         if dead: lines.append("No branch contains all of these names together, so this value never applies")
+        elif scope.is_lifted(res): lines.append(LIFT_NOTE)
         elif any(scope.is_branch(k) for k in hits): lines.append("This value only applies to the branches that contain these names")
         else: lines.append("Its folders / name tokens go inside these existing ones")
     if dead: icon = ICONS['ERROR']
@@ -153,7 +158,7 @@ def merge_state(res, scope):
     if d_names: segments.append(" / ".join(d_names))
     if t_names: segments.append("name " + " + ".join(t_names))
     text = ("Never applies: " if dead else "Merges into ") + " · ".join(segments)
-    return bool(dead), text, merge_tooltip(hits, dead, scope)
+    return bool(dead), text, merge_tooltip(hits, dead, scope, scope.is_lifted(res))
 
 def predict_table(nodegroups):
     """Merge predictions of a non-empty override table, built in export order like the exporter walks it (see
@@ -632,7 +637,7 @@ class VIEW3D_PT_batch_export_stl_info(bpy.types.Panel):
             child_col = split.column()
             child_col.label(text="  • Shift + Add Input (+): Auto-populates all exposed inputs", icon=ICONS['ADD'])
             child_col.label(text="  • Shift + Up/Down: Move group to parent tier / copy to all child tiers", icon=ICONS['UP'])
-            child_col.label(text="  • Shift + Export in the tree: Exports the same folder / file everywhere at that depth", icon=ICONS['EXPORT'])
+            child_col.label(text="  • Shift + Export in the tree: A folder exports everywhere at that depth, a file asks which values to export", icon=ICONS['EXPORT'])
             child_col.label(text="  • Copy/Paste/Import/Export: Transfer configurations seamlessly", icon=ICONS['COPY'])
             child_col.label(text="  • Instant Deletion: Empty a field & submit, or click its X, to delete it", icon=ICONS['DEL'])
             child_col.label(text="  • Validation: Invalid inputs are rejected and reset safely", icon=ICONS['CHECK_ON'])
