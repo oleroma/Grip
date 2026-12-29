@@ -103,20 +103,20 @@ The holes differ: use one left stick and one right stick. They are in `parts/sti
 
 <table>
   <tr>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickL_Octagonal_18d_range.webp" alt="StickL_Octagonal_18d_range" width="100%"><br><b>StickL_Octagonal_18d_range</b><br>Left. Textured dome, 18° tilt.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickL_Xbox_Elite2_stick_base.webp" alt="StickL_Xbox_Elite2_stick_base" width="100%"><br><b>StickL_Xbox_Elite2_stick_base</b><br>Left. Base with a post, for Xbox Elite 2 stick tops.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickL_Octagonal_18d_range.webp" alt="StickL_Octagonal_18d_range" width="100%"><br><b>StickL_Octagonal_<br>18d_range</b><br>Left. Textured dome, 18° tilt.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickL_Xbox_Elite2_stick_base.webp" alt="StickL_Xbox_Elite2_stick_base" width="100%"><br><b>StickL_Xbox_Elite2_<br>stick_base</b><br>Left. Base with a post, for Xbox Elite 2 stick tops.</td>
     <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickL_Xbox_cap.webp" alt="StickL_Xbox_cap" width="100%"><br><b>StickL_Xbox_cap</b><br>Left. Wide, smooth, flat top.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickL_Xbox_cap_easy_print_short_60.webp" alt="StickL_Xbox_cap_easy_print_short_(60%)" width="100%"><br><b>StickL_Xbox_cap_easy_print_short_(60%)</b><br>Left. The same top on a thicker neck, easier to print.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickL_Xbox_cap_easy_print_short_60.webp" alt="StickL_Xbox_cap_easy_print_short_(60%)" width="100%"><br><b>StickL_Xbox_cap_<br>easy_print_short_(60%)</b><br>Left. The same top on a thicker neck, easier to print.</td>
   </tr>
   <tr>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickL_Xbox_cap_easy_print_tall.webp" alt="StickL_Xbox_cap_easy_print_tall" width="100%"><br><b>StickL_Xbox_cap_easy_print_tall</b><br>Left. The same top, 1 mm taller and rounded below, easier to print.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickL_Xbox_cap_easy_print_tall.webp" alt="StickL_Xbox_cap_easy_print_tall" width="100%"><br><b>StickL_Xbox_cap_<br>easy_print_tall</b><br>Left. The same top, 1 mm taller and rounded below, easier to print.</td>
     <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickR_concave.webp" alt="StickR_concave" width="100%"><br><b>StickR_concave</b><br>Right, in <code>normal/</code>. Textured, curved in.</td>
     <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickR_convex.webp" alt="StickR_convex" width="100%"><br><b>StickR_convex</b><br>Right, in <code>normal/</code>. Textured, curved out.</td>
     <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickR_flat.webp" alt="StickR_flat" width="100%"><br><b>StickR_flat</b><br>Right, in <code>normal/</code>. Textured, flat.</td>
   </tr>
   <tr>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickR_small_round.webp" alt="StickR_small_round" width="100%"><br><b>StickR_small_round</b><br>Right. Small textured dome.</td>
-    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickR_small_square.webp" alt="StickR_small_square" width="100%"><br><b>StickR_small_square</b><br>Right. Small square top with a grid.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickR_small_round.webp" alt="StickR_small_round" width="100%"><br><b>StickR_small_<br>round</b><br>Right. Small textured dome.</td>
+    <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickR_small_square.webp" alt="StickR_small_square" width="100%"><br><b>StickR_small_<br>square</b><br>Right. Small square top with a grid.</td>
     <td width="25%" align="center" valign="top"><img src="../media/sticks/gripx/StickR_8_dir.webp" alt="StickR_8_dir" width="100%"><br><b>StickR_8_dir</b><br>Right. Eight-sided, for eight directions.</td>
     <td width="25%"></td>
   </tr>
