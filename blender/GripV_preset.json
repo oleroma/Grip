@@ -373,8 +373,27 @@
                                                 {
                                                     "value_string": "",
                                                     "value_menu": "standard",
+                                                    "use_tag": false,
+                                                    "tag": "",
+                                                    "use_dir": false,
+                                                    "dir_tag": "",
+                                                    "use_sweep": false,
+                                                    "sweep_range": "",
+                                                    "sweep_start": "0",
+                                                    "sweep_step": "1",
+                                                    "sweep_count": "2"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "pattern fill",
+                                            "override_type": "MENU",
+                                            "values": [
+                                                {
+                                                    "value_string": "",
+                                                    "value_menu": "none",
                                                     "use_tag": true,
-                                                    "tag": "*",
+                                                    "tag": "standard",
                                                     "use_dir": false,
                                                     "dir_tag": "",
                                                     "use_sweep": false,
@@ -668,6 +687,38 @@
                                                 {
                                                     "value_string": "",
                                                     "value_menu": "hollow",
+                                                    "use_tag": true,
+                                                    "tag": "*",
+                                                    "use_dir": false,
+                                                    "dir_tag": "",
+                                                    "use_sweep": false,
+                                                    "sweep_range": "",
+                                                    "sweep_start": "0",
+                                                    "sweep_step": "1",
+                                                    "sweep_count": "2"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "name": "pattern fill",
+                                            "override_type": "MENU",
+                                            "values": [
+                                                {
+                                                    "value_string": "",
+                                                    "value_menu": "none",
+                                                    "use_tag": false,
+                                                    "tag": "",
+                                                    "use_dir": false,
+                                                    "dir_tag": "",
+                                                    "use_sweep": false,
+                                                    "sweep_range": "",
+                                                    "sweep_start": "0",
+                                                    "sweep_step": "1",
+                                                    "sweep_count": "2"
+                                                },
+                                                {
+                                                    "value_string": "",
+                                                    "value_menu": "indent",
                                                     "use_tag": true,
                                                     "tag": "*",
                                                     "use_dir": false,
@@ -1933,6 +1984,7 @@
                 "name": "Case hollow",
                 "files": [
                     "case_hollow/case_bottom_hollow.stl",
+                    "case_hollow/case_bottom_hollow_indent.stl",
                     "case_hollow/case_middle_plate.stl",
                     "case_hollow/case_top_hollow_cap_knob.stl",
                     "case_hollow/case_top_hollow_cap_knob_top_grid.stl",
@@ -1941,7 +1993,15 @@
                     "case_hollow/case_top_hollow_dpad_stick_cap_knob.stl",
                     "case_hollow/case_top_hollow_dpad_stick_cap_knob_top_grid.stl",
                     "case_hollow/case_top_hollow_dpad_stick_cap_plate.stl",
-                    "case_hollow/case_top_hollow_dpad_stick_cap_plate_top_grid.stl"
+                    "case_hollow/case_top_hollow_dpad_stick_cap_plate_top_grid.stl",
+                    "case_hollow/case_top_hollow_indent_cap_knob.stl",
+                    "case_hollow/case_top_hollow_indent_cap_knob_top_grid.stl",
+                    "case_hollow/case_top_hollow_indent_cap_plate.stl",
+                    "case_hollow/case_top_hollow_indent_cap_plate_top_grid.stl",
+                    "case_hollow/case_top_hollow_indent_dpad_stick_cap_knob.stl",
+                    "case_hollow/case_top_hollow_indent_dpad_stick_cap_knob_top_grid.stl",
+                    "case_hollow/case_top_hollow_indent_dpad_stick_cap_plate.stl",
+                    "case_hollow/case_top_hollow_indent_dpad_stick_cap_plate_top_grid.stl"
                 ]
             },
             {

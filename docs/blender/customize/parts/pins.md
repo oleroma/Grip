@@ -14,7 +14,7 @@ A small square peg that sits half in the case top and half in the case bottom, s
 
 ## Shell bodies
 
-`hollow` cases do not use these pins: the shells get alignment pins of their own, at the markers in the collection `align cut`. The `lattice` body still cuts these holes (a switch-off in the file that is probably temporary).
+`hollow` cases do not use these pins: the shells get alignment pins of their own, at the markers in the collection `align cut`. With `pattern fill` = `lattice` the case still cuts these holes (a switch-off in the file that is probably temporary).
 
 ## Export
 

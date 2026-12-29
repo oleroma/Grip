@@ -65,7 +65,7 @@ Every setting you need is in one place: the node group **`GripV controls`** (for
 | PCB AND BATTERY | `pcb cutout parameters`, `cover parameters` |
 | SCROLLWHEEL | `scrollwheel` |
 | DPAD STICK | `dpad stick` |
-| pattern (GripX: FILL) | the patterns for the `indent` body type |
+| pattern (GripX: FILL) | the patterns for `pattern fill` = `indent` |
 | shell (GripX: SHELL) | `hollow parameters` and the middle plate settings for shell bodies |
 
 The GripV and GripX workspaces already have node editors that show this panel. If an editor shows something else, pin it (pin icon in its header) and then pick the panel from its node-group menu. Pinning first matters: in an unpinned editor that menu replaces the selected object's modifier.
@@ -88,7 +88,7 @@ Leave these global settings low while you work (Grip tab › Preview quality). T
 
 - `subdivision level` = low: the smoothness of the case.
 - `voxel resolution` = low: the detail of shell bodies.
-- `body type` = standard, unless you are working on shells. A hollow or lattice case takes seconds to tens of seconds to update after every change, and a standard case well under a second.
+- `body type` = standard and `pattern fill` = none, unless you are working on shells or patterns. A hollow case takes seconds to tens of seconds to update after every change, and a standard case well under a second.
 
 ## Saving
 

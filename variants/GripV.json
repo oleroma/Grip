@@ -2,6 +2,7 @@
   "base": {
     "global / global parameters / variant": "GripV",
     "global / global parameters / board": "alpakka",
+    "global / global parameters / pattern fill": "none",
     "show / case middle plate": false
   },
   "variants": {

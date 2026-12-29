@@ -48,4 +48,4 @@ The front pair and the back pair have their own settings, because they sit at di
 
 ## Shell bodies
 
-With `hollow` or `lattice` bodies, turn on the global `screws hollow`. The shell then gets solid bosses around each screw. The same settings now shape the holes through those bosses, and larger nut pockets grow the boss around them. On GripV the shell top changes slightly in wall thickness when `screw end slot offset` or the screw height is changed (see [known issues](../../develop/07-known-issues.md)).
+With the `hollow` body, turn on the global `screws hollow`. The shell then gets solid bosses around each screw. The same settings now shape the holes through those bosses, and larger nut pockets grow the boss around them. On GripV the shell top changes slightly in wall thickness when `screw end slot offset` or the screw height is changed (see [known issues](../../develop/07-known-issues.md)).

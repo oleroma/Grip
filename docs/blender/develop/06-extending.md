@@ -60,7 +60,7 @@ Z = 40 is a constant in `cut basemesh`, `plate`, `offset basemesh and slice`, `i
 ## Check a change
 
 - Look at the part **and** at `case_top` / `case_bottom`. Most part inputs also move a cutter.
-- For shells, switch to `hollow` or `lattice` only after the solid version looks right.
+- For shells, switch to `hollow` or a `pattern fill` only after the solid version looks right.
 - From the command line, `bpy` (the Blender Python module, `pip install bpy`) can open the file headless. It can evaluate a scene and read each object's mesh, so you can compare vertex count, bounding box, volume and non-manifold edges before and after a change. Unhide eye-hidden objects first, or their evaluated mesh is empty.
 - Watch for non-manifold meshes after trigger edits. The case is cut with the Manifold boolean solver, which expects closed meshes, and in one Blender build a trigger value made a case half disappear.
 
