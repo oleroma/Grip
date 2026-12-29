@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 import bmesh
 import bpy
 
-from . import blender_seams, blender_supports, build3mf, combi, paths, props, reload3mf, seams, supports
+from . import blender_seams, blender_supports, build3mf, combi, paths, plate_names, props, reload3mf, seams, supports
 
 REPORT_TEXT = "Orca build report"
 
@@ -1087,6 +1087,9 @@ def import_3mf(operator, context, path, old, plate_paths, stl_folder):
         return before[index]["links"].get(file_name.lower())
     try:
         found_plates = build3mf.plate_files(path)
+        if plate_paths:
+            tops = [top] if top and os.path.isdir(top) else finder.search_dirs
+            found_plates = [(build3mf.plate_folder_name(name, tops), files) for name, files in found_plates]
         names = [name for name, _ in found_plates]
         matches = build3mf.match_plates([(b["name"], b["files"], b["use"]) for b in before], found_plates)
         imported, problems = build3mf.read_project(
@@ -1381,6 +1384,7 @@ def project_spec(context, project, painted, combi_files=None):
     lines = {}
     marks = painted.setdefault("marks", {})
     plates = []
+    labels = props.plate_labels(project)
     for plate_no, plate in enumerate(p for p in project.plates if p.use):
         parts = []
         for part in plate.parts:
@@ -1445,7 +1449,9 @@ def project_spec(context, project, painted, combi_files=None):
                                            part_meta=props.pairs(setup.orca_part), modifiers=modifiers,
                                            support=support))
             part.build_id = parts[-1].build_id = next(_build_ids)  # to find the tab's part after the build
-        plates.append(build3mf.PlateSpec(plate.name, plate.gap, parts, meta=props.pairs(plate.orca_meta)))
+        name = plate_names.written(plate.name, labels.get(plate.as_pointer(), "")) if project.plate_paths \
+            else plate.name
+        plates.append(build3mf.PlateSpec(name, plate.gap, parts, meta=props.pairs(plate.orca_meta)))
     template = props.absolute(project.template)
     roots = props.roots(scene)
     return build3mf.ProjectSpec(props.project_path(scene, project), plates, template,

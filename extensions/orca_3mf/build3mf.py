@@ -22,10 +22,11 @@ import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape, quoteattr
 
 try:
-    from . import layout, orca_keys, reload3mf
+    from . import layout, orca_keys, plate_names, reload3mf
 except ImportError:  # run outside the add-on
     import layout
     import orca_keys
+    import plate_names
     import reload3mf
 
 ReloadError = reload3mf.ReloadError
@@ -1009,6 +1010,8 @@ def read_project(path, finder, plate_paths=False, top=None, known=None, bed=(256
         folders = {}  # the folders below the STL root, read once
         taken = {}  # object id -> how many of its copies were taken
         for plate_no, (_, name, plate_meta, ids) in enumerate(plates):
+            if plate_paths:
+                name = plate_folder_name(name, [top] if top else finder.search_dirs)
             parts, seen = [], {}
             for oid in ids:
                 if oid in seen:
@@ -1129,6 +1132,12 @@ def plate_dir(top, name):
     if name and name.strip("/\\") == os.path.basename(os.path.normpath(top)) and os.path.isdir(top):
         return top
     return path
+
+
+def plate_folder_name(name, tops):
+    """The plate name as the tab keeps it, its folder: a 3MF's "/case (top)" is "case". tops: the folders it is
+    below."""
+    return plate_names.read(name, lambda folder: any(os.path.isdir(os.path.join(t, *_split(folder))) for t in tops))
 
 
 def _find_source(part, finder, project_dir, plate_name, folders, top=None, known=None):
