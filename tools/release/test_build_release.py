@@ -299,6 +299,16 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn("fit-report.yml", text)
         self.assertNotIn("**Beta: not a final release.**", br.release_notes(scene, mine, names, pre=False))
 
+    def test_release_notes_screws(self):
+        scene = br.load_scenes(self.repo)[0]
+        def notes(body):
+            mine = [r for r in br.releases([scene]) if body in r.id]
+            return br.release_notes(scene, mine, [r.id for r in mine])
+        self.assertIn("nuts (standard case only).", notes(""))      # both cases in one release
+        self.assertIn("The **hollow** case", notes(""))
+        self.assertIn("4 M2.5 nuts.", notes("standard"))
+        self.assertNotIn("M2.5", notes("hollow"))
+
     def test_publish_replace(self):
         out = os.path.join(self.repo, "build", "release")
         with redirect_stdout(io.StringIO()):
