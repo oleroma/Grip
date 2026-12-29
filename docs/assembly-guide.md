@@ -1,4 +1,6 @@
-# Assembly guide: Grip (draft)
+# Assembly guide: GripV standard (draft)
+
+[Hollow GripV instead](assembly-guide-gripv-hollow.md)
 
 
 
