@@ -3671,12 +3671,19 @@
         "align pins": [
             "[Collection Info.003] Instances -> empties [place on curve]",
             "[Grid to Mesh.002] Mesh -> Mesh [Mesh Boolean.007]",
+            "[Grid to Mesh] Mesh -> Mesh [Viewer]",
             "[Group Input] bottom -> bottom [align pin]",
+            "[Math.001] Value -> True [Switch.003 (indent)]",
+            "[Math] Value -> Value[0] [Math.001]",
             "[Mesh Boolean.007] Mesh -> Mesh [Group Output]",
             "[Mesh to SDF Grid.012] SDF Grid -> Grid [SDF Grid Offset.002]",
-            "[SDF Grid Offset.002] Grid -> Grid [Grid to Mesh.002]",
+            "[SDF Grid Offset.002] Grid -> False [Switch.003 (indent)]",
+            "[Switch.003 (indent)] Output -> Grid [Grid to Mesh.002]",
             "[align pin] pin -> instance [place on curve]",
             "[basemesh variant] variant  -> Mesh [Mesh to SDF Grid.012]",
+            "[global outputs] indent -> Switch [Switch.003 (indent)]",
+            "[indent.001] Value[0] -> Grid [Grid to Mesh]",
+            "[indent.001] Value[0] -> Value[0] [Math]",
             "[middle plate outputs] inset width -> Value [offset basemesh and slice]",
             "[offset basemesh and slice] Geometry -> curves [place on curve]",
             "[place on curve] Geometry -> Mesh [Mesh Boolean.007]",
@@ -7744,12 +7751,10 @@
             "[global outputs] indent -> Switch [Switch.003]",
             "[global outputs] lattice -> Switch [Switch.002]",
             "[indent.001] Value[0] -> Value[0] [Math.001]",
-            "[indent.001] Value[0] -> Value[0] [Math]",
             "[indent.001] Value[1] -> Value[0] [Math.002]",
             "[invert] Value -> Distance [SDF Grid Offset.005]",
             "[part to grid] SDF Grid -> Grid [SDF Grid Offset.005]",
             "[part to grid] SDF Grid -> Grid [SDF Grid Offset.006]",
-            "[shell outputs.001] shell thickness -> Value[1] [Math]",
             "[shell outputs] shell thickness -> Value [invert]"
         ],
         "hollow lattice parameters": [
@@ -7963,11 +7968,11 @@
             "[Math.001] Value -> Value[0] [Math.002 (grow the indented grid)]",
             "[Math.002 (grow the indented grid)] Value -> True [Switch.002 (indent)]",
             "[Mesh Boolean.002] Mesh -> Mesh 1 [Mesh Boolean.003]",
+            "[Mesh Boolean.002] Mesh -> Mesh [Viewer]",
             "[Mesh Boolean.003] Mesh -> Input [Reroute]",
             "[Mesh Boolean.003] Mesh -> Mesh [Mesh Boolean.005]",
             "[Mesh Boolean.004] Mesh -> Mesh [Mesh Boolean.005]",
             "[Mesh Boolean.005] Mesh -> False [Switch]",
-            "[Mesh Boolean.005] Mesh -> Mesh [Viewer]",
             "[Mesh to SDF Grid.011] SDF Grid -> Grid [SDF Grid Offset]",
             "[Reroute.001] Output -> Grid [Grid to Mesh]",
             "[Reroute.001] Output -> Grid [SDF Grid Offset.001]",
@@ -7990,7 +7995,6 @@
             "[global outputs.001] indent -> Switch [Switch.002 (indent)]",
             "[global outputs] solid -> Switch [Switch]",
             "[indent.001] Value[0] -> Value[0] [Math.001]",
-            "[indent.001] Value[0] -> Value[0] [Math]",
             "[inner supports] Geometry -> Mesh [Mesh Boolean.004]",
             "[middle plate outputs.001] inset width -> Value [offset basemesh and slice.001]",
             "[middle plate outputs.001] rim slant height -> Value [plate from curve]",
@@ -9164,6 +9168,7 @@
         "middle plate": [
             "[Collection Info.002] Instances -> empties [place on curve]",
             "[Mesh Boolean.013] Mesh -> Mesh 1 [Mesh Boolean.014]",
+            "[Mesh Boolean.013] Mesh -> Mesh [Viewer]",
             "[Mesh Boolean.014] Mesh -> Mesh 1 [plate bools]",
             "[MirrorX] Geometry -> Mesh 2 [Mesh Boolean.014]",
             "[Set Position] Geometry -> Mesh [Mesh Boolean.013]",
@@ -11865,7 +11870,6 @@
             "[Mesh Boolean.014] Mesh -> Mesh 1 [Mesh Boolean.016]",
             "[Mesh Boolean.015] Mesh -> Mesh [Mesh Boolean.001]",
             "[Mesh Boolean.016] Mesh -> Mesh 2 [Mesh Boolean.009]",
-            "[Mesh Boolean.016] Mesh -> Mesh [Viewer]",
             "[MirrorX.001] Geometry -> Mesh [part to grid.001]",
             "[MirrorX] Geometry -> Mesh [Mesh Boolean.010]",
             "[Reroute] Output -> False [Switch.004]",
@@ -11874,6 +11878,7 @@
             "[Set Position.001] Geometry -> Input [MirrorX.001]",
             "[Set Position] Geometry -> Mesh [Mesh Boolean.014]",
             "[Switch.001] Output -> Mesh [Mesh Boolean.010]",
+            "[Switch.001] Output -> Output [Viewer]",
             "[Switch.001] Output -> True [Switch.003]",
             "[Switch.002] Output -> Grid 1 [top face]",
             "[Switch.003] Output -> Output [Group Output]",
@@ -14571,7 +14576,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -14916,7 +14921,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -16590,7 +16595,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -17630,7 +17635,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }
@@ -18251,7 +18256,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripV",
                             "voxel resolution": "low"
                         }
                     }

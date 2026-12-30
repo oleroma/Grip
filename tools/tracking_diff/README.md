@@ -80,7 +80,7 @@ The report is only as complete as `tracking.json`. The add-on is set to track th
 
 ## In pull requests and on `main`
 
-The workflow `.github/workflows/parameter-changes.yml` runs this tool for every pull request and every push to `main` that changes `blender/tracking.json`, and writes the Markdown report to the run's summary page (*Actions* tab, open the run, *Summary*). A pull request is compared from where it left its base branch. A push gets one section per commit that changed the file. The workflow is informational only: it never fails because values changed, and it does not comment on the pull request. It runs the tests below only when the tool itself changed.
+The workflow `.github/workflows/parameter-changes.yml` runs this tool for every push that changes `blender/tracking.json`, and writes the Markdown report to the run's summary page (*Actions* tab, open the run, *Summary*). A feature branch is compared from where it left `main`. A push to `main` gets one section per commit that changed the file. The workflow is informational only: it never fails because values changed, and it does not comment on the pull request. It runs the tests below only when the tool itself changed.
 
 To put the same list in a pull request description, run it on your branch and paste the output:
 
