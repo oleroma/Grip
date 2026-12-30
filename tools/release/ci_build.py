@@ -21,8 +21,9 @@ without build/. get unpacks it in ci/<n>/:
     3mf_builds/<controller>/...    the 3MFs, or the Builds folder chosen in the Orca tab
 
 A build of some parts, or of only the 3MFs, starts from an earlier build, and its zip is complete too: build.json in
-it says which build that was and which files are new. A build of only STLs has no 3MFs. When some STLs may be older
-than Grip.blend, the build is "partial": good for trying, but keep refuses it, so it never gets into git or a release.
+it says which build that was, which files are new and which STLs it exported. A build of only STLs has no 3MFs. When
+some STLs may be older than Grip.blend, the build is "partial": keep takes only the STLs it exported, and a release
+refuses it.
 
 The release zips are made by release_zips.py, from the files place puts there. They go into the draft of the build too,
 where nothing here reads them.
@@ -32,6 +33,7 @@ have to come from the Grip.blend that is checked out, so it stops when that one 
 on Linux rounds a little differently than on Windows, which changes the bytes of most STLs: keep compares
 the shapes, and leaves an STL alone when its shape is the same. An STL in git that the build doesn't have is deleted:
 its part was renamed, moved to another folder or left out, and the old file would still go into the release zips.
+A partial build deletes nothing: it doesn't show which parts are gone.
 
 It needs gh, signed in to an account that can write to the repo: GitHub shows drafts to nobody else.
 """
@@ -57,7 +59,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fast_zip  # noqa: E402
 import pipeline  # noqa: E402
 import rebuild  # noqa: E402
-from split_build import TIMES  # noqa: E402
+from split_build import SHARES, TIMES  # noqa: E402
 from build_release import REPO_URL  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -228,7 +230,9 @@ def pack(path):
     if (REPO / START).is_file():
         start = json.loads((REPO / START).read_text(encoding="utf-8"))
         new = [rel.removeprefix(BUILD) for rel in made if start["files"].get(rel) != pipeline.file_hash(REPO / rel)]
-        info = {"from": start["from"], "partial": start["partial"], "new": new}
+        shares = (REPO / SHARES).glob("stls-*.json")
+        exported = sorted({rel for path in shares for rel in json.loads(path.read_text(encoding="utf-8"))["seconds"]})
+        info = {"from": start["from"], "partial": start["partial"], "new": new, "stls": exported}
         print("From build %d, with %d new files:" % (start["from"], len(new)), *new, sep="\n  ")
     records = [p.relative_to(REPO).as_posix() for p in (REPO / RECORDS).rglob(rebuild.RECORD)]
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -238,7 +242,7 @@ def pack(path):
 
 
 def about(path):
-    """What a build's zip says about it: {"from", "partial", "new"} when it started from another one."""
+    """What a build's zip says about it: {"from", "partial", "new", "stls": those it exported} when it started from another."""
     with zipfile.ZipFile(path) as z:
         return json.loads(z.read(DONE)) if DONE in z.namelist() else {}
 
@@ -467,8 +471,13 @@ def changed_sources(number, commit):
 def check_full(number, info, commit):
     """Stops when some STLs of the build may be older than the Grip.blend that is checked out. info: about its zip."""
     if info.get("partial"):
-        raise SystemExit("Build %d is partial: some of its STLs may be older than Grip.blend. Only the files of a full build "
-                         "go into git or a release." % number)
+        raise SystemExit("Build %d is partial: some of its STLs may be older than Grip.blend. A release needs a "
+                         "full build." % number)
+    check_sources(number, commit)
+
+
+def check_sources(number, commit):
+    """Stops when the build was made from another Grip.blend than the one that is checked out."""
     others = changed_sources(number, commit)
     if others:
         raise SystemExit("Build %d was made from another version of %s than the one here. Build again, or check out %s."
@@ -487,8 +496,14 @@ def shape_changed(paths):
 
 def keep(number):
     number, folder, commit = get(number)
-    check_full(number, json.loads((folder / DONE).read_text(encoding="utf-8")), commit)
-    pairs = [(new, REPO / new.relative_to(folder)) for new in sorted((folder / STLS).rglob("*.stl"))]
+    info = json.loads((folder / DONE).read_text(encoding="utf-8"))
+    check_sources(number, commit)
+    stls = sorted((folder / STLS).rglob("*.stl"))
+    if info.get("partial"):
+        exported = set(info.get("stls", info.get("new", ())))   # builds up to 40 have no "stls"
+        stls = [path for path in stls if path.relative_to(folder).as_posix() in exported]
+        print("Build %d is partial: only the %d STLs it exported count" % (number, len(stls)))
+    pairs = [(new, REPO / new.relative_to(folder)) for new in stls]
     dirty = {line[3:].strip('"') for line in git("status", "--porcelain", "-uall", "--", STLS).stdout.splitlines()}
     touched = [old.relative_to(REPO).as_posix() for _, old in pairs if old.relative_to(REPO).as_posix() in dirty]
     if touched:
@@ -513,7 +528,8 @@ def keep(number):
         print("%s %s" % ("new    " if (new, old) in added else "changed", old.relative_to(REPO).as_posix()))
     # Only committed ones without changes, so git can bring them back.
     built = {old.relative_to(REPO).as_posix() for _, old in pairs}
-    gone = [rel for rel in git("-c", "core.quotePath=false", "ls-files", "--", STLS).stdout.splitlines()
+    gone = [] if info.get("partial") else [
+            rel for rel in git("-c", "core.quotePath=false", "ls-files", "--", STLS).stdout.splitlines()
             if rel.endswith(".stl") and rel not in built and rel not in dirty]
     for rel in gone:
         (REPO / rel).unlink()

@@ -3,8 +3,8 @@ release zips, made right in the repo, so nothing is on the disk twice.
 
     python tools/release/pipeline.py build          what .agents/hooks/build runs
     python tools/release/pipeline.py build --steps stls       only that step, or several: stls,3mfs
-    python tools/release/pipeline.py build case     only the STLs of parts with "case" in the name (rebuild.py's
-                                                    words), and only the 3MFs whose STLs or settings changed
+    python tools/release/pipeline.py build case     only the STLs of parts with "case" in the name (words
+                                                    as in the README), and only the 3MFs whose STLs or settings changed
     python tools/release/pipeline.py build --steps 3mfs,zips GripV_case_hollow     only the 3MFs with this in the name
     python tools/release/pipeline.py build --steps zips GripV-hollow               only the zips with this in the name
 
