@@ -8,7 +8,7 @@
 The workflow runs these:
 
     python tools/release/ci_build.py start 7 --parts    put the files of build 7 in place, for a build of some parts
-    python tools/release/ci_build.py pack x.zip         zip what the build here made, and list the names to pick from
+    python tools/release/ci_build.py pack x.zip         zip what the build here made, and list the names to pick from and the hashes
     python tools/release/ci_build.py times              get how long each file took in the last full build (split_build.py)
     python tools/release/ci_build.py place 7            put the files of build 7 in place, to make the release zips from
 
@@ -72,6 +72,7 @@ PARTS_ZIP = "grip-parts-"   # the start of its name
 BUILDS = "ci"       # not in build/, so that a CI build is never taken for one made on the PC
 DONE = "build.json"   # in the folder of a build once all of it is unpacked: {"commit"}, and what pack says (about)
 NAMES = "build/build-names.json"   # for the lists in Pipe's build form: {"stls", "3mfs", "zips": [name]}
+HASHES = "build/file-hashes.txt"   # "<content_hash>  <path in the grip-parts zip>" for every STL and 3MF
 START = "build/start.json"   # {"from": the build this one starts from, "partial", "files": {STL or 3MF: its hash there}}
 
 # How far two exports of one shape may be apart. The same part exported on Windows and on Linux differs by up to
@@ -256,6 +257,28 @@ def write_names():
              "3mfs": ticked_projects(),
              "zips": sorted(r.id for r in build_release.releases(build_release.load_scenes(str(REPO))))}
     (REPO / NAMES).write_text(json.dumps(names, indent=1), encoding="utf-8")
+
+
+def content_hash(name, file):
+    """The SHA-256 of an open file. Of a 3MF, which is a zip, that of a list of what is in it: two builds of the same
+    project may pack it differently."""
+    sha = hashlib.sha256()
+    if name.endswith(".3mf"):
+        with zipfile.ZipFile(file) as z:
+            sha.update("\n".join(sorted("%s %08x %d" % (i.filename, i.CRC, i.file_size) for i in z.infolist())).encode())
+    else:
+        for block in iter(lambda: file.read(1 << 20), b""):
+            sha.update(block)
+    return sha.hexdigest()
+
+
+def write_hashes():
+    """Writes HASHES, to see which files differ between two builds without downloading them."""
+    lines = []
+    for rel in sorted({rel for files in pipeline.load_state(REPO)["made"].values() for rel in files}):
+        with open(REPO / rel, "rb") as f:
+            lines.append("%s  %s\n" % (content_hash(rel, f), rel.removeprefix(BUILD)))
+    (REPO / HASHES).write_text("".join(lines), encoding="utf-8", newline="\n")
 
 
 def about(path):
@@ -558,6 +581,7 @@ def main():
     if args.command == "pack":
         pack(args.zip)
         write_names()
+        write_hashes()
     elif args.command == "times":
         times()
     elif args.command == "start":

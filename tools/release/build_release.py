@@ -938,10 +938,12 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
     return EXIT_OK
 
 
-def put_on_page(repo, scene, version, mine, sums, zips, out_dir, head, pre=True, replace=False, run=subprocess.run, log=print):
+def put_on_page(repo, scene, version, mine, sums, zips, out_dir, head, pre=True, replace=False, run=subprocess.run, log=print,
+                extra=()):
     """Uploads zips to the GitHub release of a version: a new one from the commit head, or with replace the pre-release
     that is there. mine: the Release of every zip the page then has; sums: {its name: its SHA-256}. The page may have
-    more zips than are uploaded (zips), but none that isn't in sums stays."""
+    more zips than are uploaded (zips), but none that isn't in sums stays. extra: other files
+    for the page (release_zips.py's hashes); without them those of an earlier release go."""
     tag, names = tag_name(scene.folder, version), [zip_name(r, version) for r in mine]
     sums_file = os.path.join(out_dir, "%s-SHA256SUMS.txt" % tag)
     os.makedirs(out_dir, exist_ok=True)
@@ -951,12 +953,12 @@ def put_on_page(repo, scene, version, mine, sums, zips, out_dir, head, pre=True,
     notes = os.path.join(out_dir, "%s-notes.md" % tag)
     with open(notes, "w", encoding="utf-8", newline="\n") as f:
         f.write(release_notes(scene, mine, names, tag, pre=pre or replace, repo=repo))
-    files = zips + [sums_file]
+    files = [*zips, *extra, sums_file]
     if replace:
         is_pre, assets = release_assets(tag, run)
         if not is_pre:
             raise BuildError("%s is a regular release; --replace only updates pre-releases" % tag)
-        keep = set(names) | {os.path.basename(sums_file)}
+        keep = set(names) | {os.path.basename(path) for path in (sums_file, *extra)}
         steps = [(["gh", "release", "upload", tag, "--repo", REPO_URL, "--clobber"] + files, "upload"),
                  (["gh", "release", "edit", tag, "--repo", REPO_URL, "--notes-file", notes], "edit")]
         steps += [(["gh", "release", "delete-asset", tag, a, "--repo", REPO_URL, "--yes"], "delete-asset")

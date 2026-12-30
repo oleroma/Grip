@@ -14,6 +14,7 @@ from test_build_release import write_config
 from test_ci_build import box, holes, stl
 
 PAGE = "GripV-standard-v0.1.0.zip"
+HASHES = "gripv-v0.1.0-file-hashes.txt"
 
 
 def project(tris, shift=0.0, support="", place="1 0 0"):
@@ -94,7 +95,7 @@ class ReleaseTest(unittest.TestCase):
 
     def publish(self):
         """The files that go to the release page."""
-        with mock.patch.object(br.put_on_page, "__defaults__", (True, False, self.run_gh, lambda *_: None)), redirect_stdout(io.StringIO()):
+        with mock.patch.object(br.put_on_page, "__defaults__", (True, False, self.run_gh, lambda *_: None, ())), redirect_stdout(io.StringIO()):
             rz.publish(7)
         return [Path(arg).name for call in self.calls if call[2] in ("upload", "create") for arg in call if arg.endswith((".zip", ".txt"))]
 
@@ -111,15 +112,45 @@ class ReleaseTest(unittest.TestCase):
     def test_only_the_zip_with_a_changed_part_is_made_and_published(self):
         self.part("case/top_hollow.stl", stl(holes(6)))
         self.assertEqual(self.make(), {PAGE: rz.SAME, "GripV-hollow-v0.1.0.zip": rz.CHANGED})
-        self.assertEqual([a["name"] for a in self.releases[-1]["assets"]], [rz.LIST, rz.CHANGES, "GripV-hollow-v0.1.0.zip"])
+        self.assertEqual([a["name"] for a in self.releases[-1]["assets"]], [rz.LIST, rz.CHANGES, HASHES, "GripV-hollow-v0.1.0.zip"])
         self.assertEqual(json.loads((self.repo / rz.OUT / rz.CHANGES).read_text()), {
             "title": "What a release changes", "note": "1 of 2 zips to publish.", "items": [
                 {"name": "GripV-standard-v0.1.0", "state": "same", "note": ""},
                 {"name": "GripV-hollow-v0.1.0", "state": "changed", "note": "case/top_hollow.stl"}]})
-        self.assertEqual(self.publish(), ["GripV-hollow-v0.1.0.zip", "gripv-v0.1.0-SHA256SUMS.txt"])
+        self.assertEqual(self.publish(), ["GripV-hollow-v0.1.0.zip", HASHES, "gripv-v0.1.0-SHA256SUMS.txt"])
         sums = (self.repo / rz.OUT / "GripV/gripv-v0.1.0-SHA256SUMS.txt").read_text()
         self.assertIn(PAGE, sums)   # it stays on the page
         self.assertFalse([call for call in self.calls if call[2] == "delete-asset" and call[4].endswith(".zip")])
+
+    def put_hashes_on_page(self):
+        """The page gets the hashes that make wrote for the zips on it."""
+        self.make()
+        folder = self.repo / rz.OUT / "GripV"
+        self.release("gripv-v0.1.0", False, [folder / HASHES, *sorted(folder.glob("*-v0.1.0.zip"))])
+
+    def test_with_hashes_on_the_page_no_zip_is_downloaded(self):
+        self.part("case/top_hollow.stl", stl(holes(5), shift=0.00003))   # the same shape: the zip on the page stays
+        self.put_hashes_on_page()
+        (self.repo / rz.PUBLISHED / PAGE).unlink()
+        del self.files["gripv-v0.1.0", PAGE]
+        self.part("case/top_hollow.stl", stl(holes(5)))
+        self.part("case/new_hollow.stl", stl(holes(6)))
+        self.assertEqual(self.make("hollow"), {"GripV-hollow-v0.1.0.zip": rz.CHANGED})
+        zips = json.loads((self.repo / rz.OUT / rz.LIST).read_text())["releases"]["gripv-v0.1.0"]["zips"]
+        self.assertEqual(zips["GripV-hollow-v0.1.0.zip"]["changes"], ["new: case/new_hollow.stl", br.MARKER])
+        hashes = (self.repo / rz.OUT / "GripV" / HASHES).read_text()
+        self.assertIn("  GripV-standard-v0.1.0/case/top_standard.stl\n", hashes)   # a zip that wasn't asked for keeps its lines
+        self.assertIn("  GripV-hollow-v0.1.0/case/new_hollow.stl\n", hashes)
+        self.assertEqual(self.make("standard"), {PAGE: rz.SAME})
+
+    def test_hashes_of_a_zip_that_was_replaced_since_do_not_count(self):
+        self.put_hashes_on_page()
+        path = self.repo / rz.OUT / "GripV" / HASHES
+        text = path.read_text()
+        page = {a["name"]: a for r in self.releases if not r["draft"] for a in r["assets"]}
+        self.assertEqual(set(rz.published_hashes(text, page)), {PAGE, "GripV-hollow-v0.1.0.zip"})
+        page[PAGE]["digest"] = "sha256:other"
+        self.assertEqual(set(rz.published_hashes(text, page)), {"GripV-hollow-v0.1.0.zip"})
 
     def test_words_pick_zips(self):
         self.part("parts/button.stl", stl(box(0, 0, 0, 2, 3, 5)))

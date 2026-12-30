@@ -1,3 +1,5 @@
+import hashlib
+import io
 import json
 import struct
 import subprocess
@@ -157,6 +159,21 @@ class StartTest(unittest.TestCase):
         self.assertFalse(self.start()["partial"])
         self.assertTrue(self.start(changed=["blender/Grip.blend"])["partial"])
         self.assertTrue(self.start(about={"from": 6, "partial": True, "new": []})["partial"])
+
+
+class HashTest(unittest.TestCase):
+    def test_a_3mf_is_hashed_by_what_is_in_it(self):
+        def packed(data, how):
+            out = io.BytesIO()
+            with zipfile.ZipFile(out, "w", how) as z:
+                z.writestr("a.model", data)
+            return out.getvalue()
+        one, other, changed = (packed(b"1" * 99, zipfile.ZIP_STORED), packed(b"1" * 99, zipfile.ZIP_DEFLATED), packed(b"2" * 99, zipfile.ZIP_STORED))
+        self.assertNotEqual(one, other)
+        same, again, new = (ci.content_hash("a.3mf", io.BytesIO(data)) for data in (one, other, changed))
+        self.assertEqual(same, again)
+        self.assertNotEqual(same, new)
+        self.assertEqual(ci.content_hash("a.stl", io.BytesIO(one)), hashlib.sha256(one).hexdigest())
 
 
 class NamesTest(unittest.TestCase):

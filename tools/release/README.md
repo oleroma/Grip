@@ -121,7 +121,9 @@ bash .agents/agent-build ci main -- --steps zips --from 37 --version 0.2.0    zi
 
 `release_zips.py` does both:
 
-- The zips step compares every zip with the published one of the same name, and makes only those where something changed. It compares shapes, because two exports of the same part differ in their last digits. For a new version it makes every zip.
+- The zips step compares every zip with the published one of the same name, and makes only those where something changed. For a new version it makes every zip.
+- It compares the hashes of the files. They are on the release page, in `gripv-v0.1.0-file-hashes.txt` and so on: one line per file of every zip, and one for the zip itself. A page without that file, or a zip that was replaced without it, is compared by downloading the zip. Then shapes count, because two exports of the same part can differ in their last digits.
+- The hash of an STL is its SHA-256. That of a 3MF is one of what is inside it, and that of `PRINT_LIST.md` leaves out the line with the commit, so `sha256sum -c` doesn't work for those two.
 - The zips go into the draft of the build, next to its `grip-parts` zip, with the list `zips.json`. The run's page on GitHub shows the list as a table: which zips are added, replaced or removed, and why. Pipe shows it too, from `build-changes.json` in the draft. Nothing on the release pages changes, and the draft stays a draft. Never publish the draft itself.
 - The release step publishes exactly the zips on that list. The other zips stay on their release page. It stops when the page changed after the list was made.
 - It takes only a build made from the `Grip.blend` that is checked out.
@@ -197,7 +199,7 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 
 ## Steps in CI
 
-While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag.
+While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag. Next to the zip, `file-hashes.txt` has one line per STL and 3MF, to see which files differ from another build's.
 
 Every CI build is shared by many machines (`split_build.py`): 20 export the STLs, then 10 build the 3MFs, and one packs everything. A build of only some of it runs the same way, without the machines it has no work for.
 

@@ -335,7 +335,8 @@ jobs:
             footer+=", the rest from build $(python3 -c 'import json; print(json.load(open("build/start.json"))["from"])')"
           fi
           (cd build && sha256sum "$file") | tee -a "$GITHUB_STEP_SUMMARY"
-          files=("build/$file" build/build-names.json) # the names are for the lists in Pipe's build form
+          # The names are for the lists in Pipe's build form, the hashes show which files differ from another build's
+          files=("build/$file" build/build-names.json build/file-hashes.txt)
           if [[ -f build/times.json ]]; then files+=(build/times.json); fi # how long each file took, for the next build
           gh release create "build/$BUILD_NUMBER" "${files[@]}" --draft --target "$GITHUB_SHA" --title "0.1.$BUILD_NUMBER" \
             --notes "$(bash .agents/release-notes "$GITHUB_SHA" "$BUILD_NUMBER" "$footer")"
