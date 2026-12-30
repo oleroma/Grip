@@ -25,6 +25,10 @@ on:
         description: The build is one APK, which may stay an artifact, as Olex chose in Pipe
         type: boolean
         default: false
+      args:
+        description: The words for the repo's own build (agent-build ... -- <words>), joined by spaces
+        type: string
+        default: ""
       # For a repo that shares one build or check among several machines. Each gets its part, passed to the
       # hooks. What happens once per run is the caller's: the build number of all parts, the pings, and the
       # mark on the commit once every part passed.
@@ -80,6 +84,7 @@ jobs:
         if: ${{ !inputs.checks }}
         id: build
         env:
+          ARGS: ${{ inputs.args }}
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -90,7 +95,8 @@ jobs:
             printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d >"$ANDROID_KEYSTORE"
           fi
           unset ANDROID_KEYSTORE_B64
-          bash .agents/hooks/build ${PART:+"$PART"} | tee "$RUNNER_TEMP/build.out"
+          read -ra words <<<"$ARGS"
+          bash .agents/hooks/build ${PART:+"$PART"} "${words[@]}" | tee "$RUNNER_TEMP/build.out"
           # The hook prints "build-file: <path> <version>" per file. Paths have no spaces.
           lines="$(tr -d '\r' <"$RUNNER_TEMP/build.out" | sed -n 's/^build-file: //p')"
           files="$(cut -d' ' -f1 <<<"$lines" | xargs)"

@@ -184,13 +184,13 @@ class GitHub:
             if st.get("status") == "completed":
                 return st.get("conclusion") == "success"
 
-    def run_fallback(self, checks=False):
-        """Runs fallback.yml on self.branch and waits for it. Returns (passed, run id, url)."""
+    def run_fallback(self, checks=False, words=()):
+        """Runs fallback.yml on self.branch, with the words for the repo's own build, and waits for it. Returns (passed, run id, url)."""
         sha = self.git("rev-parse", self.head)
         self.wait_main_cache()
         since = datetime.fromtimestamp(time.time() - 60, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         self.gh("workflow", "run", "fallback.yml", "-R", self.slug, "--ref", self.branch, "-f",
-                f"checks={'true' if checks else 'false'}", check=True)
+                f"checks={'true' if checks else 'false'}", *(["-f", "args=" + " ".join(words)] if words else []), check=True)
         run_id = self.find_run("fallback.yml", self.branch,
                                lambda r: r["headSha"] == sha and r["createdAt"] >= since, event="workflow_dispatch")
         if not run_id:

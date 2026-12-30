@@ -583,10 +583,9 @@ class OnTheGo(RepoCase):
 
     def test_a_build_with_nothing_to_install_doesnt_ask_for_it(self):
         self.commit(".agents/hooks/local-builds", "")
-        self.commit(".agents/hooks/build-steps", "stls STLs\nzips Zips\n")
         self.git("push", "-q", "origin", "main")
-        end = self.ends("use-ci", self.build("--step", "stls").run)
-        self.assertIn('"bash .agents/agent-build ci feature"', end.lines[0])
+        end = self.ends("use-ci", self.build("--", "--parts", "one").run)
+        self.assertIn('"bash .agents/agent-build ci feature -- --parts one"', end.lines[0])
         self.assertNotIn("Pipe installs it", " ".join(end.lines))
 
     def test_checks_and_publishing_go_to_ci(self):
@@ -744,71 +743,107 @@ class Forks(RepoCase):
         self.assertEqual([p["number"] for p in json.loads(out.getvalue())["prs"]], [7])
 
 
-class BuildSteps(RepoCase):
-    """agent-build pc --step: a repo with three build steps on branch big."""
+class BuildWords(RepoCase):
+    """agent-build ... -- <words>: a repo whose build has choices, on branch big."""
 
     def setUp(self):
         super().setUp()
         self.git("checkout", "-q", "-b", "big")
-        self.commit(build.STEPS_FILE, "# in order\nstls STLs\n3mfs 3MFs\nzips Release zips\n")
-        self.commit(".agents/hooks/build", 'echo "step=$BUILD_STEP number=${BUILD_NUMBER:-none}"\n'
-                    'echo "note: made by $BUILD_STEP"\n[ ! -e fail ]\n')
+        self.commit(build.FORM_FILE, '{"form": 1, "fields": []}')
+        self.commit(".agents/hooks/local-builds", "")
+        self.commit(".agents/hooks/build", 'printf "got %s\\n" "$@"\necho "note: number=$BUILD_NUMBER, $# words"\n'
+                    '[ "$1" != fail ] || exit 1\n[ "$1" != whole ] || { echo made >build/app.zip; echo "build-file: build/app.zip 0.1.$BUILD_NUMBER"; }\n')
         self.commit("app.txt", "two")
-        self.git("push", "-q", "-u", "origin", "big")
+        self.git("push", "-q", "-u", "origin", "big", "big:main")
 
-    def step(self, name, branch_name="big"):
-        """Runs one step like the branch's own scripts do, and returns how it ended."""
-        with mock.patch.dict(os.environ, {"PIPE_BRANCH": branch_name}), \
-                contextlib.redirect_stdout(io.StringIO()) as out:
+    def run_words(self, *words):
+        """A PC build with these words, as the branch's own scripts run it. Returns how it ended, its record and its hook's output."""
+        with mock.patch.dict(os.environ, {"PIPE_BRANCH": "big"}), contextlib.redirect_stdout(io.StringIO()):
             c = self.ctx("agent-build")
             c.mode = "pc"
-            c.report_pr = lambda *a: None
-            c.warn_unbuilt = c.warn_own_checks = lambda *a: None
-            c.open_window = lambda *a: None
-            b = build.Build(c, ["pc", "--replace", "--step", name])
+            c.report_pr = c.warn_unbuilt = c.warn_own_checks = c.open_window = lambda *a: None
+            c.build_tags = lambda *a: []
+            run = c.run
+            c.run = lambda args, **k: (mock.Mock(ok=True, out="") if "install" in args else run(args, **k))
+            b = build.Build(c, ["pc", "--replace", "--", *words])
             with self.assertRaises(core.Finish) as end:
                 b.build_pc()
             c.finished = True  # ends its cancel watcher, which would go on into the next tests
             for cleanup in reversed(c.cleanups):
                 cleanup()
-        return end.exception, c.record, out.getvalue()
+        return end.exception, c.record, b.out_file.read_text() if b.out_file.exists() else ""
 
-    def test_an_early_step_only_makes_files(self):
-        end, record, _ = self.step("stls")
+    def test_the_hook_gets_the_words_as_they_are(self):
+        end, record, out = self.run_words("--parts", "one,two", "=L1", "--replace")
         self.assertEqual(end.word, "done", end.lines)
-        self.assertEqual([s["name"] for s in record["steps"]], ["Queue", "Prepare", "Quick tests", "STLs"])
-        self.assertIn("made by stls", end.lines)
+        self.assertIn("got --parts\ngot one,two\ngot =L1\ngot --replace\n", out)
+        self.assertEqual(record["words"], "--parts one,two =L1 --replace")
+
+    def test_a_build_that_only_made_files_installs_and_publishes_nothing(self):
+        end, record, _ = self.run_words("some")
+        self.assertEqual({s["name"]: s["state"] for s in record["steps"]}["Install"], "skipped")
+        self.assertIn("number=1, 1 words", end.lines)
         self.assertNotIn("number", record)
-        self.assertEqual(self.git("tag"), "")
 
-    def test_the_next_step_names_the_run_it_uses(self):
-        _, first, _ = self.step("stls")
-        end, record, out = self.step("3mfs")
+    def test_a_build_with_words_can_be_a_whole_one(self):
+        end, record, _ = self.run_words("whole")
         self.assertEqual(end.word, "done", end.lines)
-        self.assertEqual(record["uses"]["run"], first["id"])
-        self.assertIn("3MFs uses STLs from the run that ended", out)
+        self.assertEqual((record["number"], record["version"]), ("1", "0.1.1"))
+        self.assertEqual({s["name"]: s["state"] for s in record["steps"]}["Install"], "done")
 
-    def test_a_step_needs_the_one_before(self):
-        self.assertEqual(self.step("3mfs")[0].word, "step-missing")
-        self.step("stls")
-        self.assertEqual(self.step("zips")[0].word, "step-missing")
-        self.assertEqual(self.step("3mfs", "other")[0].word, "step-missing")
+    def test_a_refusal_of_the_repo_shows(self):
+        end, _, _ = self.run_words("fail")
+        self.assertEqual(end.word, "checks-failed")
 
-    def test_a_step_run_again_undoes_the_ones_after_it(self):
-        self.step("stls")
-        self.step("3mfs")
-        self.step("stls")
-        self.assertEqual(self.step("zips")[0].word, "step-missing")
+    def test_a_repo_without_choices_takes_no_words(self):
+        self.git("rm", "-q", build.FORM_FILE)
+        self.git("commit", "-q", "-m", "No choices")
+        end, _, out = self.run_words("some")
+        self.assertEqual((end.word, out), ("failed", ""))
+        self.assertIn("takes no words", end.lines[0])
 
-    def test_a_failed_step_isnt_gone_on_from(self):
-        self.step("stls")
-        (self.repo / "fail").write_text("")
-        self.assertEqual(self.step("stls")[0].word, "checks-failed")
-        (self.repo / "fail").unlink()
-        self.assertEqual(self.step("3mfs")[0].word, "step-missing")
+    def test_a_word_cant_hold_a_quote_or_a_space(self):
+        for word in ("a b", "a'b", 'a"b', "$HOME", "`x`", "a\\b", ""):
+            c = self.ctx("agent-build")
+            self.ends("failed", build.Build(c, ["ci", "big", "--", word]).run)
 
-    def test_an_unknown_step_stops(self):
-        self.assertEqual(self.step("stl")[0].word, "failed")
+    def in_ci(self, *args, tag=None):
+        """How agent-build ci ends, and the words CI got."""
+        c, got = self.ctx("agent-build"), []
+        c.run_fallback = lambda words=(): got.extend(words) or (True, "5", "https://run")
+        c.newest_build_tag = lambda sha: tag
+        c.count_rounds = c.warn_unbuilt = c.warn_own_checks = lambda *a: None
+        c.own_prs = c.build_tags = lambda *a: []
+        with mock.patch.object(core.Ctx, "release_lines", lambda *a: []), contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(core.Finish) as end:
+                build.Build(c, args).run()
+        return end.exception, got
+
+    def test_ci_gets_the_words_and_may_add_to_an_earlier_build(self):
+        end, got = self.in_ci("ci", "big", "--replace", "--", "--from", "37")
+        self.assertEqual((end.word, got), ("done", ["--from", "37"]))
+
+    def test_a_ci_build_without_words_must_make_one(self):
+        self.commit("app.txt", "three")
+        self.git("push", "-q", "origin", "big")
+        self.assertEqual(self.in_ci("ci", "big", "--replace")[0].word, "failed")
+
+    def test_a_repo_without_a_build_hook_builds_only_in_ci(self):
+        self.git("rm", "-q", ".agents/hooks/build")
+        self.commit("app.txt", "three")
+        self.git("push", "-q", "origin", "big")
+        self.assertEqual(self.in_ci("auto", "big", "--pc-online", "--replace")[0].word, "done")
+        self.assertIn("agent-build ci big -- x", self.in_ci("pc", "big", "--", "x")[0].lines[0])
+
+    def test_the_workflow_gets_the_words_only_when_there_are_any(self):
+        for words, sent in ((["a", "b"], ["-f", "args=a b"]), ([], [])):
+            c, calls = self.ctx("agent-build"), []
+            c.branch, c.head = "big", "HEAD"
+            c.wait_main_cache = lambda: None
+            c.gh = lambda *a, **k: calls.append(a)
+            c.find_run = lambda *a, **k: ""
+            self.ends("failed", lambda: c.run_fallback(words=words))
+            self.assertEqual(list(calls[0][-2 - len(sent):]), ["-f", "checks=false", *sent])
 
 
 class Checkout(RepoCase):
@@ -834,20 +869,20 @@ class Checkout(RepoCase):
         self.assertEqual(self.on(), ("", True))
         self.assertEqual(self.git("rev-parse", "work"), tip)
 
-    def test_only_a_step_goes_on_over_changes_and_keeps_them(self):
+    def test_only_a_build_with_words_goes_on_over_changes_and_keeps_them(self):
         c = self.ctx()
         c.take_lock = lambda branch: None
-        (self.repo / "app.txt").write_text("made by the first step")
-        c.checkout_branch("work", step=True)
-        self.assertEqual((self.repo / "app.txt").read_text(), "made by the first step")
+        (self.repo / "app.txt").write_text("made by the build before")
+        c.checkout_branch("work", over_changes=True)
+        self.assertEqual((self.repo / "app.txt").read_text(), "made by the build before")
         self.ends("failed", lambda: c.checkout_branch("work"))
 
-    def test_a_step_stops_over_changes_when_the_branch_moved_on(self):
+    def test_a_build_with_words_stops_over_changes_when_the_branch_moved_on(self):
         c = self.ctx()
         c.take_lock = lambda branch: None
         self.git("reset", "-q", "--hard", "HEAD~1")
         (self.repo / "app.txt").write_text("mine")
-        self.ends("failed", lambda: c.checkout_branch("work", step=True))
+        self.ends("failed", lambda: c.checkout_branch("work", over_changes=True))
         self.assertEqual((self.repo / "app.txt").read_text(), "mine")
 
     def test_another_branch_stays_as_it_was_and_the_way_back_is_named(self):
@@ -953,7 +988,7 @@ class CiMain(RepoCase):
     def test_where_ci_builds_are_published_main_goes_through_publish(self):
         self.commit(".agents/hooks/build", "")
         c = self.ctx("agent-build")
-        c.run_fallback = lambda: self.fail("started CI")
+        c.run_fallback = lambda words=(): self.fail("started CI")
         self.assertIn("agent-publish ci", self.ends("failed", build.Build(c, ["ci", "main"]).run).lines[0])
 
 
@@ -1046,7 +1081,7 @@ class LocalBuilds(RepoCase):
         c = self.ctx("agent-build")
         c.api = lambda path, **_: [{**self.draft(8), "target_commitish": main}]
         ran = []
-        c.run_fallback = lambda: ran.append((c.branch, c.git("rev-parse", c.head))) or (True, 1, "the run")
+        c.run_fallback = lambda words=(): ran.append((c.branch, c.git("rev-parse", c.head))) or (True, 1, "the run")
         end = self.ends("done", build.Build(c, ["ci", "main"]).run)
         self.assertEqual(ran, [("main", main)])
         self.assertIn("releases/tag/untagged-8", "\n".join(end.lines))

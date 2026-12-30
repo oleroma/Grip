@@ -18,15 +18,23 @@ Pipe, the tray app, shows the build live, with Cancel.
 
 ## Progress inside a step
 A hook whose step takes long can show how far it is. It prints these lines, flushed as they happen:
-- `progress: STL export 0/24` for each part at the start, so Pipe shows them all; then `progress: STL export 7/24 clip.stl` with how many are done and, after the count, what it's working on now; `progress: STL export skipped` for a part this build doesn't need.
+- `progress: Models 0/24` for each part at the start, so Pipe shows them all; then `progress: Models 7/24 clip` with how many are done and, after the count, what it's working on now; `progress: Models skipped` for a part this build doesn't need.
 - `progress-note: <text>` while it waits for something, also posted as a status line; an empty one clears it.
 
 Pipe shows a bar for each part under the step, and works out the time left from the last builds' parts.
 
-## Building in steps
-A repo whose build takes long can list steps in `.agents/hooks/build-steps`, one `<id> <name>` per line, in order (`stls STLs`). `agent-build pc <branch> --step <id>`, or the step's button in Pipe's New run, then runs one, so Olex can check its files before the next. The build hook gets the id as `BUILD_STEP` (empty for a whole build) and leaves the step's files in `build/`, where the next step finds them. A step also runs with uncommitted changes, such as files the step before it made, as long as the folder is on the branch's newest commit; it says how many there are.
-- Every step but the last only makes files: no build number, no install, nothing published, and no `build-file:` line needed. The last one ends like a whole build.
-- A step starts only after the step before it finished on the same branch, and says which run it goes on from. Running a step again means running the ones after it again. The hook checks that the files it goes on from are still the ones that run made.
+## Choices of a build
+A repo whose build has choices (which app, a debug build, only some parts) takes them as words after `--`:
+
+```
+bash .agents/agent-build pc|ci|auto <branch> -- <words>
+```
+
+The pipeline passes the words on untouched and knows nothing about them. A word has no space, quote, `$` or backslash.
+- On the PC the `build` hook gets them as its arguments. In CI `fallback.yml` gets them in its text input `args`, joined by spaces, only when there are any; one that uses `build.yml` passes them on with `args: ${{ inputs.args }}`.
+- On the PC the hook may then print no `build-file:` line: it only made files, and nothing is installed or published. Such a build also runs over uncommitted changes, as long as the folder is on the branch's newest commit; it says how many files there are.
+- The repo checks the words itself, first thing, and stops with one plain sentence when they don't go together.
+- `.agents/build-form.json` lists the choices, so Pipe can offer them (Pipe's README has its format). Without that file `agent-build` refuses words. With it and no `build` hook, the repo builds only in CI.
 - A hook's `note: <text>` lines show in the run's summary.
 
 ## Git Bash traps
