@@ -41,7 +41,7 @@ The OrcaSlicer projects (`.3mf`) come from `build/3mf_builds/` instead, which is
 
 6. **`belongs`.** `"belongs": {"stock_bumpers": ["l1_stock.stl"]}` puts the files whose name matches a pattern only into the zips with that word. Use it for a file that belongs to one choice but has no choice word in its name.
 
-7. **`skip`.** Not a file rule: `"skip": [["hollow", "stock_bumpers"], ["stock_bumpers", "dpad_stick"]]` leaves out every zip that has all words of one entry, so GripV builds no hollow zip with stock bumpers and no stock bumpers zip with the D-pad stick.
+7. **`skip`.** Not a file rule: `"skip": [["stock_bumpers", "dpad_stick"], ["stock_bumpers", "cap_plate"]]` leaves out every zip that has all words of one entry, so GripV builds no stock bumpers zip with the D-pad stick or the capacitive plate.
 
 So the one rule when exporting is: **put a choice word in the name of a file or folder that belongs to that choice only, and leave choice words out of everything all variants need.**
 

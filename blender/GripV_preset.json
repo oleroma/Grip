@@ -502,6 +502,52 @@
                             "sub_path": "",
                             "nodegroups": [
                                 {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "stock bumpers",
+                                                    "override_type": "BOOLEAN",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "False",
+                                                            "use_tag": false,
+                                                            "tag": "*",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "True",
+                                                            "use_tag": true,
+                                                            "tag": "stock_bumpers",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                },
+                                {
                                     "group": "GripV dpad stick parameters",
                                     "sub_path": "",
                                     "tag": "",
@@ -666,7 +712,54 @@
                             "export": true,
                             "tag": "",
                             "sub_path": "",
-                            "nodegroups": []
+                            "nodegroups": [
+                                {
+                                    "group": "global",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "global parameters [global parameters]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "stock bumpers",
+                                                    "override_type": "BOOLEAN",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "False",
+                                                            "use_tag": false,
+                                                            "tag": "*",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "True",
+                                                            "use_tag": true,
+                                                            "tag": "stock_bumpers",
+                                                            "use_dir": false,
+                                                            "dir_tag": "",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
                         }
                     ],
                     "nodegroups": [
@@ -1985,6 +2078,8 @@
                 "files": [
                     "case_hollow/case_bottom_hollow.stl",
                     "case_hollow/case_bottom_hollow_indent.stl",
+                    "case_hollow/case_bottom_hollow_indent_stock_bumpers.stl",
+                    "case_hollow/case_bottom_hollow_stock_bumpers.stl",
                     "case_hollow/case_middle_plate.stl",
                     "case_hollow/case_top_hollow_cap_knob.stl",
                     "case_hollow/case_top_hollow_cap_knob_grid.stl",
@@ -2001,7 +2096,23 @@
                     "case_hollow/case_top_hollow_indent_dpad_stick_cap_knob.stl",
                     "case_hollow/case_top_hollow_indent_dpad_stick_cap_knob_grid.stl",
                     "case_hollow/case_top_hollow_indent_dpad_stick_cap_plate.stl",
-                    "case_hollow/case_top_hollow_indent_dpad_stick_cap_plate_grid.stl"
+                    "case_hollow/case_top_hollow_indent_dpad_stick_cap_plate_grid.stl",
+                    "case_hollow/case_top_hollow_indent_stock_bumpers_cap_knob.stl",
+                    "case_hollow/case_top_hollow_indent_stock_bumpers_cap_knob_grid.stl",
+                    "case_hollow/case_top_hollow_indent_stock_bumpers_cap_plate.stl",
+                    "case_hollow/case_top_hollow_indent_stock_bumpers_cap_plate_grid.stl",
+                    "case_hollow/case_top_hollow_indent_stock_bumpers_dpad_stick_cap_knob.stl",
+                    "case_hollow/case_top_hollow_indent_stock_bumpers_dpad_stick_cap_knob_grid.stl",
+                    "case_hollow/case_top_hollow_indent_stock_bumpers_dpad_stick_cap_plate.stl",
+                    "case_hollow/case_top_hollow_indent_stock_bumpers_dpad_stick_cap_plate_grid.stl",
+                    "case_hollow/case_top_hollow_stock_bumpers_cap_knob.stl",
+                    "case_hollow/case_top_hollow_stock_bumpers_cap_knob_grid.stl",
+                    "case_hollow/case_top_hollow_stock_bumpers_cap_plate.stl",
+                    "case_hollow/case_top_hollow_stock_bumpers_cap_plate_grid.stl",
+                    "case_hollow/case_top_hollow_stock_bumpers_dpad_stick_cap_knob.stl",
+                    "case_hollow/case_top_hollow_stock_bumpers_dpad_stick_cap_knob_grid.stl",
+                    "case_hollow/case_top_hollow_stock_bumpers_dpad_stick_cap_plate.stl",
+                    "case_hollow/case_top_hollow_stock_bumpers_dpad_stick_cap_plate_grid.stl"
                 ]
             },
             {
