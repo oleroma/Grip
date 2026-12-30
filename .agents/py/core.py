@@ -56,7 +56,6 @@ NEXT_STEPS = {
     ("*", "stuck"): "Tell Olex what keeps failing, stop.",
     ("*", "no-build"): "Nothing to build or publish in a library repo: run the full checks (agent-check) instead.",
     ("*", "local-only"): "Nothing was published. A release is made only when Olex asks, the repo's own way.",
-    ("agent-build", "step-missing"): "Tell Olex which step has to run first.",
     ("agent-light", "done"): "Tell Olex in one line which mode the PC builds in now.",
     ("agent-on-the-go", "done"): "Tell Olex in one line whether on the go is on.",
     ("*", "use-ci"): "Run the command above yourself, not in the PC session.",
