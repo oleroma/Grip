@@ -2,11 +2,11 @@
 
     python tools/release/ci_runs.py load          the newest finished CI build, into ci/<n>/
     python tools/release/ci_runs.py load 12       build 12
-    python tools/release/ci_runs.py load --new    every finished build that is newer than the ones here
+    python tools/release/ci_runs.py load --new    the newest finished build, if it is newer than the ones here
     python tools/release/ci_runs.py commit 12     commit the STLs of build 12 to its feature branch, in CI
 
-Pipe runs load --new every few minutes while its "Load CI builds" switch is on (.agents/hooks/load-ci-builds). While
-no build is here it loads only the newest one, and it does nothing when there is nothing to load.
+Pipe runs load --new every few minutes while its "Load CI builds" switch is on (.agents/hooks/load-ci-builds). Of
+several that finished while the PC was off it loads only the newest, and it does nothing when there is nothing to load.
 
 With --latest a build goes directly into ci/ (ci/orca_slicer/...) and replaces the one that was loaded there
 before. Folders of single builds (ci/12/) and files that didn't come from a build stay.
@@ -50,10 +50,9 @@ def finished_builds(releases, runs):
 
 
 def to_load(finished, here):
-    """The builds load --new downloads, oldest first: those newer than the newest one here."""
-    if not here:
-        return sorted(finished)[-1:]
-    return sorted(n for n in finished if n > max(here))
+    """The build load --new downloads: the newest finished one, or None when it isn't newer than those here."""
+    newest = max(finished, default=0)
+    return newest if newest > max(here, default=0) else None
 
 
 def tried_lately(marker):
@@ -111,18 +110,19 @@ def load_new(latest):
     if not finished:
         return
     if latest:
-        numbers = to_load(finished, [read_latest(BUILDS)["newest"]])[-1:]
+        here = [read_latest(BUILDS)["newest"]]
     else:
-        numbers = to_load(finished, [int(p.parent.name) for p in BUILDS.glob("*/build.json") if p.parent.name.isdigit()])
-    for number in numbers:
-        marker = BUILDS / (".tried-%d" % number)
-        if tried_lately(marker):
-            return
-        BUILDS.mkdir(parents=True, exist_ok=True)
-        marker.touch()
-        # Its own process, since each run ends with its own result.
-        if subprocess.run([sys.executable, "-B", __file__, "load", str(number), *(["--latest"] if latest else [])]).returncode:
-            return
+        here = [int(p.parent.name) for p in BUILDS.glob("*/build.json") if p.parent.name.isdigit()]
+    number = to_load(finished, here)
+    if number is None:
+        return
+    marker = BUILDS / (".tried-%d" % number)
+    if tried_lately(marker):
+        return
+    BUILDS.mkdir(parents=True, exist_ok=True)
+    marker.touch()
+    # Its own process, since the load ends with its own result.
+    if subprocess.run([sys.executable, "-B", __file__, "load", str(number), *(["--latest"] if latest else [])]).returncode == 0:
         marker.unlink()
 
 
