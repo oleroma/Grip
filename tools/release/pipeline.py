@@ -467,8 +467,8 @@ def export_scene(rebuild, bpy, scene, words, repo, state):
     with ExportProgress(rebuild, part, total):
         rebuild.export_stls(bpy, scene, words)
     progress(part, total, total)
-    written = [stl.relative_to(repo).as_posix() for folder in rebuild.controllers(scene.name)
-               for stl in (repo / "orca_slicer" / folder).rglob("*.stl") if stl.stat().st_mtime >= started]
+    written = [stl.relative_to(repo).as_posix() for stl in (repo / "orca_slicer" / scene.name).rglob("*.stl")
+               if stl.stat().st_mtime >= started]
     before = state["made"].get(scene.name, [])
     if not words:
         remove_stale(repo, before, written)
@@ -526,7 +526,7 @@ def make_stls(rebuild, bpy, scenes, words, repo, state, now, again):
         else:
             progress(scene.name + " STLs", 0, counts[scene.name])
             todo.append(scene)
-    folders = tuple("orca_slicer/%s/" % f for scene in todo for f in rebuild.controllers(scene.name))
+    folders = tuple("orca_slicer/%s/" % scene.name for scene in todo)
     over = [rel for rel in changed or () if rel.startswith(folders)]
     kept = [rel for rel in changed or () if rel not in over]
     for files, what in ((over, "exported again over them"), (kept, "used as they are")):
