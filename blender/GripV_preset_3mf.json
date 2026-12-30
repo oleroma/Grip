@@ -18,6 +18,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -835,6 +836,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -1563,6 +1565,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -3137,6 +3140,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": true,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -6458,6 +6462,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": true,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -8037,6 +8042,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -8982,6 +8988,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -10297,6 +10304,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -10866,6 +10874,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -12181,6 +12190,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -12717,6 +12727,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -14032,6 +14043,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -14609,6 +14621,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -15924,6 +15937,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -16460,6 +16474,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -17915,6 +17930,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -18484,6 +18500,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -19939,6 +19956,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -20475,6 +20493,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -21930,6 +21949,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -22499,6 +22519,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -23954,6 +23975,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -24490,6 +24512,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",
@@ -25805,6 +25828,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 0.4 nozzle",

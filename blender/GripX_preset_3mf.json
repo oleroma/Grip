@@ -18,6 +18,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -1327,6 +1328,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -3064,6 +3066,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -6987,6 +6990,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -7257,6 +7261,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -8934,6 +8939,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -9130,7 +9136,7 @@
                     {
                         "name": "case",
                         "use": true,
-                        "gap": 4.0,
+                        "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
@@ -9304,7 +9310,7 @@
                     {
                         "name": "case",
                         "use": true,
-                        "gap": 4.0,
+                        "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
@@ -9487,6 +9493,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -11164,6 +11171,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -11360,7 +11368,7 @@
                     {
                         "name": "case",
                         "use": true,
-                        "gap": 4.0,
+                        "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
@@ -11534,7 +11542,7 @@
                     {
                         "name": "case",
                         "use": true,
-                        "gap": 4.0,
+                        "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
@@ -11717,6 +11725,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -13530,6 +13539,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -13726,7 +13736,7 @@
                     {
                         "name": "case",
                         "use": true,
-                        "gap": 4.0,
+                        "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
@@ -13900,7 +13910,7 @@
                     {
                         "name": "case",
                         "use": true,
-                        "gap": 4.0,
+                        "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
@@ -14083,6 +14093,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -15896,6 +15907,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
@@ -16092,7 +16104,7 @@
                     {
                         "name": "case",
                         "use": true,
-                        "gap": 4.0,
+                        "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
@@ -16266,7 +16278,7 @@
                     {
                         "name": "case",
                         "use": true,
-                        "gap": 4.0,
+                        "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
@@ -16449,6 +16461,7 @@
                 "plate_paths": true,
                 "plate_paths_was": true,
                 "overwrite": false,
+                "allow_out": true,
                 "profiles": {
                     "printer": {
                         "preset": "Bambu Lab A1 mini 0.4 nozzle",
