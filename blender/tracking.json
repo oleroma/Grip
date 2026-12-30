@@ -14583,7 +14583,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -14928,7 +14928,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -16602,7 +16602,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -17642,7 +17642,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -18263,7 +18263,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripD",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }

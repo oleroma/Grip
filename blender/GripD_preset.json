@@ -1563,6 +1563,52 @@
                                             ]
                                         }
                                     ]
+                                },
+                                {
+                                    "group": "GripD R4 parameters",
+                                    "sub_path": "",
+                                    "tag": "",
+                                    "nodes": [
+                                        {
+                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
+                                                {
+                                                    "name": "Menu",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "short",
+                                                            "use_tag": false,
+                                                            "tag": "",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "long",
+                                                            "use_tag": false,
+                                                            "tag": "",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
                                 }
                             ]
                         },
@@ -1676,50 +1722,48 @@
                                             ]
                                         }
                                     ]
-                                }
-                            ]
-                        }
-                    ],
-                    "nodegroups": [
-                        {
-                            "group": "GripD R4 parameters",
-                            "sub_path": "",
-                            "tag": "",
-                            "nodes": [
+                                },
                                 {
-                                    "name": "Menu Switch [MENU_SWITCH]",
+                                    "group": "GripD R4 parameters",
                                     "sub_path": "",
                                     "tag": "",
-                                    "inputs": [
+                                    "nodes": [
                                         {
-                                            "name": "Menu",
-                                            "override_type": "MENU",
-                                            "values": [
+                                            "name": "Menu Switch [MENU_SWITCH]",
+                                            "sub_path": "",
+                                            "tag": "",
+                                            "inputs": [
                                                 {
-                                                    "value_string": "",
-                                                    "value_menu": "short",
-                                                    "use_tag": false,
-                                                    "tag": "",
-                                                    "use_dir": true,
-                                                    "dir_tag": "*",
-                                                    "use_sweep": false,
-                                                    "sweep_range": "",
-                                                    "sweep_start": "0",
-                                                    "sweep_step": "1",
-                                                    "sweep_count": "2"
-                                                },
-                                                {
-                                                    "value_string": "",
-                                                    "value_menu": "long",
-                                                    "use_tag": false,
-                                                    "tag": "",
-                                                    "use_dir": true,
-                                                    "dir_tag": "*",
-                                                    "use_sweep": false,
-                                                    "sweep_range": "",
-                                                    "sweep_start": "0",
-                                                    "sweep_step": "1",
-                                                    "sweep_count": "2"
+                                                    "name": "Menu",
+                                                    "override_type": "MENU",
+                                                    "values": [
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "short",
+                                                            "use_tag": false,
+                                                            "tag": "",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        },
+                                                        {
+                                                            "value_string": "",
+                                                            "value_menu": "long",
+                                                            "use_tag": false,
+                                                            "tag": "",
+                                                            "use_dir": true,
+                                                            "dir_tag": "*",
+                                                            "use_sweep": false,
+                                                            "sweep_range": "",
+                                                            "sweep_start": "0",
+                                                            "sweep_step": "1",
+                                                            "sweep_count": "2"
+                                                        }
+                                                    ]
                                                 }
                                             ]
                                         }
@@ -1727,7 +1771,8 @@
                                 }
                             ]
                         }
-                    ]
+                    ],
+                    "nodegroups": []
                 }
             ],
             "nodegroups": []
@@ -1906,78 +1951,60 @@
             {
                 "name": "Triggers GripD",
                 "files": [
-                    "GripD/triggers/long/default/press_default/L2_D_PD.stl",
-                    "GripD/triggers/long/default/press_default/L4_D_PD.stl",
-                    "GripD/triggers/long/default/press_default/R2_D_PD.stl",
-                    "GripD/triggers/long/default/press_default/R4_D_PD.stl",
-                    "GripD/triggers/long/default/press_loose/L2_D_PL.stl",
-                    "GripD/triggers/long/default/press_loose/L4_D_PL.stl",
-                    "GripD/triggers/long/default/press_loose/R2_D_PL.stl",
-                    "GripD/triggers/long/default/press_loose/R4_D_PL.stl",
-                    "GripD/triggers/long/default/press_tight/L2_D_PT.stl",
-                    "GripD/triggers/long/default/press_tight/L4_D_PT.stl",
-                    "GripD/triggers/long/default/press_tight/R2_D_PT.stl",
-                    "GripD/triggers/long/default/press_tight/R4_D_PT.stl",
-                    "GripD/triggers/long/loose/press_default/L2_L_PD.stl",
-                    "GripD/triggers/long/loose/press_default/L4_L_PD.stl",
-                    "GripD/triggers/long/loose/press_default/R2_L_PD.stl",
-                    "GripD/triggers/long/loose/press_default/R4_L_PD.stl",
-                    "GripD/triggers/long/loose/press_loose/L2_L_PL.stl",
-                    "GripD/triggers/long/loose/press_loose/L4_L_PL.stl",
-                    "GripD/triggers/long/loose/press_loose/R2_L_PL.stl",
-                    "GripD/triggers/long/loose/press_loose/R4_L_PL.stl",
-                    "GripD/triggers/long/loose/press_tight/L2_L_PT.stl",
-                    "GripD/triggers/long/loose/press_tight/L4_L_PT.stl",
-                    "GripD/triggers/long/loose/press_tight/R2_L_PT.stl",
-                    "GripD/triggers/long/loose/press_tight/R4_L_PT.stl",
-                    "GripD/triggers/long/tight/press_default/L2_T_PD.stl",
-                    "GripD/triggers/long/tight/press_default/L4_T_PD.stl",
-                    "GripD/triggers/long/tight/press_default/R2_T_PD.stl",
-                    "GripD/triggers/long/tight/press_default/R4_T_PD.stl",
-                    "GripD/triggers/long/tight/press_loose/L2_T_PL.stl",
-                    "GripD/triggers/long/tight/press_loose/L4_T_PL.stl",
-                    "GripD/triggers/long/tight/press_loose/R2_T_PL.stl",
-                    "GripD/triggers/long/tight/press_loose/R4_T_PL.stl",
-                    "GripD/triggers/long/tight/press_tight/L2_T_PT.stl",
-                    "GripD/triggers/long/tight/press_tight/L4_T_PT.stl",
-                    "GripD/triggers/long/tight/press_tight/R2_T_PT.stl",
-                    "GripD/triggers/long/tight/press_tight/R4_T_PT.stl",
-                    "GripD/triggers/short/default/press_default/L2_D_PD.stl",
-                    "GripD/triggers/short/default/press_default/L4_D_PD.stl",
-                    "GripD/triggers/short/default/press_default/R2_D_PD.stl",
-                    "GripD/triggers/short/default/press_default/R4_D_PD.stl",
-                    "GripD/triggers/short/default/press_loose/L2_D_PL.stl",
-                    "GripD/triggers/short/default/press_loose/L4_D_PL.stl",
-                    "GripD/triggers/short/default/press_loose/R2_D_PL.stl",
-                    "GripD/triggers/short/default/press_loose/R4_D_PL.stl",
-                    "GripD/triggers/short/default/press_tight/L2_D_PT.stl",
-                    "GripD/triggers/short/default/press_tight/L4_D_PT.stl",
-                    "GripD/triggers/short/default/press_tight/R2_D_PT.stl",
-                    "GripD/triggers/short/default/press_tight/R4_D_PT.stl",
-                    "GripD/triggers/short/loose/press_default/L2_L_PD.stl",
-                    "GripD/triggers/short/loose/press_default/L4_L_PD.stl",
-                    "GripD/triggers/short/loose/press_default/R2_L_PD.stl",
-                    "GripD/triggers/short/loose/press_default/R4_L_PD.stl",
-                    "GripD/triggers/short/loose/press_loose/L2_L_PL.stl",
-                    "GripD/triggers/short/loose/press_loose/L4_L_PL.stl",
-                    "GripD/triggers/short/loose/press_loose/R2_L_PL.stl",
-                    "GripD/triggers/short/loose/press_loose/R4_L_PL.stl",
-                    "GripD/triggers/short/loose/press_tight/L2_L_PT.stl",
-                    "GripD/triggers/short/loose/press_tight/L4_L_PT.stl",
-                    "GripD/triggers/short/loose/press_tight/R2_L_PT.stl",
-                    "GripD/triggers/short/loose/press_tight/R4_L_PT.stl",
-                    "GripD/triggers/short/tight/press_default/L2_T_PD.stl",
-                    "GripD/triggers/short/tight/press_default/L4_T_PD.stl",
-                    "GripD/triggers/short/tight/press_default/R2_T_PD.stl",
-                    "GripD/triggers/short/tight/press_default/R4_T_PD.stl",
-                    "GripD/triggers/short/tight/press_loose/L2_T_PL.stl",
-                    "GripD/triggers/short/tight/press_loose/L4_T_PL.stl",
-                    "GripD/triggers/short/tight/press_loose/R2_T_PL.stl",
-                    "GripD/triggers/short/tight/press_loose/R4_T_PL.stl",
-                    "GripD/triggers/short/tight/press_tight/L2_T_PT.stl",
-                    "GripD/triggers/short/tight/press_tight/L4_T_PT.stl",
-                    "GripD/triggers/short/tight/press_tight/R2_T_PT.stl",
-                    "GripD/triggers/short/tight/press_tight/R4_T_PT.stl"
+                    "GripD/triggers/default/press_default/L2_D_PD.stl",
+                    "GripD/triggers/default/press_default/R2_D_PD.stl",
+                    "GripD/triggers/default/press_default/long/L4_D_PD.stl",
+                    "GripD/triggers/default/press_default/long/R4_D_PD.stl",
+                    "GripD/triggers/default/press_default/short/L4_D_PD.stl",
+                    "GripD/triggers/default/press_default/short/R4_D_PD.stl",
+                    "GripD/triggers/default/press_loose/L2_D_PL.stl",
+                    "GripD/triggers/default/press_loose/R2_D_PL.stl",
+                    "GripD/triggers/default/press_loose/long/L4_D_PL.stl",
+                    "GripD/triggers/default/press_loose/long/R4_D_PL.stl",
+                    "GripD/triggers/default/press_loose/short/L4_D_PL.stl",
+                    "GripD/triggers/default/press_loose/short/R4_D_PL.stl",
+                    "GripD/triggers/default/press_tight/L2_D_PT.stl",
+                    "GripD/triggers/default/press_tight/R2_D_PT.stl",
+                    "GripD/triggers/default/press_tight/long/L4_D_PT.stl",
+                    "GripD/triggers/default/press_tight/long/R4_D_PT.stl",
+                    "GripD/triggers/default/press_tight/short/L4_D_PT.stl",
+                    "GripD/triggers/default/press_tight/short/R4_D_PT.stl",
+                    "GripD/triggers/loose/press_default/L2_L_PD.stl",
+                    "GripD/triggers/loose/press_default/R2_L_PD.stl",
+                    "GripD/triggers/loose/press_default/long/L4_L_PD.stl",
+                    "GripD/triggers/loose/press_default/long/R4_L_PD.stl",
+                    "GripD/triggers/loose/press_default/short/L4_L_PD.stl",
+                    "GripD/triggers/loose/press_default/short/R4_L_PD.stl",
+                    "GripD/triggers/loose/press_loose/L2_L_PL.stl",
+                    "GripD/triggers/loose/press_loose/R2_L_PL.stl",
+                    "GripD/triggers/loose/press_loose/long/L4_L_PL.stl",
+                    "GripD/triggers/loose/press_loose/long/R4_L_PL.stl",
+                    "GripD/triggers/loose/press_loose/short/L4_L_PL.stl",
+                    "GripD/triggers/loose/press_loose/short/R4_L_PL.stl",
+                    "GripD/triggers/loose/press_tight/L2_L_PT.stl",
+                    "GripD/triggers/loose/press_tight/R2_L_PT.stl",
+                    "GripD/triggers/loose/press_tight/long/L4_L_PT.stl",
+                    "GripD/triggers/loose/press_tight/long/R4_L_PT.stl",
+                    "GripD/triggers/loose/press_tight/short/L4_L_PT.stl",
+                    "GripD/triggers/loose/press_tight/short/R4_L_PT.stl",
+                    "GripD/triggers/tight/press_default/L2_T_PD.stl",
+                    "GripD/triggers/tight/press_default/R2_T_PD.stl",
+                    "GripD/triggers/tight/press_default/long/L4_T_PD.stl",
+                    "GripD/triggers/tight/press_default/long/R4_T_PD.stl",
+                    "GripD/triggers/tight/press_default/short/L4_T_PD.stl",
+                    "GripD/triggers/tight/press_default/short/R4_T_PD.stl",
+                    "GripD/triggers/tight/press_loose/L2_T_PL.stl",
+                    "GripD/triggers/tight/press_loose/R2_T_PL.stl",
+                    "GripD/triggers/tight/press_loose/long/L4_T_PL.stl",
+                    "GripD/triggers/tight/press_loose/long/R4_T_PL.stl",
+                    "GripD/triggers/tight/press_loose/short/L4_T_PL.stl",
+                    "GripD/triggers/tight/press_loose/short/R4_T_PL.stl",
+                    "GripD/triggers/tight/press_tight/L2_T_PT.stl",
+                    "GripD/triggers/tight/press_tight/R2_T_PT.stl",
+                    "GripD/triggers/tight/press_tight/long/L4_T_PT.stl",
+                    "GripD/triggers/tight/press_tight/long/R4_T_PT.stl",
+                    "GripD/triggers/tight/press_tight/short/L4_T_PT.stl",
+                    "GripD/triggers/tight/press_tight/short/R4_T_PT.stl"
                 ]
             },
             {
