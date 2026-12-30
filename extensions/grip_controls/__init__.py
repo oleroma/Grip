@@ -5,7 +5,7 @@ scene shown, parts_rig.py puts the part handles where the variant and board have
 """
 import sys
 
-_MODULES = ("layers", "resolve", "parts_rig", "sync", "release", "rig", "ui")
+_MODULES = ("layers", "resolve", "parts_rig", "sync", "rig", "ui")
 
 if "bpy" in locals():
     # Reload Scripts runs this file again but keeps the submodules: reload them too, dependencies first
@@ -16,19 +16,17 @@ if "bpy" in locals():
 
 import bpy
 
-from . import parts_rig, release, rig, sync, ui
+from . import parts_rig, rig, sync, ui
 
 
 def register():
     for cls in ui.classes + rig.classes + parts_rig.classes:
         bpy.utils.register_class(cls)
-    release.register()
     sync.register()
 
 
 def unregister():
     sync.unregister()
-    release.unregister()
     for cls in reversed(ui.classes + rig.classes + parts_rig.classes):
         try:
             bpy.utils.unregister_class(cls)
