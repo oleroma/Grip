@@ -2,7 +2,7 @@
 
 Packs the printed parts into one zip per variant, and checks that the zips can be built.
 
-A controller is released when its folder in `orca_slicer/` has a `release.json`. The variants themselves come from [`variants/<controller>.json`](../variants/README.md), shared with the render script: its groups of words are the choices (the overrides under each word are for Blender and not read here):
+A controller is released when its folder in `orca_slicer/` has a `release.json`. The variants themselves come from [`variants/<controller>.json`](../../variants/README.md), shared with the render script: its groups of words are the choices (the overrides under each word are for Blender and not read here):
 
 ```json
 "variants": {
@@ -54,7 +54,7 @@ Examples for `GripV-hollow-dpad_stick-cap_knob`:
 | `case_hollow/case_top_hollow_cap_knob.stl` | hollow, cap_knob, plain version of a dpad_stick file | no |
 | `case_standard/case_bottom_standard.stl` | standard | no |
 | `parts/buttons/default/button_D.stl` | none | yes |
-| `parts/buttons/loose/button_L.stl` | none | no, not `default` |
+| `parts/buttons/loose/button_L.stl` | none | yes |
 | `build/3mf_builds/GripV_parts_hollow_dpad_stick_cap_knob.3mf` | hollow, dpad_stick, cap_knob | yes |
 | `build/3mf_builds/GripV_parts_dpad_stick_cap_knob.3mf` | dpad_stick, cap_knob | no, left out by `drop` |
 
@@ -102,7 +102,7 @@ python tools/release/build_release.py --publish --replace GripV  put those zips 
 
 - The version is a number (`0.2.0`) or a step from the controller's last published version: `patch` (0.1.0 to 0.1.1), `minor` (0.1.1 to 0.2.0), `major` (0.2.0 to 1.0.0) or `current` (0.1.0 stays 0.1.0; also 0.1.0 when nothing is published yet). The last version is read from the tags on GitHub, so there is nothing to keep up to date. A controller's first version is 0.1.0. Without a version it is `patch`, and without names it is every controller, for building and publishing alike. If the tags on GitHub can't be read, a build goes on without a version (`--tag TEXT` also builds without one).
 - Building with a version puts it in the zip names: `GripV-hollow-cap_knob-v0.2.0.zip`.
-- `--publish` builds nothing: it uploads the zips already in `build/release/GripV/` (and so on) for that version, with a `gripv-v0.2.0-SHA256SUMS.txt` and a description: a picture, a table of which zip holds which choices (each name downloads its zip), what else you need (Alpakka electronics, screws, filament), the guides, a beta note on pre-releases and the licence. `--publish --replace` rewrites that description too. It stops if any zip is missing or doesn't hold the STLs and 3MFs that are on the disk now, if a 3MF holds older STLs, if the tag is already published, or if the current commit is not on GitHub yet.
+- `--publish` builds nothing: it uploads the zips already in `build/release/GripV/` (and so on) for that version, with a `gripv-v0.2.0-SHA256SUMS.txt` and a description: a picture, a table of which zip holds which choices (each name downloads its zip), what else you need (screws, filament), the guides, a beta note on pre-releases and the licence. `--publish --replace` rewrites that description too. It stops if any zip is missing or doesn't hold the STLs and 3MFs that are on the disk now, if a 3MF holds older STLs, if the tag is already published, or if the current commit is not on GitHub yet.
 - Releases are published as pre-releases: they get a label and never show as "Latest". `--regular` publishes a regular release instead. The tick can be changed later on GitHub.
 - `--replace` updates a published pre-release instead of making a new one, for example to add a variant without a new version. Its version defaults to `current`, the last published one. Zips of the same name are overwritten, zips that are no longer built (and so not in `build/release/`) are removed, and the tag stays on the commit it was made from. It refuses regular releases, since people may have downloaded them.
 - After publishing a new version, update that controller's download button link in `readme.md`: it opens the release page by its tag. Don't link to a release search (`releases?q=`): GitHub drops tables from the results, so the pictures show at full width.
@@ -241,7 +241,7 @@ A word for STLs applies to every controller. To pick less:
 | --- | --- |
 | `L1` | L1 of every controller |
 | `GripV/L1`, `GripV/=L1` | The same, only of GripV |
-| `GripD/triggers/long/default/press_default/L2_D_PD.stl` | Exactly this STL |
+| `GripD/triggers/default/press_default/long/L4_D_PD.stl` | Exactly this STL |
 | `GripV/parts/buttons/` | Every STL in this folder |
 
 Paths start below `orca_slicer/`, and may have a `=` before them. Words are separated by spaces and can be mixed. The build stops when one of them picks nothing, and names it.

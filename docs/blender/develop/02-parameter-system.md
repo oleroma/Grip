@@ -85,7 +85,7 @@ A preset group can hold several constructor nodes for the same thing and choose 
 | per variant | GripX and GripD triggers, bumpers, back screws | layers: the `GripD <part> parameters` group holds only what GripD changes on top of GripX |
 | named presets | GripX `stick L parameters`, `stick R parameters` | a *Menu Switch* between complete stick definitions, driven by a separate *Menu* node (`stick menu`). The export preset overrides the *Menu Switch* directly. |
 | per fill type | the `indent` slot | an *Index Switch* on `fill type` |
-| leftovers | GripV trigger frame "SNES", GripX cover frame "battery", a sixth GripX StickL set, the GripX bumper `tolerance set` | not connected; kept as reference |
+| leftovers | GripV trigger frame "SNES", GripX cover frame "battery", a sixth GripX StickL set | not connected; kept as reference |
 
 ## Tolerance sets
 

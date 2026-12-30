@@ -67,4 +67,4 @@ There are two designs:
 
 ## Export
 
-GripV exports L1 and R1 in the "Parts" preset at each `press tolerance` and stem tolerance (folders `press_*/stem_*`), and the stock bumpers once, as `L1_stock.stl` and `R1_stock.stl`. GripX exports one L1 and R1 per style in the "Bumpers" preset, straight into `<style>/bumpers/`, because the GripX bumpers do not read `press tolerance` (see above).
+GripV exports L1 and R1 in the "Parts" preset at each `press tolerance` and stem tolerance (folders `press_*/stem_*`), and the stock bumpers once, as `L1_stock.stl` and `R1_stock.stl`. GripX and GripD export one L1 and R1 each in the "Bumpers" preset, straight into `bumpers/`, because the GripX bumpers do not read `press tolerance` (see above).

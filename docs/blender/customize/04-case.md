@@ -74,7 +74,7 @@ With the `hollow` body the two shells clip onto a flat **middle plate** that car
 
 GripX has no middle plate object yet. Its middle plate settings still shape the ledge inside the GripX shells.
 
-**The GripV plate is not exported at the moment**, because its collection is excluded from the GripV view layer. See [Exporting](05-exporting.md#known-problems).
+The "Case hollow" preset exports the GripV plate as `case_hollow/case_middle_plate.stl`.
 
 ### Indent
 

@@ -48,7 +48,7 @@ The `grip_controls` extension adds a **Grip** tab to the sidebar of the 3D Viewp
 
 The fields are the node inputs themselves, so a change there is the same as a change in the node editor: undo works and saving records it in `tracking.json`. Hover the name of a setting to see its tooltip (once `scripts/apply_tooltips.py` has written the tooltips into the file). For GripX the tab edits the node of the current style, and for GripX sticks the preset picked in the stick menu, which it also shows (that menu is not recorded in `tracking.json`, because it is not a group node). Each part box names the preset group and node it edits.
 
-A greyed row is a value the tab will not edit, with the reason. "set by …" means the input is connected to another node; edit that node in the controls panel. Everything that is not in the tab is still in the controls panel, and each part section ends with the frame to look in. More in the add-on's [README](../../../extensions/grip_controls/README.md).
+A greyed row is a value the tab will not edit, with the reason. "set by …" means the input is connected to another node; edit that node in the controls panel. Everything that is not in the tab is still in the controls panel, and each part section ends with the frame to look in. More in the add-on's [README](https://github.com/oleroma/grip_controls#readme).
 
 ## The controls panel
 
@@ -79,7 +79,7 @@ Three things make a value silently do nothing:
 | Check | What to do |
 |---|---|
 | Is the input **connected to a link**? A linked input ignores the number typed on it. | Edit the node at the other end of the link. Tolerances come from `tolerance set` nodes this way. The GripV bumper `stem radius` comes from a separate *Value* node. |
-| Is the node **connected at all**? Some presets keep old alternatives next to the live node. | Follow the node's output to the *Join Bundle*. Known unconnected ones: the GripV trigger nodes in frame "SNES", the GripX cover nodes in frame "battery", the `tolerance set` in `GripX lever R1L1`. |
+| Is the node **connected at all**? Some presets keep old alternatives next to the live node. | Follow the node's output to the *Join Bundle*. Known unconnected ones: the GripV trigger nodes in frame "SNES", the GripX cover nodes in frame "battery". |
 | Is it the node the **current style or menu** uses? | GripX keeps one node per style for triggers, bumpers and the back screws (frames "GripX" = xbox, "GripD" = dualsense). GripX sticks keep several named presets behind a menu. |
 
 ## Keep Blender fast while editing

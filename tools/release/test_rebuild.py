@@ -110,7 +110,7 @@ class Rebuild(unittest.TestCase):
     def picked(self, *words):
         """The STLs the words pick, of two controllers with a part L1 each, and two STLs of GripD with the same name."""
         files = {"GripV": {"L1": ["GripV/parts/L1_PD.stl", "GripV/parts/L1_PT.stl"], "case": ["GripV/case/top.stl"]},
-                 "GripD": {"L1": ["GripD/parts/L1_PD.stl"], "L2": ["GripD/triggers/long/L2.stl", "GripD/triggers/short/L2.stl"]}}
+                 "GripD": {"L1": ["GripD/parts/L1_PD.stl"], "L4": ["GripD/triggers/default/long/L4.stl", "GripD/triggers/default/short/L4.stl"]}}
         scenes = [SimpleNamespace(name=name, batch_stl_presets=[name]) for name in files]
 
         def tree_files(_scene, preset):
@@ -129,12 +129,12 @@ class Rebuild(unittest.TestCase):
         self.assertEqual(self.picked("L1"), ["gripv/parts/l1_pd.stl", "gripv/parts/l1_pt.stl", "gripd/parts/l1_pd.stl"])
         self.assertEqual(self.picked("GripV/=L1"), ["gripv/parts/l1_pd.stl", "gripv/parts/l1_pt.stl"])
         self.assertEqual(self.picked("gripd/l1_pd"), ["gripd/parts/l1_pd.stl"])
-        self.assertEqual(self.picked("GripD/triggers/long/L2.stl"), ["gripd/triggers/long/l2.stl"])   # not the rest of its part
+        self.assertEqual(self.picked("GripD/triggers/default/long/L4.stl"), ["gripd/triggers/default/long/l4.stl"])   # not the rest of its part
         self.assertEqual(self.picked("orca_slicer/GripV/parts/L1_PT.stl", "GripD/triggers/"),
-                         ["gripv/parts/l1_pt.stl", "gripd/triggers/long/l2.stl", "gripd/triggers/short/l2.stl"])
+                         ["gripv/parts/l1_pt.stl", "gripd/triggers/default/long/l4.stl", "gripd/triggers/default/short/l4.stl"])
 
     def test_names_as_the_build_form_gives_them(self):
-        self.assertEqual(self.picked("=GripV/parts/L1_PT.stl", "GripD/triggers/short/"), ["gripv/parts/l1_pt.stl", "gripd/triggers/short/l2.stl"])
+        self.assertEqual(self.picked("=GripV/parts/L1_PT.stl", "GripD/triggers/default/short/"), ["gripv/parts/l1_pt.stl", "gripd/triggers/default/short/l4.stl"])
         for name in ("GripV_case", "GripV-hollow"):   # a 3MF and a zip
             names = rebuild.own_names("GripV", name)
             for word in ("=" + name, "GripV/", "=GripV/" + name, name[:-1]):

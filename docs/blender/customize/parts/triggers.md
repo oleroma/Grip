@@ -53,4 +53,4 @@ All of these move the case opening with the trigger.
 
 ## Export
 
-The "Triggers" preset exports L2, R2, L4 and R4 at each `tolerance` × `press tolerance` (and, on GripX, per style).
+The "Triggers" preset exports L2, R2, L4 and R4 at each `tolerance` × `press tolerance`. GripD has L4 and R4 in a short and a long version.

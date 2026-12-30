@@ -23,7 +23,7 @@ Most fits come in three versions, `tight`, `default` and `loose`, in separate fo
 ## 1. Clean the prints
 
 - Remove all supports and brims. The PCB slot ledge, the trigger openings in the case bottom and the button holes in the case top need to be clean and smooth.
-- The PCB slot supports should come off in one piece if you printed them with a solid interface ([printing guide](print-guide.md#pcb-slot)).
+- Clean the PCB slot ledge well: the board has to sit flat on it ([printing guide](print-guide-gripx-gripd.md#pcb-slot)).
 - On the case top, look for leftover support above R1 and L1.
 - Remove stringing, and any elephant's foot on parts that slide (button shafts, triggers, bumpers).
 
