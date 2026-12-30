@@ -51,6 +51,37 @@
 
 ---
 
+<h3 align="center">🎮 DESIGNED BY HUMANS, ASSISTED BY AI</h3>
+
+<table align="center">
+  <tr>
+    <th width="50%">✍️ Fully human</th>
+    <th width="50%">🤖 AI assisted</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      <ul>
+        <li><b>Original idea</b></li>
+        <li><b>3D modelling and design</b></li>
+        <li><b>Node logic and structure</b></li>
+        <li><b>3D prints and testing</b></li>
+      </ul>
+    </td>
+    <td valign="top">
+      <ul>
+        <li>Documentation</li>
+        <li>Animation and rendering</li>
+        <li>Blender extensions</li>
+        <li>Build scripts</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><sub>AI is supplemental here: it augments human labor.</sub></p>
+
+---
+
 ## **WHAT IS GRIP**
 
 A printable case for the [Alpakka](https://inputlabs.io/alpakka). Every part is generated with geometry nodes in one Blender file. Releases have ready `.stl` files and OrcaSlicer `.3mf` projects.
