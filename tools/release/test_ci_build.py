@@ -154,6 +154,17 @@ class StartTest(unittest.TestCase):
         self.assertTrue(self.start(about={"from": 6, "partial": True, "new": []})["partial"])
 
 
+class StepsTest(unittest.TestCase):
+    def test_what_a_build_can_be_asked_for(self):
+        main, branch = "refs/heads/main", "refs/heads/x"
+        for asked in (("stls", "3mfs", "", "", branch), ("3mfs", "zips", "GripV_case", "", branch), ("zips", "zips", "hollow", "7", branch),
+                      ("stls", "release", "", "", main), ("release", "release", "", "7", main)):
+            self.assertIsNone(ci.steps_problem(*asked), asked)
+        for asked, why in ((("zips", "stls", "", "", main), "the order is"), (("stls", "release", "", "", branch), "from main"),
+                           (("stls", "release", "cap", "", main), "Look at the list"), (("release", "release", "", "", main), "number")):
+            self.assertIn(why, ci.steps_problem(*asked))
+
+
 class KeepTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
