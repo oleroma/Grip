@@ -158,26 +158,24 @@ Each zip has one top folder with the release name, and its files are stored in a
 
 ## Rebuild after a change in Grip.blend
 
-`rebuild.py` does the whole chain after a change in Grip.blend (save it first):
+`pipeline.py` does the whole chain after a change in Grip.blend (save it first):
 
 ```
-python tools/release/rebuild.py GripV case              export the parts with "case" in their name
-python tools/release/rebuild.py GripV                   export every part
-python tools/release/rebuild.py GripV --no-export       only 3MFs and zips
-python tools/release/rebuild.py GripV case --list       only show which parts "case" picks
+python tools/release/pipeline.py build                                               everything
+python tools/release/pipeline.py build case                                          only the parts with "case" in their name, and what they change
+python tools/release/pipeline.py build --steps stls,3mfs GripV/hollow_indent         the same for some GripV STLs, without zips
+python tools/release/pipeline.py build --steps 3mfs,zips                             only 3MFs and zips
 ```
 
-A word matches any part of an object's name (or File Name), case ignored: `stick` picks StickL, StickR, stick and dpad stick cap. A word starting with `=` must be the whole name: `=stick` picks only the D-pad stick part `stick`, not StickL or `dpad stick cap`. `capacitive` picks the capacitive part and `cap` the button caps with it. A word that is in no part's name picks single STLs by their file or folder name: `cap_plate` picks every case top with a cap plate, and `capacitive_plate` only the plate. Every run prints the parts its words picked, per preset, before exporting. `--list` shows that and stops, so you can check the words first.
+It has the same steps and words as a build in CI ([Steps in CI](#steps-in-ci)): `--steps stls,3mfs` is `first=stls last=3mfs` there.
 
-1. It opens Grip.blend in headless Blender, not saved, and exports the Combi Export parts of that scene whose object name (or File Name) contains one of the words, or every part with no words.
-2. It rebuilds the ticked Orca 3MF projects whose STLs (compared by file content) or settings in the Orca tab changed since their last rebuild, into `build/3mf_builds/<scene>/<project>.3mf` (replacing the last one, no numbered copies). What each project was built from is kept in `stl_hashes.json` there, so the first run rebuilds every ticked project.
-3. It runs `build_release.py <scene> current`. It never publishes: run `build_release.py --publish --replace <scene>` yourself when the zips look right. `--version` picks another version, `--no-zip` stops after the 3MFs.
+A word matches any part of an object's name (or File Name), case ignored: `stick` picks StickL, StickR, stick and dpad stick cap. A word starting with `=` must be the whole name: `=stick` picks only the D-pad stick part `stick`, not StickL or `dpad stick cap`. `capacitive` picks the capacitive part and `cap` the button caps with it. A word that is in no part's name picks single STLs by their file or folder name: `cap_plate` picks every case top with a cap plate, and `capacitive_plate` only the plate. Every run prints the parts its words picked, per preset.
 
-4. With `--bake` it rebakes the render case bakes (`tools/render/grip_render.py -bake <variants>`, which saves Grip.blend) of the variants whose `case_top`/`case_bottom` STLs changed, by content, since their last bake. Only variants that already have a bake are rebaked. Without `--bake` nothing is baked, but a later `--bake` run still finds every variant whose case changed since its last bake. What each bake was made from is kept in `build/render/bakes/case/stl_hashes.json`.
+- `stls` opens Grip.blend in headless Blender, not saved, and exports the Combi Export parts the words pick, or every part with no words. It stops when a part wasn't exported (it came out empty, or its file is locked), and names it.
+- `3mfs` rebuilds the ticked Orca 3MF projects whose STLs (compared by file content) or settings in the Orca tab changed since their last rebuild, into `build/3mf_builds/<scene>/<project>.3mf` (replacing the last one, no numbered copies). What each project was built from is kept in `stl_hashes.json` there, so the first run rebuilds every ticked project.
+- `zips` packs the release zips. It never publishes.
 
-It stops before the zips when a part wasn't exported (it came out empty, or its file is locked) or a 3MF wasn't built, and names them.
-
-When Grip.blend is saved with "case bake" ticked in the global parameters, the script unticks it for the export (the file is not changed), so the live case is exported, never an old bake.
+When Grip.blend is saved with "case bake" ticked in the global parameters, the build unticks it for the export (the file is not changed), so the live case is exported, never an old bake. The render case bakes aren't made again by a build: run `tools/render/grip_render.py -bake <variants>` for those whose case changed.
 
 Blender is found like the render script does it (`BLENDER`, then `blender` on PATH, then the newest install). Combi Export and Orca 3MF must be enabled in that Blender.
 
@@ -194,7 +192,7 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 - What each step made, and from what, is kept in `build/lists/` and `build/pipeline.json`.
 - It prints which version of our add-ons Blender loaded, and stops when one is behind its branch on GitHub.
 - When `Grip.blend`, the other files in `blender/`, `rebuild.py`, the projects in `orca_slicer/` and the two add-ons are the same as at the last build, only the zips are made again.
-- `python tools/release/pipeline.py build case` exports only the parts with "case" in the name (`rebuild.py`'s words), and builds only the 3MFs whose STLs or settings changed. As in CI, the words pick what the first step makes: `build --steps 3mfs,zips GripV_case_hollow` builds only those 3MFs, and `build --steps zips GripV-hollow` packs only those zips. The `-dev` zips are always packed again, not compared.
+- `python tools/release/pipeline.py build case` exports only the parts with "case" in the name, and builds only the 3MFs whose STLs or settings changed. As in CI, the words pick what the first step makes: `build --steps 3mfs,zips GripV_case_hollow` builds only those 3MFs, and `build --steps zips GripV-hollow` packs only those zips. The `-dev` zips are always packed again, not compared.
 - Blender's threads and its RAM limits are set in Pipe, on Grip's Build settings page. Blender runs with your own add-ons, so Combi Export and Orca 3MF must be enabled.
 
 ## Steps in CI
@@ -222,7 +220,7 @@ What the words pick depends on the first step:
 
 | First step | Words | Example |
 | --- | --- | --- |
-| `stls` | Parts or STLs, as in `rebuild.py` | `cap_plate =L1` |
+| `stls` | Parts or STLs, as in [a build on the PC](#rebuild-after-a-change-in-gripblend) | `cap_plate =L1` |
 | `3mfs` | Names of 3MFs | `GripV_case_hollow` for all GripV hollow case projects |
 | `zips` | Names of zips | `GripV-hollow` |
 
