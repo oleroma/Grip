@@ -119,6 +119,8 @@ gh workflow run release.yml -f build=15 -f shapes=GripV         only this shape,
 gh workflow run release.yml -f build=15 -f publish=false        only make the zips, into the draft of build 15
 ```
 
+One machine does it in a few minutes: it downloads the build over many connections at once and compresses on all its cores, a file that is in several zips only once (`fast_zip.py`).
+
 With `publish=false` each zip is its own file in the draft release `build/15`, next to its `grip-parts` zip. The draft stays a draft and nothing on the public release pages changes. Another run replaces the zips of the same name. They are deleted together with the draft, when newer builds push it out. Loading a build and `commit-stls` still use only `grip-parts`. To publish, run the workflow again on `main` without `publish=false`: it makes the zips anew from the same build. Never publish the draft itself.
 
 It takes only a full build that was made from the `Grip.blend` on `main`.
