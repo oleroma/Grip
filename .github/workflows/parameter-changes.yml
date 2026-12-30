@@ -1,16 +1,13 @@
 # Lists the preset values that changed in blender/tracking.json on the run's
 # summary page, using tools/tracking_diff. Informational only: it never fails
 # because values changed, and it does not comment on pull requests.
+# It runs on pushes, not on pull requests: GitHub holds a pull request's run until someone approves it
+# when the last commit is github-actions[bot]'s ("Commit STLs"). The bot's pushes start no run at all.
 name: Parameter changes
 
 on:
   push:
-    branches: [main]
-    paths:
-      - blender/tracking.json
-      - tools/tracking_diff/**
-      - .github/workflows/parameter-changes.yml
-  pull_request:
+    branches: ['**']
     paths:
       - blender/tracking.json
       - tools/tracking_diff/**
@@ -27,19 +24,16 @@ jobs:
       - uses: actions/checkout@v5
         with:
           lfs: false        # Grip.blend and the STL/3MF files are not needed
-          fetch-depth: 0    # full history, to compare with the pull request base or the previous push
+          fetch-depth: 0    # full history, to compare with main or the previous push
 
       - name: Find what to compare
         id: range
         shell: bash
         env:
-          EVENT: ${{ github.event_name }}
-          PR_BASE: ${{ github.event.pull_request.base.sha }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
           BEFORE: ${{ github.event.before }}
         run: |
-          if [ "$EVENT" = pull_request ]; then
-            range="$PR_BASE...$PR_HEAD"   # the pull request's own changes, from the merge base
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            range="origin/main...$GITHUB_SHA"   # all of the branch's own changes, from the merge base
             mode=diff
           elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             range="$BEFORE..$GITHUB_SHA"  # every commit of this push
