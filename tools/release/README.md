@@ -237,7 +237,7 @@ Paths start below `orca_slicer/`. Words are separated by spaces and can be mixed
 
 For example, `first=stls last=zips parts=cap_plate` exports the case tops with a cap plate, builds the 3MFs they are in, and makes the zips that hold any of those.
 
-One machine gets the earlier build once and hands its files to the others. The draft is complete all the same, and `build.json` in it says which build it started from and which files are new. You choose what a change touches: a part you forget stays as it was. So such a build is marked as partial, and `keep` and `commit-stls` refuse it. STLs go into git only from a full build.
+One machine gets the earlier build once and hands its files to the others. The draft is complete all the same, and `build.json` in it says which build it started from and which files are new, and which STLs it exported. You choose what a change touches: a part you forget stays as it was. So such a build is marked as partial: `keep` and `commit-stls` take only the STLs it exported and leave all others alone, and a release refuses it.
 
 To test a CI build, or keep its STLs in git:
 
@@ -252,7 +252,7 @@ python tools/release/ci_build.py keep 7     put its STLs whose shape changed int
 - `commit-stls` runs `keep` on GitHub (`.github/workflows/commit-stls.yml`) and never commits to `main`. Only Olex starts it.
 - `keep` commits nothing, so tries never get into git by themselves. It stops when the build was made from another `Grip.blend` than the one checked out, or when STLs it would replace have changes that aren't committed.
 - Linux rounds a little differently, so most STLs of a CI build have other bytes than those from Windows. `keep` compares shapes and leaves those alone.
-- `keep` deletes the STLs in git that the build doesn't have: their part was renamed, moved to another folder or left out. It lists them. Files that aren't in git, or have changes, stay.
+- `keep` deletes the STLs in git that the build doesn't have: their part was renamed, moved to another folder or left out. It lists them. Files that aren't in git, or have changes, stay. A partial build deletes nothing.
 - A full build has every part, also those in no release zip.
 - GitHub keeps only the last 3 builds, the newest one of each open PR and the newest one of `main`, so `get` the ones you want to compare.
 
