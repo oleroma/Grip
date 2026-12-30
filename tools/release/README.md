@@ -119,6 +119,8 @@ gh workflow run release.yml -f build=15 -f shapes=GripV         only this shape,
 gh workflow run release.yml -f build=15 -f publish=false        only make the zips, into the draft of build 15
 ```
 
+One machine does it in a few minutes: it downloads the build over many connections at once and compresses on all its cores, a file that is in several zips only once (`fast_zip.py`).
+
 With `publish=false` each zip is its own file in the draft release `build/15`, next to its `grip-parts` zip. The draft stays a draft and nothing on the public release pages changes. Another run replaces the zips of the same name. They are deleted together with the draft, when newer builds push it out. Loading a build and `commit-stls` still use only `grip-parts`. To publish, run the workflow again on `main` without `publish=false`: it makes the zips anew from the same build. Never publish the draft itself.
 
 It takes only a full build that was made from the `Grip.blend` on `main`.
@@ -195,11 +197,11 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 
 While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. The build makes no release zips: `release.yml` makes them, for a release or into this draft (see [In CI](#in-ci)). Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag.
 
-A full CI build is shared by many machines (`split_build.py`): 20 export the STLs, then 10 build the 3MFs, and one packs everything.
+Every CI build is shared by many machines (`split_build.py`): 20 export the STLs, then 10 build the 3MFs, and one packs everything. A build of only some of it runs the same way, without the machines it has no work for.
 
 - Each machine works out by itself which files are its own, all in the same way. It goes by how long each file took in the last build: the slowest first, each to the machine with the least to do so far. The draft holds those times in `times.json`. A new file gets a guess from its size.
 - The STLs of a light preset stay together. A heavy one, such as the GripV cases, is taken apart into single files. Nothing has to be set up for a new part or preset.
-- The last machine checks that every file is there, so the result is a full build like any other.
+- The last machine checks that every file is there.
 - When a machine fails, "Re-run failed jobs" on GitHub makes only what is missing.
 
 A CI build can also make only some of it, to try a change in minutes. Its inputs:
@@ -209,9 +211,10 @@ A CI build can also make only some of it, to try a change in minutes. Its inputs
 | `parts`: words as in `rebuild.py`, such as `cap_plate =L1` | Only the STLs the words pick, and only the 3MFs whose STLs or settings changed. The rest comes from an earlier build. |
 | `only`: `stls` | Only STLs: all of them, or those of `parts`. |
 | `only`: `3mfs` | All 3MFs, from the STLs of an earlier build. |
+| `only`: `3mfs` with `parts` | Only the 3MFs with one of the words in their name, such as `GripV_case_hollow` for all GripV hollow case projects. The other 3MFs and all STLs come from an earlier build. |
 | `from`: a build number | The earlier build. Without it, it's the newest one the branch has the commit of. |
 
-The draft is complete all the same, and `build.json` in it says which build it started from and which files are new. You choose what a change touches: a part you forget stays as it was. So such a build is marked as partial, and `keep` and `commit-stls` refuse it. What goes into git or a release always comes from a full build.
+One machine gets the earlier build once and hands its files to the others. The draft is complete all the same, and `build.json` in it says which build it started from and which files are new. You choose what a change touches: a part you forget stays as it was. So such a build is marked as partial, and `keep` and `commit-stls` refuse it. What goes into git or a release always comes from a full build.
 
 To test a CI build, or keep its STLs in git:
 

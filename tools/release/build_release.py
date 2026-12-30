@@ -608,17 +608,16 @@ def prepare_folder(path):
     os.makedirs(path)
 
 
-def write_zip(folder, zip_path):
-    """Zip folder with its own name as the top folder, the same bytes for the same files."""
+def write_zip(folder, zip_path, sources=None, cache=None):
+    """Zip folder with its own name as the top folder, the same bytes for the same files. sources: {path in the folder:
+    the file it is a copy of}, so that with a cache the zips that share a file compress it once."""
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import fast_zip
     base = os.path.basename(folder)
     tmp = zip_path + ".tmp"
-    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for rel in scan(folder):
-            info = zipfile.ZipInfo(base + "/" + rel, ZIP_DATE)
-            info.external_attr = 0o644 << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            with open(native(folder, rel), "rb") as f:
-                z.writestr(info, f.read(), compresslevel=9)
+    entries = [(base + "/" + rel, (sources or {}).get(rel) or native(folder, rel)) for rel in scan(folder)]
+    fast_zip.write(tmp, entries, 9, ZIP_DATE, cache)
     os.replace(tmp, zip_path)
 
 
@@ -701,7 +700,7 @@ def build(repo, chosen, out_dir, tag=None, make_zip=True, allow_pointers=False, 
 
     if not os.path.isdir(out_dir):
         os.makedirs(out_dir)
-    source = source_label(repo)
+    source, cache = source_label(repo), {}
     for release, paths in plans:
         name = "-".join(p for p in (release.id, tag) if p)
         dest = os.path.join(out_dir, name)
@@ -717,7 +716,7 @@ def build(repo, chosen, out_dir, tag=None, make_zip=True, allow_pointers=False, 
         size = sum(os.path.getsize(native(dest, to)) for to in paths.values())
         line = "%-44s %4d files, %6.1f MB" % (name, len(paths), size / 1e6)
         if make_zip:
-            write_zip(dest, dest + ".zip")
+            write_zip(dest, dest + ".zip", {to: release.scene.path(repo, rel) for rel, to in paths.items()}, cache)
             line += " -> %s.zip" % name
         log(line)
     if make_zip:

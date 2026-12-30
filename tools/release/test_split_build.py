@@ -53,6 +53,7 @@ class Join(unittest.TestCase):
         for rel in files:
             self.write(rel, "made")
         split_build.save_share(self.repo, step, number, {"machines": 2, "every": every, "seconds": dict.fromkeys(files, 1.5),
+                                                         "todo": sorted(sum(every.values(), [])), "words": [],
                                                          "records": {}, "addons": "x", **more})
         self.assertFalse(any((self.repo / rel).exists() for rel in files))
         shutil.copytree(self.repo / split_build.SHARE, self.repo, dirs_exist_ok=True)
@@ -87,6 +88,29 @@ class Join(unittest.TestCase):
         split_build.join(self.repo, "3mfs")
         self.assertEqual(json.loads((self.repo / record).read_text()), {"a.3mf": {"settings": "1"}, "b.3mf": {"settings": "2"}})
         self.assertEqual(pipeline.load_state(self.repo)["made"], {"3mfs": every["GripV"]})
+
+    def test_a_build_of_some_parts_keeps_the_rest_of_the_earlier_one(self):
+        folder, picked = "build/3mf_builds/GripV/", STLS["GripV"][:1]
+        record, projects = folder + rebuild.RECORD, {"GripV": [folder + "a.3mf", folder + "b.3mf"]}
+        for rel in sum([*STLS.values(), *projects.values()], []):
+            self.write(rel, "earlier")
+        self.write(record, json.dumps({"a.3mf": {"settings": "old"}, "b.3mf": {"settings": "old"}}))
+        self.write(split_build.TIMES, json.dumps({"stls": dict.fromkeys(sum(STLS.values(), []), 9), "3mfs": {}}))
+        pipeline.save_state(self.repo, {"made": {**STLS, "3mfs": projects["GripV"]}, "stls": {}})
+        self.share("stls", 1, {"GripV": picked}, picked, words=["a"])
+        self.share("stls", 2, {"GripV": picked}, [], words=["a"])
+        split_build.join(self.repo, "stls")
+        self.share("3mfs", 1, projects, [], words=["a"], todo=projects["GripV"][:1])
+        self.share("3mfs", 2, projects, projects["GripV"][:1], words=["a"], todo=projects["GripV"][:1],
+                   records={record: {"a.3mf": {"settings": "new"}}})
+        split_build.join(self.repo, "3mfs")
+        self.assertEqual(pipeline.load_state(self.repo)["made"], {**STLS, "3mfs": projects["GripV"]})
+        texts = {rel: (self.repo / rel).read_text() for rel in [*STLS["GripV"], *projects["GripV"]]}
+        self.assertEqual(list(texts.values()), ["made", "earlier", "made", "earlier"])
+        self.assertEqual(json.loads((self.repo / record).read_text()),
+                         {"a.3mf": {"settings": "new"}, "b.3mf": {"settings": "old"}})
+        self.assertEqual(split_build.load_times(self.repo)["stls"], {STLS["GripV"][0]: 1.5, STLS["GripV"][1]: 9,
+                                                                     STLS["GripX"][0]: 9})
 
 
 if __name__ == "__main__":

@@ -36,19 +36,23 @@ It needs gh, signed in to an account that can write to the repo: GitHub shows dr
 """
 import argparse
 import hashlib
+import http.client
 import json
 import math
 import shutil
 import struct
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 import zipfile
 from bisect import bisect_left
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from itertools import product
 from pathlib import Path, PurePosixPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fast_zip  # noqa: E402
 import pipeline  # noqa: E402
 import rebuild  # noqa: E402
 from split_build import TIMES  # noqa: E402
@@ -76,6 +80,9 @@ SAME_VERTICES = 30    # vertices the other STL doesn't have
 # faces are only cut into other triangles. Those of an engraved letter are off it.
 SURFACE_GRID = 0.02   # mm: a vertex this close to the other STL's surface is on it
 MANY_VERTICES = 1000  # so many are another shape, without looking where they are
+
+PIECE = 32 << 20   # bytes of a download that go over one connection
+CONNECTIONS = 16
 
 TRIANGLE = struct.Struct("<12x9f2x")
 STL_HEADER = 84
@@ -219,10 +226,8 @@ def pack(path):
         print("From build %d, with %d new files:" % (start["from"], len(new)), *new, sep="\n  ")
     records = [p.relative_to(REPO).as_posix() for p in (REPO / RECORDS).rglob(rebuild.RECORD)]
     path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr(DONE, json.dumps(info, indent=1))
-        for rel in made + records:
-            z.write(REPO / rel, rel.removeprefix(BUILD))
+    fast_zip.write(path, [(DONE, json.dumps(info, indent=1).encode()),
+                          *((rel.removeprefix(BUILD), REPO / rel) for rel in made + records)])
     print("%d files, %d MB: %s" % (len(made), path.stat().st_size / 1e6, path))
 
 
@@ -339,11 +344,53 @@ def unpack(path, folder):
     return [info.filename for info in files]
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_):
+        return None
+
+
+def storage_url(asset):
+    """Where GitHub keeps a draft's file: a link that works for some minutes, without a sign-in."""
+    token = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, check=True).stdout.strip()
+    request = urllib.request.Request("https://api.github.com/repos/%s/releases/assets/%d" % (SLUG, asset["id"]), headers={
+        "Accept": "application/octet-stream", "Authorization": "Bearer " + token})
+    try:
+        urllib.request.build_opener(NoRedirect).open(request, timeout=60).close()
+    except urllib.error.HTTPError as e:
+        if e.code in (302, 307) and e.headers["Location"]:
+            return e.headers["Location"]
+        raise
+    raise OSError("GitHub gave no link to %s" % asset["name"])
+
+
+def download_piece(url, path, start, size):
+    request = urllib.request.Request(url, headers={"Range": "bytes=%d-%d" % (start, start + size - 1)})
+    with urllib.request.urlopen(request, timeout=60) as answer, open(path, "r+b") as out:
+        if answer.status != 206:
+            raise OSError("no pieces from this server")
+        out.seek(start)
+        shutil.copyfileobj(answer, out, 1 << 20)
+        if out.tell() != start + size:
+            raise OSError("a piece came incomplete")
+
+
 def download(asset, folder):
-    path = folder / asset["name"]
-    with open(path, "wb") as out:
-        gh("-H", "Accept: application/octet-stream", "repos/%s/releases/assets/%d" % (SLUG, asset["id"]), stdout=out)
-    if path.stat().st_size != asset["size"]:
+    """Downloads a file of a draft, a big one in many pieces at once: GitHub limits the speed of each connection."""
+    path, size = folder / asset["name"], asset["size"]
+    try:
+        if size <= PIECE:
+            raise OSError("too small for pieces")
+        url = storage_url(asset)
+        with open(path, "wb") as out:
+            out.truncate(size)
+        with ThreadPoolExecutor(CONNECTIONS) as pool:
+            list(pool.map(lambda start: download_piece(url, path, start, min(PIECE, size - start)), range(0, size, PIECE)))
+    except (OSError, http.client.HTTPException, subprocess.CalledProcessError) as e:   # then in one piece
+        if size > PIECE:
+            print("note: %s in one piece, which is slower: %s" % (asset["name"], e))
+        with open(path, "wb") as out:
+            gh("-H", "Accept: application/octet-stream", "repos/%s/releases/assets/%d" % (SLUG, asset["id"]), stdout=out)
+    if path.stat().st_size != size or asset.get("digest") not in (None, "sha256:" + pipeline.file_hash(path)):
         raise SystemExit("%s came incomplete: run it again" % asset["name"])
     return path
 
@@ -385,7 +432,9 @@ def git(*args, check=True):
 def changed_sources(number, commit):
     """The files of MADE_FROM that are others here than in the commit of the build."""
     if git("cat-file", "-e", commit + "^{commit}", check=False).returncode:
-        git("fetch", "-q", "origin", commit, check=False)
+        # CI checks out one commit: without a depth it would get the whole history, which takes minutes
+        shallow = git("rev-parse", "--is-shallow-repository").stdout.strip() == "true"
+        git("fetch", "-q", *(["--depth=1"] if shallow else []), "origin", commit, check=False)
     changed = git("diff", "--name-only", commit, "--", *MADE_FROM, check=False)
     if changed.returncode:
         raise SystemExit("Can't compare with the commit of build %d (%s): %s" % (number, commit[:7], changed.stderr.strip()))
