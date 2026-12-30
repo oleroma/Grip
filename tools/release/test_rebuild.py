@@ -133,6 +133,15 @@ class Rebuild(unittest.TestCase):
         self.assertEqual(self.picked("orca_slicer/GripV/parts/L1_PT.stl", "GripD/triggers/"),
                          ["gripv/parts/l1_pt.stl", "gripd/triggers/long/l2.stl", "gripd/triggers/short/l2.stl"])
 
+    def test_names_as_the_build_form_gives_them(self):
+        self.assertEqual(self.picked("=GripV/parts/L1_PT.stl", "GripD/triggers/short/"), ["gripv/parts/l1_pt.stl", "gripd/triggers/short/l2.stl"])
+        for name in ("GripV_case", "GripV-hollow"):   # a 3MF and a zip
+            names = rebuild.own_names("GripV", name)
+            for word in ("=" + name, "GripV/", "=GripV/" + name, name[:-1]):
+                self.assertTrue(rebuild.matches(names, [word]), word)
+            for word in ("=" + name[:-1], "GripX/"):
+                self.assertFalse(rebuild.matches(names, [word]), word)
+
     def test_a_word_that_picks_nothing_stops_the_build(self):
         for word in ("GripV/L2", "GripX/L1", "GripV/parts/L3.stl", "GripV/part/", "L1_PD.stl", "GripV/parts/L1", "middle"):
             with self.assertRaisesRegex(SystemExit, "matches: %s$" % word):

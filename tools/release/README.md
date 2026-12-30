@@ -113,16 +113,18 @@ python tools/release/build_release.py --publish --replace GripV  put those zips 
 The release zips and the release are the last two steps of a CI build, see [Steps in CI](#steps-in-ci). The release step runs only on `main`, and only when Olex asks for a release:
 
 ```
-gh workflow run fallback.yml -f first=zips -f last=zips -f from=37                    the zips of build 37, into its draft
-gh workflow run fallback.yml -f first=release -f last=release -f from=37              publish those zips
-gh workflow run fallback.yml -f first=zips -f last=release -f from=37                 both in one go
-gh workflow run fallback.yml -f first=zips -f last=zips -f from=37 -f version=0.2.0   zips for a new version (or patch, minor, major)
+bash .agents/agent-build ci main -- --steps zips --from 37                    the zips of build 37, into its draft
+bash .agents/agent-build ci main -- --steps release --from 37                 publish those zips
+bash .agents/agent-build ci main -- --steps zips,release --from 37            both in one go
+bash .agents/agent-build ci main -- --steps zips --from 37 --version 0.2.0    zips for a new version (or patch, minor, major)
 ```
 
 `release_zips.py` does both:
 
-- The zips step compares every zip with the published one of the same name, and makes only those where something changed. It compares shapes, because two exports of the same part differ in their last digits. For a new version it makes every zip.
-- The zips go into the draft of the build, next to its `grip-parts` zip, with the list `zips.json`. The run's page on GitHub shows the list as a table: which zips are added, replaced or removed, and why. Nothing on the release pages changes, and the draft stays a draft. Never publish the draft itself.
+- The zips step compares every zip with the published one of the same name, and makes only those where something changed. For a new version it makes every zip.
+- It compares the hashes of the files. They are on the release page, in `gripv-v0.1.0-file-hashes.txt` and so on: one line per file of every zip, and one for the zip itself. A page without that file, or a zip that was replaced without it, is compared by downloading the zip. Then shapes count, because two exports of the same part can differ in their last digits.
+- The hash of an STL is its SHA-256. That of a 3MF is one of what is inside it, and that of `PRINT_LIST.md` leaves out the line with the commit, so `sha256sum -c` doesn't work for those two.
+- The zips go into the draft of the build, next to its `grip-parts` zip, with the list `zips.json`. The run's page on GitHub shows the list as a table: which zips are added, replaced or removed, and why. Pipe shows it too, from `build-changes.json` in the draft. Nothing on the release pages changes, and the draft stays a draft. Never publish the draft itself.
 - The release step publishes exactly the zips on that list. The other zips stay on their release page. It stops when the page changed after the list was made.
 - It takes only a build made from the `Grip.blend` that is checked out.
 - A build of only some parts can be released too, but not in one go: stop after the zips, look at the list, then start the release step on that build. A part you forgot to name is still the old one.
@@ -167,7 +169,7 @@ python tools/release/pipeline.py build --steps stls,3mfs GripV/hollow_indent    
 python tools/release/pipeline.py build --steps 3mfs,zips                             only 3MFs and zips
 ```
 
-It has the same steps and words as a build in CI ([Steps in CI](#steps-in-ci)): `--steps stls,3mfs` is `first=stls last=3mfs` there.
+It has the same words as a build in CI ([Steps in CI](#steps-in-ci)). Only `release`, `--from` and `--version` are for CI alone. `build_words.py` checks the words before anything else, and stops with one sentence when they don't go together. `agent-build pc <branch> -- <words>` and Pipe start it with the same words.
 
 A word matches any part of an object's name (or File Name), case ignored: `stick` picks StickL, StickR, stick and dpad stick cap. A word starting with `=` must be the whole name: `=stick` picks only the D-pad stick part `stick`, not StickL or `dpad stick cap`. `capacitive` picks the capacitive part and `cap` the button caps with it. A word that is in no part's name picks single STLs by their file or folder name: `cap_plate` picks every case top with a cap plate, and `capacitive_plate` only the plate. Every run prints the parts its words picked, per preset.
 
@@ -183,10 +185,10 @@ Blender is found like the render script does it (`BLENDER`, then `blender` on PA
 
 A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`: every controller's STLs, OrcaSlicer projects and release zips, with a progress bar for each in Pipe.
 
-- It works right in the repo, on what is checked out: `Grip.blend` is read and never saved. A full build starts only when no tracked file has changes, so commit and push first; a single step also runs with uncommitted changes.
+- It works right in the repo, on what is checked out: `Grip.blend` is read and never saved. A full build starts only when no tracked file has changes, so commit and push first; a build with words also runs with uncommitted changes.
 - The zips are in `build/release/<controller>/`, named `...-dev.zip`, and the projects in `build/3mf_builds/`. Each build replaces its last ones; zips with a version stay. A PC build puts nothing on GitHub: no tag and no pre-release.
 - The STLs are exported into `orca_slicer/`, where git shows the ones that came out different as changes. The build doesn't commit them.
-- The build has three steps: `stls`, `3mfs` and `zips`. `agent-build pc <branch> --step stls` (or its button in Pipe) runs only that one, so you can check the STLs before the 3MFs are built. A step stops when an earlier one is out of date, stopped half way, or misses files it made.
+- The build has three steps: `stls`, `3mfs` and `zips`. `agent-build pc <branch> -- --steps stls` (or Pipe's build form) runs only that one, so you can check the STLs before the 3MFs are built. A step stops when an earlier one is out of date, stopped half way, or misses files it made.
 - An STL you replaced by hand is used as it is, with a note, and only the projects it is in are built again. Running the `stls` step on its own exports over it, and so does any build after a change in `Grip.blend`.
 - An export that stops half way leaves old and new STLs in `orca_slicer/`. The build says so, and the next `stls` step exports what wasn't finished.
 - What each step made, and from what, is kept in `build/lists/` and `build/pipeline.json`.
@@ -197,7 +199,7 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 
 ## Steps in CI
 
-While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag.
+While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag. Next to the zip, `file-hashes.txt` has one line per STL and 3MF, to see which files differ from another build's.
 
 Every CI build is shared by many machines (`split_build.py`): 20 export the STLs, then 10 build the 3MFs, and one packs everything. A build of only some of it runs the same way, without the machines it has no work for.
 
@@ -206,23 +208,32 @@ Every CI build is shared by many machines (`split_build.py`): 20 export the STLs
 - The last machine checks that every file is there.
 - When a machine fails, "Re-run failed jobs" on GitHub makes only what is missing.
 
-A build has four steps, always in this order: `stls`, `3mfs`, `zips`, `release`. You choose where it starts and where it stops. Without inputs it makes every STL and 3MF.
+A build has four steps, always in this order: `stls`, `3mfs`, `zips`, `release`. You choose where it starts and where it stops, with words after `--`:
 
-| Input | What it does |
+```
+bash .agents/agent-build ci my-branch -- --steps stls,3mfs,zips --from 37 cap_plate =L1
+```
+
+Without words it makes every STL and 3MF. On GitHub the words are the input `args` of `fallback.yml`.
+
+| Word | What it does |
 | --- | --- |
-| `first` | The step to start from. What the steps before it make comes from an earlier build. |
-| `last` | The step to stop after. |
-| `parts` | Words that pick what the first step makes; without them it makes everything. Each later step makes only what that changes. |
-| `from` | The number of the earlier build. Without it, it's the newest one the branch has the commit of. The release step always needs it. |
-| `version` | Of the zips: `current`, or for a new version `patch`, `minor`, `major` or a number. |
+| `--steps stls,3mfs` | The steps to do, without gaps. What the steps before them make comes from an earlier build. |
+| `--from 37` | The number of the earlier build. Without it, it's the newest one the branch has the commit of. `--steps release` needs it: the build whose zips it publishes. |
+| `--version patch` | Of the zips: `current`, or for a new version `patch`, `minor`, `major` or a number. |
+| Anything else | Names that pick what the first step makes; without them it makes everything. Each later step makes only what that changes. |
 
-What the words pick depends on the first step:
+Pipe draws its build form from `.agents/build-form.json`, and its lists of names from `build-names.json` in the newest draft that has it.
+
+What the names pick depends on the first step:
 
 | First step | Words | Example |
 | --- | --- | --- |
 | `stls` | Parts or STLs, as in [a build on the PC](#rebuild-after-a-change-in-gripblend) | `cap_plate =L1` |
 | `3mfs` | Names of 3MFs | `GripV_case_hollow` for all GripV hollow case projects |
 | `zips` | Names of zips | `GripV-hollow` |
+
+`=GripV_case_hollow_cap_knob` picks exactly that 3MF or zip, and `GripV/` all of GripV's.
 
 A word for STLs applies to every controller. To pick less:
 
@@ -233,9 +244,9 @@ A word for STLs applies to every controller. To pick less:
 | `GripD/triggers/long/default/press_default/L2_D_PD.stl` | Exactly this STL |
 | `GripV/parts/buttons/` | Every STL in this folder |
 
-Paths start below `orca_slicer/`. Words are separated by spaces and can be mixed. The build stops when one of them picks nothing, and names it.
+Paths start below `orca_slicer/`, and may have a `=` before them. Words are separated by spaces and can be mixed. The build stops when one of them picks nothing, and names it.
 
-For example, `first=stls last=zips parts=cap_plate` exports the case tops with a cap plate, builds the 3MFs they are in, and makes the zips that hold any of those.
+For example, `--steps stls,3mfs,zips cap_plate` exports the case tops with a cap plate, builds the 3MFs they are in, and makes the zips that hold any of those.
 
 One machine gets the earlier build once and hands its files to the others. The draft is complete all the same, and `build.json` in it says which build it started from and which files are new, and which STLs it exported. You choose what a change touches: a part you forget stays as it was. So such a build is marked as partial: `keep` and `commit-stls` take only the STLs it exported and leave all others alone, and a release refuses it.
 

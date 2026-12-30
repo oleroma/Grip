@@ -8,10 +8,10 @@ release zips, made right in the repo, so nothing is on the disk twice.
     python tools/release/pipeline.py build --steps 3mfs,zips GripV_case_hollow     only the 3MFs with this in the name
     python tools/release/pipeline.py build --steps zips GripV-hollow               only the zips with this in the name
 
-The words pick what the first step makes; the steps after it make what that changes. In CI a build has the same steps,
-and a fourth one, release (.github/workflows/fallback.yml).
+The words pick what the first step makes; the steps after it make what that changes. build_words.py checks them. In CI
+a build has the same words and steps, and a fourth step, release (.github/workflows/fallback.yml).
 
-The steps (.agents/hooks/build-steps; the pipeline gives the one to run as BUILD_STEP):
+The steps:
   stls   exports every scene with Combi Export presets into orca_slicer/, where git shows the changes.
          It commits nothing.
   3mfs   builds the ticked OrcaSlicer projects from those STLs into build/3mf_builds/.
@@ -37,6 +37,9 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from build_words import STEPS, read  # noqa: E402
+
 REPO = HERE.parent.parent
 SOURCES = ("blender/", "tools/release/rebuild.py")  # a change here builds every scene again; so do project files
 PROJECTS = "orca_slicer/"  # its .3mf files are the 3MFs' sources too
@@ -45,8 +48,6 @@ FROM_BUILD = "from build"
 # {"files": {source: git blob}, "stls" and "3mfs": {scene: {"files", "addons": what it was built from}},
 #  "made": {scene: [STLs its last export wrote], "3mfs": [3MFs the last build made]}}
 STATE = "build/pipeline.json"
-STEPS = ("stls", "3mfs", "zips")
-CI_STEPS = (*STEPS, "release")   # release_zips.py publishes; a PC build never does
 NAMES = {"stls": "STLs", "3mfs": "3MFs", "zips": "zips"}
 ADDONS = {"stls": ("combi_export",), "3mfs": ("combi_export", "orca_3mf")}
 CHECKED = ("combi_export", "orca_3mf", "grip_controls", "blender_tracking")   # the add-ons that must be up to date
@@ -180,15 +181,6 @@ def out_of_date(state, step, addons=None):
                   if was.get("files") != files or addons not in (None, was.get("addons"))) if state[step] else ["every scene"]
 
 
-def parse_steps(text):
-    """The steps in "stls,3mfs", in the order they run; all of them for no text."""
-    names = [n.strip().lower() for n in text.split(",") if n.strip()]
-    wrong = [n for n in names if n not in STEPS]
-    if wrong:
-        raise SystemExit("No step %s: the steps are %s" % (", ".join(wrong), ", ".join(STEPS)))
-    return [s for s in STEPS if s in names] if names else list(STEPS)
-
-
 def step_files(repo, step):
     """The files a step makes."""
     folder, pattern = {"stls": ("orca_slicer", "*.stl"), "3mfs": ("build/3mf_builds", "*.3mf"),
@@ -250,7 +242,6 @@ def run_blender(rebuild, script, *args):
 
 
 def build(steps, words):
-    sys.path.insert(0, str(HERE))
     import rebuild
     state = load_state(REPO)
     state["files"] = sources(REPO)
@@ -294,10 +285,10 @@ def pack(check, words=()):
     releases = build_release.releases(build_release.load_scenes(str(REPO)))
     if words:
         import rebuild
-        lost = rebuild.unused(words, [[r.id] for r in releases])
+        lost = rebuild.unused(words, [rebuild.own_names(r.scene.folder, r.id) for r in releases])
         if lost:
             return "No zip has this in its name: %s" % ", ".join(lost)
-        releases = [r for r in releases if rebuild.matches([r.id], words)]
+        releases = [r for r in releases if rebuild.matches(rebuild.own_names(r.scene.folder, r.id), words)]
     else:
         remove_dev_zips(out)
     progress(ZIPS, 0, len(releases))
@@ -522,12 +513,13 @@ def run_in_blender(bpy, steps, words):
 def make_named_3mfs(rebuild, bpy, scenes, names, repo):
     """Builds the 3MFs with one of the names in theirs, next to the others of the last build."""
     todo = []
-    lost = rebuild.unused(names, [[path.stem] for path in project_files(rebuild, scenes)])
+    lost = rebuild.unused(names, [rebuild.own_names(scene.name, path.stem) for scene in scenes for path in project_files(rebuild, [scene])])
     if lost:
         raise SystemExit("No 3MF has this in its name: %s" % ", ".join(lost))
     for scene in scenes:
         wanted = [p.name for p in scene.orca_reload.projects if p.use
-                  and rebuild.matches([path.stem for path in project_files(rebuild, [scene], [p.name])], names)]
+                  and any(rebuild.matches(rebuild.own_names(scene.name, path.stem), names)
+                          for path in project_files(rebuild, [scene], [p.name]))]
         if wanted:
             progress(scene.name + " 3MFs", 0, len(wanted))
             todo.append((scene, wanted))
@@ -630,13 +622,11 @@ def main():
     except ImportError:
         command, words = (sys.argv[1:2] or [""])[0], sys.argv[2:]
         if command == "build":
-            steps = os.environ.get("BUILD_STEP", "")
-            if words[:1] == ["--steps"]:
-                steps, words = (words[1:2] or [""])[0], words[2:]
-            return build(parse_steps(steps), words)
+            asked = read(words, STEPS)
+            return build(list(asked.steps), list(asked.names))
         return __doc__
     steps, *words = sys.argv[sys.argv.index("--") + 1:]
-    return run_in_blender(bpy, parse_steps(steps), words)
+    return run_in_blender(bpy, steps.split(","), words)
 
 
 if __name__ == "__main__":
