@@ -54,7 +54,7 @@ Paths start in `GripV/`, or in the top folder of a release zip, at `default` tol
 | Qty | Part | File | Notes |
 | ---: | --- | --- | --- |
 | 1 | Case bottom | `case_standard/case_bottom_standard.stl`, or `case_hollow/case_bottom_hollow.stl` | |
-| 1 | Case top | `case_standard/case_top_standard_<dpad>_<cap>.stl`, or `case_hollow/case_top_hollow_<dpad>_<cap>.stl` | the name says which D-pad and capacitive part it takes; `_top_grid` tops have a perforated top layer instead of a solid one |
+| 1 | Case top | `case_standard/case_top_standard_<dpad>_<cap>.stl`, or `case_hollow/case_top_hollow_<dpad>_<cap>.stl` | the name says which D-pad and capacitive part it takes; `_grid` tops have a perforated top layer instead of a solid one |
 | 1 | Middle plate | `case_hollow/case_middle_plate.stl` | hollow case only: it holds the board and locks the top and bottom together |
 | – | Reinforcers | `case_standard/reinforcers.stl` | standard case only; not a part: a slicer modifier on the case bottom and top (100% infill, concentric sparse and internal solid infill) that adds material around the screw holes. The case project has it set up. |
 | 9 | Button shaft (ABXY, Home, Select) | `parts/buttons/default/button_D.stl` | every button uses this shaft |

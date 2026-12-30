@@ -10619,9 +10619,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_standard_cap_plate_top_grid.stl",
+                                "name": "case_top_standard_cap_plate_grid.stl",
                                 "use": true,
-                                "path": "case_top_standard_cap_plate_top_grid.stl",
+                                "path": "case_top_standard_cap_plate_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10804,9 +10804,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_indent_cap_plate_top_grid.stl",
+                                "name": "case_top_indent_cap_plate_grid.stl",
                                 "use": true,
-                                "path": "case_top_indent_cap_plate_top_grid.stl",
+                                "path": "case_top_indent_cap_plate_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12474,9 +12474,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_hollow_cap_plate_top_grid.stl",
+                                "name": "case_top_hollow_cap_plate_grid.stl",
                                 "use": true,
-                                "path": "case_top_hollow_cap_plate_top_grid.stl",
+                                "path": "case_top_hollow_cap_plate_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12668,9 +12668,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_hollow_indent_cap_plate_top_grid.stl",
+                                "name": "case_top_hollow_indent_cap_plate_grid.stl",
                                 "use": true,
-                                "path": "case_top_hollow_indent_cap_plate_top_grid.stl",
+                                "path": "case_top_hollow_indent_cap_plate_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -14358,9 +14358,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_standard_cap_knob_top_grid.stl",
+                                "name": "case_top_standard_cap_knob_grid.stl",
                                 "use": true,
-                                "path": "case_top_standard_cap_knob_top_grid.stl",
+                                "path": "case_top_standard_cap_knob_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -14547,9 +14547,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_indent_cap_knob_top_grid.stl",
+                                "name": "case_top_indent_cap_knob_grid.stl",
                                 "use": true,
-                                "path": "case_top_indent_cap_knob_top_grid.stl",
+                                "path": "case_top_indent_cap_knob_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -16217,9 +16217,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_hollow_cap_knob_top_grid.stl",
+                                "name": "case_top_hollow_cap_knob_grid.stl",
                                 "use": true,
-                                "path": "case_top_hollow_cap_knob_top_grid.stl",
+                                "path": "case_top_hollow_cap_knob_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -16411,9 +16411,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_hollow_indent_cap_knob_top_grid.stl",
+                                "name": "case_top_hollow_indent_cap_knob_grid.stl",
                                 "use": true,
-                                "path": "case_top_hollow_indent_cap_knob_top_grid.stl",
+                                "path": "case_top_hollow_indent_cap_knob_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -18237,9 +18237,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_standard_dpad_stick_cap_plate_top_grid.stl",
+                                "name": "case_top_standard_dpad_stick_cap_plate_grid.stl",
                                 "use": true,
-                                "path": "case_top_standard_dpad_stick_cap_plate_top_grid.stl",
+                                "path": "case_top_standard_dpad_stick_cap_plate_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -18422,9 +18422,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_indent_dpad_stick_cap_plate_top_grid.stl",
+                                "name": "case_top_indent_dpad_stick_cap_plate_grid.stl",
                                 "use": true,
-                                "path": "case_top_indent_dpad_stick_cap_plate_top_grid.stl",
+                                "path": "case_top_indent_dpad_stick_cap_plate_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -20232,9 +20232,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_hollow_dpad_stick_cap_plate_top_grid.stl",
+                                "name": "case_top_hollow_dpad_stick_cap_plate_grid.stl",
                                 "use": true,
-                                "path": "case_top_hollow_dpad_stick_cap_plate_top_grid.stl",
+                                "path": "case_top_hollow_dpad_stick_cap_plate_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -20426,9 +20426,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_hollow_indent_dpad_stick_cap_plate_top_grid.stl",
+                                "name": "case_top_hollow_indent_dpad_stick_cap_plate_grid.stl",
                                 "use": true,
-                                "path": "case_top_hollow_indent_dpad_stick_cap_plate_top_grid.stl",
+                                "path": "case_top_hollow_indent_dpad_stick_cap_plate_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -22252,9 +22252,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_standard_dpad_stick_cap_knob_top_grid.stl",
+                                "name": "case_top_standard_dpad_stick_cap_knob_grid.stl",
                                 "use": true,
-                                "path": "case_top_standard_dpad_stick_cap_knob_top_grid.stl",
+                                "path": "case_top_standard_dpad_stick_cap_knob_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -22437,9 +22437,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_indent_dpad_stick_cap_knob_top_grid.stl",
+                                "name": "case_top_indent_dpad_stick_cap_knob_grid.stl",
                                 "use": true,
-                                "path": "case_top_indent_dpad_stick_cap_knob_top_grid.stl",
+                                "path": "case_top_indent_dpad_stick_cap_knob_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -24247,9 +24247,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_hollow_dpad_stick_cap_knob_top_grid.stl",
+                                "name": "case_top_hollow_dpad_stick_cap_knob_grid.stl",
                                 "use": true,
-                                "path": "case_top_hollow_dpad_stick_cap_knob_top_grid.stl",
+                                "path": "case_top_hollow_dpad_stick_cap_knob_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -24441,9 +24441,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_hollow_indent_dpad_stick_cap_knob_top_grid.stl",
+                                "name": "case_top_hollow_indent_dpad_stick_cap_knob_grid.stl",
                                 "use": true,
-                                "path": "case_top_hollow_indent_dpad_stick_cap_knob_top_grid.stl",
+                                "path": "case_top_hollow_indent_dpad_stick_cap_knob_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -26131,9 +26131,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_standard_stock_bumpers_cap_knob_top_grid.stl",
+                                "name": "case_top_standard_stock_bumpers_cap_knob_grid.stl",
                                 "use": true,
-                                "path": "case_top_standard_stock_bumpers_cap_knob_top_grid.stl",
+                                "path": "case_top_standard_stock_bumpers_cap_knob_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -26320,9 +26320,9 @@
                         },
                         "parts": [
                             {
-                                "name": "case_top_indent_stock_bumpers_cap_knob_top_grid.stl",
+                                "name": "case_top_indent_stock_bumpers_cap_knob_grid.stl",
                                 "use": true,
-                                "path": "case_top_indent_stock_bumpers_cap_knob_top_grid.stl",
+                                "path": "case_top_indent_stock_bumpers_cap_knob_grid.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [

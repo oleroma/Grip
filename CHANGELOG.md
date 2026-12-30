@@ -12,6 +12,7 @@ Newest first.
 
 ### Printed files
 
+- GripV case tops with a top grid end in `_grid.stl` (were `_top_grid.stl`), so the plate names in the 3MFs read "top grid" and "top indent grid".
 - The capacitive parts are now `capacitive_knob.stl` and `capacitive_plate.stl` (were `cap_knob.stl` and `cap_plate.stl`), so they are not mixed up with the button caps. Case tops and zips keep `cap_knob` / `cap_plate` in their names.
 - GripX and GripD D-pad caps are 2.72 mm high like the other caps. The button caps now always export with `dpad stick` off; with it on they came out empty.
 - The GripD D-pad stick project with the knob has its four Select caps back.

@@ -77,7 +77,7 @@ class Flex:
 class GripVHollow(G.GripV):
     VARIANT = "GripV-hollow-cap_knob"
     CAPS_FROM = 51.8
-    CASE_STLS = {"case_top": STLS + "case_top_hollow_cap_knob_top_grid.stl",
+    CASE_STLS = {"case_top": STLS + "case_top_hollow_cap_knob_grid.stl",
                  "case_middle_plate": STLS + "case_middle_plate.stl", "case_bottom": STLS + "case_bottom_hollow.stl"}
     FASTENED = False
     rest = {}                                # {part: (mesh, its points where they belong, their middle)}, kept by bend()

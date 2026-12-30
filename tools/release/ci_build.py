@@ -8,6 +8,7 @@ The workflow runs these:
 
     python tools/release/ci_build.py start 7 --parts    put the files of build 7 in place, for a build of some parts
     python tools/release/ci_build.py pack x.zip         zip what the build here made
+    python tools/release/ci_build.py times              get how long each file took in the last full build (split_build.py)
     python tools/release/ci_build.py place 7            put the files of build 7 in place, to make the release zips from
 
 A CI build (.github/workflows/fallback.yml) is a draft release named build/<n>. Its grip-parts zip, which the
@@ -48,6 +49,7 @@ from pathlib import Path, PurePosixPath
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pipeline  # noqa: E402
 import rebuild  # noqa: E402
+from split_build import TIMES  # noqa: E402
 from build_release import REPO_URL  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -311,6 +313,22 @@ def place(number):
     print("The files of build %d are in place" % number)
 
 
+def times():
+    """Puts build/times.json of the newest build that has one in place, or an empty one."""
+    path = REPO / TIMES
+    path.parent.mkdir(parents=True, exist_ok=True)
+    releases = json.loads(gh("repos/%s/releases?per_page=100" % SLUG, stdout=subprocess.PIPE))
+    with_times = [(int(r["tag_name"][6:]), asset) for r in releases for asset in r["assets"]
+                  if r["tag_name"].startswith("build/") and r["tag_name"][6:].isdigit() and asset["name"] == path.name]
+    if not with_times:
+        path.write_text("{}", encoding="utf-8")
+        print("No build says how long its files took: guessed from their sizes")
+        return
+    number, asset = max(with_times, key=lambda found: found[0])
+    download(asset, path.parent)
+    print("The times of build %d" % number)
+
+
 def unpack(path, folder):
     """Unpacks the STLs and 3MFs of a build's zip. Returns their paths."""
     with zipfile.ZipFile(path) as z:
@@ -437,10 +455,13 @@ def main():
     starting.add_argument("--parts", action="store_true", help="for a build of some parts: also take its 3MFs")
     starting.add_argument("--no-3mfs", action="store_true", help="for a build of only STLs")
     commands.add_parser("place").add_argument("build", type=int)
+    commands.add_parser("times")
     commands.add_parser("pack").add_argument("zip", type=Path)
     args = parser.parse_args()
     if args.command == "pack":
         pack(args.zip)
+    elif args.command == "times":
+        times()
     elif args.command == "start":
         start(args.build, args.parts, args.no_3mfs)
     else:
