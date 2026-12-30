@@ -26,13 +26,13 @@ class Finished(unittest.TestCase):
 
 class ToLoad(unittest.TestCase):
     def test_only_the_newest_at_first(self):
-        self.assertEqual(ci_runs.to_load({4: "a", 5: "a"}, []), [5])
+        self.assertEqual(ci_runs.to_load({4: "a", 5: "a"}, []), 5)
 
-    def test_all_that_finished_while_the_pc_was_off(self):
-        self.assertEqual(ci_runs.to_load({4: "a", 7: "a", 6: "a", 5: "a"}, [3, 5]), [6, 7])
+    def test_only_the_newest_of_those_that_finished_while_the_pc_was_off(self):
+        self.assertEqual(ci_runs.to_load({4: "a", 7: "a", 6: "a", 5: "a"}, [3, 5]), 7)
 
     def test_nothing_new(self):
-        self.assertEqual(ci_runs.to_load({4: "a", 5: "a"}, [5]), [])
+        self.assertEqual(ci_runs.to_load({4: "a", 5: "a"}, [5]), None)
 
 
 class ReplaceLatest(unittest.TestCase):
