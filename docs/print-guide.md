@@ -19,6 +19,117 @@ Parts that depend on fit come in a tolerance set. The folders are named for the 
 
 The solid version is held together with screws. M2.5 DIN912 screws and nuts are used; the nut pockets are reinforced on all sides, because PLA can twist or bend while a nut is pressed in. Take your time when installing the nuts.
 
+## Supports
+
+The OrcaSlicer projects (`.3mf`) have the supports set up. If you print from the `.stl` files, set them yourself with your slicer's support painting. In each picture, the left side shows how the part lies on the plate, the right side shows it from below:
+
+- 🟩 **green** needs support
+- 🟥 **red** must stay without support: block it
+- grey needs none
+
+Parts without a picture print without supports. The `indent` cases have the same areas as the normal ones.
+
+### GripV case
+
+The case tops lie face down and need no supports, in every version.
+
+<table>
+  <tr>
+    <th width="50%">Case bottom</th>
+    <th width="50%">Case bottom, stock bumpers</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_case_bottom.webp" alt="GripV case bottom on the plate and from below, support areas in green" width="100%"></td>
+    <td><img src="../media/supports/gripv_case_bottom_stock_bumpers.webp" alt="GripV case bottom for stock bumpers on the plate and from below, support areas in green" width="100%"></td>
+  </tr>
+  <tr>
+    <th width="50%">Case top</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_case_top.webp" alt="GripV case top on the plate and from below, no supports" width="100%"></td>
+  </tr>
+</table>
+
+### Hollow GripV case
+
+<table>
+  <tr>
+    <th width="50%">Case bottom</th>
+    <th width="50%">Middle plate</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_hollow_case_bottom.webp" alt="Hollow GripV case bottom on the plate and from below, support areas in green" width="100%"></td>
+    <td><img src="../media/supports/gripv_hollow_middle_plate.webp" alt="Hollow GripV middle plate on the plate and from below, support areas in green" width="100%"></td>
+  </tr>
+  <tr>
+    <th width="50%">Case top</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_hollow_case_top.webp" alt="Hollow GripV case top on the plate and from below, no supports" width="100%"></td>
+  </tr>
+</table>
+
+### GripX case
+
+<table>
+  <tr>
+    <th width="50%">Case bottom</th>
+    <th width="50%">Case top</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripx_case_bottom.webp" alt="GripX case bottom on the plate and from below, support areas in green" width="100%"></td>
+    <td><img src="../media/supports/gripx_case_top.webp" alt="GripX case top on the plate and from below, support areas in green, blocked areas in red" width="100%"></td>
+  </tr>
+  <tr>
+    <th width="50%">Case top, <code>dpad_stick</code></th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripx_case_top_dpad_stick.webp" alt="GripX case top for the D-pad stick on the plate and from below, support areas in green, blocked areas in red" width="100%"></td>
+  </tr>
+</table>
+
+### GripD case
+
+<table>
+  <tr>
+    <th width="50%">Case bottom</th>
+    <th width="50%">Case top</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripd_case_bottom.webp" alt="GripD case bottom on the plate and from below, support areas in green" width="100%"></td>
+    <td><img src="../media/supports/gripd_case_top.webp" alt="GripD case top on the plate and from below, support areas in green, blocked areas in red" width="100%"></td>
+  </tr>
+  <tr>
+    <th width="50%">Case top, <code>dpad_stick</code></th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripd_case_top_dpad_stick.webp" alt="GripD case top for the D-pad stick on the plate and from below, support areas in green, blocked areas in red" width="100%"></td>
+  </tr>
+</table>
+
+### Other parts
+
+All sticks have the same areas on the underside. The Xbox cap stick also needs support under its rim.
+
+<table>
+  <tr>
+    <th width="50%">Sticks</th>
+    <th width="50%"><code>StickL_Xbox_cap</code></th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/stick.webp" alt="Stick on the plate and from below, support areas in green, blocked areas in red" width="100%"></td>
+    <td><img src="../media/supports/stick_xbox_cap.webp" alt="Xbox cap stick on the plate and from below, support areas in green, blocked areas in red" width="100%"></td>
+  </tr>
+  <tr>
+    <th width="50%">Scroll wheel holder</th>
+    <th width="50%">Cable holder, GripV only</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/scrollwheel_holder.webp" alt="Scroll wheel holder on the plate and from below, support areas in green" width="100%"></td>
+    <td><img src="../media/supports/gripv_cable_holder.webp" alt="GripV cable holder on the plate and from below, support areas in green" width="100%"></td>
+  </tr>
+</table>
+
 ## PCB slot
 
 The PCB sits on a 1 mm edge around its perimeter.
