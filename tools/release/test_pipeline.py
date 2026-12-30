@@ -130,7 +130,11 @@ class Pipeline(unittest.TestCase):
     def test_words_skip_a_scene_without_such_a_part(self):
         scenes, state, done = [SimpleNamespace(name="GripV"), SimpleNamespace(name="GripX")], pipeline.load_state(self.repo), []
         state["stls"] = {"GripV": "now", "GripX": "now"}
-        with mock.patch.multiple(pipeline, export_scene=lambda _r, _b, scene, *_: done.append(scene.name),
+        def check_words(_scenes, words):
+            if words == ["nothing"]:
+                raise SystemExit("matches: nothing")
+        with mock.patch.object(rebuild, "check_words", check_words), \
+                mock.patch.multiple(pipeline, export_scene=lambda _r, _b, scene, *_: done.append(scene.name),
                                  count_files=lambda _r, scene, words: int(scene.name == "GripV" and words == ["middle"])):
             pipeline.make_stls(rebuild, None, scenes, ["middle"], self.repo, state, "now", True)
             self.assertEqual((done, state["stls"]), (["GripV"], {"GripX": "now"}))

@@ -294,9 +294,10 @@ def pack(check, words=()):
     releases = build_release.releases(build_release.load_scenes(str(REPO)))
     if words:
         import rebuild
+        lost = rebuild.unused(words, [[r.id] for r in releases])
+        if lost:
+            return "No zip has this in its name: %s" % ", ".join(lost)
         releases = [r for r in releases if rebuild.matches([r.id], words)]
-        if not releases:
-            return "No zip has one of these in its name: %s" % " ".join(words)
     else:
         remove_dev_zips(out)
     progress(ZIPS, 0, len(releases))
@@ -384,7 +385,7 @@ def count_files(rebuild, scene, words):
     """How many STLs the export writes for the scene, with the parts the words pick."""
     targets = rebuild.addon_module("combi_export.targets")
     everything = not words
-    words, file_words = rebuild.split_words(words, rebuild.ticked_parts(scene))
+    words, file_words = rebuild.split_words(words, scene.name, rebuild.ticked_parts(scene))
     total = 0
     for preset in scene.batch_stl_presets:
         total += len(rebuild.single_files(scene, preset, words, file_words))
@@ -521,6 +522,9 @@ def run_in_blender(bpy, steps, words):
 def make_named_3mfs(rebuild, bpy, scenes, names, repo):
     """Builds the 3MFs with one of the names in theirs, next to the others of the last build."""
     todo = []
+    lost = rebuild.unused(names, [[path.stem] for path in project_files(rebuild, scenes)])
+    if lost:
+        raise SystemExit("No 3MF has this in its name: %s" % ", ".join(lost))
     for scene in scenes:
         wanted = [p.name for p in scene.orca_reload.projects if p.use
                   and rebuild.matches([path.stem for path in project_files(rebuild, [scene], [p.name])], names)]
@@ -529,8 +533,6 @@ def make_named_3mfs(rebuild, bpy, scenes, names, repo):
             todo.append((scene, wanted))
         else:
             skipped(scene.name + " 3MFs")
-    if not todo:
-        raise SystemExit("No 3MF has one of these in its name: %s" % " ".join(names))
     clear([list_path(repo, "3mfs")])
     for scene, wanted in todo:
         clear(project_files(rebuild, [scene], wanted))
@@ -547,9 +549,8 @@ def make_stls(rebuild, bpy, scenes, words, repo, state, now, again):
         print("note: The last STL export stopped half way: what it didn't finish is exported again.", flush=True)
     if changed and (again or not all((repo / rel).is_file() for rel in changed)):
         state["stls"] = {}
+    rebuild.check_words(scenes, words)
     counts = {scene.name: count_files(rebuild, scene, words) for scene in scenes}
-    if words and not any(counts.values()):
-        raise SystemExit("No ticked part in the Combi Export presets matches: %s" % " ".join(words))
     todo = []
     for scene in scenes:
         if words and not counts[scene.name]:

@@ -105,11 +105,12 @@ def export_share(bpy, scenes, repo, number, machines, words):
     """Exports this machine's STLs. Returns ({scene: [every STL, or those the words pick]}, the STLs all machines make,
     {STL it made: seconds})."""
     places, groups, every = {}, {}, {}
+    rebuild.check_words(scenes, words)
     for scene in scenes:
-        part_words, file_words = rebuild.split_words(words, rebuild.ticked_parts(scene))
+        split_words = rebuild.split_words(words, scene.name, rebuild.ticked_parts(scene))
         for index, preset in enumerate(scene.batch_stl_presets):
             for path, place, part, names in rebuild.tree_files(scene, preset):
-                if words and not any(those and rebuild.matches(its, those) for its, those in ((part, part_words), (names, file_words))):
+                if words and not rebuild.picks(path, part, names, *split_words):
                     continue
                 rel = relative(repo, path)
                 if rel in places:
@@ -117,8 +118,6 @@ def export_share(bpy, scenes, repo, number, machines, words):
                 places[rel] = (scene, index, place)
                 groups.setdefault((scene.name, index, rel.split("/")[1]), []).append(rel)
                 every.setdefault(scene.name, []).append(rel)
-    if not places:
-        raise SystemExit("No ticked part in the Combi Export presets matches: %s" % " ".join(words))
     mine = pick(repo, "stls", list(groups.values()), {rel: file_size(repo / rel) for rel in places}, number, machines)
     took = {}
     for scene in scenes:
@@ -155,8 +154,9 @@ def build_share(bpy, scenes, repo, number, machines, words):
                 continue
             projects[rel] = (scene, project.name)
             sizes[rel] = sum(file_size(Path(stl)) or 0 for stl in rebuild.project_stls(props, scene, project))
-    if named and not projects:
-        raise SystemExit("No 3MF has one of these in its name: %s" % " ".join(named))
+    lost = rebuild.unused(named or [], [[Path(rel).stem] for rels in every.values() for rel in rels])
+    if lost:
+        raise SystemExit("No 3MF has this in its name: %s" % ", ".join(lost))
     mine = pick(repo, "3mfs", [[rel] for rel in projects], sizes, number, machines)
     pipeline.clear(repo / rel for rel in mine)
     took = {}

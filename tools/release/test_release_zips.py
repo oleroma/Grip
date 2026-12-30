@@ -120,7 +120,7 @@ class ReleaseTest(unittest.TestCase):
     def test_words_pick_zips(self):
         self.part("parts/button.stl", stl(box(0, 0, 0, 2, 3, 5)))
         self.assertEqual(self.make("standard"), {PAGE: rz.CHANGED})
-        with self.assertRaisesRegex(SystemExit, "No zip has one of these"):
+        with self.assertRaisesRegex(SystemExit, "No zip has this"):
             self.make("nothing")
 
     def test_a_new_version_has_every_zip(self):

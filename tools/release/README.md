@@ -226,6 +226,17 @@ What the words pick depends on the first step:
 | `3mfs` | Names of 3MFs | `GripV_case_hollow` for all GripV hollow case projects |
 | `zips` | Names of zips | `GripV-hollow` |
 
+A word for STLs applies to every controller. To pick less:
+
+| Word | What it picks |
+| --- | --- |
+| `L1` | L1 of every controller |
+| `GripV/L1`, `GripV/=L1` | The same, only of GripV |
+| `GripD/triggers/long/default/press_default/L2_D_PD.stl` | Exactly this STL |
+| `GripV/parts/buttons/` | Every STL in this folder |
+
+Paths start below `orca_slicer/`. Words are separated by spaces and can be mixed. The build stops when one of them picks nothing, and names it.
+
 For example, `first=stls last=zips parts=cap_plate` exports the case tops with a cap plate, builds the 3MFs they are in, and makes the zips that hold any of those.
 
 One machine gets the earlier build once and hands its files to the others. The draft is complete all the same, and `build.json` in it says which build it started from and which files are new. You choose what a change touches: a part you forget stays as it was. So such a build is marked as partial, and `keep` and `commit-stls` refuse it. STLs go into git only from a full build.
