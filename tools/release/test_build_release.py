@@ -318,10 +318,20 @@ class ReleaseTest(unittest.TestCase):
         def notes(body):
             mine = [r for r in br.releases([scene]) if body in r.id]
             return br.release_notes(scene, mine, [r.id for r in mine], "gripv-v0.1.0")
-        self.assertIn("nuts (standard case only).", notes(""))      # both cases in one release
+        self.assertIn("4 M2.5 nuts, for the standard case; the hollow one needs none.", notes(""))      # both cases in one release
         self.assertIn("The **hollow** case", notes(""))
         self.assertIn("4 M2.5 nuts.", notes("standard"))
         self.assertNotIn("M2.5", notes("hollow"))
+
+    def test_print_list(self):
+        scene = br.load_scenes(self.repo)[0]
+        def text(body):
+            release = next(r for r in br.releases([scene]) if body in r.id and "dpad_stick" not in r.id)
+            return br.print_list(release, br.layout(release))
+        self.assertIn("- Case: hollow", text("hollow"))
+        self.assertIn("- Capacitive part: knob", text("hollow"))
+        self.assertIn("docs/print-guide-gripv-hollow.md", text("hollow"))
+        self.assertIn("docs/print-guide-gripv.md", text("standard"))
 
     def test_publish_replace(self):
         out = os.path.join(self.repo, "build", "release")

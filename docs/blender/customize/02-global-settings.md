@@ -42,6 +42,6 @@ The node `global parameters` inside the group `global` holds the switches that a
 |---|---|
 | `tolerance` | tight, default or loose fit of the button shafts in the case and of the triggers in their openings |
 | `press tolerance` | tight, default or loose press travel of the triggers and the GripV bumpers |
-| `cap tolerance` | tight, default or loose fit of the caps on the button shafts (GripV; GripX has the same value for all three) |
+| `cap tolerance` | tight, default or loose fit of the caps on the button shafts |
 
 Each part decides what "tight", "default" and "loose" mean for itself. See [Fit and tolerances](03-fit-and-tolerances.md).

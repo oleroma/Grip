@@ -7,7 +7,7 @@
     "cap_plate": ["capacitive_knob.stl"],
     "cap_knob": ["capacitive_plate.stl"],
     "stock_bumpers": ["*bumpers_tol*", "l1_p*.stl", "r1_p*.stl"],
-    "hollow": ["gripv_parts_*"]
+    "hollow": ["gripv_parts_*", "pin.stl", "nut_lock.stl"]
   },
   "belongs": {
     "stock_bumpers": ["l1_stock.stl", "r1_stock.stl"]

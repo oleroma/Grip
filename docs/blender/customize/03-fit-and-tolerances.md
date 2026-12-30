@@ -42,6 +42,5 @@ The three values sit on a `tolerance set` node inside each part's preset group (
 
 ## Things to know
 
-- GripX caps use the same value for tight, default and loose, and the GripX trigger `default` and `loose` values are equal. The GripX export folders for those are therefore identical. See [Exporting](05-exporting.md#known-problems).
-- The GripX bumpers do not follow `press tolerance` at all. Their `tolerance set` is not connected. Change `button press tol` on the two GripX bumper nodes directly.
+- The GripX and GripD bumpers have one fit: they do not follow `press tolerance`. Change `button press tol` in their bumper parameters directly.
 - Exported parts carry a mark, but it does not say which tolerance they were made with. See [Marks](parts/marks-and-logos.md).

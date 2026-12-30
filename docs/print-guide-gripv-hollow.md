@@ -1,0 +1,40 @@
+# Printing guide: GripV hollow
+
+[Standard GripV instead](print-guide-gripv.md)
+
+The easiest way is the OrcaSlicer projects (`.3mf`) in the [release zip](https://github.com/oleroma/Grip/releases): supports are painted on and every part is turned the right way. They are set up for the Bambu Lab A1 with a 0.4 mm nozzle. Choose your own printer and filament in OrcaSlicer; for the rest, keep the settings below.
+
+## Which plates to print
+
+- **Case project:** one bottom, one top and the middle plate. The other plates are the same parts in another look: *top grid* has a perforated top layer, *indent* has the grip texture.
+- **Parts project:** every plate.
+
+The hollow case has no screws, nuts, nut locks or pins.
+
+Sticks, bumpers and tolerances other than the ones in the project: add the `.stl` from `parts/` yourself.
+
+## Settings
+
+| Setting | Case | Parts |
+| --- | --- | --- |
+| Layer height | 0.16 mm | 0.16 mm, first layer 0.2 mm |
+| Walls | 3; middle plate 4 | 2 |
+| Top / bottom layers | 4 / 4 | 6 / 4 |
+| Infill | 0% | 0%; sticks and scroll wheel 15% gyroid |
+| Supports | normal, automatic (15°) and painted, from the build plate only | only sticks, scroll wheel holder and cable holder: normal, only where painted |
+| Support interface | 2 layers, solid (spacing 0) | the same |
+| Support distance | top Z 0.16 mm, XY 0.35 mm | the same |
+| Brim | outer, 5 mm | outer, 5 mm; battery cover 6 mm with a 0.3 mm gap |
+
+- **Case top:** prints upside down.
+- **Bumpers:** the hollow case starts with `press_loose/stem_default/`.
+
+## Clean prints matter here
+
+The middle plate clicks into both shells, so a warped part does not go together. Make sure the parts stick well to the bed, keep stringing low, and clean the groove of the middle plate and the ridges inside the shells before assembly. The solid support interface keeps the surfaces of the middle plate smooth.
+
+## If a part does not fit
+
+Print its `tight` or `loose` version, only that part; the case stays. The [tolerance table](../orca_slicer/README.md#start-with-default-reprint-only-what-does-not-fit) says which folder helps with which problem. The `tolerance_grids/` projects put all versions of a part on one plate.
+
+Next: [assembly guide](assembly-guide-gripv-hollow.md).

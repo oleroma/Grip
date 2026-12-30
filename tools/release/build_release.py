@@ -96,8 +96,10 @@ CREDITS = "Oleroma, Milwud"
 NOTICE = ("Grip is an independent project, not affiliated with or endorsed by Microsoft or Sony. Xbox and "
           "DualSense are trademarks of their owners; the names only describe the case shapes.")
 GUIDES = [
+    ("Printing guide", "docs/print-guide-%s.md"),         # by case, see guide_name
+    ("Assembly guide", "docs/assembly-guide-%s.md"),
     ("Print list and tolerances", PRINT_LISTS),
-    ("Printing guide", "docs/print-guide.md"),
+    ("Bill of materials", "docs/bom.md"),
     ("Report how your print fit", REPO_URL + "/issues/new?template=fit-report.yml"),
 ]
 
@@ -500,9 +502,18 @@ def file_lines(paths):
             for d, names in sorted(by_dir.items())]
 
 
+def guide_name(release):
+    """The case a zip's guides are named for: gripv, gripv-hollow or gripx-gripd; None for a shape without guides."""
+    name = SHAPE_GUIDES.get(release.scene.folder)
+    return name and name + ("-hollow" if ("body", "hollow") in release.choice else "")
+
+
 def print_list(release, paths, section=None, source=None):
+    guide = guide_name(release)
     out = ["# %s: print list" % release.title, ""]
-    out.append("This zip holds %s." % ", ".join("%s `%s`" % (g, w) if w else "no %s" % g for g, w in release.choice))
+    out += ["This zip holds:", ""] + ["- %s: %s" % (GROUP_TITLES.get(g, g), word_label(g, w)) for g, w in release.choice]
+    out += ["", "**Don't print every plate of the projects.** Some hold the same part in another look or shape: print one "
+                "bottom, one top and one of each other choice. The printing guide below lists them.", ""]
     out.append("Fit parts come in every tolerance; print the `%s` ones unless a tolerance grid "
                "showed that another fits better." % DEFAULT_LEVEL)
     if source:
@@ -515,7 +526,8 @@ def print_list(release, paths, section=None, source=None):
         out += ["", "## What to print", "",
                 "From the print list in the repository. It covers every %s variant; print the parts this zip "
                 "holds." % release.scene.folder, "", absolute_links(section, PRINT_LISTS)]
-    out += ["", "## Guides", ""] + ["- [%s](%s)" % (title, link(path)) for title, path in GUIDES]
+    out += ["", "## Guides", ""] + ["- [%s](%s)" % (title, link(path % guide if "%s" in path else path))
+                                       for title, path in GUIDES if guide or "%s" not in path]
     out += ["", "## License", "", "Licensed under %s, see `LICENSE`. Credits: %s." % (LICENSE_NAME, CREDITS),
             "", NOTICE]
     return "\n".join(out) + "\n"
@@ -787,9 +799,9 @@ PICTURES = "media/gallery"  # <variant>/top.webp: the gallery top views, already
 # GitHub sizes a Markdown table to its content; HTML cell widths keep the picture column at a third.
 TABLE_COLS = ("67%", "33%")
 GROUP_TITLES = {"body": "Case", "dpad": "D-pad", "cap": "Capacitive part", "bumpers": "Bumpers"}
-WORD_LABELS = {"standard": "standard", "hollow": "hollow", "dpad_stick": "D-pad stick", "cap_knob": "knob",
+WORD_LABELS = {"standard": "standard", "hollow": "hollow", "dpad_stick": "stick", "cap_knob": "knob",
                "cap_plate": "plate", "stock_bumpers": "stock"}
-PLAIN_LABELS = {"dpad": "D-pad buttons", "bumpers": "generated"}
+PLAIN_LABELS = {"dpad": "buttons", "bumpers": "generated"}
 NOTES_EXPLAIN = [
     "The **standard** case is solid and closed with screws. The **hollow** case is a thin shell without "
     "screws: a middle plate holds the board and locks the top and bottom together.",
@@ -800,7 +812,6 @@ NOTES_EXPLAIN = [
     "not want to tune bumpers.",
 ]
 NOTES_NEEDS = [
-    "[Alpakka](https://inputlabs.io/alpakka) electronics.",
     "4 M2.5 DIN 912 screws and 4 M2.5 nuts%s.",
     "PLA, and a little conductive PLA for the capacitive part if you want the touch function.",
 ]
@@ -808,10 +819,10 @@ NOTES_GUIDES = [
     ("README: what Grip is, pictures and the gallery", REPO_URL + "#readme"),
     ("Printing guide", "docs/print-guide.md"),
     ("Print list", PRINT_LISTS),
-    ("Assembly guide", "docs/assembly-guide-%s.md"),      # by shape, see ASSEMBLY_GUIDES
+    ("Assembly guide", "docs/assembly-guide-%s.md"),      # by shape, see SHAPE_GUIDES
     ("Bill of materials", "docs/bom.md"),
 ]
-ASSEMBLY_GUIDES = {"GripV": "gripv", "GripX": "gripx-gripd", "GripD": "gripx-gripd"}
+SHAPE_GUIDES = {"GripV": "gripv", "GripX": "gripx-gripd", "GripD": "gripx-gripd"}
 FIT_REPORT = REPO_URL + "/issues/new?template=fit-report.yml"
 
 
@@ -850,7 +861,8 @@ def release_notes(scene, mine, zips, tag, pre=True, repo=None):
     out += ["## Which zip to download", "",
             "Download **one** zip. Each holds every part of one version in every tolerance, its "
             "OrcaSlicer projects, the tolerance grids and a `%s`. Print the `%s` parts unless a "
-            "tolerance grid shows another fits better." % (MARKER, DEFAULT_LEVEL), ""]
+            "tolerance grid shows another fits better. Some plates of the projects hold the same part in another "
+            "look or shape: the printing guide says which ones to pick." % (MARKER, DEFAULT_LEVEL), ""]
     # Only the groups whose word differs between the zips of this release.
     groups = [g for g, _ in scene.groups
               if len(set(dict(r.choice).get(g) for r in mine)) > 1]
@@ -864,13 +876,14 @@ def release_notes(scene, mine, zips, tag, pre=True, repo=None):
     explain = [t for t, w in zip(NOTES_EXPLAIN, ("hollow", "cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
     out += ["- %s" % t for t in explain]
     out += ["", "If a part does not fit, print its `tight` or `loose` version from the zip and reprint only "
-                "that part.", "", "## What else you need", ""]
+                "that part.", "", "## What else you need", "",
+            "For the case; the [Alpakka](https://inputlabs.io/alpakka) board and its battery are not part of this project.", ""]
     bodies = set(dict(r.choice).get("body") for r in mine)
-    screws = " (standard case only)" if "hollow" in bodies else ""     # the hollow case has none
+    screws = ", for the standard case; the hollow one needs none" if "hollow" in bodies else ""     # the hollow case has none
     out += ["- %s" % (t % screws if "%s" in t else t) for t in NOTES_NEEDS if bodies != {"hollow"} or "%s" not in t]
     out += ["", "Full list in the [bill of materials](%s)." % link("docs/bom.md"), "", "## Guides", ""]
-    out += ["- [%s](%s)" % (title, link(path % ASSEMBLY_GUIDES[scene.folder] if "%s" in path else path))
-            for title, path in NOTES_GUIDES if "%s" not in path or scene.folder in ASSEMBLY_GUIDES]
+    out += ["- [%s](%s)" % (title, link(path % SHAPE_GUIDES[scene.folder] if "%s" in path else path))
+            for title, path in NOTES_GUIDES if "%s" not in path or scene.folder in SHAPE_GUIDES]
     out += ["- [Report how your print fit](%s)" % FIT_REPORT,
             "", "## License", "",
             "Personal use under [%s](%s). Commercial use needs a separate licence. Credits: %s."
