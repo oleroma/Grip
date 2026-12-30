@@ -1,8 +1,10 @@
 name: Commit STLs
 run-name: Commit STLs from build ${{ inputs.build }}
 
-# Commits the STLs of a CI build whose shape changed to the build's feature branch, never to main. It runs
-# only when Olex starts it: "Commit STLs" in Pipe, or an agent he asks, both with
+# Commits the STLs of a CI build whose shape changed to the build's feature branch, never to main. When the build is
+# one of main, or its branch has no open PR anymore, they go to a new branch from main, stls-build-<n>, and
+# tools/release/ci_runs.py opens its PR. It runs only when Olex starts it: "Commit STLs" in Pipe, or an agent he asks,
+# both with
 #   bash .agents/hooks/commit-stls <build number>
 # tools/release/ci_build.py on that branch picks the STLs. The messages titled "Commit STLs" are what
 # tools/release/ci_runs.py tells Olex. Keep its actions on the Node 24 runtime.
@@ -33,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Find the feature branch
+      - name: Find the branch
         id: find
         run: |
           stop() { echo "::error title=Commit STLs::$1"; exit 1; }
@@ -41,16 +43,26 @@ jobs:
           branch="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/fallback.yml/runs?per_page=100" \
             --jq ".workflow_runs[] | select(.run_number == $BUILD) | .head_branch")"
           [[ -n "$branch" ]] || stop "There is no CI build $BUILD."
-          [[ "$branch" != main ]] || stop "Build $BUILD is a build of main: STLs are committed only to a feature branch."
-          open="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$branch" --jq length)"
-          [[ "$open" != 0 ]] || stop "The branch of build $BUILD, $branch, has no open PR anymore."
+          open=0
+          if [[ "$branch" != main ]]; then
+            open="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$GITHUB_REPOSITORY_OWNER:$branch" --jq length)"
+          fi
+          from="$branch"
+          if [[ "$open" == 0 ]]; then
+            branch="stls-build-$BUILD"
+            # An earlier try may have made it already
+            there="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/heads/$branch" \
+              --jq ".[] | select(.ref == \"refs/heads/$branch\") | .ref")"
+            if [[ -n "$there" ]]; then from="$branch"; else from=main; fi
+          fi
           echo "branch=$branch" >> "$GITHUB_OUTPUT"
+          echo "from=$from" >> "$GITHUB_OUTPUT"
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq ".[] | select(.draft and .tag_name == \"build/$BUILD\") | \"commit=\" + .target_commitish" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: refs/heads/${{ steps.find.outputs.branch }}
+          ref: refs/heads/${{ steps.find.outputs.from }}
           lfs: false
       - name: Run ping, started
         uses: ./.agents/ci/ping
@@ -81,11 +93,12 @@ jobs:
       - name: Commit them
         env:
           BRANCH: ${{ steps.find.outputs.branch }}
+          FROM: ${{ steps.find.outputs.from }}
         run: |
           git add -- 'orca_slicer/*.stl'
           count="$(git diff --cached --name-only | wc -l)"
           if [[ "$count" == 0 ]]; then
-            echo "::notice title=Commit STLs::Nothing to commit: every STL of build $BUILD has the shape $BRANCH already has."
+            echo "::notice title=Commit STLs::Nothing to commit: every STL of build $BUILD has the shape $FROM already has."
             exit 0
           fi
           git config user.name "github-actions[bot]"
