@@ -2,17 +2,18 @@ name: Fallback build
 
 # The fallback for a PC build (AGENTS.md step 3), started by agent-build ci or agent-check ci on a branch:
 #   gh workflow run fallback.yml --ref <branch> -f checks=false
-# It does what a PC build does: quick tests, then every STL and 3MF. The work is shared: 20 machines (as many as GitHub
-# runs at once) export the STLs, 10 build the 3MFs, and one packs them (tools/release/split_build.py). A build of some
-# parts, or of only STLs or 3MFs, runs the same way, without the machines it has no work for. The release zips aren't
-# made here: release.yml makes them from the draft.
-# All of it would be lost with the CI machine, so it goes into a draft release named build/<n>: only Olex
-# sees it, and it has no git tag. Its grip-parts zip holds every STL and 3MF where a PC build puts it, which
-# is what tools/release/ci_build.py loads. A PC build publishes nothing.
-# With parts it exports only those STLs and builds only the 3MFs they change; the rest comes from an earlier build, so
-# the zip is complete all the same. With only it makes only STLs, or only 3MFs (from an earlier build's STLs):
-# all of them, or those with one of the words of parts in their name. With checks=true it only runs the full checks and marks the commit checked,
-# as agent-check pc does.
+# A build has four steps, always in this order, and does those from the input first to the input last:
+#   stls      every STL: 20 machines, as many as GitHub runs at once (tools/release/split_build.py)
+#   3mfs      every 3MF: 10 machines. Then one packs all files (tools/release/ci_build.py).
+#   zips      the release zips that changed, compared with the release pages (tools/release/release_zips.py)
+#   release   puts those zips on the release pages. Only on main, and only when Olex asks.
+# Without inputs it does what a PC build does: the quick tests, then every STL and 3MF.
+# With parts the first step makes only what those words pick, and the others only what that changes. The rest, and what
+# a step before the first one makes, comes from an earlier build, so a build has all files either way.
+# All of it would be lost with the CI machine, so it goes into a draft release named build/<n>: only Olex sees it, and
+# it has no git tag. The grip-parts zip in it holds every STL and 3MF where a PC build puts it, which is what
+# tools/release/ci_build.py loads. A build that starts with the zips or the release adds to the draft of the earlier one.
+# With checks=true it only runs the full checks and marks the commit checked, as agent-check pc does.
 # It never runs on a push. Keep its actions on the Node 24 runtime.
 on:
   workflow_dispatch:
@@ -21,19 +22,28 @@ on:
         description: Run only the full checks (before the merge), no build
         type: boolean
         default: false
-      parts:
-        description: "Export only these STLs and build only the 3MFs they change (words as in rebuild.py, such as: cap_plate). With only 3mfs: build only the 3MFs with one of these in their name (such as: GripV_case_hollow)"
-        type: string
-        default: ""
-      only:
-        description: Make only this
+      first:
+        description: The step to start from
         type: choice
-        options: ["", stls, 3mfs]
+        options: [stls, 3mfs, zips, release]
+        default: stls
+      last:
+        description: The step to stop after
+        type: choice
+        options: [stls, 3mfs, zips, release]
+        default: 3mfs
+      parts:
+        description: "Only these, for the first step: words in the names of STLs (cap_plate =L1), 3MFs (GripV_case_hollow) or zips (GripV-hollow). The steps after it make what that changes"
+        type: string
         default: ""
       from:
         description: "The build that gives the rest (default: the newest one this branch has the commit of)"
         type: string
         default: ""
+      version:
+        description: "Of the zips. current: compare with the last version, and replace its zips. For a new one: patch, minor, major or a number such as 0.2.0"
+        type: string
+        default: current
 
 permissions:
   contents: read
@@ -47,7 +57,8 @@ env:
   BLENDER_VERSION: 5.3.1
   BLENDER_SHA256: 32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
   PARTS: ${{ inputs.parts }}
-  ONLY: ${{ inputs.only }}
+  FIRST: ${{ inputs.first }}
+  LAST: ${{ inputs.last }}
   FROM: ${{ inputs.from }}
   # Not .agents/build-number, which claims a number by pushing a tag. GitHub counts this up by itself.
   BUILD_NUMBER: ${{ github.run_number }}
@@ -64,7 +75,7 @@ jobs:
       checks: true
       timeout: 10
 
-  # A build: plan, start (from an earlier build), stls, projects (the 3MFs), pack. Only what it makes runs.
+  # A build: plan, start (from an earlier build), stls, projects (the 3MFs), pack, zips, release. Only what it makes runs.
   plan:
     if: ${{ !inputs.checks }}
     runs-on: ubuntu-latest
@@ -82,6 +93,8 @@ jobs:
         uses: ./.agents/ci/ping
         with:
           state: started
+      - name: Check what to build
+        run: python3 -B tools/release/ci_build.py check-steps
       # Only this job downloads from LFS and blender.org: the other machines take both from the cache.
       # LFS downloads count against the account's 10 GiB a month: they are kept between builds, and the
       # STLs, over 1 GB, aren't downloaded, since the build exports them.
@@ -129,7 +142,7 @@ jobs:
 
   # The files of the earlier build, for all machines
   start:
-    if: ${{ !inputs.checks && (inputs.parts || inputs.only == '3mfs') }}
+    if: ${{ !inputs.checks && (inputs.first == '3mfs' || inputs.first == 'stls' && inputs.parts) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -141,7 +154,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >-
           python3 -B tools/release/ci_build.py start ${FROM:+"$FROM"} ${PARTS:+--parts}
-          ${{ inputs.only == 'stls' && '--no-3mfs' || '' }}
+          ${{ inputs.last == 'stls' && '--no-3mfs' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: start
@@ -157,7 +170,7 @@ jobs:
 
   stls:
     needs: plan
-    if: ${{ inputs.only != '3mfs' }}
+    if: ${{ inputs.first == 'stls' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -221,7 +234,7 @@ jobs:
   projects:
     needs: [plan, start, stls]
     # start or stls is skipped when the build doesn't need it, which would skip this one too
-    if: ${{ !failure() && !cancelled() && needs.plan.result == 'success' && inputs.only != 'stls' }}
+    if: ${{ !failure() && !cancelled() && needs.plan.result == 'success' && contains('stls 3mfs', inputs.first) && inputs.last != 'stls' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -242,13 +255,13 @@ jobs:
       - *times
       - &start-files
         name: Get the files of the earlier build
-        if: ${{ inputs.parts || inputs.only == '3mfs' }}
+        if: ${{ inputs.parts || inputs.first == '3mfs' }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: start
           path: .
       - &all-stls
-        if: ${{ inputs.only != '3mfs' }}
+        if: ${{ inputs.first == 'stls' }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           pattern: stls-*
@@ -256,7 +269,7 @@ jobs:
           merge-multiple: true
       - &join-stls
         name: Put the STLs of all machines together
-        if: ${{ inputs.only != '3mfs' }}
+        if: ${{ inputs.first == 'stls' }}
         run: python3 -B tools/release/split_build.py join stls
       - name: Get the STLs no part exports
         run: |
@@ -265,7 +278,7 @@ jobs:
       - name: This machine's 3MFs
         run: |
           read -ra words <<<"$PARTS"
-          if [[ -n "$PARTS" && "$ONLY" == 3mfs ]]; then words=(--named "${words[@]}"); fi
+          if [[ -n "$PARTS" && "$FIRST" == 3mfs ]]; then words=(--named "${words[@]}"); fi
           python3 -B tools/release/split_build.py 3mfs "$MACHINE" "$MACHINES" "${words[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -277,7 +290,7 @@ jobs:
 
   pack:
     needs: [plan, start, stls, projects]
-    if: ${{ !failure() && !cancelled() && needs.plan.result == 'success' }}
+    if: ${{ !failure() && !cancelled() && needs.plan.result == 'success' && contains('stls 3mfs', inputs.first) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -288,14 +301,14 @@ jobs:
       - *start-files
       - *all-stls
       - *join-stls
-      - if: ${{ inputs.only != 'stls' }}
+      - if: ${{ inputs.last != 'stls' }}
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           pattern: 3mfs-*
           path: .
           merge-multiple: true
       - name: Put the 3MFs of all machines together
-        if: ${{ inputs.only != 'stls' }}
+        if: ${{ inputs.last != 'stls' }}
         run: python3 -B tools/release/split_build.py join 3mfs
       - name: Pack every STL and 3MF
         run: python3 -B tools/release/ci_build.py pack "build/grip-parts-0.1.$BUILD_NUMBER.zip"
@@ -304,7 +317,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           file="grip-parts-0.1.$BUILD_NUMBER.zip"
-          footer="CI build of $GITHUB_REF_NAME ($GITHUB_SHA)${ONLY:+, only ${ONLY^^}}${PARTS:+, only the parts $PARTS}"
+          footer="CI build of $GITHUB_REF_NAME ($GITHUB_SHA)${PARTS:+, only $PARTS}"
+          if [[ "$LAST" == stls ]]; then footer+=", only STLs"; elif [[ "$FIRST" == 3mfs ]]; then footer+=", only 3MFs"; fi
           if [[ -f build/start.json ]]; then
             footer+=", the rest from build $(python3 -c 'import json; print(json.load(open("build/start.json"))["from"])')"
           fi
@@ -314,9 +328,50 @@ jobs:
           gh release create "build/$BUILD_NUMBER" "${files[@]}" --draft --target "$GITHUB_SHA" --title "0.1.$BUILD_NUMBER" \
             --notes "$(bash .agents/release-notes "$GITHUB_SHA" "$BUILD_NUMBER" "$footer")"
 
+  zips:
+    needs: [plan, pack]
+    if: ${{ !failure() && !cancelled() && needs.plan.result == 'success' && inputs.first != 'release' && contains('zips release', inputs.last) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write # adds to the draft release
+    outputs:
+      build: ${{ steps.make.outputs.build }}
+    steps:
+      - *checkout
+      - name: Make the zips that changed
+        id: make
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          words=()
+          # The words picked parts, unless this is the first step. Then the build to take the files from is an earlier one.
+          if [[ "$FIRST" == zips ]]; then read -ra words <<<"$PARTS"; else FROM="$BUILD_NUMBER"; fi
+          python3 -B tools/release/release_zips.py make --upload --version "$VERSION" \
+            ${{ inputs.last == 'release' && '--whole' || '' }} "${FROM:-newest}" "${words[@]}"
+
+  release:
+    needs: [plan, zips]
+    if: ${{ !failure() && !cancelled() && needs.plan.result == 'success' && inputs.last == 'release' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write # publishes
+    steps:
+      - *checkout
+      - name: Publish the zips
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ needs.zips.outputs.build || inputs.from }}
+        run: python3 -B tools/release/release_zips.py publish "$BUILD"
+
   ended:
     if: ${{ always() && needs.plan.result != 'skipped' }}
-    needs: [plan, start, stls, projects, pack]
+    needs: [plan, start, stls, projects, pack, zips, release]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

@@ -137,6 +137,22 @@ class Pipeline(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "matches: nothing"):
                 pipeline.make_stls(rebuild, None, scenes, ["nothing"], self.repo, state, "now", True)
 
+    def test_named_3mfs(self):
+        write(self.repo, "build/3mf_builds/GripV_parts.3mf", "old")
+        project = SimpleNamespace(name="case", use=True)
+        scenes, built = [SimpleNamespace(name="GripV", orca_reload=SimpleNamespace(projects=[project]))], []
+        def build_projects(_rebuild, _bpy, _scene, _part, wanted):
+            built.extend(wanted)
+            write(self.repo, "build/3mf_builds/GripV_case.3mf", "new")
+        with mock.patch.multiple(pipeline, build_projects=build_projects,
+                                 project_files=lambda *_: [self.repo / "build/3mf_builds/GripV_case.3mf"]):
+            pipeline.make_named_3mfs(rebuild, None, scenes, ["gripv_CASE"], self.repo)
+            self.assertEqual(built, ["case"])
+            self.assertEqual(pipeline.changed_since(self.repo, "3mfs"), [])   # the list has the older one too
+            self.assertEqual(len(pipeline.list_path(self.repo, "3mfs").read_text().splitlines()), 2)
+            with self.assertRaisesRegex(SystemExit, "in its name: hollow"):
+                pipeline.make_named_3mfs(rebuild, None, scenes, ["hollow"], self.repo)
+
     def test_3mfs_with_older_stls(self):
         stl = self.repo / "orca_slicer/GripV/a.stl"
         write(self.repo, "build/3mf_builds/GripV/GripV_a.3mf", "x")

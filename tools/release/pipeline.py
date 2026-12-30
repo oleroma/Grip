@@ -5,6 +5,11 @@ release zips, made right in the repo, so nothing is on the disk twice.
     python tools/release/pipeline.py build --steps stls       only that step, or several: stls,3mfs
     python tools/release/pipeline.py build case     only the STLs of parts with "case" in the name (rebuild.py's
                                                     words), and only the 3MFs whose STLs or settings changed
+    python tools/release/pipeline.py build --steps 3mfs,zips GripV_case_hollow     only the 3MFs with this in the name
+    python tools/release/pipeline.py build --steps zips GripV-hollow               only the zips with this in the name
+
+The words pick what the first step makes; the steps after it make what that changes. In CI a build has the same steps,
+and a fourth one, release (.github/workflows/fallback.yml).
 
 The steps (.agents/hooks/build-steps; the pipeline gives the one to run as BUILD_STEP):
   stls   exports every scene with Combi Export presets into orca_slicer/, where git shows the changes.
@@ -41,6 +46,7 @@ FROM_BUILD = "from build"
 #  "made": {scene: [STLs its last export wrote], "3mfs": [3MFs the last build made]}}
 STATE = "build/pipeline.json"
 STEPS = ("stls", "3mfs", "zips")
+CI_STEPS = (*STEPS, "release")   # release_zips.py publishes; a PC build never does
 NAMES = {"stls": "STLs", "3mfs": "3MFs", "zips": "zips"}
 ADDONS = {"stls": ("combi_export",), "3mfs": ("combi_export", "orca_3mf")}
 CHECKED = ("combi_export", "orca_3mf", "grip_controls", "blender_tracking")   # the add-ons that must be up to date
@@ -246,13 +252,12 @@ def run_blender(rebuild, script, *args):
 def build(steps, words):
     sys.path.insert(0, str(HERE))
     import rebuild
-    if words and "stls" not in steps:
-        return "Words pick the STLs to export: they need the stls step"
     state = load_state(REPO)
     state["files"] = sources(REPO)
     save_state(REPO, state)
     print("Steps: %s" % ", ".join(steps), flush=True)
-    for step in STEPS[:STEPS.index(steps[0])]:
+    # Named 3MFs go next to those of the last build, so that one has to be whole
+    for step in STEPS[:STEPS.index(steps[0]) + (words != [] and steps[0] == "3mfs")]:
         wrong = check_made(REPO, step)
         if wrong:
             return wrong
@@ -269,11 +274,11 @@ def build(steps, words):
                 print("note: git shows %d changed STLs in orca_slicer/: look at them, then commit them" % changed, flush=True)
         if code:
             return code
-    return pack(check="3mfs" not in steps) if "zips" in steps else 0
+    return pack(check="3mfs" not in steps, words=words if steps[0] == "zips" else []) if "zips" in steps else 0
 
 
-def pack(check):
-    """The release zips of every controller. check: refuse STLs or 3MFs that are out of date. Not needed
+def pack(check, words=()):
+    """The release zips of every controller, or of those with one of the words in their name. check: refuse STLs or 3MFs that are out of date. Not needed
     right after the 3mfs step, which an export of some parts (words) doesn't record."""
     import build_release
     state = load_state(REPO)
@@ -286,9 +291,14 @@ def pack(check):
         print("note: %d 3MFs still have older STLs in them than orca_slicer/; run the 3mfs step to update them: %s" % (
             len(stale), names_of(stale)), flush=True)
     out = REPO / "build" / "release"
-    remove_dev_zips(out)
-    scenes = build_release.load_scenes(str(REPO))
-    releases = build_release.releases(scenes)
+    releases = build_release.releases(build_release.load_scenes(str(REPO)))
+    if words:
+        import rebuild
+        releases = [r for r in releases if rebuild.matches([r.id], words)]
+        if not releases:
+            return "No zip has one of these in its name: %s" % " ".join(words)
+    else:
+        remove_dev_zips(out)
     progress(ZIPS, 0, len(releases))
     for done, release in enumerate(releases):
         progress(ZIPS, done, len(releases), release.id)
@@ -501,8 +511,33 @@ def run_in_blender(bpy, steps, words):
     if "stls" in steps:
         make_stls(rebuild, bpy, scenes, words, repo, state, now["stls"], again=steps == ["stls"])
     if "3mfs" in steps:
-        make_3mfs(rebuild, bpy, scenes, words, repo, state, now["3mfs"])
+        if words and "stls" not in steps:
+            make_named_3mfs(rebuild, bpy, scenes, words, repo)
+        else:
+            make_3mfs(rebuild, bpy, scenes, words, repo, state, now["3mfs"])
     return 0
+
+
+def make_named_3mfs(rebuild, bpy, scenes, names, repo):
+    """Builds the 3MFs with one of the names in theirs, next to the others of the last build."""
+    todo = []
+    for scene in scenes:
+        wanted = [p.name for p in scene.orca_reload.projects if p.use
+                  and rebuild.matches([path.stem for path in project_files(rebuild, [scene], [p.name])], names)]
+        if wanted:
+            progress(scene.name + " 3MFs", 0, len(wanted))
+            todo.append((scene, wanted))
+        else:
+            skipped(scene.name + " 3MFs")
+    if not todo:
+        raise SystemExit("No 3MF has one of these in its name: %s" % " ".join(names))
+    clear([list_path(repo, "3mfs")])
+    for scene, wanted in todo:
+        clear(project_files(rebuild, [scene], wanted))
+        failed = build_projects(rebuild, bpy, scene, scene.name + " 3MFs", wanted)
+        if failed:
+            raise SystemExit("Not built: %s (the reason is above)" % ", ".join(failed))
+    write_list(repo, "3mfs")
 
 
 def make_stls(rebuild, bpy, scenes, words, repo, state, now, again):

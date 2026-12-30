@@ -582,7 +582,7 @@ def check(repo):
 
 def source_label(repo):
     """'commit `abc1234`', noting uncommitted changes in orca_slicer/; None without git. CI_BUILD: the number of the
-    CI build that release.yml put there, whose STLs git doesn't have."""
+    CI build that release_zips.py put there, whose STLs git doesn't have."""
     try:
         commit = subprocess.run(["git", "-C", repo, "rev-parse", "--short", "HEAD"],
                                 capture_output=True, text=True, check=True).stdout.strip()
@@ -739,6 +739,10 @@ FIRST_VERSION = (0, 1, 0)
 
 def is_version(text):
     return text.lower() in STEPS or bool(VERSION.match(text))
+
+
+def zip_name(release, version):
+    return "%s-v%d.%d.%d.zip" % ((release.id,) + tuple(version))
 
 
 def tag_name(scene, version):
@@ -903,7 +907,7 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
             raise BuildError("%s is not published yet; --replace only updates a published release" % tag)
         mine = [r for r in rels if r.scene is scene]
         scene_dir = os.path.join(out_dir, scene.folder)
-        names = ["%s-v%d.%d.%d.zip" % ((r.id,) + tuple(version)) for r in mine]
+        names = [zip_name(r, version) for r in mine]
         missing = [n for n in names if not os.path.isfile(os.path.join(scene_dir, n))]
         if missing:
             raise BuildError("%s: not built yet (%s); build first: build_release.py %s %d.%d.%d"
@@ -928,39 +932,50 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
     if not on_github:
         raise BuildError("the current commit is not on GitHub yet; upload it first")
     for scene, version, tag, mine, names, out_dir in plans:
-        sums = os.path.join(out_dir, "%s-SHA256SUMS.txt" % tag)
-        with open(sums, "w", encoding="utf-8", newline="\n") as f:
-            for n in names:
-                f.write("%s  %s\n" % (sha256_file(os.path.join(out_dir, n)), n))
-        notes = os.path.join(out_dir, "%s-notes.md" % tag)
-        with open(notes, "w", encoding="utf-8", newline="\n") as f:
-            f.write(release_notes(scene, mine, names, tag, pre=pre or replace, repo=repo))
-        files = [os.path.join(out_dir, n) for n in names] + [sums]
-        if replace:
-            is_pre, assets = release_assets(tag, run)
-            if not is_pre:
-                raise BuildError("%s is a regular release; --replace only updates pre-releases" % tag)
-            keep = set(names) | {os.path.basename(sums)}
-            steps = [(["gh", "release", "upload", tag, "--repo", REPO_URL, "--clobber"] + files, "upload"),
-                     (["gh", "release", "edit", tag, "--repo", REPO_URL, "--notes-file", notes], "edit")]
-            steps += [(["gh", "release", "delete-asset", tag, a, "--repo", REPO_URL, "--yes"], "delete-asset")
-                      for a in assets if a not in keep]
-        else:
-            cmd = ["gh", "release", "create", tag, "--repo", REPO_URL, "--target", head,
-                   "--title", "%s v%d.%d.%d" % ((scene.folder,) + tuple(version)), "--notes-file", notes]
-            if pre:
-                cmd.append("--prerelease")
-            steps = [(cmd + files, "create")]
-        for cmd, what in steps:
-            try:
-                run(cmd, check=True)
-            except OSError:
-                raise BuildError("the gh tool is not installed; get it from https://cli.github.com and run gh auth login")
-            except subprocess.CalledProcessError as e:
-                raise BuildError("%s: gh release %s failed (%s)" % (tag, what, e))
-        log("%s %s%s: %s/releases/tag/%s" % ("Updated" if replace else "Published", tag,
-                                             " (pre-release)" if pre or replace else "", REPO_URL, tag))
+        sums = {n: sha256_file(os.path.join(out_dir, n)) for n in names}
+        put_on_page(repo, scene, version, mine, sums, [os.path.join(out_dir, n) for n in names], out_dir, head,
+                    pre=pre, replace=replace, run=run, log=log)
     return EXIT_OK
+
+
+def put_on_page(repo, scene, version, mine, sums, zips, out_dir, head, pre=True, replace=False, run=subprocess.run, log=print):
+    """Uploads zips to the GitHub release of a version: a new one from the commit head, or with replace the pre-release
+    that is there. mine: the Release of every zip the page then has; sums: {its name: its SHA-256}. The page may have
+    more zips than are uploaded (zips), but none that isn't in sums stays."""
+    tag, names = tag_name(scene.folder, version), [zip_name(r, version) for r in mine]
+    sums_file = os.path.join(out_dir, "%s-SHA256SUMS.txt" % tag)
+    os.makedirs(out_dir, exist_ok=True)
+    with open(sums_file, "w", encoding="utf-8", newline="\n") as f:
+        for n in names:
+            f.write("%s  %s\n" % (sums[n], n))
+    notes = os.path.join(out_dir, "%s-notes.md" % tag)
+    with open(notes, "w", encoding="utf-8", newline="\n") as f:
+        f.write(release_notes(scene, mine, names, tag, pre=pre or replace, repo=repo))
+    files = zips + [sums_file]
+    if replace:
+        is_pre, assets = release_assets(tag, run)
+        if not is_pre:
+            raise BuildError("%s is a regular release; --replace only updates pre-releases" % tag)
+        keep = set(names) | {os.path.basename(sums_file)}
+        steps = [(["gh", "release", "upload", tag, "--repo", REPO_URL, "--clobber"] + files, "upload"),
+                 (["gh", "release", "edit", tag, "--repo", REPO_URL, "--notes-file", notes], "edit")]
+        steps += [(["gh", "release", "delete-asset", tag, a, "--repo", REPO_URL, "--yes"], "delete-asset")
+                  for a in assets if a not in keep]
+    else:
+        cmd = ["gh", "release", "create", tag, "--repo", REPO_URL, "--target", head,
+               "--title", "%s v%d.%d.%d" % ((scene.folder,) + tuple(version)), "--notes-file", notes]
+        if pre:
+            cmd.append("--prerelease")
+        steps = [(cmd + files, "create")]
+    for cmd, what in steps:
+        try:
+            run(cmd, check=True)
+        except OSError:
+            raise BuildError("the gh tool is not installed; get it from https://cli.github.com and run gh auth login")
+        except subprocess.CalledProcessError as e:
+            raise BuildError("%s: gh release %s failed (%s)" % (tag, what, e))
+    log("%s %s%s: %s/releases/tag/%s" % ("Updated" if replace else "Published", tag,
+                                         " (pre-release)" if pre or replace else "", REPO_URL, tag))
 
 
 def main(argv=None):
