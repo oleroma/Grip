@@ -169,8 +169,8 @@ def message(annotations):
 
 
 def open_pr(c, number):
-    """The link of the PR with the STLs of a build of main: opens it, unless it's open. None when the workflow committed
-    to a feature branch, or nothing. It isn't opened in CI: GitHub lets Actions open PRs only with a setting."""
+    """The link of the PR with the STLs of a build of main: opens it when the workflow couldn't. None when that
+    committed to a feature branch, or nothing."""
     branch = STLS_BRANCH % number
     ahead = c.api("repos/%s/compare/main...%s" % (SLUG, branch))
     if not ahead or not ahead["ahead_by"]:

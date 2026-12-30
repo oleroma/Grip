@@ -2,8 +2,8 @@ name: Commit STLs
 run-name: Commit STLs from build ${{ inputs.build }}
 
 # Commits the STLs of a CI build whose shape changed to the build's feature branch, never to main. When the build is
-# one of main, or its branch has no open PR anymore, they go to a new branch from main, stls-build-<n>, and
-# tools/release/ci_runs.py opens its PR. It runs only when Olex starts it: "Commit STLs" in Pipe, or an agent he asks,
+# one of main, or its branch has no open PR anymore, they go to a new branch from main, stls-build-<n>, with a
+# PR. GitHub lets a workflow open it only with a setting: without it tools/release/ci_runs.py does. It runs only when Olex starts it: "Commit STLs" in Pipe, or an agent he asks,
 # both with
 #   bash .agents/hooks/commit-stls <build number>
 # tools/release/ci_build.py on that branch picks the STLs. The messages titled "Commit STLs" are what
@@ -19,7 +19,7 @@ on:
 permissions:
   contents: write # commits to the feature branch, and sees draft releases
   actions: read
-  pull-requests: read
+  pull-requests: write # opens the PR for a build of main
   id-token: write # signs in to Google for a few minutes to ping Pipe; no key is stored
 
 concurrency:
@@ -110,7 +110,13 @@ jobs:
             exit 1
           fi
           git lfs prune
-          echo "::notice title=Commit STLs::Committed $count STLs from build $BUILD to $BRANCH ($(git rev-parse --short HEAD))."
+          pr=""
+          if [[ "$BRANCH" == "stls-build-$BUILD" ]] && ! gh api "repos/$GITHUB_REPOSITORY/pulls" -f base=main -f head="$BRANCH" \
+              -f title="STLs of build $BUILD" \
+              -f body="The STLs of build $BUILD whose shape differs from main's, committed by Commit STLs." --silent; then
+            pr=" GitHub didn't let the workflow open their PR."
+          fi
+          echo "::notice title=Commit STLs::Committed $count STLs from build $BUILD to $BRANCH ($(git rev-parse --short HEAD)).$pr"
 
       # Not without a checkout, when an earlier step stopped the run
       - name: Post ping, ended
