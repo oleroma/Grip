@@ -57,7 +57,7 @@
                             "support_object_first_layer_gap": "0.4",
                             "support_on_build_plate_only": "1",
                             "support_threshold_angle": "15",
-                            "support_type": "normal(auto)",
+                            "support_type": "normal(manual)",
                             "top_shell_layers": "4",
                             "top_shell_thickness": "0",
                             "wall_sequence": "inner-outer-inner wall",
@@ -251,9 +251,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_standard.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_standard.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -314,9 +314,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_standard.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_standard.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -375,9 +375,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_standard.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_standard.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -436,9 +436,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_standard.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_standard.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -497,9 +497,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_standard.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_standard.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -560,9 +560,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -623,9 +623,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -684,9 +684,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -745,9 +745,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -806,9 +806,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -2225,7 +2225,7 @@
                                     "extruder": "1",
                                     "sparse_infill_density": "15%",
                                     "support_interface_spacing": "0",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -2398,7 +2398,7 @@
                                     "extruder": "1",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -3114,7 +3114,7 @@
                                     "support_angle": "45",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -9648,7 +9648,7 @@
                                     "extruder": "1",
                                     "sparse_infill_density": "15%",
                                     "support_interface_spacing": "0",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -9821,7 +9821,7 @@
                                     "extruder": "1",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -10278,7 +10278,7 @@
                                     "support_angle": "45",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -10343,7 +10343,7 @@
                             "support_object_first_layer_gap": "0.4",
                             "support_on_build_plate_only": "1",
                             "support_threshold_angle": "15",
-                            "support_type": "normal(auto)",
+                            "support_type": "normal(manual)",
                             "top_shell_layers": "4",
                             "top_shell_thickness": "0",
                             "wall_sequence": "inner-outer-inner wall",
@@ -11534,7 +11534,7 @@
                                     "extruder": "1",
                                     "sparse_infill_density": "15%",
                                     "support_interface_spacing": "0",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -11707,7 +11707,7 @@
                                     "extruder": "1",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -12164,7 +12164,7 @@
                                     "support_angle": "45",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -13387,7 +13387,7 @@
                                     "extruder": "1",
                                     "sparse_infill_density": "15%",
                                     "support_interface_spacing": "0",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -13560,7 +13560,7 @@
                                     "extruder": "1",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -14017,7 +14017,7 @@
                                     "support_angle": "45",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -14082,7 +14082,7 @@
                             "support_object_first_layer_gap": "0.4",
                             "support_on_build_plate_only": "1",
                             "support_threshold_angle": "15",
-                            "support_type": "normal(auto)",
+                            "support_type": "normal(manual)",
                             "top_shell_layers": "4",
                             "top_shell_thickness": "0",
                             "wall_sequence": "inner-outer-inner wall",
@@ -15281,7 +15281,7 @@
                                     "extruder": "1",
                                     "sparse_infill_density": "15%",
                                     "support_interface_spacing": "0",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -15454,7 +15454,7 @@
                                     "extruder": "1",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -15911,7 +15911,7 @@
                                     "support_angle": "45",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -17050,7 +17050,7 @@
                                     "extruder": "1",
                                     "sparse_infill_density": "15%",
                                     "support_interface_spacing": "0",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -17223,7 +17223,7 @@
                                     "extruder": "1",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -17904,7 +17904,7 @@
                                     "support_angle": "45",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -17969,7 +17969,7 @@
                             "support_object_first_layer_gap": "0.4",
                             "support_on_build_plate_only": "1",
                             "support_threshold_angle": "15",
-                            "support_type": "normal(auto)",
+                            "support_type": "normal(manual)",
                             "top_shell_layers": "4",
                             "top_shell_thickness": "0",
                             "wall_sequence": "inner-outer-inner wall",
@@ -19076,7 +19076,7 @@
                                     "extruder": "1",
                                     "sparse_infill_density": "15%",
                                     "support_interface_spacing": "0",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -19249,7 +19249,7 @@
                                     "extruder": "1",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -19930,7 +19930,7 @@
                                     "support_angle": "45",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -21069,7 +21069,7 @@
                                     "extruder": "1",
                                     "sparse_infill_density": "15%",
                                     "support_interface_spacing": "0",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -21242,7 +21242,7 @@
                                     "extruder": "1",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -21923,7 +21923,7 @@
                                     "support_angle": "45",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -21988,7 +21988,7 @@
                             "support_object_first_layer_gap": "0.4",
                             "support_on_build_plate_only": "1",
                             "support_threshold_angle": "15",
-                            "support_type": "normal(auto)",
+                            "support_type": "normal(manual)",
                             "top_shell_layers": "4",
                             "top_shell_thickness": "0",
                             "wall_sequence": "inner-outer-inner wall",
@@ -23095,7 +23095,7 @@
                                     "extruder": "1",
                                     "sparse_infill_density": "15%",
                                     "support_interface_spacing": "0",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -23268,7 +23268,7 @@
                                     "extruder": "1",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -23949,7 +23949,7 @@
                                     "support_angle": "45",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -25172,7 +25172,7 @@
                                     "extruder": "1",
                                     "sparse_infill_density": "15%",
                                     "support_interface_spacing": "0",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -25345,7 +25345,7 @@
                                     "extruder": "1",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -25802,7 +25802,7 @@
                                     "support_angle": "45",
                                     "support_interface_spacing": "0",
                                     "support_on_build_plate_only": "1",
-                                    "support_type": "normal(auto)"
+                                    "support_type": "normal(manual)"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -25867,7 +25867,7 @@
                             "support_object_first_layer_gap": "0.4",
                             "support_on_build_plate_only": "1",
                             "support_threshold_angle": "15",
-                            "support_type": "normal(auto)",
+                            "support_type": "normal(manual)",
                             "top_shell_layers": "4",
                             "top_shell_thickness": "0",
                             "wall_sequence": "inner-outer-inner wall",
