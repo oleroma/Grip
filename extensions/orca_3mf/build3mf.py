@@ -133,7 +133,7 @@ class ProjectSpec:
     report shows a path (default: as it is). The old 3MF itself is never read."""
 
     def __init__(self, path, plates=(), template="", bed=(256.0, 256.0), shown=None, out_path=None, profiles=None,
-                 metadata=None, profiles_from=""):
+                 metadata=None, profiles_from="", allow_out=True):
         self.path = path
         self.out_path = out_path or path  # where Build writes: the project itself, or a numbered build of it
         self.shown = shown or (lambda p: p)
@@ -143,6 +143,7 @@ class ProjectSpec:
         self.profiles = dict(profiles or {})
         self.metadata = dict(metadata or {})
         self.profiles_from = profiles_from  # the 3MF they were imported from, for the report
+        self.allow_out = allow_out  # parts may stand over the plate's edge (a warning), else they stop the build
         self.warnings = []  # what plan found that does not stop the build
 
 
@@ -477,6 +478,12 @@ def _prepare(obj, stl_cache):
 OFF_PLATE = 0.1  # mm a copy may stand past the plate's edge (rounding)
 
 
+def _edge_space(rect, width, depth):
+    """mm between a rectangle (x, y, width, depth) and the nearest edge of the plate; negative: over the edge."""
+    x, y, w, d = rect
+    return min(x, y, width - x - w, depth - y - d)
+
+
 def _overlaps(placed):
     """[(name, name)] of the placed copies whose outlines overlap, each pair of parts once. placed: (object, copy,
     (x, y, width, depth))."""
@@ -499,7 +506,8 @@ def _overlaps(placed):
 
 def plan(spec, base, stl_cache=None):
     """Works out every object of the project and where its copies go: a copy with a spot stands there, the
-    others are nested around them. Returns (objects, problems, bed)."""
+    others are nested around them. Parts that end up over the plate's edge are a warning when spec.allow_out is
+    set, else a problem. Returns (objects, problems, bed)."""
     stl_cache = {} if stl_cache is None else stl_cache
     bed = base.bed(spec.bed)
     x0, y0, width, depth = bed
@@ -537,27 +545,39 @@ def plan(spec, base, stl_cache=None):
                 w, d = hi[0] - lo[0], hi[1] - lo[1]
                 blocked.append((x - w / 2.0, y - d / 2.0, w, d))
                 placed.append((obj, k, blocked[-1]))
-                if min(x - w / 2.0, y - d / 2.0) < -OFF_PLATE or x + w / 2.0 > width + OFF_PLATE \
-                        or y + d / 2.0 > depth + OFF_PLATE:
-                    problems.append("plate %d, %s: copy %d stands off the plate (%g x %g mm): move it, or let Build "
-                                    "nest it again (the round arrow beside Copies)"
+                if not spec.allow_out and _edge_space(blocked[-1], width, depth) < -OFF_PLATE:
+                    problems.append("plate %d, %s: copy %d stands off the plate (%g x %g mm): move it, let Build "
+                                    "nest it again (the round arrow beside Copies), or tick Allow out of plate"
                                     % (plate_no + 1, obj.spec.name, k + 1, width, depth))
                 obj.transforms[k] = (rows, (ox + x0 + x - (lo[0] + hi[0]) / 2.0,
                                             oy + y0 + y - (lo[1] + hi[1]) / 2.0, -lo[2]))
                 obj.spec.spots_out[k] = (x, y, turn)
         warnings += ["plate %d: %s and %s may overlap" % (plate_no + 1, a, b) for a, b in _overlaps(placed)]
-        positions, left_out = layout.nest(sizes, (width, depth), plate.gap, blocked=blocked)
+        positions, left_out = layout.nest_softly(sizes, (width, depth), plate.gap, blocked, spec.allow_out)
         for i in left_out:
             obj = owners[i][0]
-            problems.append("plate %d, %s: does not fit on the plate (%.1f x %.1f mm with a %.1f mm gap)"
+            problems.append("plate %d, %s: does not fit on the plate (%.1f x %.1f mm with a %.1f mm gap; "
+                            "Allow out of plate is off)"
                             % (plate_no + 1, obj.spec.name, sizes[i][0], sizes[i][1], plate.gap))
+        nested = []  # like placed, of the others
         for i, pos in enumerate(positions):
             if pos is None:
                 continue
             obj, k = owners[i]
             obj.transforms[k] = (obj.rotation, (ox + x0 + pos[0] - obj.lo[0], oy + y0 + pos[1] - obj.lo[1],
                                                 -obj.lo[2]))
+            nested.append((obj, k, tuple(pos) + sizes[i]))
             obj.spec.spots_out[k] = (pos[0] + sizes[i][0] / 2.0, pos[1] + sizes[i][1] / 2.0, 0.0)
+        if spec.allow_out:
+            out = [obj for obj, _, rect in placed + nested if _edge_space(rect, width, depth) < -OFF_PLATE]
+            if out:
+                names = ["%s%s" % (obj.spec.name, " x%d" % out.count(obj) if out.count(obj) > 1 else "")
+                         for obj in plate_objects if obj in out]
+                warnings.append("plate %d: parts out of plate! %s" % (plate_no + 1, ", ".join(names)))
+        space = min([_edge_space(rect, width, depth) for _, _, rect in nested], default=plate.gap)
+        if -OFF_PLATE <= space < plate.gap / 2.0 - 0.05:
+            warnings.append("plate %d: little room, parts are %.1f mm from the plate's edge"
+                            % (plate_no + 1, max(space, 0.0)))
         for obj in plate_objects:
             obj.transforms = [t for t in obj.transforms if t is not None]
         objects += [obj for obj in plate_objects if obj.transforms]

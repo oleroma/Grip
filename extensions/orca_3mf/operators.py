@@ -1459,7 +1459,8 @@ def project_spec(context, project, painted, combi_files=None):
                                 out_path=out_path,
                                 profiles=props.load_json(project.profiles, {}),
                                 metadata=props.load_json(project.orca_metadata, {}),
-                                profiles_from="the import of " + props.saved_from(project)), problems
+                                profiles_from="the import of " + props.saved_from(project),
+                                allow_out=project.allow_out), problems
 
 
 def _record_spots(scene, spec):
