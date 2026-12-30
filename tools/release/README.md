@@ -110,20 +110,22 @@ python tools/release/build_release.py --publish --replace GripV  put those zips 
 
 ### In CI
 
-`.github/workflows/release.yml` makes the zips from the files of a CI build and publishes them, without building anything again. It runs only when Olex asks for a release:
+The release zips and the release are the last two steps of a CI build, see [Steps in CI](#steps-in-ci). The release step runs only on `main`, and only when Olex asks for a release:
 
 ```
-gh workflow run release.yml -f build=15                         replace the zips of the last published version
-gh workflow run release.yml -f build=15 -f version=0.2.0        publish a new version (or patch, minor, major)
-gh workflow run release.yml -f build=15 -f shapes=GripV         only this shape, or several
-gh workflow run release.yml -f build=15 -f publish=false        only make the zips, into the draft of build 15
+gh workflow run fallback.yml -f first=zips -f last=zips -f from=37                    the zips of build 37, into its draft
+gh workflow run fallback.yml -f first=release -f last=release -f from=37              publish those zips
+gh workflow run fallback.yml -f first=zips -f last=release -f from=37                 both in one go
+gh workflow run fallback.yml -f first=zips -f last=zips -f from=37 -f version=0.2.0   zips for a new version (or patch, minor, major)
 ```
 
-One machine does it in a few minutes: it downloads the build over many connections at once and compresses on all its cores, a file that is in several zips only once (`fast_zip.py`).
+`release_zips.py` does both:
 
-With `publish=false` each zip is its own file in the draft release `build/15`, next to its `grip-parts` zip. The draft stays a draft and nothing on the public release pages changes. Another run replaces the zips of the same name. They are deleted together with the draft, when newer builds push it out. Loading a build and `commit-stls` still use only `grip-parts`. To publish, run the workflow again on `main` without `publish=false`: it makes the zips anew from the same build. Never publish the draft itself.
-
-It takes only a full build that was made from the `Grip.blend` on `main`.
+- The zips step compares every zip with the published one of the same name, and makes only those where something changed. It compares shapes, because two exports of the same part differ in their last digits. For a new version it makes every zip.
+- The zips go into the draft of the build, next to its `grip-parts` zip, with the list `zips.json`. The run's page on GitHub shows the list as a table: which zips are added, replaced or removed, and why. Nothing on the release pages changes, and the draft stays a draft. Never publish the draft itself.
+- The release step publishes exactly the zips on that list. The other zips stay on their release page. It stops when the page changed after the list was made.
+- It takes only a build made from the `Grip.blend` that is checked out.
+- A build of only some parts can be released too, but not in one go: stop after the zips, look at the list, then start the release step on that build. A part you forgot to name is still the old one.
 
 A build looks like this:
 
@@ -192,10 +194,12 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 - What each step made, and from what, is kept in `build/lists/` and `build/pipeline.json`.
 - It prints which version of our add-ons Blender loaded, and stops when one is behind its branch on GitHub.
 - When `Grip.blend`, the other files in `blender/`, `rebuild.py`, the projects in `orca_slicer/` and the two add-ons are the same as at the last build, only the zips are made again.
-- `python tools/release/pipeline.py build case` exports only the parts with "case" in the name (`rebuild.py`'s words), and builds only the 3MFs whose STLs or settings changed.
+- `python tools/release/pipeline.py build case` exports only the parts with "case" in the name (`rebuild.py`'s words), and builds only the 3MFs whose STLs or settings changed. As in CI, the words pick what the first step makes: `build --steps 3mfs,zips GripV_case_hollow` builds only those 3MFs, and `build --steps zips GripV-hollow` packs only those zips. The `-dev` zips are always packed again, not compared.
 - Blender's threads and its RAM limits are set in Pipe, on Grip's Build settings page. Blender runs with your own add-ons, so Combi Export and Orca 3MF must be enabled.
 
-While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. The build makes no release zips: `release.yml` makes them, for a release or into this draft (see [In CI](#in-ci)). Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag.
+## Steps in CI
+
+While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag.
 
 Every CI build is shared by many machines (`split_build.py`): 20 export the STLs, then 10 build the 3MFs, and one packs everything. A build of only some of it runs the same way, without the machines it has no work for.
 
@@ -204,17 +208,27 @@ Every CI build is shared by many machines (`split_build.py`): 20 export the STLs
 - The last machine checks that every file is there.
 - When a machine fails, "Re-run failed jobs" on GitHub makes only what is missing.
 
-A CI build can also make only some of it, to try a change in minutes. Its inputs:
+A build has four steps, always in this order: `stls`, `3mfs`, `zips`, `release`. You choose where it starts and where it stops. Without inputs it makes every STL and 3MF.
 
-| Input | What it makes |
+| Input | What it does |
 | --- | --- |
-| `parts`: words as in `rebuild.py`, such as `cap_plate =L1` | Only the STLs the words pick, and only the 3MFs whose STLs or settings changed. The rest comes from an earlier build. |
-| `only`: `stls` | Only STLs: all of them, or those of `parts`. |
-| `only`: `3mfs` | All 3MFs, from the STLs of an earlier build. |
-| `only`: `3mfs` with `parts` | Only the 3MFs with one of the words in their name, such as `GripV_case_hollow` for all GripV hollow case projects. The other 3MFs and all STLs come from an earlier build. |
-| `from`: a build number | The earlier build. Without it, it's the newest one the branch has the commit of. |
+| `first` | The step to start from. What the steps before it make comes from an earlier build. |
+| `last` | The step to stop after. |
+| `parts` | Words that pick what the first step makes; without them it makes everything. Each later step makes only what that changes. |
+| `from` | The number of the earlier build. Without it, it's the newest one the branch has the commit of. The release step always needs it. |
+| `version` | Of the zips: `current`, or for a new version `patch`, `minor`, `major` or a number. |
 
-One machine gets the earlier build once and hands its files to the others. The draft is complete all the same, and `build.json` in it says which build it started from and which files are new. You choose what a change touches: a part you forget stays as it was. So such a build is marked as partial, and `keep` and `commit-stls` refuse it. What goes into git or a release always comes from a full build.
+What the words pick depends on the first step:
+
+| First step | Words | Example |
+| --- | --- | --- |
+| `stls` | Parts or STLs, as in `rebuild.py` | `cap_plate =L1` |
+| `3mfs` | Names of 3MFs | `GripV_case_hollow` for all GripV hollow case projects |
+| `zips` | Names of zips | `GripV-hollow` |
+
+For example, `first=stls last=zips parts=cap_plate` exports the case tops with a cap plate, builds the 3MFs they are in, and makes the zips that hold any of those.
+
+One machine gets the earlier build once and hands its files to the others. The draft is complete all the same, and `build.json` in it says which build it started from and which files are new. You choose what a change touches: a part you forget stays as it was. So such a build is marked as partial, and `keep` and `commit-stls` refuse it. STLs go into git only from a full build.
 
 To test a CI build, or keep its STLs in git:
 

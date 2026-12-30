@@ -7,6 +7,7 @@
 
 The workflow runs these:
 
+    python tools/release/ci_build.py check-steps        whether the steps it was asked for can run (environment: FIRST ...)
     python tools/release/ci_build.py start 7 --parts    put the files of build 7 in place, for a build of some parts
     python tools/release/ci_build.py pack x.zip         zip what the build here made
     python tools/release/ci_build.py times              get how long each file took in the last full build (split_build.py)
@@ -23,8 +24,8 @@ A build of some parts, or of only the 3MFs, starts from an earlier build, and it
 it says which build that was and which files are new. A build of only STLs has no 3MFs. When some STLs may be older
 than Grip.blend, the build is "partial": good for trying, but keep refuses it, so it never gets into git or a release.
 
-A build makes no release zips: build_release.py does, and .github/workflows/release.yml runs it in CI, on the files place
-puts there. It publishes them, or only adds them to the draft of the build, where nothing here reads them.
+The release zips are made by release_zips.py, from the files place puts there. They go into the draft of the build too,
+where nothing here reads them.
 
 keep gets the build first. It only changes files in orca_slicer/ and lists them; it commits nothing. The STLs
 have to come from the Grip.blend that is checked out, so it stops when that one is another than the build's. Blender
@@ -39,6 +40,7 @@ import hashlib
 import http.client
 import json
 import math
+import os
 import shutil
 import struct
 import subprocess
@@ -195,10 +197,14 @@ def find_zip(number, release):
     return asset
 
 
+def releases():
+    """Every release on GitHub, drafts too."""
+    return json.loads(gh("repos/%s/releases?per_page=100" % SLUG, stdout=subprocess.PIPE))
+
+
 def find_build(number, fits=lambda release: True):
     """The draft release of a build, or for None of the newest one that fits."""
-    releases = json.loads(gh("repos/%s/releases?per_page=100" % SLUG, stdout=subprocess.PIPE))
-    builds = {int(r["tag_name"][6:]): r for r in releases
+    builds = {int(r["tag_name"][6:]): r for r in releases()
               if r["tag_name"].startswith("build/") and r["tag_name"][6:].isdigit()}
     if not builds:
         raise SystemExit("No CI builds on GitHub")
@@ -287,6 +293,21 @@ def start(number, parts, no_3mfs):
     print("Starts from build %d: %d files" % (number, len(files)))
 
 
+def steps_problem(first, last, parts, build, ref):
+    """Why a build with these inputs can't run, or None."""
+    if pipeline.CI_STEPS.index(first) > pipeline.CI_STEPS.index(last):
+        return "It can't start with %s and stop after %s: the order is %s" % (first, last, ", ".join(pipeline.CI_STEPS))
+    if last != "release":
+        return None
+    if ref != "refs/heads/main":
+        return "A release is made from main: start it there"
+    if parts:
+        return "With only some parts, stop after the zips. Look at the list of what changes, then run the release step on that build"
+    if first == "release" and not build:
+        return "The release step needs the number of the build whose zips it publishes"
+    return None
+
+
 def move_record(path):
     """Makes one of rebuild.py's records name the STLs of this checkout instead of those of the runner that built them."""
     record = json.loads(path.read_text(encoding="utf-8"))
@@ -298,13 +319,15 @@ def move_record(path):
     path.write_text(json.dumps(record), encoding="utf-8")
 
 
-def place(number):
-    """Puts the STLs and 3MFs of a full build in place, with rebuild.py's records."""
-    number, release = find_build(number)
+def place(number, whole=True):
+    """Puts the STLs and 3MFs of a build in place, with rebuild.py's records. whole: not of a build of some parts. Returns
+    (its number, its commit, whether it is one)."""
+    number, release = find_build(number, lambda r: is_ancestor(r["target_commitish"]))
     folder = REPO / "build" / "start"
     folder.mkdir(parents=True, exist_ok=True)
     path = download(find_zip(number, release), folder)
-    check_full(number, about(path), release["target_commitish"])
+    info = about(path)
+    check_full(number, info if whole else {}, release["target_commitish"])
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
         if not any(name.endswith(".3mf") for name in names):
@@ -315,15 +338,15 @@ def place(number):
                 if name.endswith(rebuild.RECORD):
                     move_record(REPO / rel)
     path.unlink()
-    print("The files of build %d are in place" % number)
+    print("The files of build %d are in place" % number, flush=True)
+    return number, release["target_commitish"], bool(info.get("partial"))
 
 
 def times():
     """Puts build/times.json of the newest build that has one in place, or an empty one."""
     path = REPO / TIMES
     path.parent.mkdir(parents=True, exist_ok=True)
-    releases = json.loads(gh("repos/%s/releases?per_page=100" % SLUG, stdout=subprocess.PIPE))
-    with_times = [(int(r["tag_name"][6:]), asset) for r in releases for asset in r["assets"]
+    with_times = [(int(r["tag_name"][6:]), asset) for r in releases() for asset in r["assets"]
                   if r["tag_name"].startswith("build/") and r["tag_name"][6:].isdigit() and asset["name"] == path.name]
     if not with_times:
         path.write_text("{}", encoding="utf-8")
@@ -512,9 +535,14 @@ def main():
     starting.add_argument("--no-3mfs", action="store_true", help="for a build of only STLs")
     commands.add_parser("place").add_argument("build", type=int)
     commands.add_parser("times")
+    commands.add_parser("check-steps")
     commands.add_parser("pack").add_argument("zip", type=Path)
     args = parser.parse_args()
-    if args.command == "pack":
+    if args.command == "check-steps":
+        problem = steps_problem(*(os.environ.get(name, "") for name in ("FIRST", "LAST", "PARTS", "FROM", "GITHUB_REF")))
+        if problem:
+            raise SystemExit("::error::" + problem)
+    elif args.command == "pack":
         pack(args.zip)
     elif args.command == "times":
         times()
