@@ -169,6 +169,65 @@ def nest(sizes, bed, gap, margin=None, blocked=()):
     return placed, [i for i, p in enumerate(placed) if p is None]
 
 
+def _bisect(fits, low, high, tolerance=0.01):
+    """The result of fits(margin) for the largest margin between low and high it returns one for (it returns None
+    when not all fits). fits(low) must have one."""
+    best = fits(low)
+    while high - low > tolerance:
+        middle = (low + high) / 2.0
+        found = fits(middle)
+        if found is None:
+            high = middle
+        else:
+            low, best = middle, found
+    return best
+
+
+def nest_softly(sizes, bed, gap, blocked=(), allow_out=True):
+    """nest(), giving up space at the bed's edges when gap / 2 is too much to fit everything: only as much as
+    needed, down to 0. When that is not enough either and allow_out is set, the rest goes over the edges, as little
+    as possible: with nothing blocked the whole block, centred, or when some are larger than the bed only those,
+    with the others around them; else only the rectangles that find no place. `gap` is always kept.
+    Returns nest()'s (positions, left_out); with allow_out nothing is left out."""
+    positions, left_out = nest(sizes, bed, gap, blocked=blocked)
+    if not left_out:
+        return positions, left_out
+
+    def widest(sizes, blocked, low, high):
+        def fits(margin):
+            found = nest(sizes, bed, gap, margin, blocked)
+            return None if found[1] else found[0]
+        return _bisect(fits, low, high)
+
+    def over_the_edge(sizes, blocked):
+        out = max(gap, 1.0)
+        while nest(sizes, bed, gap, -out, blocked)[1]:
+            out *= 2.0
+        return widest(sizes, blocked, -out, 0.0)
+
+    positions, left_out = nest(sizes, bed, gap, 0.0, blocked)
+    if not left_out:
+        return widest(sizes, blocked, 0.0, gap / 2.0), []
+    if not allow_out:
+        return positions, left_out
+    if not blocked:
+        large = [i for i, s in enumerate(sizes) if s[0] > bed[0] + EPS or s[1] > bed[1] + EPS]
+        if not large or len(large) == len(sizes):
+            return over_the_edge(sizes, blocked), []
+        for i, position in zip(large, over_the_edge([sizes[i] for i in large], blocked)):
+            positions[i] = position
+        rest = [i for i in range(len(sizes)) if i not in large]
+        around, _ = nest_softly([sizes[i] for i in rest], bed, gap, [positions[i] + tuple(sizes[i]) for i in large])
+        for i, position in zip(rest, around):
+            positions[i] = position
+        return positions, []
+    taken = list(blocked) + [p + tuple(s) for p, s in zip(positions, sizes) if p is not None]
+    for i in left_out:
+        positions[i] = over_the_edge([sizes[i]], taken)[0]
+        taken.append(positions[i] + tuple(sizes[i]))
+    return positions, []
+
+
 def _split_free(free, rect):
     x, y, w, d = rect
     out = []

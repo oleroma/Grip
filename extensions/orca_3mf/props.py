@@ -193,7 +193,8 @@ class OrcaPlate(bpy.types.PropertyGroup):
                     "shown in grey")
     gap: bpy.props.FloatProperty(
         name="Gap", subtype='DISTANCE', default=DEFAULT_GAP, min=0.0, soft_max=30.0, precision=1,
-        description="Space between the parts on this plate, and half of it to the plate's edge")
+        description="Space between the parts on this plate, and half of it to the plate's edge "
+                    "(less when the parts need the room)")
     stl_folder: bpy.props.StringProperty(
         name="STL folder", description="Folder of this plate's parts, below the project's STL folder. "
                                        "Use / between folders")
@@ -270,6 +271,10 @@ class OrcaProject(bpy.types.PropertyGroup):
                     "writes the project's 3MF; "
                     "each Build writes the next file into 3mf_builds in the 3MF root, below it in the project's folder "
                     "(project.3mf, then project_001.3mf, project_002.3mf, ...)")
+    allow_out: bpy.props.BoolProperty(
+        name="Allow out of plate", default=True,
+        description="On: parts that do not fit on their plate are built anyway, standing over its edge, and the log "
+                    "lists them. Off: they stop the build")
     profiles: bpy.props.StringProperty(
         options={'HIDDEN'},
         description="The printer, process and filament settings saved by Import (JSON: file in the 3MF -> text)")
