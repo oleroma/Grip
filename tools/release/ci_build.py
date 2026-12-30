@@ -432,7 +432,9 @@ def git(*args, check=True):
 def changed_sources(number, commit):
     """The files of MADE_FROM that are others here than in the commit of the build."""
     if git("cat-file", "-e", commit + "^{commit}", check=False).returncode:
-        git("fetch", "-q", "origin", commit, check=False)
+        # CI checks out one commit: without a depth it would get the whole history, which takes minutes
+        shallow = git("rev-parse", "--is-shallow-repository").stdout.strip() == "true"
+        git("fetch", "-q", *(["--depth=1"] if shallow else []), "origin", commit, check=False)
     changed = git("diff", "--name-only", commit, "--", *MADE_FROM, check=False)
     if changed.returncode:
         raise SystemExit("Can't compare with the commit of build %d (%s): %s" % (number, commit[:7], changed.stderr.strip()))
