@@ -434,20 +434,12 @@ def build_3mfs(bpy, scene):
     return built, failed
 
 
-CONTROLLERS = {"GripX": ["GripX", "GripD"]}   # a scene that exports more than one controller
-
-
-def controllers(scene_name):
-    return CONTROLLERS.get(scene_name, [scene_name])
-
-
 def release(scene_name, version):
-    """build_release.py CONTROLLER ... VERSION (zips only, never published here)."""
+    """build_release.py SCENE VERSION (zips only, never published here)."""
     sys.path.insert(0, HERE)
     import build_release
-    names = controllers(scene_name)
-    print("\n=== Release zips of %s" % ", ".join(names), flush=True)
-    return build_release.main(names + [version])
+    print("\n=== Release zips of %s" % scene_name, flush=True)
+    return build_release.main([scene_name, version])
 
 
 def case_stls(scene_name):
@@ -456,14 +448,6 @@ def case_stls(scene_name):
     import itertools
     sys.path.insert(0, HERE)
     import build_release
-    out = {}
-    for name in controllers(scene_name):
-        out.update(_case_stls(build_release, name))
-    return out
-
-
-def _case_stls(build_release, scene_name):
-    import itertools
     baked = [v for v in load_record(BAKE_RECORD) if v.startswith(scene_name + "-")]
     if not baked:
         return {}

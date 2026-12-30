@@ -752,9 +752,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -814,9 +814,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -875,9 +875,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -936,9 +936,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -997,9 +997,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -1058,9 +1058,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -1119,9 +1119,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -1180,9 +1180,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -1241,9 +1241,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -2770,7 +2770,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default",
+                        "name": "triggers/short/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -2850,16 +2850,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default/L4R4_short",
+                        "name": "triggers/short/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_D_PD_short.stl",
+                                "name": "L4_D_PD.stl",
                                 "use": true,
-                                "path": "L4_D_PD_short.stl",
+                                "path": "L4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -2892,9 +2892,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PD_short.stl",
+                                "name": "R4_D_PD.stl",
                                 "use": true,
-                                "path": "R4_D_PD_short.stl",
+                                "path": "R4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -2930,16 +2930,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default/L4R4_long",
+                        "name": "triggers/long/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_D_PD_long.stl",
+                                "name": "L4_D_PD.stl",
                                 "use": true,
-                                "path": "L4_D_PD_long.stl",
+                                "path": "L4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -2972,9 +2972,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PD_long.stl",
+                                "name": "R4_D_PD.stl",
                                 "use": true,
-                                "path": "R4_D_PD_long.stl",
+                                "path": "R4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -3620,7 +3620,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -3678,7 +3678,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -3736,7 +3736,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -4990,7 +4990,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default",
+                        "name": "triggers/short/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -5070,16 +5070,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default/L4R4_short",
+                        "name": "triggers/short/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_D_PD_short.stl",
+                                "name": "L4_D_PD.stl",
                                 "use": true,
-                                "path": "L4_D_PD_short.stl",
+                                "path": "L4_D_PD.stl",
                                 "mark": "WARNING",
                                 "mark_note": "set up differently from its object L4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
@@ -5112,9 +5112,9 @@
                                 "own": true
                             },
                             {
-                                "name": "R4_D_PD_short.stl",
+                                "name": "R4_D_PD.stl",
                                 "use": true,
-                                "path": "R4_D_PD_short.stl",
+                                "path": "R4_D_PD.stl",
                                 "mark": "WARNING",
                                 "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
@@ -5150,16 +5150,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default/L4R4_long",
+                        "name": "triggers/long/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_D_PD_long.stl",
+                                "name": "L4_D_PD.stl",
                                 "use": true,
-                                "path": "L4_D_PD_long.stl",
+                                "path": "L4_D_PD.stl",
                                 "mark": "WARNING",
                                 "mark_note": "set up differently from its object L4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
@@ -5192,9 +5192,9 @@
                                 "own": true
                             },
                             {
-                                "name": "R4_D_PD_long.stl",
+                                "name": "R4_D_PD.stl",
                                 "use": true,
-                                "path": "R4_D_PD_long.stl",
+                                "path": "R4_D_PD.stl",
                                 "mark": "WARNING",
                                 "mark_note": "set up differently from its object R4: kept as its own setup (untick Own setup to take the object's)",
                                 "up": [
@@ -5840,7 +5840,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -5898,7 +5898,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -5956,7 +5956,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -7126,7 +7126,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default",
+                        "name": "triggers/short/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -7206,16 +7206,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default/L4R4_short",
+                        "name": "triggers/short/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_D_PD_short.stl",
+                                "name": "L4_D_PD.stl",
                                 "use": true,
-                                "path": "L4_D_PD_short.stl",
+                                "path": "L4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -7248,9 +7248,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PD_short.stl",
+                                "name": "R4_D_PD.stl",
                                 "use": true,
-                                "path": "R4_D_PD_short.stl",
+                                "path": "R4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -7286,16 +7286,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default/L4R4_long",
+                        "name": "triggers/long/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_D_PD_long.stl",
+                                "name": "L4_D_PD.stl",
                                 "use": true,
-                                "path": "L4_D_PD_long.stl",
+                                "path": "L4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -7328,9 +7328,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PD_long.stl",
+                                "name": "R4_D_PD.stl",
                                 "use": true,
-                                "path": "R4_D_PD_long.stl",
+                                "path": "R4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -8196,7 +8196,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -8254,7 +8254,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -8312,7 +8312,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -9482,7 +9482,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default",
+                        "name": "triggers/short/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -9562,16 +9562,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default/L4R4_short",
+                        "name": "triggers/short/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_D_PD_short.stl",
+                                "name": "L4_D_PD.stl",
                                 "use": true,
-                                "path": "L4_D_PD_short.stl",
+                                "path": "L4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9604,9 +9604,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PD_short.stl",
+                                "name": "R4_D_PD.stl",
                                 "use": true,
-                                "path": "R4_D_PD_short.stl",
+                                "path": "R4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9642,16 +9642,16 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default/L4R4_long",
+                        "name": "triggers/long/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
                             {
-                                "name": "L4_D_PD_long.stl",
+                                "name": "L4_D_PD.stl",
                                 "use": true,
-                                "path": "L4_D_PD_long.stl",
+                                "path": "L4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -9684,9 +9684,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PD_long.stl",
+                                "name": "R4_D_PD.stl",
                                 "use": true,
-                                "path": "R4_D_PD_long.stl",
+                                "path": "R4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10552,7 +10552,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -10610,7 +10610,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -10668,7 +10668,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -10905,7 +10905,7 @@
                 "combi_preset_pick": "NONE",
                 "plates": [
                     {
-                        "name": "triggers/loose/press_loose/L4R4_short",
+                        "name": "triggers/short/loose/press_loose",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -10917,7 +10917,7 @@
                             {
                                 "name": "L2_L_PL.stl",
                                 "use": true,
-                                "path": "../L2_L_PL.stl",
+                                "path": "L2_L_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10952,7 +10952,7 @@
                             {
                                 "name": "R2_L_PL.stl",
                                 "use": true,
-                                "path": "../R2_L_PL.stl",
+                                "path": "R2_L_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -10985,9 +10985,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_L_PL_short.stl",
+                                "name": "R4_L_PL.stl",
                                 "use": true,
-                                "path": "R4_L_PL_short.stl",
+                                "path": "R4_L_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11020,9 +11020,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_L_PL_short.stl",
+                                "name": "L4_L_PL.stl",
                                 "use": true,
-                                "path": "L4_L_PL_short.stl",
+                                "path": "L4_L_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11058,7 +11058,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/loose/press_default/L4R4_short",
+                        "name": "triggers/short/loose/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -11070,7 +11070,7 @@
                             {
                                 "name": "L2_L_PD.stl",
                                 "use": true,
-                                "path": "../L2_L_PD.stl",
+                                "path": "L2_L_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11105,7 +11105,7 @@
                             {
                                 "name": "R2_L_PD.stl",
                                 "use": true,
-                                "path": "../R2_L_PD.stl",
+                                "path": "R2_L_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11138,9 +11138,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_L_PD_short.stl",
+                                "name": "L4_L_PD.stl",
                                 "use": true,
-                                "path": "L4_L_PD_short.stl",
+                                "path": "L4_L_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11173,9 +11173,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_L_PD_short.stl",
+                                "name": "R4_L_PD.stl",
                                 "use": true,
-                                "path": "R4_L_PD_short.stl",
+                                "path": "R4_L_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11211,7 +11211,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/loose/press_tight/L4R4_short",
+                        "name": "triggers/short/loose/press_tight",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -11224,7 +11224,7 @@
                             {
                                 "name": "R2_L_PT.stl",
                                 "use": true,
-                                "path": "../R2_L_PT.stl",
+                                "path": "R2_L_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11259,7 +11259,7 @@
                             {
                                 "name": "L2_L_PT.stl",
                                 "use": true,
-                                "path": "../L2_L_PT.stl",
+                                "path": "L2_L_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11292,9 +11292,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_L_PT_short.stl",
+                                "name": "L4_L_PT.stl",
                                 "use": true,
-                                "path": "L4_L_PT_short.stl",
+                                "path": "L4_L_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11327,9 +11327,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_L_PT_short.stl",
+                                "name": "R4_L_PT.stl",
                                 "use": true,
-                                "path": "R4_L_PT_short.stl",
+                                "path": "R4_L_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11365,7 +11365,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_loose/L4R4_short",
+                        "name": "triggers/short/default/press_loose",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -11377,7 +11377,7 @@
                             {
                                 "name": "L2_D_PL.stl",
                                 "use": true,
-                                "path": "../L2_D_PL.stl",
+                                "path": "L2_D_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11412,7 +11412,7 @@
                             {
                                 "name": "R2_D_PL.stl",
                                 "use": true,
-                                "path": "../R2_D_PL.stl",
+                                "path": "R2_D_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11445,9 +11445,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PL_short.stl",
+                                "name": "R4_D_PL.stl",
                                 "use": true,
-                                "path": "R4_D_PL_short.stl",
+                                "path": "R4_D_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11480,9 +11480,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_D_PL_short.stl",
+                                "name": "L4_D_PL.stl",
                                 "use": true,
-                                "path": "L4_D_PL_short.stl",
+                                "path": "L4_D_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11518,7 +11518,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default/L4R4_short",
+                        "name": "triggers/short/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -11530,7 +11530,7 @@
                             {
                                 "name": "L2_D_PD.stl",
                                 "use": true,
-                                "path": "../L2_D_PD.stl",
+                                "path": "L2_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11565,7 +11565,7 @@
                             {
                                 "name": "R2_D_PD.stl",
                                 "use": true,
-                                "path": "../R2_D_PD.stl",
+                                "path": "R2_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11598,9 +11598,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_D_PD_short.stl",
+                                "name": "L4_D_PD.stl",
                                 "use": true,
-                                "path": "L4_D_PD_short.stl",
+                                "path": "L4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11633,9 +11633,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PD_short.stl",
+                                "name": "R4_D_PD.stl",
                                 "use": true,
-                                "path": "R4_D_PD_short.stl",
+                                "path": "R4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11671,7 +11671,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_tight/L4R4_short",
+                        "name": "triggers/short/default/press_tight",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -11683,7 +11683,7 @@
                             {
                                 "name": "L2_D_PT.stl",
                                 "use": true,
-                                "path": "../L2_D_PT.stl",
+                                "path": "L2_D_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11718,7 +11718,7 @@
                             {
                                 "name": "R2_D_PT.stl",
                                 "use": true,
-                                "path": "../R2_D_PT.stl",
+                                "path": "R2_D_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11751,9 +11751,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_D_PT_short.stl",
+                                "name": "L4_D_PT.stl",
                                 "use": true,
-                                "path": "L4_D_PT_short.stl",
+                                "path": "L4_D_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11786,9 +11786,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PT_short.stl",
+                                "name": "R4_D_PT.stl",
                                 "use": true,
-                                "path": "R4_D_PT_short.stl",
+                                "path": "R4_D_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11824,7 +11824,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/tight/press_loose/L4R4_short",
+                        "name": "triggers/short/tight/press_loose",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -11836,7 +11836,7 @@
                             {
                                 "name": "L2_T_PL.stl",
                                 "use": true,
-                                "path": "../L2_T_PL.stl",
+                                "path": "L2_T_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11871,7 +11871,7 @@
                             {
                                 "name": "R2_T_PL.stl",
                                 "use": true,
-                                "path": "../R2_T_PL.stl",
+                                "path": "R2_T_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11904,9 +11904,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_T_PL_short.stl",
+                                "name": "R4_T_PL.stl",
                                 "use": true,
-                                "path": "R4_T_PL_short.stl",
+                                "path": "R4_T_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11939,9 +11939,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_T_PL_short.stl",
+                                "name": "L4_T_PL.stl",
                                 "use": true,
-                                "path": "L4_T_PL_short.stl",
+                                "path": "L4_T_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -11977,7 +11977,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/tight/press_default/L4R4_short",
+                        "name": "triggers/short/tight/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -11989,7 +11989,7 @@
                             {
                                 "name": "L2_T_PD.stl",
                                 "use": true,
-                                "path": "../L2_T_PD.stl",
+                                "path": "L2_T_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12024,7 +12024,7 @@
                             {
                                 "name": "R2_T_PD.stl",
                                 "use": true,
-                                "path": "../R2_T_PD.stl",
+                                "path": "R2_T_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12057,9 +12057,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_T_PD_short.stl",
+                                "name": "R4_T_PD.stl",
                                 "use": true,
-                                "path": "R4_T_PD_short.stl",
+                                "path": "R4_T_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12092,9 +12092,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_T_PD_short.stl",
+                                "name": "L4_T_PD.stl",
                                 "use": true,
-                                "path": "L4_T_PD_short.stl",
+                                "path": "L4_T_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12130,7 +12130,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/tight/press_tight/L4R4_short",
+                        "name": "triggers/short/tight/press_tight",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -12142,7 +12142,7 @@
                             {
                                 "name": "L2_T_PT.stl",
                                 "use": true,
-                                "path": "../L2_T_PT.stl",
+                                "path": "L2_T_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12177,7 +12177,7 @@
                             {
                                 "name": "R2_T_PT.stl",
                                 "use": true,
-                                "path": "../R2_T_PT.stl",
+                                "path": "R2_T_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12210,9 +12210,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_T_PT_short.stl",
+                                "name": "R4_T_PT.stl",
                                 "use": true,
-                                "path": "R4_T_PT_short.stl",
+                                "path": "R4_T_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12245,9 +12245,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_T_PT_short.stl",
+                                "name": "L4_T_PT.stl",
                                 "use": true,
-                                "path": "L4_T_PT_short.stl",
+                                "path": "L4_T_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12505,7 +12505,7 @@
                 "combi_preset_pick": "NONE",
                 "plates": [
                     {
-                        "name": "triggers/loose/press_loose/L4R4_long",
+                        "name": "triggers/long/loose/press_loose",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -12517,7 +12517,7 @@
                             {
                                 "name": "L2_L_PL.stl",
                                 "use": true,
-                                "path": "../L2_L_PL.stl",
+                                "path": "L2_L_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12552,7 +12552,7 @@
                             {
                                 "name": "R2_L_PL.stl",
                                 "use": true,
-                                "path": "../R2_L_PL.stl",
+                                "path": "R2_L_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12585,9 +12585,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_L_PL_long.stl",
+                                "name": "L4_L_PL.stl",
                                 "use": true,
-                                "path": "L4_L_PL_long.stl",
+                                "path": "L4_L_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12620,9 +12620,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_L_PL_long.stl",
+                                "name": "R4_L_PL.stl",
                                 "use": true,
-                                "path": "R4_L_PL_long.stl",
+                                "path": "R4_L_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12658,7 +12658,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/loose/press_default/L4R4_long",
+                        "name": "triggers/long/loose/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -12670,7 +12670,7 @@
                             {
                                 "name": "R2_L_PD.stl",
                                 "use": true,
-                                "path": "../R2_L_PD.stl",
+                                "path": "R2_L_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12705,7 +12705,7 @@
                             {
                                 "name": "L2_L_PD.stl",
                                 "use": true,
-                                "path": "../L2_L_PD.stl",
+                                "path": "L2_L_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12738,9 +12738,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_L_PD_long.stl",
+                                "name": "L4_L_PD.stl",
                                 "use": true,
-                                "path": "L4_L_PD_long.stl",
+                                "path": "L4_L_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12773,9 +12773,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_L_PD_long.stl",
+                                "name": "R4_L_PD.stl",
                                 "use": true,
-                                "path": "R4_L_PD_long.stl",
+                                "path": "R4_L_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12811,7 +12811,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/loose/press_tight/L4R4_long",
+                        "name": "triggers/long/loose/press_tight",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -12823,7 +12823,7 @@
                             {
                                 "name": "L2_L_PT.stl",
                                 "use": true,
-                                "path": "../L2_L_PT.stl",
+                                "path": "L2_L_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12858,7 +12858,7 @@
                             {
                                 "name": "R2_L_PT.stl",
                                 "use": true,
-                                "path": "../R2_L_PT.stl",
+                                "path": "R2_L_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12891,9 +12891,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_L_PT_long.stl",
+                                "name": "L4_L_PT.stl",
                                 "use": true,
-                                "path": "L4_L_PT_long.stl",
+                                "path": "L4_L_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12926,9 +12926,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_L_PT_long.stl",
+                                "name": "R4_L_PT.stl",
                                 "use": true,
-                                "path": "R4_L_PT_long.stl",
+                                "path": "R4_L_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -12964,7 +12964,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_loose/L4R4_long",
+                        "name": "triggers/long/default/press_loose",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -12976,7 +12976,7 @@
                             {
                                 "name": "R2_D_PL.stl",
                                 "use": true,
-                                "path": "../R2_D_PL.stl",
+                                "path": "R2_D_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13011,7 +13011,7 @@
                             {
                                 "name": "L2_D_PL.stl",
                                 "use": true,
-                                "path": "../L2_D_PL.stl",
+                                "path": "L2_D_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13044,9 +13044,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PL_long.stl",
+                                "name": "R4_D_PL.stl",
                                 "use": true,
-                                "path": "R4_D_PL_long.stl",
+                                "path": "R4_D_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13079,9 +13079,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_D_PL_long.stl",
+                                "name": "L4_D_PL.stl",
                                 "use": true,
-                                "path": "L4_D_PL_long.stl",
+                                "path": "L4_D_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13117,7 +13117,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_default/L4R4_long",
+                        "name": "triggers/long/default/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -13129,7 +13129,7 @@
                             {
                                 "name": "L2_D_PD.stl",
                                 "use": true,
-                                "path": "../L2_D_PD.stl",
+                                "path": "L2_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13164,7 +13164,7 @@
                             {
                                 "name": "R2_D_PD.stl",
                                 "use": true,
-                                "path": "../R2_D_PD.stl",
+                                "path": "R2_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13197,9 +13197,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PD_long.stl",
+                                "name": "R4_D_PD.stl",
                                 "use": true,
-                                "path": "R4_D_PD_long.stl",
+                                "path": "R4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13232,9 +13232,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_D_PD_long.stl",
+                                "name": "L4_D_PD.stl",
                                 "use": true,
-                                "path": "L4_D_PD_long.stl",
+                                "path": "L4_D_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13270,7 +13270,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/default/press_tight/L4R4_long",
+                        "name": "triggers/long/default/press_tight",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -13282,7 +13282,7 @@
                             {
                                 "name": "R2_D_PT.stl",
                                 "use": true,
-                                "path": "../R2_D_PT.stl",
+                                "path": "R2_D_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13317,7 +13317,7 @@
                             {
                                 "name": "L2_D_PT.stl",
                                 "use": true,
-                                "path": "../L2_D_PT.stl",
+                                "path": "L2_D_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13350,9 +13350,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_D_PT_long.stl",
+                                "name": "R4_D_PT.stl",
                                 "use": true,
-                                "path": "R4_D_PT_long.stl",
+                                "path": "R4_D_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13385,9 +13385,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_D_PT_long.stl",
+                                "name": "L4_D_PT.stl",
                                 "use": true,
-                                "path": "L4_D_PT_long.stl",
+                                "path": "L4_D_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13423,7 +13423,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/tight/press_loose/L4R4_long",
+                        "name": "triggers/long/tight/press_loose",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -13435,7 +13435,7 @@
                             {
                                 "name": "L2_T_PL.stl",
                                 "use": true,
-                                "path": "../L2_T_PL.stl",
+                                "path": "L2_T_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13470,7 +13470,7 @@
                             {
                                 "name": "R2_T_PL.stl",
                                 "use": true,
-                                "path": "../R2_T_PL.stl",
+                                "path": "R2_T_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13503,9 +13503,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_T_PL_long.stl",
+                                "name": "R4_T_PL.stl",
                                 "use": true,
-                                "path": "R4_T_PL_long.stl",
+                                "path": "R4_T_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13538,9 +13538,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_T_PL_long.stl",
+                                "name": "L4_T_PL.stl",
                                 "use": true,
-                                "path": "L4_T_PL_long.stl",
+                                "path": "L4_T_PL.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13576,7 +13576,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/tight/press_default/L4R4_long",
+                        "name": "triggers/long/tight/press_default",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -13588,7 +13588,7 @@
                             {
                                 "name": "L2_T_PD.stl",
                                 "use": true,
-                                "path": "../L2_T_PD.stl",
+                                "path": "L2_T_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13623,7 +13623,7 @@
                             {
                                 "name": "R2_T_PD.stl",
                                 "use": true,
-                                "path": "../R2_T_PD.stl",
+                                "path": "R2_T_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13656,9 +13656,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_T_PD_long.stl",
+                                "name": "L4_T_PD.stl",
                                 "use": true,
-                                "path": "L4_T_PD_long.stl",
+                                "path": "L4_T_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13691,9 +13691,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_T_PD_long.stl",
+                                "name": "R4_T_PD.stl",
                                 "use": true,
-                                "path": "R4_T_PD_long.stl",
+                                "path": "R4_T_PD.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13729,7 +13729,7 @@
                         "part_index": 0
                     },
                     {
-                        "name": "triggers/tight/press_tight/L4R4_long",
+                        "name": "triggers/long/tight/press_tight",
                         "use": true,
                         "gap": 5.0,
                         "stl_folder": "",
@@ -13741,7 +13741,7 @@
                             {
                                 "name": "R2_T_PT.stl",
                                 "use": true,
-                                "path": "../R2_T_PT.stl",
+                                "path": "R2_T_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13776,7 +13776,7 @@
                             {
                                 "name": "L2_T_PT.stl",
                                 "use": true,
-                                "path": "../L2_T_PT.stl",
+                                "path": "L2_T_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13809,9 +13809,9 @@
                                 "own": false
                             },
                             {
-                                "name": "R4_T_PT_long.stl",
+                                "name": "R4_T_PT.stl",
                                 "use": true,
-                                "path": "R4_T_PT_long.stl",
+                                "path": "R4_T_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
@@ -13844,9 +13844,9 @@
                                 "own": false
                             },
                             {
-                                "name": "L4_T_PT_long.stl",
+                                "name": "L4_T_PT.stl",
                                 "use": true,
-                                "path": "L4_T_PT_long.stl",
+                                "path": "L4_T_PT.stl",
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [

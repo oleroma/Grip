@@ -119,8 +119,7 @@ Paths start in `GripD/`, or in the top folder of a release zip, at `default` tol
 | 4 | Select cap | `parts/buttons/default/cap_default/select_D_CD.stl` | |
 | 1 | Home cap | `parts/buttons/default/cap_default/home_D_CD.stl` | |
 | 1 | Capacitive part | `parts/capacitive/capacitive_knob.stl` or `capacitive_plate.stl` | the one the case top names |
-| 1 each | Triggers L2, R2 | `triggers/default/press_default/` | |
-| 1 each | Back paddles L4, R4 | `triggers/default/press_default/L4R4_long/` or `L4R4_short/` | |
+| 1 each | Triggers L2, R2 and back paddles L4, R4 | `triggers/short/default/press_default/` or `triggers/long/default/press_default/` | short or long paddles; L2 and R2 are the same in both |
 | 1 each | Bumpers L1, R1 | `bumpers/` | one fit only |
 | 1 | Left stick | one file from `parts/sticks/StickL/` | left and right holes differ |
 | 1 | Right stick | one file from `parts/sticks/StickR/` or `StickR/normal/` | |

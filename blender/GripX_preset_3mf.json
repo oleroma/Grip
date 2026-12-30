@@ -809,9 +809,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -871,9 +871,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -932,9 +932,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -993,9 +993,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -1054,9 +1054,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -1116,9 +1116,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -1177,9 +1177,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -1238,9 +1238,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -1299,9 +1299,9 @@
                                 "source": null,
                                 "modifiers": [
                                     {
-                                        "name": "reinforcers_indent.stl",
+                                        "name": "reinforcers.stl",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -9284,7 +9284,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -9342,7 +9342,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -9400,7 +9400,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -11468,7 +11468,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -11526,7 +11526,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -11584,7 +11584,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -13788,7 +13788,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -13846,7 +13846,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -13904,7 +13904,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -16108,7 +16108,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -16166,7 +16166,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",
@@ -16224,7 +16224,7 @@
                                     {
                                         "name": "",
                                         "use": true,
-                                        "path": "reinforcers_indent.stl",
+                                        "path": "reinforcers.stl",
                                         "kind": "modifier_part",
                                         "orca_part": {
                                             "extruder": "1",

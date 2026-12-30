@@ -218,7 +218,7 @@ To test a CI build, or keep its STLs in git:
 ```
 bash .agents/hooks/load-ci-builds 7         download build 7 and unpack it into ci/7/ (without a number: the newest)
 bash .agents/hooks/commit-stls 7            commit its STLs whose shape changed to its feature branch, in CI
-python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/, to look at and commit
+python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/, and delete those it has no more, to look at and commit
 ```
 
 - `ci/7/` has the same folders as the repo after a PC build, only without `build/`: the STLs are in `ci/7/orca_slicer/` and the 3MFs in `ci/7/3mf_builds/`, or where the Builds folder in the Orca tab points. With `--latest` a build goes directly into `ci/` and replaces the one loaded there before.
@@ -226,6 +226,7 @@ python tools/release/ci_build.py keep 7     put its STLs whose shape changed int
 - `commit-stls` runs `keep` on GitHub (`.github/workflows/commit-stls.yml`) and never commits to `main`. Only Olex starts it.
 - `keep` commits nothing, so tries never get into git by themselves. It stops when the build was made from another `Grip.blend` than the one checked out, or when STLs it would replace have changes that aren't committed.
 - Linux rounds a little differently, so most STLs of a CI build have other bytes than those from Windows. `keep` compares shapes and leaves those alone.
+- `keep` deletes the STLs in git that the build doesn't have: their part was renamed, moved to another folder or left out. It lists them. Files that aren't in git, or have changes, stay.
 - A full build has every part, also those in no release zip.
 - GitHub keeps only the last 3 builds, the newest one of each open PR and the newest one of `main`, so `get` the ones you want to compare.
 

@@ -2,7 +2,8 @@
 
     python tools/release/ci_build.py get 7      download build 7 and unpack it into ci/7/
     python tools/release/ci_build.py get        the newest build
-    python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/
+    python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/, and delete those it
+                                                has no more
 
 The workflow runs these:
 
@@ -28,7 +29,8 @@ puts there. It publishes them, or only adds them to the draft of the build, wher
 keep gets the build first. It only changes files in orca_slicer/ and lists them; it commits nothing. The STLs
 have to come from the Grip.blend that is checked out, so it stops when that one is another than the build's. Blender
 on Linux rounds a little differently than on Windows, which changes the bytes of most STLs: keep compares
-the shapes, and leaves an STL alone when its shape is the same.
+the shapes, and leaves an STL alone when its shape is the same. An STL in git that the build doesn't have is deleted:
+its part was renamed, moved to another folder or left out, and the old file would still go into the release zips.
 
 It needs gh, signed in to an account that can write to the repo: GitHub shows drafts to nobody else.
 """
@@ -258,7 +260,6 @@ def start(number, parts, no_3mfs):
     if old and not parts:
         print("note: Build %d was made from another version of %s: parts whose shape changed since are the old ones"
               % (number, ", ".join(old)))
-    scene_of = {folder: scene for scene, folders in rebuild.CONTROLLERS.items() for folder in folders}
     made, files = {}, {}
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
@@ -272,8 +273,7 @@ def start(number, parts, no_3mfs):
             if is_record:
                 continue
             files[rel] = pipeline.file_hash(REPO / rel)
-            controller = PurePosixPath(rel).parts[1]
-            made.setdefault(scene_of.get(controller, controller) if is_stl else "3mfs", []).append(rel)
+            made.setdefault(PurePosixPath(rel).parts[1] if is_stl else "3mfs", []).append(rel)
     partial = bool(parts or old or about(path).get("partial"))
     path.unlink()
     pipeline.save_state(REPO, {"made": made, "stls": {scene: pipeline.FROM_BUILD for scene in made if scene != "3mfs"}})
@@ -439,9 +439,16 @@ def keep(number):
         old.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(new, old)
         print("%s %s" % ("new    " if (new, old) in added else "changed", old.relative_to(REPO).as_posix()))
-    print("%d of %d STLs of build %d are new or have another shape%s" % (
-        len(added) + len(changed), len(pairs), number,
-        ": look at them, then commit them" if added or changed else ", so there is nothing to commit"))
+    # Only committed ones without changes, so git can bring them back.
+    built = {old.relative_to(REPO).as_posix() for _, old in pairs}
+    gone = [rel for rel in git("-c", "core.quotePath=false", "ls-files", "--", STLS).stdout.splitlines()
+            if rel.endswith(".stl") and rel not in built and rel not in dirty]
+    for rel in gone:
+        (REPO / rel).unlink()
+        print("deleted %s" % rel)
+    print("%d of %d STLs of build %d are new or have another shape, %d are no longer built%s" % (
+        len(added) + len(changed), len(pairs), number, len(gone),
+        ": look at them, then commit them" if added or changed or gone else ", so there is nothing to commit"))
 
 
 def main():
