@@ -10688,7 +10688,7 @@
             {
                 "name": "GripD_triggers_short_tol_grid.3mf",
                 "use": true,
-                "folder": "GripD/tolerance_grids",
+                "folder": "GripD",
                 "stl_folder": "GripD",
                 "template": "../orca_slicer/GripD/GripD_triggers_short_tol_grid.3mf",
                 "plate_paths": true,
@@ -12288,7 +12288,7 @@
             {
                 "name": "GripD_triggers_long_tol_grid.3mf",
                 "use": true,
-                "folder": "GripD/tolerance_grids",
+                "folder": "GripD",
                 "stl_folder": "GripD",
                 "template": "../orca_slicer/GripD/GripD_triggers_long_tol_grid.3mf",
                 "plate_paths": true,

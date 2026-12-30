@@ -16244,7 +16244,7 @@
             {
                 "name": "GripX_triggers_tol_grid.3mf",
                 "use": true,
-                "folder": "GripX/tolerance_grids",
+                "folder": "GripX",
                 "stl_folder": "GripX",
                 "template": "../orca_slicer/GripX/GripX_triggers_short_tol_grid.3mf",
                 "plate_paths": true,
