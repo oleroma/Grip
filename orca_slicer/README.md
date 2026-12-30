@@ -10,7 +10,6 @@ Every printable part as `.stl`, plus OrcaSlicer projects (`.3mf`). Easiest start
 - [Print list: GripV](#print-list-gripv)
 - [Print list: GripX](#print-list-gripx)
 - [Print list: GripD](#print-list-gripd)
-- [Known gaps](#known-gaps)
 - [Release zips](#release-zips)
 
 ## Tolerances
@@ -100,6 +99,7 @@ Paths start in `GripX/`, or in the top folder of a release zip, at `default` tol
 | 1 | Battery cover | `parts/battery_cover/battery_cover.stl` | |
 | 1 | Cable holder | `parts/cable_holder/cable_holder.stl` | |
 | 2 | Pin | `parts/pins/pin.stl` | |
+| 4 | Nut lock | `parts/pins/nut_lock.stl` | keeps a nut in its slot in the case top |
 
 **Not printed:** see the [bill of materials](../docs/bom.md).
 
@@ -128,15 +128,12 @@ Paths start in `GripD/`, or in the top folder of a release zip, at `default` tol
 | 1 | Battery cover | `parts/battery_cover/battery_cover.stl` | |
 | 1 | Cable holder | `parts/cable_holder/cable_holder.stl` | |
 | 2 | Pin | `parts/pins/pin.stl` | |
+| 4 | Nut lock | `parts/pins/nut_lock.stl` | keeps a nut in its slot in the case top |
 
 **Not printed:** see the [bill of materials](../docs/bom.md).
-
-## Known gaps
-
-- **GripX and GripD caps:** the three `cap_*` folders hold the same files for now.
-
-Run `python tools/release/build_release.py --check` to list file problems.
 
 ## Release zips
 
 One zip per variant, built by [tools/release](../tools/release/README.md) from the choice words in [variants/](../variants/README.md) and `<controller>/release.json`. A file goes into a zip when every choice word in its path is one of that zip's; files with no choice word go into every zip. Only `default` tolerance files. Projects come from `build/3mf_builds/` (not in git).
+
+Run `python tools/release/build_release.py --check` to list file problems.

@@ -3056,6 +3056,52 @@
                         "part_index": 0
                     },
                     {
+                        "name": "parts/battery_cover",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "battery_cover.stl",
+                                "use": true,
+                                "path": "battery_cover.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    1.0,
+                                    0.0
+                                ],
+                                "angle": 1.5707963705062866,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1",
+                                    "brim_type": "outer_only"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": null,
+                                "support": null,
+                                "source": null,
+                                "modifiers": [],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
                         "name": "parts/capacitive",
                         "use": true,
                         "gap": 5.0,
@@ -5276,6 +5322,52 @@
                         "part_index": 0
                     },
                     {
+                        "name": "parts/battery_cover",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "battery_cover.stl",
+                                "use": true,
+                                "path": "battery_cover.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    1.0,
+                                    0.0
+                                ],
+                                "angle": 1.5707963705062866,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1",
+                                    "brim_type": "outer_only"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": null,
+                                "support": null,
+                                "source": "battery cover",
+                                "modifiers": [],
+                                "modifier_index": 0,
+                                "own": true
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
                         "name": "parts/capacitive",
                         "use": true,
                         "gap": 5.0,
@@ -7398,6 +7490,52 @@
                                 "orca_object": {
                                     "extruder": "1",
                                     "support_type": "normal(auto)"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": null,
+                                "support": null,
+                                "source": null,
+                                "modifiers": [],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "parts/battery_cover",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "battery_cover.stl",
+                                "use": true,
+                                "path": "battery_cover.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    1.0,
+                                    0.0
+                                ],
+                                "angle": 1.5707963705062866,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1",
+                                    "brim_type": "outer_only"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -9754,6 +9892,52 @@
                                 "orca_object": {
                                     "extruder": "1",
                                     "support_type": "normal(auto)"
+                                },
+                                "orca_part": {},
+                                "mirror": false,
+                                "seam": null,
+                                "support": null,
+                                "source": null,
+                                "modifiers": [],
+                                "modifier_index": 0,
+                                "own": false
+                            }
+                        ],
+                        "part_index": 0
+                    },
+                    {
+                        "name": "parts/battery_cover",
+                        "use": true,
+                        "gap": 5.0,
+                        "stl_folder": "",
+                        "orca_meta": {},
+                        "parts": [
+                            {
+                                "name": "battery_cover.stl",
+                                "use": true,
+                                "path": "battery_cover.stl",
+                                "mark": "NONE",
+                                "mark_note": "",
+                                "up": [
+                                    0.0,
+                                    1.0,
+                                    0.0
+                                ],
+                                "angle": 1.5707963705062866,
+                                "instances": [
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 90.0,
+                                        "y": 90.0,
+                                        "turn": 0.0
+                                    }
+                                ],
+                                "instance_index": 0,
+                                "copies": 1,
+                                "orca_object": {
+                                    "extruder": "1",
+                                    "brim_type": "outer_only"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -15059,10 +15243,24 @@
                                         "x": 103.64910125732422,
                                         "y": 90.12809753417969,
                                         "turn": 0.0
+                                    },
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 126.0999984741211,
+                                        "y": 72.6500015258789,
+                                        "turn": 0.0
+                                    },
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 103.6500015258789,
+                                        "y": 101.80000305175781,
+                                        "turn": 0.0
                                     }
                                 ],
                                 "instance_index": 0,
-                                "copies": 2,
+                                "copies": 4,
                                 "orca_object": {
                                     "extruder": "1"
                                 },
@@ -15589,7 +15787,8 @@
                                 "instance_index": 0,
                                 "copies": 1,
                                 "orca_object": {
-                                    "extruder": "1"
+                                    "extruder": "1",
+                                    "brim_type": "outer_only"
                                 },
                                 "orca_part": {},
                                 "mirror": false,
@@ -19243,38 +19442,38 @@
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
-                                    -0.08509049564599991,
                                     0.0,
-                                    -0.9963732361793518
+                                    0.0,
+                                    -1.0
                                 ],
-                                "angle": 1.5707963705062866,
+                                "angle": -1.5707963705062866,
                                 "instances": [
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 158.03469848632812,
-                                        "y": 122.38690185546875,
+                                        "x": 157.9709930419922,
+                                        "y": 122.37319946289062,
                                         "turn": 0.0
                                     },
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 137.3925018310547,
-                                        "y": 122.38690185546875,
-                                        "turn": 0.0
-                                    },
-                                    {
-                                        "name": "",
-                                        "placed": true,
-                                        "x": 158.03469848632812,
-                                        "y": 97.96749877929688,
+                                        "x": 137.32870483398438,
+                                        "y": 122.37319946289062,
                                         "turn": -0.0
                                     },
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 137.3925018310547,
-                                        "y": 97.96749877929688,
+                                        "x": 157.9709930419922,
+                                        "y": 98.03790283203125,
+                                        "turn": 0.0
+                                    },
+                                    {
+                                        "name": "",
+                                        "placed": true,
+                                        "x": 137.32870483398438,
+                                        "y": 98.03790283203125,
                                         "turn": -0.0
                                     }
                                 ],
@@ -19299,17 +19498,17 @@
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
-                                    -0.08509049564599991,
                                     0.0,
-                                    -0.9963732361793518
+                                    0.0,
+                                    -1.0
                                 ],
-                                "angle": 0.0,
+                                "angle": 3.1415927410125732,
                                 "instances": [
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 115.55580139160156,
-                                        "y": 123.0967025756836,
+                                        "x": 138.34890747070312,
+                                        "y": 74.37049865722656,
                                         "turn": 0.0
                                     }
                                 ],
@@ -19334,17 +19533,17 @@
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
-                                    -0.08509049564599991,
                                     0.0,
-                                    -0.9963732361793518
+                                    0.0,
+                                    -1.0
                                 ],
-                                "angle": 0.0,
+                                "angle": 3.1415927410125732,
                                 "instances": [
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 115.55580139160156,
-                                        "y": 100.09700012207031,
+                                        "x": 115.50769805908203,
+                                        "y": 123.04090118408203,
                                         "turn": 0.0
                                     }
                                 ],
@@ -19369,17 +19568,17 @@
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
-                                    -0.08509049564599991,
                                     0.0,
-                                    -0.9963732361793518
+                                    0.0,
+                                    -1.0
                                 ],
-                                "angle": 0.0,
+                                "angle": 3.1415927410125732,
                                 "instances": [
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 115.55580139160156,
-                                        "y": 77.09729766845703,
+                                        "x": 115.50769805908203,
+                                        "y": 100.04119873046875,
                                         "turn": 0.0
                                     }
                                 ],
@@ -19404,17 +19603,17 @@
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
-                                    -0.08509049564599991,
                                     0.0,
-                                    -0.9963732361793518
+                                    0.0,
+                                    -1.0
                                 ],
-                                "angle": 0.0,
+                                "angle": 3.1415927410125732,
                                 "instances": [
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 138.408203125,
-                                        "y": 74.25800323486328,
+                                        "x": 115.50769805908203,
+                                        "y": 77.04149627685547,
                                         "turn": 0.0
                                     }
                                 ],
@@ -19439,38 +19638,38 @@
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
-                                    -0.08509049564599991,
                                     0.0,
-                                    -0.9963732361793518
+                                    0.0,
+                                    -1.0
                                 ],
-                                "angle": 0.0,
+                                "angle": 3.1415927410125732,
                                 "instances": [
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 93.44210052490234,
-                                        "y": 124.04660034179688,
+                                        "x": 93.45780181884766,
+                                        "y": 123.99079895019531,
                                         "turn": 0.0
                                     },
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 93.44210052490234,
-                                        "y": 102.94660186767578,
+                                        "x": 93.45780181884766,
+                                        "y": 102.89080047607422,
                                         "turn": 0.0
                                     },
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 93.44210052490234,
-                                        "y": 81.84660339355469,
+                                        "x": 93.45780181884766,
+                                        "y": 81.79080200195312,
                                         "turn": 0.0
                                     },
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 93.44210052490234,
-                                        "y": 60.74660110473633,
+                                        "x": 93.45780181884766,
+                                        "y": 60.690799713134766,
                                         "turn": 0.0
                                     }
                                 ],
@@ -19495,17 +19694,17 @@
                                 "mark": "NONE",
                                 "mark_note": "",
                                 "up": [
-                                    -0.08509049564599991,
                                     0.0,
-                                    -0.9963732361793518
+                                    0.0,
+                                    -1.0
                                 ],
-                                "angle": 0.0,
+                                "angle": 3.1415927410125732,
                                 "instances": [
                                     {
                                         "name": "",
                                         "placed": true,
-                                        "x": 124.564697265625,
-                                        "y": 56.56230163574219,
+                                        "x": 124.65879821777344,
+                                        "y": 56.61800003051758,
                                         "turn": 0.0
                                     }
                                 ],

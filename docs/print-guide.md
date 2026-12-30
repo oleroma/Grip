@@ -33,6 +33,5 @@ Every printer is a little different. If a `default` part does not fit, print its
 ## Still missing
 
 - Photos and a video guide for cleaning and assembly. The written [assembly guide](assembly-guide.md) is a draft that has not been checked step by step on a build yet.
-- A few files are not confirmed yet (see [Known gaps](../orca_slicer/README.md#known-gaps)).
 - Recommended slicer profiles
 - A tolerance test print
