@@ -78,7 +78,7 @@
   </tr>
 </table>
 
-<p align="center"><sub>AI is supplemental here: it augments human labor.</sub></p>
+<p align="center"><sub>AI is used in a synergetic way, augmenting human labor.</sub></p>
 
 ---
 
