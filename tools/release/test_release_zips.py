@@ -111,7 +111,11 @@ class ReleaseTest(unittest.TestCase):
     def test_only_the_zip_with_a_changed_part_is_made_and_published(self):
         self.part("case/top_hollow.stl", stl(holes(6)))
         self.assertEqual(self.make(), {PAGE: rz.SAME, "GripV-hollow-v0.1.0.zip": rz.CHANGED})
-        self.assertEqual([a["name"] for a in self.releases[-1]["assets"]], [rz.LIST, "GripV-hollow-v0.1.0.zip"])
+        self.assertEqual([a["name"] for a in self.releases[-1]["assets"]], [rz.LIST, rz.CHANGES, "GripV-hollow-v0.1.0.zip"])
+        self.assertEqual(json.loads((self.repo / rz.OUT / rz.CHANGES).read_text()), {
+            "title": "What a release changes", "note": "1 of 2 zips to publish.", "items": [
+                {"name": "GripV-standard-v0.1.0", "state": "same", "note": ""},
+                {"name": "GripV-hollow-v0.1.0", "state": "changed", "note": "case/top_hollow.stl"}]})
         self.assertEqual(self.publish(), ["GripV-hollow-v0.1.0.zip", "gripv-v0.1.0-SHA256SUMS.txt"])
         sums = (self.repo / rz.OUT / "GripV/gripv-v0.1.0-SHA256SUMS.txt").read_text()
         self.assertIn(PAGE, sums)   # it stays on the page
@@ -120,6 +124,8 @@ class ReleaseTest(unittest.TestCase):
     def test_words_pick_zips(self):
         self.part("parts/button.stl", stl(box(0, 0, 0, 2, 3, 5)))
         self.assertEqual(self.make("standard"), {PAGE: rz.CHANGED})
+        self.assertEqual(self.make("=GripV-standard"), {PAGE: rz.CHANGED})
+        self.assertEqual(len(self.make("GripV/")), 2)
         with self.assertRaisesRegex(SystemExit, "No zip has this"):
             self.make("nothing")
 

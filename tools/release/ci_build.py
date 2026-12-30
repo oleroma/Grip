@@ -7,9 +7,8 @@
 
 The workflow runs these:
 
-    python tools/release/ci_build.py check-steps        whether the steps it was asked for can run (environment: FIRST ...)
     python tools/release/ci_build.py start 7 --parts    put the files of build 7 in place, for a build of some parts
-    python tools/release/ci_build.py pack x.zip         zip what the build here made
+    python tools/release/ci_build.py pack x.zip         zip what the build here made, and list the names to pick from
     python tools/release/ci_build.py times              get how long each file took in the last full build (split_build.py)
     python tools/release/ci_build.py place 7            put the files of build 7 in place, to make the release zips from
 
@@ -60,6 +59,7 @@ import fast_zip  # noqa: E402
 import pipeline  # noqa: E402
 import rebuild  # noqa: E402
 from split_build import SHARES, TIMES  # noqa: E402
+import build_release  # noqa: E402
 from build_release import REPO_URL  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -71,6 +71,7 @@ RECORDS = "build/3mf_builds"   # where rebuild.py keeps them
 PARTS_ZIP = "grip-parts-"   # the start of its name
 BUILDS = "ci"       # not in build/, so that a CI build is never taken for one made on the PC
 DONE = "build.json"   # in the folder of a build once all of it is unpacked: {"commit"}, and what pack says (about)
+NAMES = "build/build-names.json"   # for the lists in Pipe's build form: {"stls", "3mfs", "zips": [name]}
 START = "build/start.json"   # {"from": the build this one starts from, "partial", "files": {STL or 3MF: its hash there}}
 
 # How far two exports of one shape may be apart. The same part exported on Windows and on Linux differs by up to
@@ -241,6 +242,22 @@ def pack(path):
     print("%d files, %d MB: %s" % (len(made), path.stat().st_size / 1e6, path))
 
 
+def ticked_projects():
+    """The names of the 3MFs a build makes: the ticked projects of the Orca tab, as the add-on saves them next to
+    Grip.blend."""
+    presets = [json.loads(path.read_text(encoding="utf-8")) for path in (REPO / "blender").glob("*_preset_3mf.json")]
+    return sorted(PurePosixPath(p["name"]).stem for preset in presets for p in preset["orca3mf"]["projects"] if p["use"])
+
+
+def write_names():
+    """Writes what a build can be asked for by name, as the words want it (build_words.py)."""
+    made = pipeline.load_state(REPO)["made"].values()
+    names = {"stls": sorted({rel.removeprefix(STLS + "/") for files in made for rel in files if rel.endswith(".stl")}),
+             "3mfs": ticked_projects(),
+             "zips": sorted(r.id for r in build_release.releases(build_release.load_scenes(str(REPO))))}
+    (REPO / NAMES).write_text(json.dumps(names, indent=1), encoding="utf-8")
+
+
 def about(path):
     """What a build's zip says about it: {"from", "partial", "new", "stls": those it exported} when it started from another."""
     with zipfile.ZipFile(path) as z:
@@ -295,21 +312,6 @@ def start(number, parts, no_3mfs):
     pipeline.write_list(REPO, "stls")
     (REPO / START).write_text(json.dumps({"from": number, "partial": partial, "files": files}), encoding="utf-8")
     print("Starts from build %d: %d files" % (number, len(files)))
-
-
-def steps_problem(first, last, parts, build, ref):
-    """Why a build with these inputs can't run, or None."""
-    if pipeline.CI_STEPS.index(first) > pipeline.CI_STEPS.index(last):
-        return "It can't start with %s and stop after %s: the order is %s" % (first, last, ", ".join(pipeline.CI_STEPS))
-    if last != "release":
-        return None
-    if ref != "refs/heads/main":
-        return "A release is made from main: start it there"
-    if parts:
-        return "With only some parts, stop after the zips. Look at the list of what changes, then run the release step on that build"
-    if first == "release" and not build:
-        return "The release step needs the number of the build whose zips it publishes"
-    return None
 
 
 def move_record(path):
@@ -551,15 +553,11 @@ def main():
     starting.add_argument("--no-3mfs", action="store_true", help="for a build of only STLs")
     commands.add_parser("place").add_argument("build", type=int)
     commands.add_parser("times")
-    commands.add_parser("check-steps")
     commands.add_parser("pack").add_argument("zip", type=Path)
     args = parser.parse_args()
-    if args.command == "check-steps":
-        problem = steps_problem(*(os.environ.get(name, "") for name in ("FIRST", "LAST", "PARTS", "FROM", "GITHUB_REF")))
-        if problem:
-            raise SystemExit("::error::" + problem)
-    elif args.command == "pack":
+    if args.command == "pack":
         pack(args.zip)
+        write_names()
     elif args.command == "times":
         times()
     elif args.command == "start":

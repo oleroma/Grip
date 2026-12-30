@@ -6,7 +6,7 @@ any part of the name, case ignored. A word starting with = must be the whole nam
 part's name picks single STLs by their file or folder name instead: capacitive_plate only that file, not
 capacitive_knob, and cap_plate every case top with a cap plate.
 GripV/case is the word case, only for GripV. A path below orca_slicer/ picks exactly that STL
-(GripV/parts/capacitive/capacitive_plate.stl), or with a / at its end every STL in that folder.
+(GripV/parts/capacitive/capacitive_plate.stl, also with = before it), or with a / at its end every STL in that folder.
 Files are compared by content, so a part exported again with the same geometry changes nothing downstream.
 
 Each project's 3MF is written as build/3mf_builds/<scene>/<project>.3mf,
@@ -45,6 +45,11 @@ def matches(names, words):
         elif any(w in n for n in low):
             return True
     return False
+
+
+def own_names(controller, name):
+    """The names of a 3MF or a zip that words are matched with: GripV/ picks all of a controller."""
+    return [name, "%s/%s" % (controller, name)]
 
 
 def file_hash(path):
@@ -178,7 +183,7 @@ def picks_file(path, names, file_words):
     rel = below_stls(path, REPO)
     for word in file_words:
         if is_path(word):
-            wanted = word.lower().removeprefix(STLS + "/")
+            wanted = word.lower().removeprefix("=").removeprefix(STLS + "/")
             if rel.startswith(wanted) if wanted.endswith("/") else rel == wanted:
                 return True
         elif matches(names, [word]):

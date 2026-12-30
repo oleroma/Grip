@@ -150,11 +150,11 @@ def build_share(bpy, scenes, repo, number, machines, words):
                 raise SystemExit("Two ticked OrcaSlicer projects write %s" % rel)
             every.setdefault(scene.name, []).append(rel)
             if words and not (rebuild.project_changed(bpy, props, scene, project) if named is None
-                              else rebuild.matches([Path(rel).stem], named)):
+                              else rebuild.matches(rebuild.own_names(scene.name, Path(rel).stem), named)):
                 continue
             projects[rel] = (scene, project.name)
             sizes[rel] = sum(file_size(Path(stl)) or 0 for stl in rebuild.project_stls(props, scene, project))
-    lost = rebuild.unused(named or [], [[Path(rel).stem] for rels in every.values() for rel in rels])
+    lost = rebuild.unused(named or [], [rebuild.own_names(scene, Path(rel).stem) for scene, rels in every.items() for rel in rels])
     if lost:
         raise SystemExit("No 3MF has this in its name: %s" % ", ".join(lost))
     mine = pick(repo, "3mfs", [[rel] for rel in projects], sizes, number, machines)

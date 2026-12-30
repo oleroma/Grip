@@ -8,7 +8,8 @@
 make puts the files of the build in place (ci_build.py place) and compares every zip with the published one of the same
 name: by the shape of its STLs and of the parts in its 3MFs, since two exports of one part differ in their last digits.
 Only the zips where something changed are made, by build_release.py. With --upload they go into the draft of the build,
-with zips.json, which says for every zip whether it changed, and why. Nothing on the release pages changes.
+with zips.json, which says for every zip whether it changed, and why, and build-changes.json, the same for Pipe to show.
+Nothing on the release pages changes.
 
 publish builds nothing: it takes exactly the zips of that list. The others stay on their release page as they are. It
 stops when a release page changed since the list was made, because the list would no longer say what changes.
@@ -38,7 +39,9 @@ REPO = ci.REPO
 OUT = "build/release"
 PUBLISHED = "build/published"   # the zips of the release pages, to compare with
 LIST = "zips.json"   # {"build", "commit", "partial", "releases": {tag: {"scene", "version", "zips": {name: about}, "gone"}}}
+CHANGES = "build-changes.json"   # for Pipe: {"title", "note", "items": [{"name", "state", "note"}]}
 CHANGED, NEW, SAME = "changed", "new", "same"   # what a zip is
+PARTIAL = "Only some parts of this build are new. The others come from an earlier build."
 ADDED, GONE = "new: ", "gone: "   # before a file in the changes of a zip
 
 VERTEX = re.compile(rb"<vertex ([^>]*?)/?>")
@@ -158,10 +161,10 @@ def fetch(asset, folder):
 
 def picked(rels, words):
     """The zips whose name the words pick: all of them without words."""
-    lost = rebuild.unused(words, [[r.id] for r in rels])
+    lost = rebuild.unused(words, [rebuild.own_names(r.scene.folder, r.id) for r in rels])
     if lost:
         raise SystemExit("No zip has this in its name: %s. There are: %s" % (", ".join(lost), ", ".join(r.id for r in rels)))
-    return [r for r in rels if rebuild.matches([r.id], words)]
+    return [r for r in rels if rebuild.matches(rebuild.own_names(r.scene.folder, r.id), words)]
 
 
 def make(number, words, version, whole, upload):
@@ -200,9 +203,11 @@ def make(number, words, version, whole, upload):
     path = REPO / OUT / LIST
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(listed, indent=1), encoding="utf-8")
+    changes = path.with_name(CHANGES)
+    changes.write_text(json.dumps(for_pipe(listed), indent=1), encoding="utf-8")
     say(summary(listed))
     if upload:
-        files = [path] + [REPO / OUT / r["scene"] / name for r in listed["releases"].values() for name in to_publish(r)]
+        files = [path, changes] + [REPO / OUT / r["scene"] / name for r in listed["releases"].values() for name in to_publish(r)]
         gh("release", "upload", "build/%d" % number, "--repo", br.REPO_URL, "--clobber", *map(str, files))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
@@ -213,24 +218,42 @@ def to_publish(release):
     return [name for name, about in release["zips"].items() if about["state"] != SAME]
 
 
+def why(about):
+    """What changed in a zip, in a few words."""
+    files = [change for change in about["changes"] if not change.startswith((ADDED, GONE))]
+    out = files[:5] + (["%d more" % (len(files) - 5)] if len(files) > 5 else [])
+    for start, what in ((ADDED, "new"), (GONE, "gone")):
+        count = sum(change.startswith(start) for change in about["changes"])
+        out += ["%s %s" % (br.plural(count, "file"), what)] if count else []
+    return ", ".join(out)
+
+
+def total(listed):
+    count = sum(len(to_publish(r)) for r in listed["releases"].values())
+    return "%d of %d zips to publish." % (count, sum(len(r["zips"]) for r in listed["releases"].values()))
+
+
+def for_pipe(listed):
+    """The list as Pipe shows it on the build."""
+    items = [{"name": name.removesuffix(".zip"), "state": about["state"], "note": why(about)}
+             for r in listed["releases"].values() for name, about in r["zips"].items()]
+    items += [{"name": name.removesuffix(".zip"), "state": "gone", "note": "nothing makes it any more"}
+              for r in listed["releases"].values() for name in r["gone"]]
+    return {"title": "What a release changes", "note": " ".join([total(listed)] + [PARTIAL] * listed["partial"]), "items": items}
+
+
 def summary(listed):
     """The list for Olex, as Markdown."""
     out = ["### Release zips of build %d, compared with the release pages" % listed["build"], ""]
     if listed["partial"]:
-        out += ["Only some parts of this build are new. The others come from an earlier build.", ""]
+        out += [PARTIAL, ""]
     out += ["| Zip | What happens | Why |", "| --- | --- | --- |"]
     for tag, release in listed["releases"].items():
         for name, about in release["zips"].items():
-            files = [change for change in about["changes"] if not change.startswith((ADDED, GONE))]
-            why = files[:5] + (["%d more" % (len(files) - 5)] if len(files) > 5 else [])
-            for start, what in ((ADDED, "new"), (GONE, "gone")):
-                count = sum(change.startswith(start) for change in about["changes"])
-                why += ["%s %s" % (br.plural(count, "file"), what)] if count else []
             out.append("| %s | %s | %s |" % (name, {NEW: "added", CHANGED: "replaced", SAME: "stays as it is"}[about["state"]],
-                                             ", ".join(why)))
+                                             why(about)))
         out += ["| %s | removed | nothing makes it any more |" % name for name in release["gone"]]
-    count = sum(len(to_publish(r)) for r in listed["releases"].values())
-    return "\n".join(out + ["", "%d of %d zips to publish." % (count, sum(len(r["zips"]) for r in listed["releases"].values()))])
+    return "\n".join(out + ["", total(listed)])
 
 
 def say(text):

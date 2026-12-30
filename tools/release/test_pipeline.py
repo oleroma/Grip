@@ -79,10 +79,11 @@ class Pipeline(unittest.TestCase):
         state["files"] = {"blender/Grip.blend": "2"}
         self.assertEqual(pipeline.out_of_date(state, "stls"), ["GripV"])
 
-    def test_steps(self):
-        self.assertEqual(pipeline.parse_steps(""), ["stls", "3mfs", "zips"])
-        self.assertEqual(pipeline.parse_steps("zips, STLs"), ["stls", "zips"])
-        self.assertRaises(SystemExit, pipeline.parse_steps, "stl")
+    def test_the_words_of_the_command(self):
+        for words, steps, names in (([], ["stls", "3mfs", "zips"], []), (["--steps", "3mfs", "=GripV_case"], ["3mfs"], ["=GripV_case"])):
+            with mock.patch.object(pipeline, "build") as build, mock.patch("sys.argv", ["pipeline.py", "build", *words]):
+                pipeline.main()
+            build.assert_called_once_with(steps, names)
 
     def test_a_stopped_step_and_replaced_files(self):
         self.assertIn("stopped half way", pipeline.check_made(self.repo, "stls"))
