@@ -217,7 +217,7 @@ Without words it makes every STL and 3MF. On GitHub the words are the input `arg
 | Word | What it does |
 | --- | --- |
 | `--steps stls,3mfs` | The steps to do, without gaps. What the steps before them make comes from an earlier build. |
-| `--from 37` | The number of the earlier build. Without it, it's the newest one the branch has the commit of. The release step always needs it when it's the only step. |
+| `--from 37` | The number of the earlier build. Without it, it's the newest one the branch has the commit of. `--steps release` needs it: the build whose zips it publishes. |
 | `--version patch` | Of the zips: `current`, or for a new version `patch`, `minor`, `major` or a number. |
 | Anything else | Names that pick what the first step makes; without them it makes everything. Each later step makes only what that changes. |
 
