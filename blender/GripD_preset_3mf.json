@@ -5362,7 +5362,7 @@
                                 "source": "battery cover",
                                 "modifiers": [],
                                 "modifier_index": 0,
-                                "own": false
+                                "own": true
                             }
                         ],
                         "part_index": 0
