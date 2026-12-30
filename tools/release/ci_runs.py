@@ -3,7 +3,8 @@
     python tools/release/ci_runs.py load          the newest finished CI build, into ci/<n>/
     python tools/release/ci_runs.py load 12       build 12
     python tools/release/ci_runs.py load --new    the newest finished build, if it is newer than the ones here
-    python tools/release/ci_runs.py commit 12     commit the STLs of build 12 to its feature branch, in CI
+    python tools/release/ci_runs.py commit 12     commit the STLs of build 12 to its feature branch, in CI, or for a build
+                                                  of main to a new branch with a PR
 
 Pipe runs load --new every few minutes while its "Load CI builds" switch is on (.agents/hooks/load-ci-builds). Of
 several that finished while the PC was off it loads only the newest, and it does nothing when there is nothing to load.
@@ -38,6 +39,7 @@ TEMPORARY = ".temporary"  # in the folder of a build that was only unpacked for 
 RETRY_SECONDS = 3600   # after a download that failed
 FIND_RUN_TRIES = 20
 TITLE = "Commit STLs"  # of the workflow's messages for Olex
+STLS_BRANCH = "stls-build-%d"  # the workflow makes it for a build of main
 
 
 def finished_builds(releases, runs):
@@ -166,6 +168,23 @@ def message(annotations):
     return next((a["message"] for a in annotations if a.get("title") == TITLE), "")
 
 
+def open_pr(c, number):
+    """The link of the PR with the STLs of a build of main: opens it when the workflow couldn't. None when that
+    committed to a feature branch, or nothing."""
+    branch = STLS_BRANCH % number
+    ahead = c.api("repos/%s/compare/main...%s" % (SLUG, branch))
+    if not ahead or not ahead["ahead_by"]:
+        return None
+    pulls = "repos/%s/pulls" % SLUG
+    there = c.api("%s?state=open&head=%s:%s" % (pulls, SLUG.split("/")[0], branch))
+    if there:
+        return there[0]["html_url"]
+    return c.api(pulls, method="POST", check=True, msg="The STLs are on %s, but its PR didn't open: start it again." % branch,
+                 fields={"base": "main", "head": branch, "title": "STLs of build %d" % number,
+                         "body": "The STLs of build %d whose shape differs from main's, committed by Commit STLs." % number}
+                 )["html_url"]
+
+
 def commit(c, number):
     if shows_in_pipe():
         c.start_record("commit-stls", ["Start", "Commit in CI"], window=False)
@@ -207,7 +226,8 @@ def commit(c, number):
     if not passed:
         c.status("❌ The STLs of build %d weren't committed." % number)
         die(text or "The CI run failed: %s" % run["html_url"])
-    c.status("✅ " + (text or "Done: [CI run](%s)" % run["html_url"]))
+    pr = open_pr(c, number)
+    c.status("✅ " + (text or "Done: [CI run](%s)" % run["html_url"]) + (" [PR to merge](%s)" % pr if pr else ""))
     raise Finish("done", text)
 
 

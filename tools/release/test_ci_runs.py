@@ -3,6 +3,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import ci_runs
 
@@ -79,6 +80,26 @@ class Message(unittest.TestCase):
         github = {"title": "", "message": "Process completed with exit code 1."}
         self.assertEqual(ci_runs.message([github, {"title": "Commit STLs", "message": "2 STLs"}]), "2 STLs")
         self.assertEqual(ci_runs.message([github]), "")
+
+
+class OpenPr(unittest.TestCase):
+    """The PR of build 7, a build of main."""
+
+    def open(self, ahead, there=()):
+        calls = []
+
+        def api(path, method="GET", **_):
+            calls.append((method, path))
+            if "/compare/" in path:
+                return ahead
+            return {"html_url": "new"} if method == "POST" else list(there)
+        return ci_runs.open_pr(SimpleNamespace(api=api), 7), [method for method, _ in calls].count("POST")
+
+    def test_only_for_a_new_branch_with_stls(self):
+        self.assertEqual(self.open(None), (None, 0))   # committed to a feature branch: there is no stls-build-7
+        self.assertEqual(self.open({"ahead_by": 0}), (None, 0))
+        self.assertEqual(self.open({"ahead_by": 1}), ("new", 1))
+        self.assertEqual(self.open({"ahead_by": 1}, [{"html_url": "old"}]), ("old", 0))
 
 
 if __name__ == "__main__":

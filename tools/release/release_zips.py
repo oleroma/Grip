@@ -1,7 +1,7 @@
 """The last two steps of a build in CI (.github/workflows/fallback.yml): the release zips, and the release.
 
     python tools/release/release_zips.py make 37                      the zips of build 37 that changed
-    python tools/release/release_zips.py make 37 GripV-hollow         only of these zips (words as in rebuild.py)
+    python tools/release/release_zips.py make 37 GripV-hollow         only of these zips (words as in pipeline.py)
     python tools/release/release_zips.py make 37 --version patch      every zip, for a new version
     python tools/release/release_zips.py publish 37                   publishes what make put into the draft of build 37
 

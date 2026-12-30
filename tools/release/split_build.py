@@ -4,7 +4,7 @@
     python tools/release/split_build.py join stls     puts the shares of all machines together again
     python tools/release/split_build.py 3mfs 3 10     machine 3 of 10: builds its share of the 3MFs (after join stls)
     python tools/release/split_build.py join 3mfs     after it, everything is as pipeline.py leaves it after both steps
-    python tools/release/split_build.py stls 3 20 cap_plate =L1    only the STLs these words pick (as in rebuild.py)
+    python tools/release/split_build.py stls 3 20 cap_plate =L1    only the STLs these words pick (as in pipeline.py)
     python tools/release/split_build.py 3mfs 3 10 cap_plate =L1    after them: only the 3MFs whose STLs or settings changed
     python tools/release/split_build.py 3mfs 3 10 --named GripV_case_hollow     only the 3MFs with a word in their name
 
