@@ -69,6 +69,24 @@ env:
   PICTURES: ${{ inputs.pictures }}
 
 jobs:
+  # Pings Pipe in jobs of their own, with the files of main: the branch may not have the ping, and its scripts
+  # don't get the sign-in.
+  started:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: &ping-permissions
+      contents: read
+      id-token: write # signs in to Google for a few minutes to ping Pipe; no key is stored
+    steps:
+      - &ping-checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          lfs: false
+      - name: Run ping, started
+        uses: ./.agents/ci/ping
+        with:
+          state: started
+
   plan:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -312,3 +330,16 @@ jobs:
             gh release create "$tag" --draft --title "Render of $SCRIPT" --notes "$notes"
           gh release upload "$tag" "$name.webp" "$name.mp4" --clobber
           gh release view "$tag" --json url --jq '"[The clip](\(.url))"' | tee -a "$GITHUB_STEP_SUMMARY"
+
+  ended:
+    if: always()
+    needs: [started, plan, render, join, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: *ping-permissions
+    steps:
+      - *ping-checkout
+      - name: Post ping, ended
+        uses: ./.agents/ci/ping
+        with:
+          state: ended

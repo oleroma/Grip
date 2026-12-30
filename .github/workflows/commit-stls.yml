@@ -18,6 +18,7 @@ permissions:
   contents: write # commits to the feature branch, and sees draft releases
   actions: read
   pull-requests: read
+  id-token: write # signs in to Google for a few minutes to ping Pipe; no key is stored
 
 concurrency:
   group: commit-stls
@@ -51,6 +52,10 @@ jobs:
         with:
           ref: refs/heads/${{ steps.find.outputs.branch }}
           lfs: false
+      - name: Run ping, started
+        uses: ./.agents/ci/ping
+        with:
+          state: started
 
       # LFS downloads count against the account's 10 GiB a month: the STLs, about 1 GB, are kept between runs.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -93,3 +98,10 @@ jobs:
           fi
           git lfs prune
           echo "::notice title=Commit STLs::Committed $count STLs from build $BUILD to $BRANCH ($(git rev-parse --short HEAD))."
+
+      # Not without a checkout, when an earlier step stopped the run
+      - name: Post ping, ended
+        if: ${{ always() && hashFiles('.agents/ci/ping/action.yml') != '' }}
+        uses: ./.agents/ci/ping
+        with:
+          state: ended

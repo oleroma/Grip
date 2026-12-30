@@ -29,6 +29,7 @@ on:
 
 permissions:
   contents: write # publishes, and sees draft releases
+  id-token: write # signs in to Google for a few minutes to ping Pipe; no key is stored
 
 concurrency:
   group: release
@@ -52,6 +53,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
+      - name: Run ping, started
+        uses: ./.agents/ci/ping
+        with:
+          state: started
 
       - name: Put the files of the build in place
         run: python3 -B tools/release/ci_build.py place "$CI_BUILD"
@@ -74,3 +79,10 @@ jobs:
         run: |
           gh release upload "build/$CI_BUILD" build/release/*/*.zip --clobber
           gh release view "build/$CI_BUILD" --json url --jq '"[The zips](\(.url))"' | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Not without a checkout, when an earlier step stopped the run
+      - name: Post ping, ended
+        if: ${{ always() && hashFiles('.agents/ci/ping/action.yml') != '' }}
+        uses: ./.agents/ci/ping
+        with:
+          state: ended
