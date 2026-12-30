@@ -211,6 +211,7 @@ A CI build can also make only some of it, to try a change in minutes. Its inputs
 | `parts`: words as in `rebuild.py`, such as `cap_plate =L1` | Only the STLs the words pick, and only the 3MFs whose STLs or settings changed. The rest comes from an earlier build. |
 | `only`: `stls` | Only STLs: all of them, or those of `parts`. |
 | `only`: `3mfs` | All 3MFs, from the STLs of an earlier build. |
+| `only`: `3mfs` with `parts` | Only the 3MFs with one of the words in their name, such as `GripV_case_hollow` for all GripV hollow case projects. The other 3MFs and all STLs come from an earlier build. |
 | `from`: a build number | The earlier build. Without it, it's the newest one the branch has the commit of. |
 
 One machine gets the earlier build once and hands its files to the others. The draft is complete all the same, and `build.json` in it says which build it started from and which files are new. You choose what a change touches: a part you forget stays as it was. So such a build is marked as partial, and `keep` and `commit-stls` refuse it. What goes into git or a release always comes from a full build.

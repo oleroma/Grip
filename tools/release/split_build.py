@@ -6,6 +6,7 @@
     python tools/release/split_build.py join 3mfs     after it, everything is as pipeline.py leaves it after both steps
     python tools/release/split_build.py stls 3 20 cap_plate =L1    only the STLs these words pick (as in rebuild.py)
     python tools/release/split_build.py 3mfs 3 10 cap_plate =L1    after them: only the 3MFs whose STLs or settings changed
+    python tools/release/split_build.py 3mfs 3 10 --named GripV_case_hollow     only the 3MFs with a word in their name
 
 Every machine works out all shares by itself, the same way, from Grip.blend and build/times.json: the seconds each file
 took in the last build ({"stls" and "3mfs": {file: seconds}}). The slowest go first, each to the machine with the least
@@ -36,6 +37,7 @@ TIMES = "build/times.json"
 SHARE = "build/share"     # what this machine made
 SHARES = "build/shares"   # what every machine says about its share
 BIG_GROUP = 1.5     # a group of files that takes this many times a machine's even share is taken apart
+NAMED = "--named"   # before words that pick 3MFs by their own name
 LFS_POINTER = b"version https://git-lfs"
 
 
@@ -138,7 +140,8 @@ def export_share(bpy, scenes, repo, number, machines, words):
 
 def build_share(bpy, scenes, repo, number, machines, words):
     """Builds this machine's 3MFs. Returns ({scene: [every 3MF]}, the 3MFs all machines make: with words only those whose
-    STLs or settings changed, {3MF it made: seconds})."""
+    STLs or settings changed, or after NAMED those the words pick, {3MF it made: seconds})."""
+    named = words[1:] if words[:1] == [NAMED] else None
     props = rebuild.addon_module("orca_3mf.props")
     projects, sizes, every = {}, {}, {}
     for scene in scenes:
@@ -147,10 +150,13 @@ def build_share(bpy, scenes, repo, number, machines, words):
             if rel in projects:
                 raise SystemExit("Two ticked OrcaSlicer projects write %s" % rel)
             every.setdefault(scene.name, []).append(rel)
-            if words and not rebuild.project_changed(bpy, props, scene, project):
+            if words and not (rebuild.project_changed(bpy, props, scene, project) if named is None
+                              else rebuild.matches([Path(rel).stem], named)):
                 continue
             projects[rel] = (scene, project.name)
             sizes[rel] = sum(file_size(Path(stl)) or 0 for stl in rebuild.project_stls(props, scene, project))
+    if named and not projects:
+        raise SystemExit("No 3MF has one of these in its name: %s" % " ".join(named))
     mine = pick(repo, "3mfs", [[rel] for rel in projects], sizes, number, machines)
     pipeline.clear(repo / rel for rel in mine)
     took = {}
