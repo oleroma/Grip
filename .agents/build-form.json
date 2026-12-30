@@ -11,7 +11,8 @@
      "none": "The newest that fits"},
     {"id": "version", "type": "choice", "flag": "--version", "label": "Version", "default": "current", "where": "ci",
      "when": {"steps": ["zips"]},
-     "options": [{"value": "current", "label": "Same as now"}, {"value": "patch", "label": "New patch version"}]},
+     "options": [{"value": "current", "label": "Same as now"}, {"value": "patch", "label": "New patch version"},
+                 {"value": "minor", "label": "New minor version"}, {"value": "major", "label": "New major version"}]},
     {"id": "only", "type": "names", "label": "Only these", "of": "steps"}
   ],
   "actions": [
