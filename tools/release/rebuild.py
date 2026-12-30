@@ -42,12 +42,15 @@ Matching is by the part's object name (or its File Name in Combi Export),
 any part of the name, case ignored. A word that is in no part's name picks
 single STLs by their file or folder name instead: capacitive_plate only that file, not
 capacitive_knob, and cap_plate every case top with a cap plate.
+GripV/case is the word case, only for GripV. A path below orca_slicer/ picks exactly that STL
+(GripV/parts/capacitive/capacitive_plate.stl), or with a / at its end every STL in that folder.
 Files are compared by content, so a part exported again with the same geometry changes nothing downstream.
 
 Each project's 3MF is written as build/3mf_builds/<scene>/<project>.3mf,
 replacing the last one (no numbered _001 copies). What each project was built
 from is kept in build/3mf_builds/<scene>/stl_hashes.json.
 """
+import functools
 import glob
 import hashlib
 import json
@@ -59,6 +62,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 BLEND = os.path.join(REPO, "blender", "Grip.blend")
+STLS = "orca_slicer"
 RECORD = "stl_hashes.json"   # in the scene's builds folder: {project: {"stls": {stl path: sha1}, "settings": sha1}}
 BAKES = os.path.join(REPO, "build", "render", "bakes", "case")
 BAKE_RECORD = os.path.join(BAKES, "bakes.json")        # grip_render.py's: {variant: {...}} of the baked variants
@@ -204,10 +208,70 @@ def preset_files(scene, preset):
             for folders, name in targets.iter_export_files(scene, preset)}
 
 
-def split_words(words, parts):
-    """(the words that are in a part's name, the words for file and folder names). parts: the names of each ticked part."""
-    names = [w for w in words if any(matches(part, [w]) for part in parts)]
-    return names, [w for w in words if w not in names]
+def unused(words, names):
+    """The words that match none of the names. names: [the names of one thing]."""
+    return [w for w in words if not any(matches(its, [w]) for its in names)]
+
+
+def is_path(word):
+    """Whether a word is an STL's path below orca_slicer/ (GripV/parts/a.stl) or a folder's (GripV/parts/)."""
+    return "/" in word and word.lower().endswith((".stl", "/"))
+
+
+def split_words(words, scene_name, parts):
+    """What the words pick in a scene: (the words that are in a part's name, the words for file and folder names and the
+    paths). parts: the names of each ticked part. GripV/L1 is the word L1, only in the scene GripV."""
+    own = []
+    for word in words:
+        controller, slash, rest = word.partition("/")
+        if not slash or is_path(word):
+            own.append(word)
+        elif controller.lower() == scene_name.lower():
+            own.append(rest)
+    names = [w for w in own if "/" not in w and any(matches(part, [w]) for part in parts)]
+    return names, [w for w in own if w not in names]
+
+
+@functools.lru_cache(None)
+def below_stls(path, repo):
+    """An STL's path below orca_slicer/, in small letters."""
+    return os.path.relpath(path, os.path.join(repo, STLS)).replace(os.sep, "/").lower()
+
+
+def picks_file(path, names, file_words):
+    """Whether one of split_words' second words picks an STL. names: its own name and its folders."""
+    rel = below_stls(path, REPO)
+    for word in file_words:
+        if is_path(word):
+            wanted = word.lower().removeprefix(STLS + "/")
+            if rel.startswith(wanted) if wanted.endswith("/") else rel == wanted:
+                return True
+        elif matches(names, [word]):
+            return True
+    return False
+
+
+def picks(path, part, names, words, file_words):
+    """Whether the words pick an STL, by its part or by itself (split_words)."""
+    return bool(words and matches(part, words)) or picks_file(path, names, file_words)
+
+
+def check_words(scenes, words):
+    """Stops when a word picks no STL of the scenes: a typing error, or a part that is gone or not ticked."""
+    if not words:
+        return
+    files = [(scene, ticked_parts(scene), [entry for preset in scene.batch_stl_presets for entry in tree_files(scene, preset)])
+             for scene in scenes]
+    lost = []
+    for word in dict.fromkeys(words):
+        for scene, parts, entries in files:
+            split = split_words([word], scene.name, parts)
+            if any(split) and any(picks(path, part, names, *split) for path, _place, part, names in entries):
+                break
+        else:
+            lost.append(word)
+    if lost:
+        raise SystemExit("No ticked part or STL in the Combi Export presets matches: %s" % ", ".join(lost[:20] + ["..."] * (len(lost) > 20)))
 
 
 def ticked_parts(scene):
@@ -238,7 +302,7 @@ def single_files(scene, preset, words, file_words):
     if not file_words:
         return {}
     return {path: place for path, place, part, names in tree_files(scene, preset)
-            if not (words and matches(part, words)) and matches(names, file_words)}
+            if not (words and matches(part, words)) and picks_file(path, names, file_words)}
 
 
 def export_preset(bpy, scene, index, **branch):
@@ -256,7 +320,7 @@ def export_stls(bpy, scene, words, list_only=False):
     written: Combi Export only logs a part that is empty or whose file is locked, and leaves its old STL."""
     presets = scene.batch_stl_presets
     everything = not words
-    words, file_words = split_words(words, ticked_parts(scene))
+    words, file_words = split_words(words, scene.name, ticked_parts(scene))
     total = 0
     failed = []
     unticked = []   # ticked again at the end: the 3MF build asks the ticked parts which object an STL comes from
@@ -505,9 +569,8 @@ def run_in_blender(bpy, argv):
     if args.export:
         if not hasattr(scene, "batch_stl_presets"):
             raise SystemExit("The Combi Export add-on is not enabled in this Blender")
-        if not export_stls(bpy, scene, args.words) and args.words:
-            raise SystemExit("No ticked part in the Combi Export presets of %s matches: %s"
-                             % (scene.name, " ".join(args.words)))
+        check_words([scene], args.words)
+        export_stls(bpy, scene, args.words)
     built, failed = build_3mfs(bpy, scene)
     print("\n3MFs rebuilt: %s" % (", ".join(built) if built else "none"), flush=True)
     if failed:

@@ -33,7 +33,7 @@ on:
         options: [stls, 3mfs, zips, release]
         default: 3mfs
       parts:
-        description: "Only these, for the first step: words in the names of STLs (cap_plate =L1), 3MFs (GripV_case_hollow) or zips (GripV-hollow). The steps after it make what that changes"
+        description: "Only these, for the first step: words in the names of STLs (cap_plate =L1, GripV/L1 for one controller, or a path such as GripV/parts/sticks/), 3MFs (GripV_case_hollow) or zips (GripV-hollow). The steps after it make what that changes"
         type: string
         default: ""
       from:
@@ -317,7 +317,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           file="grip-parts-0.1.$BUILD_NUMBER.zip"
-          footer="CI build of $GITHUB_REF_NAME ($GITHUB_SHA)${PARTS:+, only $PARTS}"
+          picked="$PARTS"
+          if ((${#PARTS} > 100)); then
+            read -ra words <<<"$PARTS"
+            what=STLs
+            for word in "${words[@]}"; do if [[ "$word" != */*.stl ]]; then what=names; fi; done
+            picked="${#words[@]} $what"
+          fi
+          footer="CI build of $GITHUB_REF_NAME ($GITHUB_SHA)${picked:+, only $picked}"
           if [[ "$LAST" == stls ]]; then footer+=", only STLs"; elif [[ "$FIRST" == 3mfs ]]; then footer+=", only 3MFs"; fi
           if [[ -f build/start.json ]]; then
             footer+=", the rest from build $(python3 -c 'import json; print(json.load(open("build/start.json"))["from"])')"

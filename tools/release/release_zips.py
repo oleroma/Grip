@@ -158,10 +158,10 @@ def fetch(asset, folder):
 
 def picked(rels, words):
     """The zips whose name the words pick: all of them without words."""
-    chosen = [r for r in rels if not words or rebuild.matches([r.id], words)]
-    if not chosen:
-        raise SystemExit("No zip has one of these in its name: %s. There are: %s" % (" ".join(words), ", ".join(r.id for r in rels)))
-    return chosen
+    lost = rebuild.unused(words, [[r.id] for r in rels])
+    if lost:
+        raise SystemExit("No zip has this in its name: %s. There are: %s" % (", ".join(lost), ", ".join(r.id for r in rels)))
+    return [r for r in rels if rebuild.matches([r.id], words)]
 
 
 def make(number, words, version, whole, upload):
