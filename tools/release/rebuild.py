@@ -216,22 +216,29 @@ def ticked_parts(scene):
             for obj in coll.objects if obj.export]
 
 
-def single_files(scene, preset, words, file_words):
-    """{file: its place in Combi Export's tree} of the STLs that file_words pick, without those of the parts words pick."""
-    if not file_words:
-        return {}
+def tree_files(scene, preset):
+    """[(file, its place in Combi Export's tree, the names of its part, its own name and folders)] of every STL the
+    preset writes with its parts ticked as they are now."""
     targets, common = addon_module("combi_export.targets"), addon_module("combi_export.common")
     naming, engine = addon_module("combi_export.naming"), addon_module("combi_export.engine")
     root, base = common.root_dir(scene), common.blend_dir()
-    out = {}
+    out = []
     for ovrs, items in targets.group_by_signature(targets.iter_export_objects(scene, preset)).values():
         for _combo, tags, paths in engine.generate_named_combinations(ovrs):
             for coll, obj, bl_obj in items:
                 folders, name = targets.export_file_parts(preset, coll, obj, bl_obj, tags, paths)
-                in_part = words and matches([obj.name, obj.export_name], words)
-                if not in_part and matches([os.path.splitext(name)[0], *folders], file_words):
-                    out[os.path.join(naming.export_dir(root, folders, base), name)] = targets.tree_path(root, base, folders, name)
+                out.append((os.path.join(naming.export_dir(root, folders, base), name),
+                            targets.tree_path(root, base, folders, name),
+                            [obj.name, obj.export_name], [os.path.splitext(name)[0], *folders]))
     return out
+
+
+def single_files(scene, preset, words, file_words):
+    """{file: its place in Combi Export's tree} of the STLs that file_words pick, without those of the parts words pick."""
+    if not file_words:
+        return {}
+    return {path: place for path, place, part, names in tree_files(scene, preset)
+            if not (words and matches(part, words)) and matches(names, file_words)}
 
 
 def export_preset(bpy, scene, index, **branch):

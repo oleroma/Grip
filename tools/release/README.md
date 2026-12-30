@@ -195,6 +195,13 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 
 While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. The build makes no release zips: `release.yml` makes them, for a release or into this draft (see [In CI](#in-ci)). Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag.
 
+A full CI build is shared by many machines (`split_build.py`): 20 export the STLs, then 10 build the 3MFs, and one packs everything.
+
+- Each machine works out by itself which files are its own, all in the same way. It goes by how long each file took in the last build: the slowest first, each to the machine with the least to do so far. The draft holds those times in `times.json`. A new file gets a guess from its size.
+- The STLs of a light preset stay together. A heavy one, such as the GripV cases, is taken apart into single files. Nothing has to be set up for a new part or preset.
+- The last machine checks that every file is there, so the result is a full build like any other.
+- When a machine fails, "Re-run failed jobs" on GitHub makes only what is missing.
+
 A CI build can also make only some of it, to try a change in minutes. Its inputs:
 
 | Input | What it makes |

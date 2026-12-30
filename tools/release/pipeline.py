@@ -93,7 +93,9 @@ def sources(repo):
             info, path = entry.split("\t", 1)
             if is_source(path):
                 files[path] = info.split()[2]
-    for path in git(repo, "diff", "--name-only", "-z", "HEAD").split("\0"):  # changed, but not committed
+    # Changed, but not committed. Not asked about the STLs: git would read all of them.
+    asked = (*SOURCES, ":(glob)" + PROJECTS + "**/*.3mf")
+    for path in git(repo, "diff", "--name-only", "-z", "HEAD", "--", *asked).split("\0"):
         if is_source(path):
             if (repo / path).is_file():
                 files[path] = git(repo, "hash-object", "--", path).strip()
@@ -231,6 +233,16 @@ def changed_since(repo, step):
 # ---------------------------------------------------------------------------
 # Outside Blender
 
+def run_blender(rebuild, script, *args):
+    """Runs a script on Grip.blend in Blender, without a window. Returns Blender's exit code."""
+    blender = rebuild.find_blender()
+    if not blender:
+        raise SystemExit("Blender not found: put it on PATH or set BLENDER to blender.exe")
+    starter = [sys.executable, "-B", str(REPO / ".agents" / "py"), "blender"]
+    return subprocess.call(starter + ["-b", str(REPO / "blender" / "Grip.blend"), "--python-exit-code", "1",
+                                      "--python", str(script), "--", *args], env=dict(os.environ, BLENDER=blender))
+
+
 def build(steps, words):
     sys.path.insert(0, str(HERE))
     import rebuild
@@ -248,13 +260,7 @@ def build(steps, words):
 
     in_blender = [s for s in steps if s != "zips"]
     if in_blender:
-        blender = rebuild.find_blender()
-        if not blender:
-            return "Blender not found: put it on PATH or set BLENDER to blender.exe"
-        starter = [sys.executable, "-B", str(REPO / ".agents" / "py"), "blender"]
-        code = subprocess.call(starter + ["-b", str(REPO / "blender" / "Grip.blend"), "--python-exit-code", "1",
-                                          "--python", str(HERE / "pipeline.py"), "--", ",".join(in_blender), *words],
-                               env=dict(os.environ, BLENDER=blender))
+        code = run_blender(rebuild, HERE / "pipeline.py", ",".join(in_blender), *words)
         if "stls" in steps:
             changed = git(REPO, "status", "--porcelain", "-uall", "--", "orca_slicer").count(".stl")
             if not list_path(REPO, "stls").is_file():
