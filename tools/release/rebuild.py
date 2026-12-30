@@ -360,6 +360,14 @@ def settings_hash(bpy, props, scene, project):
     return hashlib.sha1(text.encode("utf-8")).hexdigest()
 
 
+def project_changed(bpy, props, scene, project):
+    """Whether build_3mfs would build a project again."""
+    out = os.path.join(props.builds_dir(scene, project), os.path.basename(props.project_path(scene, project)))
+    recorded = load_record(os.path.join(props.builds_root(scene), RECORD)).get(project.name)
+    stls = {p: file_hash(p) for p in project_stls(props, scene, project)}
+    return needs_build(stls, settings_hash(bpy, props, scene, project), recorded, os.path.isfile(out))[0]
+
+
 def build_3mfs(bpy, scene):
     """Rebuilds the ticked Orca projects whose STLs or settings changed. Returns (the names built, the names
     that should have been but weren't)."""

@@ -1,9 +1,11 @@
-"""A full build shared by many machines at once, in CI (.github/workflows/fallback.yml).
+"""A build shared by many machines at once, in CI (.github/workflows/fallback.yml).
 
     python tools/release/split_build.py stls 3 20     machine 3 of 20: exports its share of the STLs
     python tools/release/split_build.py join stls     puts the shares of all machines together again
     python tools/release/split_build.py 3mfs 3 10     machine 3 of 10: builds its share of the 3MFs (after join stls)
     python tools/release/split_build.py join 3mfs     after it, everything is as pipeline.py leaves it after both steps
+    python tools/release/split_build.py stls 3 20 cap_plate =L1    only the STLs these words pick (as in rebuild.py)
+    python tools/release/split_build.py 3mfs 3 10 cap_plate =L1    after them: only the 3MFs whose STLs or settings changed
 
 Every machine works out all shares by itself, the same way, from Grip.blend and build/times.json: the seconds each file
 took in the last build ({"stls" and "3mfs": {file: seconds}}). The slowest go first, each to the machine with the least
@@ -12,7 +14,10 @@ that is more than a machine's share: then each STL goes by itself. A file that i
 
 A share is a folder, build/share/: its files where they belong in the repo, and build/shares/<step>-<n>.json, which
 says what it made. Copied over the repo, the folders of all machines are what join needs. It stops when any file is
-missing, so the result is a full build. It writes the new build/times.json too.
+missing. It writes the new build/times.json too.
+
+With words, or with only one of the two steps, the rest comes from an earlier build: ci_build.py start puts it in place
+before the 3MFs are built, and before join.
 """
 import json
 import os
@@ -94,18 +99,24 @@ def relative(repo, path):
     return Path(path).resolve().relative_to(repo).as_posix()
 
 
-def export_share(bpy, scenes, repo, number, machines):
-    """Exports this machine's STLs. Returns ({scene: [every STL]}, {STL it made: seconds})."""
+def export_share(bpy, scenes, repo, number, machines, words):
+    """Exports this machine's STLs. Returns ({scene: [every STL, or those the words pick]}, the STLs all machines make,
+    {STL it made: seconds})."""
     places, groups, every = {}, {}, {}
     for scene in scenes:
+        part_words, file_words = rebuild.split_words(words, rebuild.ticked_parts(scene))
         for index, preset in enumerate(scene.batch_stl_presets):
-            for path, place, _part, _names in rebuild.tree_files(scene, preset):
+            for path, place, part, names in rebuild.tree_files(scene, preset):
+                if words and not any(those and rebuild.matches(its, those) for its, those in ((part, part_words), (names, file_words))):
+                    continue
                 rel = relative(repo, path)
                 if rel in places:
                     raise SystemExit("Two presets write %s" % rel)
                 places[rel] = (scene, index, place)
                 groups.setdefault((scene.name, index, rel.split("/")[1]), []).append(rel)
                 every.setdefault(scene.name, []).append(rel)
+    if not places:
+        raise SystemExit("No ticked part in the Combi Export presets matches: %s" % " ".join(words))
     mine = pick(repo, "stls", list(groups.values()), {rel: file_size(repo / rel) for rel in places}, number, machines)
     took = {}
     for scene in scenes:
@@ -122,11 +133,12 @@ def export_share(bpy, scenes, repo, number, machines):
             for written, rel in sorted(((repo / rel).stat().st_mtime_ns, rel) for rel in files):
                 took[rel] = max(0, written - started) / 1e9
                 started = written
-    return every, took
+    return every, list(places), took
 
 
-def build_share(bpy, scenes, repo, number, machines):
-    """Builds this machine's 3MFs. Returns ({scene: [every 3MF]}, {3MF it made: seconds})."""
+def build_share(bpy, scenes, repo, number, machines, words):
+    """Builds this machine's 3MFs. Returns ({scene: [every 3MF]}, the 3MFs all machines make: with words only those whose
+    STLs or settings changed, {3MF it made: seconds})."""
     props = rebuild.addon_module("orca_3mf.props")
     projects, sizes, every = {}, {}, {}
     for scene in scenes:
@@ -134,9 +146,11 @@ def build_share(bpy, scenes, repo, number, machines):
             rel = relative(repo, pipeline.project_files(rebuild, [scene], [project.name])[0])
             if rel in projects:
                 raise SystemExit("Two ticked OrcaSlicer projects write %s" % rel)
+            every.setdefault(scene.name, []).append(rel)
+            if words and not rebuild.project_changed(bpy, props, scene, project):
+                continue
             projects[rel] = (scene, project.name)
             sizes[rel] = sum(file_size(Path(stl)) or 0 for stl in rebuild.project_stls(props, scene, project))
-            every.setdefault(scene.name, []).append(rel)
     mine = pick(repo, "3mfs", [[rel] for rel in projects], sizes, number, machines)
     pipeline.clear(repo / rel for rel in mine)
     took = {}
@@ -145,22 +159,26 @@ def build_share(bpy, scenes, repo, number, machines):
         if pipeline.build_projects(rebuild, bpy, scene, scene.name + " 3MFs", [name]):
             raise SystemExit("Not built: %s (the reason is above)" % name)
         took[rel] = time.time() - started
-    return every, took
+    return every, list(projects), took
 
 
-def run_in_blender(bpy, step, number, machines):
+def run_in_blender(bpy, step, number, machines, words):
     repo = Path(bpy.data.filepath).resolve().parent.parent
     scenes = [s for s in bpy.data.scenes if len(getattr(s, "batch_stl_presets", ()))]
     if not scenes:
         raise SystemExit("No scene with Combi Export presets in Grip.blend, or the add-on is not enabled in this Blender")
     pipeline.check_addons(rebuild)
     rebuild.use_live_case(bpy)
-    every, took = {"stls": export_share, "3mfs": build_share}[step](bpy, scenes, repo, number, machines)
+    every, todo, took = {"stls": export_share, "3mfs": build_share}[step](bpy, scenes, repo, number, machines, words)
     records = {}
     if step == "3mfs":
-        records = {path.relative_to(repo).as_posix(): rebuild.load_record(str(path))
+        # Without the entries of 3MFs that come from an earlier build, or from another machine
+        made = {Path(rel).name for rel in took}
+        records = {path.relative_to(repo).as_posix(): {name: entry for name, entry in rebuild.load_record(str(path)).items()
+                                                       if name in made}
                    for path in (repo / "build" / "3mf_builds").rglob(rebuild.RECORD)}
-    save_share(repo, step, number, {"machines": machines, "every": every, "seconds": took, "records": records,
+    save_share(repo, step, number, {"machines": machines, "every": every, "todo": sorted(todo), "words": words,
+                                    "seconds": took, "records": records,
                                     "addons": pipeline.addon_hash(rebuild, step)})
 
 
@@ -184,33 +202,39 @@ def join(repo, step):
     shares = [json.loads(path.read_text(encoding="utf-8")) for path in sorted((repo / SHARES).glob(step + "-*.json"))]
     if not shares or len(shares) != shares[0]["machines"]:
         raise SystemExit("Only %d machines finished their %s" % (len(shares), pipeline.NAMES[step]))
-    every, addons = shares[0]["every"], shares[0]["addons"]
-    if any((share["every"], share["addons"]) != (every, addons) for share in shares):
+    every, todo, words, addons = same = [shares[0][key] for key in ("every", "todo", "words", "addons")]
+    if any([share[key] for key in ("every", "todo", "words", "addons")] != same for share in shares):
         raise SystemExit("The machines didn't build the same thing")
     files = sorted(rel for rels in every.values() for rel in rels)
     made = sorted(rel for share in shares for rel in share["seconds"])
-    if made != files:
+    if made != todo:
         raise SystemExit("%s made by no machine, or by two: %s" % (
-            pipeline.NAMES[step], pipeline.names_of(sorted(set(made) ^ set(files)) or made)))
+            pipeline.NAMES[step], pipeline.names_of(sorted(set(made) ^ set(todo)) or made)))
     absent = [rel for rel in files if not (repo / rel).is_file() or is_pointer(repo / rel)]
     if absent:
         raise SystemExit("%d %s are missing: %s" % (len(absent), pipeline.NAMES[step], pipeline.names_of(absent)))
 
     state = pipeline.load_state(repo)
     state["files"] = pipeline.sources(repo)
-    now = {"files": pipeline.built_from(state["files"], step), "addons": addons}
-    state[step] = {scene: now for scene in every}
-    state["made"].update(every if step == "stls" else {"3mfs": files})
+    if not words:
+        now = {"files": pipeline.built_from(state["files"], step), "addons": addons}
+        state[step] = {scene: now for scene in every}
+    if step == "3mfs":
+        state["made"]["3mfs"] = files
+    else:   # with words, next to those of the earlier build
+        state["made"].update({scene: sorted({*rels, *(state["made"].get(scene, ()) if words else ())})
+                              for scene, rels in every.items()})
     pipeline.save_state(repo, state)
     records = {}
     for share in shares:
         for rel, record in share["records"].items():
-            records.setdefault(rel, {}).update(record)
+            records.setdefault(rel, rebuild.load_record(str(repo / rel)) if words else {}).update(record)
     for rel, record in records.items():
         rebuild.save_record(str(repo / rel), record)
     pipeline.write_list(repo, step)
     times = load_times(repo)
-    times[step] = {rel: round(seconds, 2) for share in shares for rel, seconds in share["seconds"].items()}
+    new = {rel: round(seconds, 2) for share in shares for rel, seconds in share["seconds"].items()}
+    times[step] = {**times.get(step, {}), **new} if words else new
     (repo / TIMES).write_text(json.dumps(times, indent=1, sort_keys=True), encoding="utf-8")
 
 
@@ -226,11 +250,11 @@ def main():
         args = sys.argv[1:]
         if args[:1] == ["join"] and args[1:] in (["stls"], ["3mfs"]):
             return join(REPO, args[1])
-        if len(args) == 3 and args[0] in ("stls", "3mfs") and 1 <= int(args[1]) <= int(args[2]):
+        if len(args) >= 3 and args[0] in ("stls", "3mfs") and 1 <= int(args[1]) <= int(args[2]):
             return pipeline.run_blender(rebuild, HERE / "split_build.py", *args)
         return __doc__
-    step, number, machines = sys.argv[sys.argv.index("--") + 1:]
-    return run_in_blender(bpy, step, int(number), int(machines))
+    step, number, machines, *words = sys.argv[sys.argv.index("--") + 1:]
+    return run_in_blender(bpy, step, int(number), int(machines), words)
 
 
 if __name__ == "__main__":
