@@ -2,12 +2,14 @@
 
     python tools/release/ci_build.py get 7      download build 7 and unpack it into ci/7/
     python tools/release/ci_build.py get        the newest build
-    python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/
+    python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/, and delete those it
+                                                has no more
 
 The workflow runs these:
 
     python tools/release/ci_build.py start 7 --parts    put the files of build 7 in place, for a build of some parts
     python tools/release/ci_build.py pack x.zip         zip what the build here made
+    python tools/release/ci_build.py times              get how long each file took in the last full build (split_build.py)
     python tools/release/ci_build.py place 7            put the files of build 7 in place, to make the release zips from
 
 A CI build (.github/workflows/fallback.yml) is a draft release named build/<n>. Its grip-parts zip, which the
@@ -21,13 +23,14 @@ A build of some parts, or of only the 3MFs, starts from an earlier build, and it
 it says which build that was and which files are new. A build of only STLs has no 3MFs. When some STLs may be older
 than Grip.blend, the build is "partial": good for trying, but keep refuses it, so it never gets into git or a release.
 
-Release zips are made only for a release, by build_release.py; .github/workflows/release.yml runs it in CI, on the files
-place puts there.
+A build makes no release zips: build_release.py does, and .github/workflows/release.yml runs it in CI, on the files place
+puts there. It publishes them, or only adds them to the draft of the build, where nothing here reads them.
 
 keep gets the build first. It only changes files in orca_slicer/ and lists them; it commits nothing. The STLs
 have to come from the Grip.blend that is checked out, so it stops when that one is another than the build's. Blender
 on Linux rounds a little differently than on Windows, which changes the bytes of most STLs: keep compares
-the shapes, and leaves an STL alone when its shape is the same.
+the shapes, and leaves an STL alone when its shape is the same. An STL in git that the build doesn't have is deleted:
+its part was renamed, moved to another folder or left out, and the old file would still go into the release zips.
 
 It needs gh, signed in to an account that can write to the repo: GitHub shows drafts to nobody else.
 """
@@ -48,6 +51,7 @@ from pathlib import Path, PurePosixPath
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pipeline  # noqa: E402
 import rebuild  # noqa: E402
+from split_build import TIMES  # noqa: E402
 from build_release import REPO_URL  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -256,7 +260,6 @@ def start(number, parts, no_3mfs):
     if old and not parts:
         print("note: Build %d was made from another version of %s: parts whose shape changed since are the old ones"
               % (number, ", ".join(old)))
-    scene_of = {folder: scene for scene, folders in rebuild.CONTROLLERS.items() for folder in folders}
     made, files = {}, {}
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
@@ -270,8 +273,7 @@ def start(number, parts, no_3mfs):
             if is_record:
                 continue
             files[rel] = pipeline.file_hash(REPO / rel)
-            controller = PurePosixPath(rel).parts[1]
-            made.setdefault(scene_of.get(controller, controller) if is_stl else "3mfs", []).append(rel)
+            made.setdefault(PurePosixPath(rel).parts[1] if is_stl else "3mfs", []).append(rel)
     partial = bool(parts or old or about(path).get("partial"))
     path.unlink()
     pipeline.save_state(REPO, {"made": made, "stls": {scene: pipeline.FROM_BUILD for scene in made if scene != "3mfs"}})
@@ -309,6 +311,22 @@ def place(number):
                     move_record(REPO / rel)
     path.unlink()
     print("The files of build %d are in place" % number)
+
+
+def times():
+    """Puts build/times.json of the newest build that has one in place, or an empty one."""
+    path = REPO / TIMES
+    path.parent.mkdir(parents=True, exist_ok=True)
+    releases = json.loads(gh("repos/%s/releases?per_page=100" % SLUG, stdout=subprocess.PIPE))
+    with_times = [(int(r["tag_name"][6:]), asset) for r in releases for asset in r["assets"]
+                  if r["tag_name"].startswith("build/") and r["tag_name"][6:].isdigit() and asset["name"] == path.name]
+    if not with_times:
+        path.write_text("{}", encoding="utf-8")
+        print("No build says how long its files took: guessed from their sizes")
+        return
+    number, asset = max(with_times, key=lambda found: found[0])
+    download(asset, path.parent)
+    print("The times of build %d" % number)
 
 
 def unpack(path, folder):
@@ -421,9 +439,16 @@ def keep(number):
         old.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(new, old)
         print("%s %s" % ("new    " if (new, old) in added else "changed", old.relative_to(REPO).as_posix()))
-    print("%d of %d STLs of build %d are new or have another shape%s" % (
-        len(added) + len(changed), len(pairs), number,
-        ": look at them, then commit them" if added or changed else ", so there is nothing to commit"))
+    # Only committed ones without changes, so git can bring them back.
+    built = {old.relative_to(REPO).as_posix() for _, old in pairs}
+    gone = [rel for rel in git("-c", "core.quotePath=false", "ls-files", "--", STLS).stdout.splitlines()
+            if rel.endswith(".stl") and rel not in built and rel not in dirty]
+    for rel in gone:
+        (REPO / rel).unlink()
+        print("deleted %s" % rel)
+    print("%d of %d STLs of build %d are new or have another shape, %d are no longer built%s" % (
+        len(added) + len(changed), len(pairs), number, len(gone),
+        ": look at them, then commit them" if added or changed or gone else ", so there is nothing to commit"))
 
 
 def main():
@@ -437,10 +462,13 @@ def main():
     starting.add_argument("--parts", action="store_true", help="for a build of some parts: also take its 3MFs")
     starting.add_argument("--no-3mfs", action="store_true", help="for a build of only STLs")
     commands.add_parser("place").add_argument("build", type=int)
+    commands.add_parser("times")
     commands.add_parser("pack").add_argument("zip", type=Path)
     args = parser.parse_args()
     if args.command == "pack":
         pack(args.zip)
+    elif args.command == "times":
+        times()
     elif args.command == "start":
         start(args.build, args.parts, args.no_3mfs)
     else:

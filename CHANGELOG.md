@@ -12,6 +12,7 @@ Newest first.
 
 ### Printed files
 
+- GripV case tops with a top grid end in `_grid.stl` (were `_top_grid.stl`), so the plate names in the 3MFs read "top grid" and "top indent grid".
 - The capacitive parts are now `capacitive_knob.stl` and `capacitive_plate.stl` (were `cap_knob.stl` and `cap_plate.stl`), so they are not mixed up with the button caps. Case tops and zips keep `cap_knob` / `cap_plate` in their names.
 - GripX and GripD D-pad caps are 2.72 mm high like the other caps. The button caps now always export with `dpad stick` off; with it on they came out empty.
 - The GripD D-pad stick project with the knob has its four Select caps back.
@@ -34,6 +35,9 @@ Reshape the grip by dragging handles in the viewport, no hand scan needed ([how 
 
 ### Fill (indent)
 
+- New global `pattern fill` (none / indent / lattice), split off from `body type`, which is now only standard / hollow. The indent works on both bodies, so a **hollow case can have the indent** too. The lattice needs the hollow body; a standard body ignores it. Old `indent` = standard + indent, old `lattice` = hollow + lattice, with the same result as before.
+- In a shell the inner wall now follows the pockets, so the wall keeps its `shell thickness` behind them. It is measured straight through the wall (new group `even offset`), so it comes out even.
+- GripV hollow case with the indent: new STLs `case_hollow/case_*_hollow_indent*.stl`, and print plates for them in the hollow case projects.
 - GripX gyroid and voronoi indents use milwud's April fill values (commit 416d9b8), translated onto today's fill inputs by node logic; GripV gets Olex's last tuning before the fill refactor for all six patterns.
 - New in `indent`: seam protection (`protect seam`, a band of plain material where the case halves meet, set by `protect flat surface` / `smooth flat surface`), an internal `mirror along seam` switch (off), and *Smooth Geometry* on the meshed voxels (`smooth meshed voxels`). Voronoi `randomness` is now a parameter.
 

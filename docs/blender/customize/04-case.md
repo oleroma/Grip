@@ -24,16 +24,20 @@ Openings that are fixed meshes do not follow the basemesh: the GripV stick cutou
 
 ## Body types
 
-The global `body type` chooses one of four ways to build the inside:
+The global `body type` chooses how the inside is built, and `pattern fill` puts a pattern on the outer wall:
 
 | Body | What you get | Choose it for |
 |---|---|---|
 | `standard` | solid halves | the simplest, strongest print; works with every option |
-| `indent` | solid halves with a 3D pattern pressed into the outer surface | grip texture and looks. The pattern is chosen with `fill type`. |
 | `hollow` | a thin shell with a solid top face, inner ribs, solid bosses around every opening and screw, and a ledge that holds a separate middle plate | much less material and weight; also suits resin and powder printing |
-| `lattice` | like `hollow`, but the outer wall is replaced by strips that follow drawn curves | an open, see-through look. GripV only in practice, see below. |
 
-On GripV, `standard` + `hollow top` gives a shell top on a solid bottom, which is what the GripV "Case standard" export produces.
+| Pattern fill | What you get | Works with |
+|---|---|---|
+| `none` | a smooth wall | both bodies |
+| `indent` | a 3D pattern pressed into the outer surface, for grip texture and looks. The pattern is chosen with `fill type`. | both bodies |
+| `lattice` | the outer wall is replaced by strips that follow drawn curves, for an open, see-through look. GripV only in practice, see below. | `hollow` only; a `standard` body ignores it |
+
+On GripV, `standard` + `hollow top` gives a shell top on a solid bottom, with or without the indent, which is what the GripV "Case standard" export produces. GripX and GripD always have a solid top with the `standard` body, because their top can't be printed upside down.
 
 ### Hollow
 
@@ -53,9 +57,9 @@ The shell is computed as a distance field (voxels) from the basemesh, so it is s
 
 Global settings that matter for shells: `ribs` (stiffening ribs in the top half), `screws hollow` (screw bosses; turn it on for shells), `voxel resolution`.
 
-### The middle plate (shell bodies)
+### The middle plate (hollow body)
 
-With `hollow` and `lattice` bodies the two shells clip onto a flat **middle plate** that carries the board and the battery compartment. The plate is printed separately. Its settings shape the plate and the ledge inside the shells together, so they always fit. They are in `GripV middle plate parameters` / `GripX shell middle plate parameters` (frame `shell`):
+With the `hollow` body the two shells clip onto a flat **middle plate** that carries the board and the battery compartment. The plate is printed separately. Its settings shape the plate and the ledge inside the shells together, so they always fit. They are in `GripV middle plate parameters` / `GripX shell middle plate parameters` (frame `shell`):
 
 | Input | What it changes |
 |---|---|
@@ -74,7 +78,7 @@ GripX has no middle plate object yet. Its middle plate settings still shape the 
 
 ### Indent
 
-The case stays solid, and pockets up to a set depth are pressed into the outer surface wherever the pattern is "empty". This leaves ridges in the pattern's shape. `fill type` picks the pattern, and each pattern has its own preset in the `pattern` (GripX: `FILL`) frame. In each preset:
+Pockets up to a set depth are pressed into the outer surface wherever the pattern is "empty". A `standard` body stays solid behind them; in a shell (`hollow`, or the GripV `hollow top`) the wall follows the pockets inwards and keeps its `shell thickness`. This leaves ridges in the pattern's shape. `fill type` picks the pattern, and each pattern has its own preset in the `pattern` (GripX: `FILL`) frame. In each preset:
 
 | Input | What it changes |
 |---|---|

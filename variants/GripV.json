@@ -2,6 +2,7 @@
   "base": {
     "global / global parameters / variant": "GripV",
     "global / global parameters / board": "alpakka",
+    "global / global parameters / pattern fill": "none",
     "show / case middle plate": false
   },
   "variants": {
@@ -9,12 +10,15 @@
       "standard": {
         "global / global parameters / body type": "standard",
         "global / global parameters / hollow top": true,
-        "GripV hollow parameters / GripV hollow parameters / top grid": false
+        "top face parameters / Combine Bundle / top grid": false,
+        "GripV hollow parameters / GripV hollow parameters / top grid": false,
+        "GripV hollow parameters / GripV hollow parameters / top thickness": 0.96
       },
       "hollow": {
         "global / global parameters / body type": "hollow",
         "global / global parameters / hollow top": false,
         "GripV hollow parameters / GripV hollow parameters / top grid": true,
+        "GripV hollow parameters / GripV hollow parameters / top thickness": 2.0,
         "show / case middle plate": true
       }
     },

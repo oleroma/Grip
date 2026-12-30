@@ -23,7 +23,7 @@ The guides do not list current values. Every preset value is recorded in `blende
 | controls panel | `GripV controls` and `GripX controls`: one node group that shows the global settings and every preset group of a variant, sorted into frames |
 | cutter | a hidden object in the `source` scene that cuts a part's opening into the case. It is made by the same generator and preset as the part, so part and opening always match. |
 | basemesh | the hand-modelled outer shape of the controller that the case is made from |
-| body type | how the inside of the case is built: solid, patterned, a thin shell or a lattice |
+| body type | how the inside of the case is built: solid or a thin shell, each with or without a pattern |
 
 Names are written exactly as they are spelled in the file, so you can search for them in Blender. The node group and input typos were fixed on 2026-10-15; a few names people rarely see still carry theirs ([Known issues](develop/07-known-issues.md#d-leftovers-and-naming)).
 

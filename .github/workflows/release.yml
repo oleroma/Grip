@@ -4,6 +4,7 @@ run-name: Release build ${{ inputs.build }}${{ !inputs.publish && ' (only the zi
 # Makes the release zips from the files of a CI build and publishes them as pre-releases, one per shape
 # (tools/release/build_release.py). It builds nothing again, and runs only when Olex asks for a release:
 #   gh workflow run release.yml -f build=15
+# With publish=false it only adds the zips to the build's own draft release (build/15), which stays a draft.
 # With the version "current" it replaces the zips of the last published version; any other makes a new release.
 # Keep its actions on the Node 24 runtime.
 on:
@@ -22,12 +23,13 @@ on:
         type: string
         default: ""
       publish:
-        description: Publish them. Without it, the zips are only on the run's page
+        description: Publish them. Without it, the zips only go into the draft release of the build
         type: boolean
         default: true
 
 permissions:
   contents: write # publishes, and sees draft releases
+  id-token: write # signs in to Google for a few minutes to ping Pipe; no key is stored
 
 concurrency:
   group: release
@@ -51,6 +53,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           lfs: false
+      - name: Run ping, started
+        uses: ./.agents/ci/ping
+        with:
+          state: started
 
       - name: Put the files of the build in place
         run: python3 -B tools/release/ci_build.py place "$CI_BUILD"
@@ -68,11 +74,15 @@ jobs:
           if [[ "$VERSION" == current ]]; then replace=(--replace); fi
           python3 -B tools/release/build_release.py --publish "${replace[@]}" "${shapes[@]}" "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Keep the zips on the run's page
+      - name: Put them in the draft of the build
         if: ${{ !inputs.publish }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        run: |
+          gh release upload "build/$CI_BUILD" build/release/*/*.zip --clobber
+          gh release view "build/$CI_BUILD" --json url --jq '"[The zips](\(.url))"' | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Not without a checkout, when an earlier step stopped the run
+      - name: Post ping, ended
+        if: ${{ always() && hashFiles('.agents/ci/ping/action.yml') != '' }}
+        uses: ./.agents/ci/ping
         with:
-          name: release-zips
-          path: build/release/*/*.zip
-          compression-level: 0
-          retention-days: 7
+          state: ended

@@ -176,17 +176,25 @@ def format_export_filename(bl_obj_name, obj_tag, col_use_tag, col_tag, tags_by_l
     safe_name = sanitize_whole_name(bl_obj_name)
     return safe_name + "".join(f"_{t}" for t in tokens) + ".stl"
 
+# Key of paths_by_level (engine.walk_override_branch) for a file that goes into a folder of the plain settings: the index
+# of that folder's step among theirs
+LIFT = "LIFT"
+
 def build_export_dir_parts(preset_prefix, col_sub_path, obj_sub_path, paths_by_level=None):
     """Steps from the root folder to the folder of a file, for paths.resolve_below (see export_dir): folder names, and
     the `..` and absolute steps of the preset root directory and the collection / object sub-folders."""
     if paths_by_level is None: paths_by_level = {}
+    prefix, col, obj = (folder_setting_parts(text) for text in (preset_prefix, col_sub_path, obj_sub_path))
+    if LIFT in paths_by_level:  # the settings end at this folder
+        end = paths_by_level[LIFT] + 1
+        prefix, col, obj = prefix[:end], col[:max(end - len(prefix), 0)], obj[:max(end - len(prefix) - len(col), 0)]
     return join_name_segments([
         (paths_by_level.get("GLOBAL", []), False),
-        (folder_setting_parts(preset_prefix), True),
+        (prefix, True),
         (paths_by_level.get("PRESET", []), False),
-        (folder_setting_parts(col_sub_path), True),
+        (col, True),
         (paths_by_level.get("COLLECTION", []), False),
-        (folder_setting_parts(obj_sub_path), True),
+        (obj, True),
         (paths_by_level.get("OBJECT", []), False),
         (paths_by_level.get("NONE", []), False),
     ])

@@ -13,15 +13,16 @@ The node `global parameters` inside the group `global` holds the switches that a
 
 | Setting | What it decides |
 |---|---|
-| `body type` | the inside of the case: `standard` (solid), `indent` (solid with a pattern pressed into the surface), `hollow` (a thin shell with ribs and bosses, clipped onto a middle plate) or `lattice` (a shell whose outer wall is replaced by strips). See [Case and body types](04-case.md). |
+| `body type` | the inside of the case: `standard` (solid) or `hollow` (a thin shell with ribs and bosses, clipped onto a middle plate). See [Case and body types](04-case.md). |
+| `pattern fill` | a pattern on the outer wall, for either body: `none`, `indent` (pockets pressed into the surface) or `lattice` (the wall is replaced by strips). `lattice` needs the `hollow` body; a `standard` body ignores it. |
 | `hollow top` | GripV with a `standard` body only: makes the top half a shell while the bottom stays solid. This is a lighter top on a solid bottom. The GripV "Case standard" export turns it on, so the released GripV standard tops are shells. |
-| `fill type` | the pattern of the `indent` body: Gyroid, FischerKoch S, FischerKoch CY, Voronoi, Diamond, Primitive or cubic. `manual` is unfinished and destroys the case; do not use it. Ignored by other bodies. |
-| `ribs` | shell bodies: adds stiffening ribs inside the top half. |
-| `pillars` | adds support pillars inside the case bottom. Not used by the `hollow` body. |
-| `screws` | solid bodies (`standard`, `indent`): cuts the screw holes and nut pockets. Turn it off only if you hold the case together another way. |
-| `screws hollow` | shell bodies (`hollow`, `lattice`): adds solid bosses around the screws so the screws have something to bite into. |
+| `fill type` | which pattern `pattern fill` uses: Gyroid, FischerKoch S, FischerKoch CY, Voronoi, Diamond, Primitive or cubic. `manual` is unfinished and destroys the case; do not use it. Ignored without a pattern fill, and it changes nothing for `lattice`, which follows its own curves. |
+| `ribs` | shells (`hollow` body, `hollow top`): adds stiffening ribs inside the top half. |
+| `pillars` | adds support pillars inside the case bottom. Not used by the `hollow` body, unless it has the `lattice`. |
+| `screws` | `standard` body: cuts the screw holes and nut pockets. Turn it off only if you hold the case together another way. |
+| `screws hollow` | `hollow` body: adds solid bosses around the screws so the screws have something to bite into. |
 | `subdivision level` | how smooth the case surface is (low to very high). Keep it low while editing; the case exports use very high. |
-| `voxel resolution` | how fine the shell of `hollow`, `lattice` and `hollow top` bodies is (low, medium or high voxel size). Higher is smoother but much slower. The case exports use high. |
+| `voxel resolution` | how fine the shell of `hollow` and `hollow top` bodies and the `indent` pattern are (low, medium or high voxel size). Higher is smoother but much slower. The case exports use high. |
 
 ## Features
 

@@ -16,7 +16,9 @@ plain_files). release.json holds the rules: "skip": [["hollow"], ["stock_bumpers
 out every combination that holds all words of one entry. "drop":
 {"dpad_stick": ["dpad_*"]} leaves the files whose name matches a pattern out
 of the zips with that word, unless the file carries the word itself
-(dpad_stick_cap.stl stays, dpad_D_CD.stl goes). The files are picked
+(dpad_stick_cap.stl stays, dpad_D_CD.stl goes). "belongs":
+{"stock_bumpers": ["l1_stock.stl"]} gives the files whose name matches a pattern
+to the zips with that word only, as if the name had the word. The files are picked
 by name alone:
 a file in a subfolder of the scene folder goes into a zip when every choice
 word in its path is one of that zip's words. A file with no choice word goes
@@ -72,12 +74,14 @@ DEFAULT_REPO = os.path.dirname(os.path.dirname(HERE))
 
 ROOT = "orca_slicer"            # the scene folders are in here
 PROJECTS = "build/3mf_builds"   # the OrcaSlicer projects (.3mf), named <scene>_..., in any subfolder
-CONFIG = "release.json"         # in a scene folder: its release rules (only, skip, drop)
+CONFIG = "release.json"         # in a scene folder: its release rules (only, skip, drop, belongs)
 VARIANTS = "variants"           # variants/<scene>.json: the variants (see variants/README.md); its groups are the choices
 GROUPS = "variants"             # its key: {group: {word: {overrides}}}
 ONLY = "only"                   # release.json key: {name pattern: [the only file names taken of those]}
 SKIP = "skip"                   # release.json key: [[words]]: a combination holding all words of one is not built
 DROP = "drop"                   # release.json key: {word: [name patterns]}: files left out of that word's zips
+BELONGS = "belongs"             # release.json key: {word: [name patterns]}: files that go only into that word's zips
+RULES = (ONLY, SKIP, DROP, BELONGS)
 PRINT_LISTS = ROOT + "/README.md"  # holds a "## Print list: ..." section per scene
 
 LEVELS = ("tight", "default", "loose")
@@ -94,7 +98,6 @@ NOTICE = ("Grip is an independent project, not affiliated with or endorsed by Mi
 GUIDES = [
     ("Print list and tolerances", PRINT_LISTS),
     ("Printing guide", "docs/print-guide.md"),
-    ("Customize and export your own parts", "docs/blender/customize/README.md"),
     ("Report how your print fit", REPO_URL + "/issues/new?template=fit-report.yml"),
 ]
 
@@ -152,13 +155,14 @@ class Scene:
     (GripV), groups the choices [(group, [words])], files every file in its
     subfolders."""
 
-    def __init__(self, folder, groups, files, only=None, sources=None, skip=None, drop=None):
+    def __init__(self, folder, groups, files, only=None, sources=None, skip=None, drop=None, belongs=None):
         self.folder = folder
         self.sources = sources or {}  # rel -> full path, for files not in the scene folder
         self.groups = groups
         self.only = only or {}
         self.skip = skip or []  # [set of words]: a combination holding all of one is not released
         self.drop = drop or {}  # {word: [name patterns]}: files left out of that word's zips
+        self.belongs = belongs or {}  # {word: [name patterns]}: files only for that word's zips
         self.files = [rel for rel in files if self.allowed(rel)]
         self.words = [w for _, words in groups for w in words if w]
         self.plain = plain_files(self.files, groups, self.words)
@@ -190,7 +194,7 @@ def read_json(path):
 
 
 def load_config(path, variants):
-    """(groups [(group, [words])], only, skip, drop): the groups from the variants file, the rest
+    """(groups [(group, [words])], only, skip, drop, belongs): the groups from the variants file, the rest
     from the release.json at path. Raises BuildError."""
     full = read_json(variants)
     if not isinstance(full, dict) or not isinstance(full.get(GROUPS), dict):
@@ -198,18 +202,18 @@ def load_config(path, variants):
     rules = read_json(path)
     if not isinstance(rules, dict):
         raise BuildError("%s must be an object" % path)
-    unknown = sorted(k for k in rules if k not in (ONLY, SKIP, DROP))
+    unknown = sorted(k for k in rules if k not in RULES)
     if unknown:
         raise BuildError("%s: unknown keys %s (the variants are in %s)" % (path, ", ".join(unknown), variants))
     data = {}
     for group, words in full[GROUPS].items():
-        if group in (ONLY, SKIP, DROP):
+        if group in RULES:
             raise BuildError("%s: %r cannot be a group name" % (variants, group))
         data[group] = list(words) if isinstance(words, dict) else words
     data.update(rules)
     if not isinstance(data, dict) or not data:
         raise BuildError("%s must hold the choices, for example {\"body\": [\"standard\", \"hollow\"]}" % path)
-    groups, seen, only, skip, drop = [], set(), {}, [], {}
+    groups, seen, only, skip, by_word = [], set(), {}, [], {DROP: {}, BELONGS: {}}
     for group, words in data.items():
         if group == ONLY:
             if not isinstance(words, dict) or not all(
@@ -226,13 +230,13 @@ def load_config(path, variants):
                                  "[\"stock_bumpers\", \"dpad_stick\"]]" % (path, SKIP))
             skip = [set(w.lower() for w in e) for e in words]
             continue
-        if group == DROP:
+        if group in by_word:
             if not isinstance(words, dict) or not all(
                     isinstance(k, str) and k and isinstance(v, list) and v and all(isinstance(n, str) and n for n in v)
                     for k, v in words.items()):
-                raise BuildError("%s: %r must map a choice word to the name patterns left out of its zips, "
-                                 "for example {\"dpad_stick\": [\"dpad_*\"]}" % (path, DROP))
-            drop = {k.lower(): [n.lower() for n in v] for k, v in words.items()}
+                raise BuildError("%s: %r must map a choice word to name patterns, "
+                                 "for example {\"dpad_stick\": [\"dpad_*\"]}" % (path, group))
+            by_word[group] = {k.lower(): [n.lower() for n in v] for k, v in words.items()}
             continue
         if not isinstance(words, list) or not words or not all(
                 isinstance(w, str) and (WORD.match(w) or w == "") for w in words):
@@ -250,10 +254,11 @@ def load_config(path, variants):
     unknown = sorted(w for e in skip for w in e if w not in seen)
     if unknown:
         raise BuildError("%s: %r names words that are not choices: %s" % (path, SKIP, ", ".join(unknown)))
-    unknown = sorted(w for w in drop if w not in seen)
-    if unknown:
-        raise BuildError("%s: %r names words that are not choices: %s" % (path, DROP, ", ".join(unknown)))
-    return groups, only, skip, drop
+    for rule, patterns in by_word.items():
+        unknown = sorted(w for w in patterns if w not in seen)
+        if unknown:
+            raise BuildError("%s: %r names words that are not choices: %s" % (path, rule, ", ".join(unknown)))
+    return groups, only, skip, by_word[DROP], by_word[BELONGS]
 
 
 def load_scenes(repo):
@@ -271,8 +276,8 @@ def load_scenes(repo):
             variants = config_path(repo, name)
             if not os.path.isfile(variants):
                 raise BuildError("%s has no variants file %s" % (config, variants))
-            groups, only, skip, drop = load_config(config, variants)
-            scene = Scene(name, groups, files, only, sources, skip, drop)
+            groups, only, skip, drop, belongs = load_config(config, variants)
+            scene = Scene(name, groups, files, only, sources, skip, drop, belongs)
             have = set(rel.rsplit("/", 1)[-1].lower() for rel in files)
             for pattern, names in only.items():
                 lost = sorted(n for n in names if n not in have or not fnmatch.fnmatchcase(n, pattern))
@@ -377,7 +382,8 @@ class Release:
         plain = set(g for g, w in choice if w == "")
         self.files = [rel for rel in scene.files
                       if all(w.lower() in picked for w in words_in(rel, scene.words))
-                      and scene.plain.get(rel, set()) <= plain and not self.dropped(rel)]
+                      and scene.plain.get(rel, set()) <= plain
+                      and not self.dropped(rel) and self.owns(rel, picked)]
 
     def dropped(self, rel):
         """Whether a "drop" pattern of one of this zip's words leaves the file out."""
@@ -388,6 +394,12 @@ class Release:
                     fnmatch.fnmatchcase(name, p) for p in self.scene.drop.get(word.lower(), ())):
                 return True
         return False
+
+    def owns(self, rel, picked):
+        """False for a file that a "belongs" pattern gives to a word this zip doesn't have."""
+        name = rel.rsplit("/", 1)[-1].lower()
+        return all(word in picked for word, patterns in self.scene.belongs.items()
+                   if any(fnmatch.fnmatchcase(name, p) for p in patterns))
 
 
 def releases(scenes):
@@ -776,6 +788,8 @@ WORD_LABELS = {"standard": "standard", "hollow": "hollow", "dpad_stick": "D-pad 
                "cap_plate": "plate", "stock_bumpers": "stock"}
 PLAIN_LABELS = {"dpad": "D-pad buttons", "bumpers": "generated"}
 NOTES_EXPLAIN = [
+    "The **standard** case is solid and closed with screws. The **hollow** case is a thin shell without "
+    "screws: a middle plate holds the board and locks the top and bottom together.",
     "The **capacitive part** is the Alpakka's touch surface: the **knob** is a small round part next to the "
     "face buttons, the **plate** is a plate around them.",
     "**D-pad buttons** are four separate buttons; the **D-pad stick** is a rocker D-pad.",
@@ -784,17 +798,17 @@ NOTES_EXPLAIN = [
 ]
 NOTES_NEEDS = [
     "[Alpakka](https://inputlabs.io/alpakka) electronics.",
-    "4 M2.5 DIN 912 screws and 4 M2.5 nuts.",
+    "4 M2.5 DIN 912 screws and 4 M2.5 nuts%s.",
     "PLA, and a little conductive PLA for the capacitive part if you want the touch function.",
 ]
 NOTES_GUIDES = [
     ("README: what Grip is, pictures and the gallery", REPO_URL + "#readme"),
     ("Printing guide", "docs/print-guide.md"),
     ("Print list", PRINT_LISTS),
-    ("Assembly guide", "docs/assembly-guide.md"),
+    ("Assembly guide", "docs/assembly-guide-%s.md"),      # by shape, see ASSEMBLY_GUIDES
     ("Bill of materials", "docs/bom.md"),
-    ("Customize and export your own parts", "docs/blender/customize/README.md"),
 ]
+ASSEMBLY_GUIDES = {"GripV": "gripv", "GripX": "gripx-gripd", "GripD": "gripx-gripd"}
 FIT_REPORT = REPO_URL + "/issues/new?template=fit-report.yml"
 
 
@@ -808,6 +822,10 @@ def raw(path):
     return "%s/raw/%s/%s" % (REPO_URL, BRANCH, path)
 
 
+def download_url(tag, asset):
+    return "%s/releases/download/%s/%s" % (REPO_URL, tag, asset)
+
+
 def render_img(release, repo=None):
     """The gallery top view of a zip's variant (media/gallery/<id>/top.webp)
     as an image for the release table; empty when repo is given and it is not there."""
@@ -817,9 +835,9 @@ def render_img(release, repo=None):
     return '<img src="%s" alt="%s" width="100%%">' % (raw(path), release.id)
 
 
-def release_notes(scene, mine, zips, pre=True, repo=None):
-    """The text of a GitHub release: which zip to pick (with a top render of
-    each variant), what else is
+def release_notes(scene, mine, zips, tag, pre=True, repo=None):
+    """The text of the GitHub release <tag>: which zip to pick (each name downloads
+    its zip, with a top render of each variant), what else is
     needed, the guides, a beta note and the licence. No title: GitHub shows
     the release's own above it."""
     out = []
@@ -837,16 +855,19 @@ def release_notes(scene, mine, zips, pre=True, repo=None):
     # An HTML table: a Markdown one cannot set column widths.
     out += ['<table>', '<tr><th width="%s">Zip</th><th width="%s">Variant</th></tr>' % TABLE_COLS]
     for r, z in zip(mine, zips):
-        out.append('<tr><td width="%s"><code>%s</code></td><td width="%s">%s</td></tr>'
-                   % (TABLE_COLS[0], z, TABLE_COLS[1], render_img(r, repo)))
+        out.append('<tr><td width="%s"><a href="%s"><code>%s</code></a></td><td width="%s">%s</td></tr>'
+                   % (TABLE_COLS[0], download_url(tag, z), z, TABLE_COLS[1], render_img(r, repo)))
     out += ['</table>', ""]
-    explain = [t for t, w in zip(NOTES_EXPLAIN, ("cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
+    explain = [t for t, w in zip(NOTES_EXPLAIN, ("hollow", "cap_knob", "dpad_stick", "stock_bumpers")) if w in used]
     out += ["- %s" % t for t in explain]
     out += ["", "If a part does not fit, print its `tight` or `loose` version from the zip and reprint only "
                 "that part.", "", "## What else you need", ""]
-    out += ["- %s" % t for t in NOTES_NEEDS]
+    bodies = set(dict(r.choice).get("body") for r in mine)
+    screws = " (standard case only)" if "hollow" in bodies else ""     # the hollow case has none
+    out += ["- %s" % (t % screws if "%s" in t else t) for t in NOTES_NEEDS if bodies != {"hollow"} or "%s" not in t]
     out += ["", "Full list in the [bill of materials](%s)." % link("docs/bom.md"), "", "## Guides", ""]
-    out += ["- [%s](%s)" % (title, link(path)) for title, path in NOTES_GUIDES]
+    out += ["- [%s](%s)" % (title, link(path % ASSEMBLY_GUIDES[scene.folder] if "%s" in path else path))
+            for title, path in NOTES_GUIDES if "%s" not in path or scene.folder in ASSEMBLY_GUIDES]
     out += ["- [Report how your print fit](%s)" % FIT_REPORT,
             "", "## License", "",
             "Personal use under [%s](%s). Commercial use needs a separate licence. Credits: %s."
@@ -914,7 +935,7 @@ def publish(repo, scenes, rels, versions, out_dir, pre=True, run=subprocess.run,
                 f.write("%s  %s\n" % (sha256_file(os.path.join(out_dir, n)), n))
         notes = os.path.join(out_dir, "%s-notes.md" % tag)
         with open(notes, "w", encoding="utf-8", newline="\n") as f:
-            f.write(release_notes(scene, mine, names, pre=pre or replace, repo=repo))
+            f.write(release_notes(scene, mine, names, tag, pre=pre or replace, repo=repo))
         files = [os.path.join(out_dir, n) for n in names] + [sums]
         if replace:
             is_pre, assets = release_assets(tag, run)

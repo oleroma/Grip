@@ -113,8 +113,8 @@ class StartTest(unittest.TestCase):
         with zipfile.ZipFile(self.repo / "out.zip") as z:
             self.assertEqual(sorted(z.namelist()), sorted(["build.json", self.A, self.B, self.PROJECT, self.RECORD]))
         state = ci.pipeline.load_state(self.repo)
-        self.assertEqual(state["made"], {"GripX": [self.A], "GripV": [self.B], "3mfs": ["build/" + self.PROJECT]})
-        self.assertEqual(state["stls"], {"GripX": ci.pipeline.FROM_BUILD, "GripV": ci.pipeline.FROM_BUILD})
+        self.assertEqual(state["made"], {"GripD": [self.A], "GripV": [self.B], "3mfs": ["build/" + self.PROJECT]})
+        self.assertEqual(state["stls"], {"GripD": ci.pipeline.FROM_BUILD, "GripV": ci.pipeline.FROM_BUILD})
 
     def place(self, names, about=None, changed=()):
         record = json.dumps({"GripV_a.3mf": {"stls": {"/runner/Grip/" + self.A: "1"}, "settings": "s"}})
@@ -162,6 +162,7 @@ class KeepTest(unittest.TestCase):
         self.write("blender/Grip.blend", b"1")
         self.write("orca_slicer/GripV/same.stl", stl(holes(5)))
         self.write("orca_slicer/GripV/other.stl", stl(holes(5)))
+        self.write("orca_slicer/GripV/old/moved.stl", stl(holes(5)))
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
         self.commit()
         self.write(".git/info/exclude", b"ci/\n")
@@ -190,10 +191,12 @@ class KeepTest(unittest.TestCase):
         with redirect_stdout(StringIO()):
             ci.keep(7)
 
-    def test_only_changed_shapes(self):
+    def test_only_changed_shapes_and_without_the_old_files(self):
+        self.write("orca_slicer/GripV/by_hand.stl", b"not in git")
         self.keep()
         self.assertEqual(sorted(self.git("status", "--porcelain", "-uall").splitlines()),
-                         [" M orca_slicer/GripV/other.stl", "?? orca_slicer/GripV/new.stl"])
+                         [" D orca_slicer/GripV/old/moved.stl", " M orca_slicer/GripV/other.stl",
+                          "?? orca_slicer/GripV/by_hand.stl", "?? orca_slicer/GripV/new.stl"])
 
     def test_a_partial_build(self):
         self.write("ci/7/build.json", json.dumps({"commit": self.git("rev-parse", "HEAD").strip(), "partial": True}).encode())

@@ -12,7 +12,7 @@ A controller is released when its folder in `orca_slicer/` has a `release.json`.
 }
 ```
 
-`release.json` holds only the release's own rules (`skip`, `only`, `drop`, below):
+`release.json` holds only the release's own rules (`skip`, `only`, `drop`, `belongs`, below):
 
 ```json
 {
@@ -39,7 +39,9 @@ The OrcaSlicer projects (`.3mf`) come from `build/3mf_builds/` instead, which is
 
 5. **`drop`.** `"drop": {"dpad_stick": ["dpad_*"]}` leaves the files whose name matches a pattern out of every zip with that word, unless the file carries the word itself. So the D-pad stick zips get no D-pad button caps (`dpad_D_CD.stl`), but keep `dpad_stick_cap.stl`. Use it for shared parts that one choice replaces.
 
-6. **`skip`.** Not a file rule: `"skip": [["hollow"], ["stock_bumpers", "dpad_stick"]]` leaves out every zip that has all words of one entry, so GripV builds no hollow zip and no stock bumpers zip with the D-pad stick.
+6. **`belongs`.** `"belongs": {"stock_bumpers": ["l1_stock.stl"]}` puts the files whose name matches a pattern only into the zips with that word. Use it for a file that belongs to one choice but has no choice word in its name.
+
+7. **`skip`.** Not a file rule: `"skip": [["hollow", "stock_bumpers"], ["stock_bumpers", "dpad_stick"]]` leaves out every zip that has all words of one entry, so GripV builds no hollow zip with stock bumpers and no stock bumpers zip with the D-pad stick.
 
 So the one rule when exporting is: **put a choice word in the name of a file or folder that belongs to that choice only, and leave choice words out of everything all variants need.**
 
@@ -53,7 +55,8 @@ Examples for `GripV-hollow-dpad_stick-cap_knob`:
 | `case_standard/case_bottom_standard.stl` | standard | no |
 | `parts/buttons/default/button_D.stl` | none | yes |
 | `parts/buttons/loose/button_L.stl` | none | no, not `default` |
-| `build/3mf_builds/GripV_parts_dpad_stick_cap_knob.3mf` | dpad_stick, cap_knob | yes |
+| `build/3mf_builds/GripV_parts_hollow_dpad_stick_cap_knob.3mf` | hollow, dpad_stick, cap_knob | yes |
+| `build/3mf_builds/GripV_parts_dpad_stick_cap_knob.3mf` | dpad_stick, cap_knob | no, left out by `drop` |
 
 ## Use
 
@@ -99,7 +102,7 @@ python tools/release/build_release.py --publish --replace GripV  put those zips 
 
 - The version is a number (`0.2.0`) or a step from the controller's last published version: `patch` (0.1.0 to 0.1.1), `minor` (0.1.1 to 0.2.0), `major` (0.2.0 to 1.0.0) or `current` (0.1.0 stays 0.1.0; also 0.1.0 when nothing is published yet). The last version is read from the tags on GitHub, so there is nothing to keep up to date. A controller's first version is 0.1.0. Without a version it is `patch`, and without names it is every controller, for building and publishing alike. If the tags on GitHub can't be read, a build goes on without a version (`--tag TEXT` also builds without one).
 - Building with a version puts it in the zip names: `GripV-hollow-cap_knob-v0.2.0.zip`.
-- `--publish` builds nothing: it uploads the zips already in `build/release/GripV/` (and so on) for that version, with a `gripv-v0.2.0-SHA256SUMS.txt` and a description: a picture, a table of which zip holds which choices, what else you need (Alpakka electronics, screws, filament), the guides, a beta note on pre-releases and the licence. `--publish --replace` rewrites that description too. It stops if any zip is missing or doesn't hold the STLs and 3MFs that are on the disk now, if a 3MF holds older STLs, if the tag is already published, or if the current commit is not on GitHub yet.
+- `--publish` builds nothing: it uploads the zips already in `build/release/GripV/` (and so on) for that version, with a `gripv-v0.2.0-SHA256SUMS.txt` and a description: a picture, a table of which zip holds which choices (each name downloads its zip), what else you need (Alpakka electronics, screws, filament), the guides, a beta note on pre-releases and the licence. `--publish --replace` rewrites that description too. It stops if any zip is missing or doesn't hold the STLs and 3MFs that are on the disk now, if a 3MF holds older STLs, if the tag is already published, or if the current commit is not on GitHub yet.
 - Releases are published as pre-releases: they get a label and never show as "Latest". `--regular` publishes a regular release instead. The tick can be changed later on GitHub.
 - `--replace` updates a published pre-release instead of making a new one, for example to add a variant without a new version. Its version defaults to `current`, the last published one. Zips of the same name are overwritten, zips that are no longer built (and so not in `build/release/`) are removed, and the tag stays on the commit it was made from. It refuses regular releases, since people may have downloaded them.
 - After publishing a new version, update that controller's download button link in `readme.md`: it opens the release page by its tag. Don't link to a release search (`releases?q=`): GitHub drops tables from the results, so the pictures show at full width.
@@ -113,8 +116,10 @@ python tools/release/build_release.py --publish --replace GripV  put those zips 
 gh workflow run release.yml -f build=15                         replace the zips of the last published version
 gh workflow run release.yml -f build=15 -f version=0.2.0        publish a new version (or patch, minor, major)
 gh workflow run release.yml -f build=15 -f shapes=GripV         only this shape, or several
-gh workflow run release.yml -f build=15 -f publish=false        only make the zips: they are on the run's page for a week
+gh workflow run release.yml -f build=15 -f publish=false        only make the zips, into the draft of build 15
 ```
+
+With `publish=false` each zip is its own file in the draft release `build/15`, next to its `grip-parts` zip. The draft stays a draft and nothing on the public release pages changes. Another run replaces the zips of the same name. They are deleted together with the draft, when newer builds push it out. Loading a build and `commit-stls` still use only `grip-parts`. To publish, run the workflow again on `main` without `publish=false`: it makes the zips anew from the same build. Never publish the draft itself.
 
 It takes only a full build that was made from the `Grip.blend` on `main`.
 
@@ -127,11 +132,11 @@ build/release/
       PRINT_LIST.md
       LICENSE
       GripV_case_hollow_dpad_stick_cap_knob.3mf
-      GripV_parts_dpad_stick_cap_knob.3mf
+      GripV_parts_hollow_dpad_stick_cap_knob.3mf
       case_hollow/case_bottom_hollow.stl ...
       parts/buttons/default/button_D.stl
       parts/buttons/default/cap_default/circle_D_CD.stl ...
-      parts/bumpers/press_default/L1_PD.stl ...
+      parts/bumpers/press_default/stem_default/L1_PD_SD.stl ...
     GripV-hollow-dpad_stick-cap_knob-v0.1.0.zip
     ...
     SHA256SUMS.txt
@@ -188,7 +193,14 @@ A PC build (`.agents/agent-build`, or New run in Pipe) runs `pipeline.py build`:
 - `python tools/release/pipeline.py build case` exports only the parts with "case" in the name (`rebuild.py`'s words), and builds only the 3MFs whose STLs or settings changed.
 - Blender's threads and its RAM limits are set in Pipe, on Grip's Build settings page. Blender runs with your own add-ons, so Combi Export and Orca 3MF must be enabled.
 
-While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. It has no release zips: those are made only for a release, with `build_release.py`. Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag.
+While the PC is off, `agent-build` builds in GitHub CI instead (`.github/workflows/fallback.yml`), with Blender for Linux and the add-ons in `extensions/`. The CI machine is gone after the build, so what it made goes into a draft release named `build/<n>`: one `grip-parts` zip with every STL and 3MF, in the folders a PC build puts them in, only without `build/`. The build makes no release zips: `release.yml` makes them, for a release or into this draft (see [In CI](#in-ci)). Only Olex sees drafts, and they have no git tag. Leave them as drafts: publishing one would make the tag.
+
+A full CI build is shared by many machines (`split_build.py`): 20 export the STLs, then 10 build the 3MFs, and one packs everything.
+
+- Each machine works out by itself which files are its own, all in the same way. It goes by how long each file took in the last build: the slowest first, each to the machine with the least to do so far. The draft holds those times in `times.json`. A new file gets a guess from its size.
+- The STLs of a light preset stay together. A heavy one, such as the GripV cases, is taken apart into single files. Nothing has to be set up for a new part or preset.
+- The last machine checks that every file is there, so the result is a full build like any other.
+- When a machine fails, "Re-run failed jobs" on GitHub makes only what is missing.
 
 A CI build can also make only some of it, to try a change in minutes. Its inputs:
 
@@ -206,7 +218,7 @@ To test a CI build, or keep its STLs in git:
 ```
 bash .agents/hooks/load-ci-builds 7         download build 7 and unpack it into ci/7/ (without a number: the newest)
 bash .agents/hooks/commit-stls 7            commit its STLs whose shape changed to its feature branch, in CI
-python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/, to look at and commit
+python tools/release/ci_build.py keep 7     put its STLs whose shape changed into orca_slicer/, and delete those it has no more, to look at and commit
 ```
 
 - `ci/7/` has the same folders as the repo after a PC build, only without `build/`: the STLs are in `ci/7/orca_slicer/` and the 3MFs in `ci/7/3mf_builds/`, or where the Builds folder in the Orca tab points. With `--latest` a build goes directly into `ci/` and replaces the one loaded there before.
@@ -214,7 +226,8 @@ python tools/release/ci_build.py keep 7     put its STLs whose shape changed int
 - `commit-stls` runs `keep` on GitHub (`.github/workflows/commit-stls.yml`) and never commits to `main`. Only Olex starts it.
 - `keep` commits nothing, so tries never get into git by themselves. It stops when the build was made from another `Grip.blend` than the one checked out, or when STLs it would replace have changes that aren't committed.
 - Linux rounds a little differently, so most STLs of a CI build have other bytes than those from Windows. `keep` compares shapes and leaves those alone.
-- A full build has every part, also those in no release zip, such as the hollow case.
+- `keep` deletes the STLs in git that the build doesn't have: their part was renamed, moved to another folder or left out. It lists them. Files that aren't in git, or have changes, stay.
+- A full build has every part, also those in no release zip.
 - GitHub keeps only the last 3 builds, the newest one of each open PR and the newest one of `main`, so `get` the ones you want to compare.
 
 It never publishes a release: that stays `build_release.py --publish`.

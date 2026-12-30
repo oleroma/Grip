@@ -62,7 +62,8 @@ HERO = "abxy caps down"          # the button of the cutaway: the front one, not
 SHAFT = "abxy"
 SHAFT_LEAVES = ["abxy", "select", "home", "dpad"]
 CASE = "case top"
-CUT_KINDS = {"case top": "case", "case bottom": "case", "battery cover": "case", "PCB": "board"}   # others: "dark"
+CUT_KINDS = {"case top": "case", "case bottom": "case", "battery cover": "case", "case middle plate": "case",
+             "PCB": "board"}   # others: "dark"
 CAP_LEAVES = ["abxy caps", "select caps", "home cap", "dpad caps"]
 
 CUT_FRONT = -95                  # y in mm, just before the case: where the cut starts
@@ -327,12 +328,12 @@ def add_part(D, coll, name, me, centre, mat):
 
 
 def is_closed(me):
-    """No open or shared edges: only then can the boolean cut it."""
+    """No open edges (one where the part touches itself, with four faces, is fine): only then can the boolean cut it."""
     uses = np.zeros(len(me.edges), dtype=np.int32)
     loops = np.empty(len(me.loops), dtype=np.int32)
     me.loops.foreach_get("edge_index", loops)
     np.add.at(uses, loops, 1)
-    return bool((uses == 2).all())
+    return bool((uses > 0).all() and (uses % 2 == 0).all())
 
 
 def clipped_material(mat):
@@ -375,11 +376,15 @@ def add_cut(D, coll, ob, kind):
     return box, m
 
 
-def build(D):
+def build(D, ready={}):
+    """ready: {collection: mesh} of parts that come from elsewhere, so Blender doesn't work them out."""
     src = D.scenes[R.SCENE]
+    for o in [o for o in src.objects if o.get("grip_leaf") in ready]:
+        D.objects.remove(o)
     bpy.context.window.scene = src
     dg = bpy.context.evaluated_depsgraph_get()
-    body = {leaf: leaf_mesh(D, dg, leaf) for leaf, *_ in R.LEAVES if leaf not in CAP_LEAVES + SHAFT_LEAVES}
+    body = {leaf: leaf_mesh(D, dg, leaf) for leaf, *_ in R.LEAVES if leaf not in [*CAP_LEAVES, *SHAFT_LEAVES, *ready]}
+    body.update(ready)
     body = {leaf: me for leaf, me in body.items() if me}
     shaft = leaf_mesh(D, dg, SHAFT)
     buttons = find_buttons(D, dg, body[CASE])
@@ -399,6 +404,7 @@ def build(D):
     cuts = []
     for leaf, me in body.items():
         closed = is_closed(me)
+        print("CUT" if closed else "NOT CLOSED, clipped", leaf, flush=True)
         ob = add_part(D, coll, f"cap animation {leaf}", me, origin, mat if closed else clipped)
         if closed:
             cuts.append((*add_cut(D, coll, ob, CUT_KINDS.get(leaf, "dark")), CUT_OPEN, CUT_FRONT))
@@ -555,6 +561,7 @@ def main():
     raw = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     stills = [int(n) for n in raw[raw.index("-stills") + 1].split(",")] if "-stills" in raw else None
     bpy.ops.wm.open_mainfile(filepath=R.BLEND, load_ui=False)
+    bpy.context.window.scene = bpy.data.scenes.new("empty")         # not the file's: Blender would work out its live case
     D = bpy.data
     v = next(v for v in R.VARIANTS["GripV"] if v["name"] == VARIANT)
     gp = D.node_groups["global"].nodes["global parameters"]

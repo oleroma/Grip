@@ -125,7 +125,12 @@ class ORCA_UL_plates(bpy.types.UIList):
             name.operator("orca_reload.relink", text="", icon='ERROR', emboss=False).plate = index
         elif project.plate_paths:  # the name is the plate's folder
             name.label(text="", icon=ICONS['DIR'])
-        name.prop(item, "name", text="", emboss=False)
+        name.prop(item, "folder_name" if project.plate_paths else "name", text="", emboss=False)
+        label = props.plate_labels(project).get(item.as_pointer())
+        if label:  # what Build adds to the name, to tell plates of the same folder apart
+            grey = row.row(align=True)
+            grey.active = False
+            grey.label(text="(%s)" % label)
         tools = split.row(align=True)
         gap = tools.row(align=True)  # narrow: a gap is a short number
         gap.ui_units_x = GAP_UNITS

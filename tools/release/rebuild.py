@@ -216,22 +216,29 @@ def ticked_parts(scene):
             for obj in coll.objects if obj.export]
 
 
-def single_files(scene, preset, words, file_words):
-    """{file: its place in Combi Export's tree} of the STLs that file_words pick, without those of the parts words pick."""
-    if not file_words:
-        return {}
+def tree_files(scene, preset):
+    """[(file, its place in Combi Export's tree, the names of its part, its own name and folders)] of every STL the
+    preset writes with its parts ticked as they are now."""
     targets, common = addon_module("combi_export.targets"), addon_module("combi_export.common")
     naming, engine = addon_module("combi_export.naming"), addon_module("combi_export.engine")
     root, base = common.root_dir(scene), common.blend_dir()
-    out = {}
+    out = []
     for ovrs, items in targets.group_by_signature(targets.iter_export_objects(scene, preset)).values():
         for _combo, tags, paths in engine.generate_named_combinations(ovrs):
             for coll, obj, bl_obj in items:
                 folders, name = targets.export_file_parts(preset, coll, obj, bl_obj, tags, paths)
-                in_part = words and matches([obj.name, obj.export_name], words)
-                if not in_part and matches([os.path.splitext(name)[0], *folders], file_words):
-                    out[os.path.join(naming.export_dir(root, folders, base), name)] = targets.tree_path(root, base, folders, name)
+                out.append((os.path.join(naming.export_dir(root, folders, base), name),
+                            targets.tree_path(root, base, folders, name),
+                            [obj.name, obj.export_name], [os.path.splitext(name)[0], *folders]))
     return out
+
+
+def single_files(scene, preset, words, file_words):
+    """{file: its place in Combi Export's tree} of the STLs that file_words pick, without those of the parts words pick."""
+    if not file_words:
+        return {}
+    return {path: place for path, place, part, names in tree_files(scene, preset)
+            if not (words and matches(part, words)) and matches(names, file_words)}
 
 
 def export_preset(bpy, scene, index, **branch):
@@ -427,20 +434,12 @@ def build_3mfs(bpy, scene):
     return built, failed
 
 
-CONTROLLERS = {"GripX": ["GripX", "GripD"]}   # a scene that exports more than one controller
-
-
-def controllers(scene_name):
-    return CONTROLLERS.get(scene_name, [scene_name])
-
-
 def release(scene_name, version):
-    """build_release.py CONTROLLER ... VERSION (zips only, never published here)."""
+    """build_release.py SCENE VERSION (zips only, never published here)."""
     sys.path.insert(0, HERE)
     import build_release
-    names = controllers(scene_name)
-    print("\n=== Release zips of %s" % ", ".join(names), flush=True)
-    return build_release.main(names + [version])
+    print("\n=== Release zips of %s" % scene_name, flush=True)
+    return build_release.main([scene_name, version])
 
 
 def case_stls(scene_name):
@@ -449,14 +448,6 @@ def case_stls(scene_name):
     import itertools
     sys.path.insert(0, HERE)
     import build_release
-    out = {}
-    for name in controllers(scene_name):
-        out.update(_case_stls(build_release, name))
-    return out
-
-
-def _case_stls(build_release, scene_name):
-    import itertools
     baked = [v for v in load_record(BAKE_RECORD) if v.startswith(scene_name + "-")]
     if not baked:
         return {}

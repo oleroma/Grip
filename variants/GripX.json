@@ -2,6 +2,7 @@
   "base": {
     "global / global parameters / variant": "GripX",
     "global / global parameters / board": "alpakka",
+    "global / global parameters / pattern fill": "none",
     "global / global parameters / body type": "standard",
     "global / global parameters / hollow top": true,
     "GripX hollow parameters / GripX hollow parameters / top grid": false,

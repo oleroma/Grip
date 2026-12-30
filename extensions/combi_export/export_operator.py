@@ -13,7 +13,7 @@ import bpy
 from .common import blend_dir, redraw_sidebars, root_dir
 from .nodes import cached_menu_items
 from .targets import (BRANCH_KINDS, EDITING_MODES, branch_files, branch_matcher, find_export_clashes, is_any_in_branch,
-    is_any_object_edited, is_direct, iter_export_objects, live_collections, same_files, sync_collection_objects)
+    is_any_object_edited, is_direct, iter_export_objects, live_collections, object_variants, sync_collection_objects)
 from .stl import collect_instance_arrays, export_object_stl
 from .data import ensure_preset_uids, find_job, find_preset, get_job, log_to_console
 from .validation import is_preset_setup_valid
@@ -38,6 +38,10 @@ PROBLEMS_SHOWN = 20
 def is_problem_line(line):
     """Whether a line the worker printed says that a file was not written, or not with the values it is named after."""
     return line.startswith(("  └─ FAILED", "  └─ SKIPPED", "WARNING: could not set", "WARNING: could not leave"))
+
+def is_tree_path(path):
+    """Whether `path` is a list of names (targets.tree_path)."""
+    return isinstance(path, list) and bool(path) and all(isinstance(name, str) for name in path)
 
 def find_direct_object(collection_name, object_name):
     """The object a direct export entry was queued for, found the way iter_export_objects finds it; None when it is gone.
@@ -70,7 +74,8 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
     preset_index: bpy.props.IntProperty(name="Preset Index", description="Preset to export; -1 exports the active preset", default=-1, options={'SKIP_SAVE'})
     # The tree view's export buttons: one branch of the tree (targets.branch_matcher), as a JSON list of the names from
     # the top of the tree down to it. Empty exports the whole preset. Shift exports every folder of that name at that
-    # depth, or the file's counterparts in the other folders (targets.same_files).
+    # depth; on a file it opens BATCH_STL_OT_export_matching, which exports the files picked there ('FILES': a list of
+    # such lists).
     branch: bpy.props.StringProperty(name="Branch", description="Names from the top of the tree to the folder or file to export (JSON list)", options={'SKIP_SAVE', 'HIDDEN'})
     branch_kind: bpy.props.EnumProperty(name="Branch Kind", items=[(k, k.replace('_', ' ').title(), "") for k in BRANCH_KINDS], default='FOLDER', options={'SKIP_SAVE', 'HIDDEN'})
     # Set by a repeat (see execute): the branch kind is final, Shift+R must not count as a Shift click
@@ -95,12 +100,15 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
         if not properties.branch: return cls.bl_description
         try: name = json.loads(properties.branch)[-1]
         except (ValueError, IndexError, TypeError): name = "?"
-        if properties.branch_kind == 'FILE': return f"Export only {name}.\nShift: also the same file in the other folders at this depth"
+        if properties.branch_kind == 'FILE': return f"Export only {name}.\nShift: choose which of its values to export the files of"
         return f"Export only the files in {name}.\nShift: also every other folder named {name} at this depth"
 
     def invoke(self, context, event):
         if self.branch and not self.is_repeat and getattr(event, "shift", False):
-            self.branch_kind = {'FOLDER': 'SAME_NAME', 'FILE': 'SAME_FILE'}.get(self.branch_kind, self.branch_kind)
+            if self.branch_kind == 'FILE':
+                bpy.ops.batch_stl.export_matching('INVOKE_DEFAULT', preset_index=self.preset_index, branch=self.branch)
+                return {'CANCELLED'}  # the export the popup starts is the one that finishes
+            if self.branch_kind == 'FOLDER': self.branch_kind = 'SAME_NAME'
         result = self._start(context)
         if result == {'RUNNING_MODAL'}:
             self._timer = context.window_manager.event_timer_add(0.1, window=context.window)
@@ -184,7 +192,8 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
 
         try: branch = json.loads(self.branch) if self.branch else None
         except ValueError: branch = None
-        if self.branch and not (isinstance(branch, list) and branch and all(isinstance(name, str) for name in branch)):
+        paths = branch if self.branch_kind == 'FILES' else [branch]
+        if self.branch and not (isinstance(paths, list) and paths and all(is_tree_path(path) for path in paths)):
             self.report({'ERROR'}, f"Invalid branch: {self.branch}")
             return {"CANCELLED"}
 
@@ -193,9 +202,6 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
         with cached_menu_items():
             clashes = find_export_clashes(scene, preset, preset_root)
             targets = list(iter_export_objects(scene, preset))
-            wanted, kind = branch, self.branch_kind
-            if branch and kind == 'SAME_FILE' and not clashes:
-                wanted, kind = same_files(preset, targets, preset_root, blend_dir(), branch), 'FILES'
         if clashes:
             self.report({'ERROR'}, f"Export aborted: {len(clashes)} files would be written more than once (e.g. {next(iter(clashes.values()))}). Check the tree view.")
             return {"CANCELLED"}
@@ -216,7 +222,7 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
         objects_to_export_directly = [(c, obj_prop, bl_obj) for _c_idx, c, obj_prop, bl_obj, ovrs in targets if is_direct(bl_obj, ovrs, live)]
         needs_headless = len(objects_to_export_directly) < len(targets)
         base = blend_dir()
-        in_branch = branch_matcher(wanted, kind)
+        in_branch = branch_matcher(branch, self.branch_kind)
         if in_branch:
             # The worker starts only when one of its files is in the branch
             direct_files = branch_files(preset, objects_to_export_directly, None, None, preset_root, base, in_branch)
@@ -225,18 +231,18 @@ class EXPORT_OT_batch_stl_multi(bpy.types.Operator):
                     worker_targets = [t for t in targets if not is_direct(t[3], t[4], live)]
                     needs_headless = is_any_in_branch(preset, worker_targets, preset_root, base, in_branch)
             if not direct_files and not needs_headless:
-                self.report({'WARNING'}, f"Nothing to export in {'/'.join(branch[1:]) or branch[0]}")
+                self.report({'WARNING'}, f"Nothing to export in {'/'.join(paths[0][1:]) or paths[0][0]}")
                 return {"CANCELLED"}
-            what = '/'.join(branch[1:]) or branch[0]
-            if kind == 'SAME_NAME': what = f"every folder named {branch[-1]} at its depth"
-            elif kind == 'FILES': what += f" and the same file in the other folders ({len(wanted)} files)"
+            what = '/'.join(paths[0][1:]) or paths[0][0]
+            if self.branch_kind == 'SAME_NAME': what = f"every folder named {branch[-1]} at its depth"
+            elif len(paths) > 1: what += f" and {len(paths) - 1} more"
             self._log(job, f"=== EXPORTING ONLY {what} ===")
         else:
             direct_files = branch_files(preset, objects_to_export_directly, None, None, preset_root, base)
 
         # The worker goes first: it takes a second or more to boot, while the direct objects are written meanwhile.
         # Its snapshot is taken before the direct export touches the scene (it unhides eye-hidden objects for a moment).
-        if needs_headless and not self._start_worker(context, scene, preset, job, preset_root, wanted, kind, skip_direct=not editing):
+        if needs_headless and not self._start_worker(context, scene, preset, job, preset_root, branch, self.branch_kind, skip_direct=not editing):
             return {'CANCELLED'}
 
         # The paths are resolved already (the settings are the ones at the click); _export_direct finds the objects again by name.
@@ -439,4 +445,89 @@ def remove_stale_temp_dirs():
                 shutil.rmtree(path, ignore_errors=True)
     except Exception: pass
 
-classes = (BATCH_STL_OT_cancel_export, EXPORT_OT_batch_stl_multi)
+def match_key(param, value):
+    """A parameter (engine.override_param_key) and its value as text."""
+    return json.dumps([*param, repr(value)])
+
+class BatchSTLMatchValue(bpy.types.PropertyGroup):
+    """One value of the file the popup was opened on. `name` is what the popup shows."""
+    key: bpy.props.StringProperty()  # match_key
+    use: bpy.props.BoolProperty(name="Must Match", description="Export only files with this value. Off: files with any value of this input")
+
+class BATCH_STL_OT_export_matching(bpy.types.Operator):
+    """The popup of Shift + a file's export button: the values the file is made with, each with a tick. It exports the
+    files of the same object that have every ticked value, whatever they are called and in any folder."""
+    bl_idname = "batch_stl.export_matching"
+    bl_label = "Export Matching Files"
+    bl_description = "Choose which values of this file to export the files of"
+    bl_options = {'INTERNAL'}
+    preset_index: bpy.props.IntProperty(default=-1, options={'SKIP_SAVE', 'HIDDEN'})
+    branch: bpy.props.StringProperty(options={'SKIP_SAVE', 'HIDDEN'})  # the file, as for the export operator
+    values: bpy.props.CollectionProperty(type=BatchSTLMatchValue, options={'SKIP_SAVE'})
+    object_name = ""
+    files = ()  # (tree path, match keys) of every file of the object
+
+    def invoke(self, context, event):
+        if not self._load(context): return {'CANCELLED'}
+        if not self.values: return self.execute(context)  # the object's only file: nothing to choose
+        return context.window_manager.invoke_props_dialog(self, width=300, confirm_text="Export")
+
+    def _load(self, context):
+        """Read the file's values and the object's other files. False (reported) when the preset does not write it."""
+        scene = context.scene
+        preset = scene.batch_stl_presets[self.preset_index if self.preset_index >= 0 else scene.batch_stl_preset_index]
+        if not is_preset_setup_valid(scene, preset):
+            self.report({'ERROR'}, "Improper setup: One or more override fields are missing or invalid.")
+            return False
+        path = json.loads(self.branch)
+        for c in preset.collections: sync_collection_objects(c)
+        with cached_menu_items():
+            found = object_variants(preset, list(iter_export_objects(scene, preset)), root_dir(scene), blend_dir(), path)
+        if not found:
+            self.report({'WARNING'}, f"Nothing to export in {'/'.join(path[1:])}")
+            return False
+        bl_obj, values, files = found
+        self.object_name = bl_obj.name
+        self.files = [(file_path, {match_key(*item) for item in file_values.items()}) for file_path, file_values in files]
+
+        self.values.clear()
+        last, last_is_tag = None, False  # the value of the last part of the filename, or of the last folder without one
+        for param, (value, dirs, tags) in values.items():
+            key = match_key(param, value)
+            if all(key in keys for _path, keys in self.files): continue  # the same in every file
+            item = self.values.add()
+            item.key, item.name = key, f"{param[-1]}: {'_'.join(tags) or '/'.join(dirs) or value}"
+            if tags or (dirs and not last_is_tag): last, last_is_tag = key, bool(tags)
+        # The ticks of the last export come back on a file that has all of those values
+        try: ticked = set(json.loads(context.window_manager.batch_stl_match_values))
+        except (ValueError, TypeError): ticked = set()
+        if not ticked or not ticked <= {item.key for item in self.values}: ticked = {last}
+        for item in self.values: item.use = item.key in ticked
+        return True
+
+    def matching(self):
+        """The tree paths of the files with every ticked value."""
+        ticked = {item.key for item in self.values if item.use}
+        return [file_path for file_path, keys in self.files if ticked <= keys]
+
+    def check(self, context): return True  # redraw after a tick: the count follows it
+
+    def draw(self, context):
+        layout = self.layout
+        layout.label(text=self.object_name, icon='FILE_3D')
+        col = layout.column(align=True)
+        for item in self.values: col.prop(item, "use", text=item.name)
+        layout.label(text=f"Exports {len(self.matching())} of {len(self.files)} files")
+
+    def execute(self, context):
+        if not self.files and not self._load(context): return {'CANCELLED'}
+        if self.values: context.window_manager.batch_stl_match_values = json.dumps([item.key for item in self.values if item.use])
+        try:  # is_repeat: Shift may still be held
+            bpy.ops.export_scene.batch_stl_multi('INVOKE_DEFAULT', preset_index=self.preset_index, branch=json.dumps(self.matching()),
+                                                 branch_kind='FILES', is_repeat=True)
+        except RuntimeError as e:
+            self.report({'ERROR'}, str(e).removeprefix("Error: ").strip())
+            return {'CANCELLED'}
+        return {'FINISHED'}
+
+classes = (BATCH_STL_OT_cancel_export, EXPORT_OT_batch_stl_multi, BatchSTLMatchValue, BATCH_STL_OT_export_matching)

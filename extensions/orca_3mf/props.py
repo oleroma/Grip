@@ -7,7 +7,7 @@ import re
 
 import bpy
 
-from . import combi, paths
+from . import combi, paths, plate_names
 from .paths import relative_to  # noqa: F401  (used by the operators)
 
 DEFAULT_GAP = 5.0  # mm between parts on a plate
@@ -170,6 +170,14 @@ class OrcaPart(bpy.types.PropertyGroup):
         return self.name or os.path.basename(self.path.replace("\\", "/")) or "part"
 
 
+def _get_folder_name(self):
+    return plate_names.written(self.name)
+
+
+def _set_folder_name(self, value):
+    self.name = plate_names.folder(value)
+
+
 class OrcaPlate(bpy.types.PropertyGroup):
     use: bpy.props.BoolProperty(name="Build", default=True, description="Put this plate in the project")
     name: bpy.props.StringProperty(
@@ -177,6 +185,12 @@ class OrcaPlate(bpy.types.PropertyGroup):
         description="Name of the plate in Orca. With \"Plate names are folders\" on, also its folder below the "
                     "project's STL folder (tight/cap_loose): renaming it points the plate at another folder, red "
                     "when there is no such folder")
+    folder_name: bpy.props.StringProperty(  # the name with a / in front, as Build writes it; only name is saved
+        name="Folder", get=_get_folder_name, set=_set_folder_name, options={'SKIP_SAVE'},
+        description="The plate's folder, below the project's STL folder (/tight/cap_loose), and its name in Orca: "
+                    "renaming it points the plate at another folder, red when there is no such folder. When several "
+                    "plates use the same folder, Build adds the words of their STL names that tell them apart, "
+                    "shown in grey")
     gap: bpy.props.FloatProperty(
         name="Gap", subtype='DISTANCE', default=DEFAULT_GAP, min=0.0, soft_max=30.0, precision=1,
         description="Space between the parts on this plate, and half of it to the plate's edge")
@@ -431,6 +445,17 @@ def deepest_line_folder(folders):
         if not (key == k or key.startswith(k.rstrip(os.sep) + os.sep)):
             return None
     return leaf
+
+
+def plate_labels(project):
+    """{plate.as_pointer(): label} of the plates Build writes, for plates that share a folder ("Plate names are
+    folders" on): the words that tell their STLs apart (plate_names.labels)."""
+    if not project.plate_paths:
+        return {}
+    plates = [p for p in project.plates if p.use]
+    found = plate_names.labels([(p.name, [part.path for part in p.parts if part.use and part.path]) for p in plates],
+                               os.path.splitext(project.name)[0])
+    return {p.as_pointer(): label for p, label in zip(plates, found) if label}
 
 
 def move_plate(scene, project, plate, folder=None, name=None):
@@ -741,7 +766,7 @@ def to_dict(item):
     data = {}
     for prop in item.bl_rna.properties:
         key = prop.identifier
-        if key in {"rna_type", "build_id"}:
+        if key in {"rna_type", "build_id", "folder_name"}:
             continue
         if prop.type == 'COLLECTION':
             data[key] = [to_dict(sub) for sub in getattr(item, key)]
@@ -882,7 +907,7 @@ def json_dict(item, profile_files=None):
     data = {}
     for prop in item.bl_rna.properties:
         key = prop.identifier
-        if key in {"rna_type", "build_id"}:
+        if key in {"rna_type", "build_id", "folder_name"}:
             continue
         value = getattr(item, key)
         if key in PAIR_PROPS:

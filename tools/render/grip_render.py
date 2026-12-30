@@ -216,7 +216,7 @@ SKIP = [["stock_bumpers"]]
 # variant with the word added, GripV-standard-cap_knob-indent, to render it that way. Never in a plain
 # run, never baked: always rendered with the case live.
 COSMETIC = {
-    "indent": {"global / global parameters / body type": "indent"},
+    "indent": {"global / global parameters / pattern fill": "indent"},
 }
 
 
@@ -1151,14 +1151,15 @@ READERS = {
                           "GripX": [("globals", "GripX layer", True), ("globals", "GripD layer", False)],
                           "GripD": [("globals", "GripD layer", True)]},
     GLOBALS + "board": {"alpakka": [("globals", "OSUMGP layer", False)], "osumgp": [("globals", "OSUMGP layer", True)]},
-    GLOBALS + "body type": {"standard": [("globals", "solid", True)], "hollow": [("globals", "hollow", True)],
-                            "indent": [("globals", "indent", True)], "lattice": [("globals", "lattice", True)]},
+    GLOBALS + "body type": {"standard": [("globals", "solid", True)], "hollow": [("globals", "hollow", True)]},
+    GLOBALS + "pattern fill": {"none": [("globals", "indent", False), ("globals", "lattice", False)],
+                               "indent": [("globals", "indent", True)], "lattice": [("globals", "lattice", True)]},
     GLOBALS + "stock bumpers": ("globals", "stock R1L1"),
     "dpad stick parameters / dpad stick parameters / dpad stick": ("dpad", "dpad stick"),
     "abxy parameters / abxy parameters / knob": ("cap", "knob"),
 }
 LAYER_WORD = re.compile(r"\bGrip[VXD] ")
-NOT_MATCHED = (GLOBALS + "hollow top", "hollow parameters / top grid", SHOW + " /")
+NOT_MATCHED = (GLOBALS + "hollow top", "hollow parameters / top grid", "top face parameters / ", SHOW + " /")
 
 
 def match_conditions(v):
@@ -1274,8 +1275,8 @@ def build_case_bake(D):
 
     # 2. which variant that is. Per controller one frame, one column pair per group (left: the checks of
     # its words, right: what they add up to), in the order the variants are numbered: each group adds
-    # (word position x stride), a controller adds its offset. A value no word of a group has (body type
-    # lattice) leaves the case live. Only nodes that are used are made.
+    # (word position x stride), a controller adds its offset. A value no word of a group has (a pattern
+    # fill) leaves the case live. Only nodes that are used are made.
     def bool_of(conds, label, x, y, f):
         """One boolean socket: the AND of the conditions (None when there are none). Nodes go down from y."""
         acc = None
@@ -1722,7 +1723,7 @@ def write_gallery(views):
             continue
         nav.append(f'<a href="#{controller}">{controller}</a>')
         body.append(f'<h2 id="{controller}">{controller}</h2>')
-        for v in VARIANTS[controller]:
+        for v in with_cosmetic(controller):
             name = variant_name(controller, v)
             shots = [w for w in order if os.path.exists(os.path.join(folder, name, f"{w}.png"))]
             if not shots:

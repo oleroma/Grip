@@ -1,6 +1,6 @@
 # Printing guide (draft)
 
-> **Draft.** This is the first written version, based on the development notes. It covers print settings that matter for fit. Cleaning and assembly: [assembly guide](assembly-guide.md). Hardware: [bill of materials](bom.md). Settings below were tested on FDM printers with PLA unless stated otherwise.
+> **Draft.** This is the first written version, based on the development notes. It covers print settings that matter for fit. Cleaning and assembly: guide for [GripV](assembly-guide-gripv.md) or for [GripX and GripD](assembly-guide-gripx-gripd.md). Hardware: [bill of materials](bom.md). Settings below were tested on FDM printers with PLA unless stated otherwise.
 
 ## What to print
 
@@ -26,15 +26,12 @@ The PCB sits on a 1 mm edge around its perimeter.
 - Reduce the **XY distance between supports and the part** to about **0.2 mm**, so the edge is properly supported.
 - Use a **solid support interface** with no gaps. It greatly improves the surface quality of the PCB slot and the supports come off as one piece.
 
-If the PCB sits slightly shifted in Y (for example sticks that look misaligned), enable the **pillars** option in the global parameters.
-
 ## Tolerances and printer calibration
 
-Every printer is a little different. The global parameters in `Grip.blend` have three presets for `tolerance`, `cap tolerance` and `press tolerance`: `tight`, `default` and `loose`. If the default exports do not fit, change the preset and re-export, or print a different variant from `orca_slicer/`.
+Every printer is a little different. If a `default` part does not fit, print its `tight` or `loose` version.
 
 ## Still missing
 
 - Photos and a video guide for cleaning and assembly. The written [assembly guide](assembly-guide.md) is a draft that has not been checked step by step on a build yet.
-- A few files are not confirmed yet (see [Known gaps](../orca_slicer/README.md#known-gaps)).
 - Recommended slicer profiles
 - A tolerance test print
