@@ -6,7 +6,7 @@
     <img alt="Grip" src="./media/logo_light.svg" width="200">
   </picture>
   <br>
-  GRIP (BETA)
+  GRIP (⚠️BETA)
 </h1>
 
 <p align="center">
