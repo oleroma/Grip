@@ -375,7 +375,7 @@ def light_at(t):
         start = max(s for s, _ in SHOTS if s <= t + 1e-6)
         length = {0.0: 1.0, 1.0: 1.0, 2.0: 1.0, 3.0: 0.5}.get(start, 0.5)
         x = (t - start) / length
-        return Light(0.02, 0.25 + 0.5 * (start == 2.0) + 0.6 * (start == 3.5), 0.05, 0.25, 1.3, -1.25 + 2.5 * x, 0.5, 0)
+        return Light(0.02, 0.25 + 0.5 * (start == 2.0) + 0.6 * (start == 3.5), 0.05, 0.25, 0.7 if start == 1.0 else 1.0, -1.25 + 2.5 * x, 0.5, 0)
     if 12 <= t < 14:
         glow = track(t, [(12.0, 0.15), (12.5, 0.6), (13.9, 1.3)]) + 0.9 * max(hit(t, 12 + 0.5 * i, 0.4) for i in range(4))
         return Light(0.0, 0.40, 0.08, 0.35, 0.25, -1.2 + 1.2 * (t - 12), 0.45, glow)

@@ -26,9 +26,9 @@ FONT = os.path.join(os.path.dirname(os.path.dirname(HERE)), "blender", "fonts", 
 NX, NY = 704, 396               # cells of the flow; the thickness is twice as fine
 MARGIN = 1.12                   # the film is this much bigger than the picture, so its walls are never seen
 FINE = 2
-STEP_CELLS = 3.5                # the outline moves at most this many cells in one step
-SKIP = 3.0                      # (a few times that where it is a whole controller that flies by)
-STEPS = (2, 14)                 # fewest and most steps in a frame
+STEP_CELLS = 5.0                # the outline moves at most this many cells in one step
+STEPS = (2, 24)                 # fewest and most steps in a frame
+SWEEP_CELLS = 2.0               # in a step the outline is drawn this far apart: single poses would leave a comb in the film
 MAX_SPEED = 3600.0              # cells a second
 FASTEST_FLOW = 1500.0
 CALM = 0.8                      # how fast the flow comes to rest (1/s)
@@ -165,18 +165,29 @@ class Outline:
         self.meshes = meshes
 
     def at(self, t, dt):
-        """(mask, speed x, speed y) on the flow grid."""
-        mask, mx, my = (np.zeros((NY, NX), np.float32) for _ in range(3))
+        """(share of the step that the outline covers each cell, speed x, speed y) on the flow grid."""
         still = not story.same_take(t, t + dt)
         now = story.scene_at(t)
         later = now if still else story.scene_at(t + dt)
+        parts, farthest = [], 0.0
         for a, b in zip(now, later):
             for (points, triangles, m0), (_, _, m1) in zip(self.meshes(a, t), self.meshes(b, t if still else t + dt)):
                 p0 = project(points @ m0[:3, :3].T + m0[:3, 3])
                 p1 = project(points @ m1[:3, :3].T + m1[:3, 3])
-                move = np.clip((p1 - p0) / dt, -MAX_SPEED, MAX_SPEED)
-                draw(mask, mx, my, p0.astype(np.float32), move.astype(np.float32), triangles)
-        return mask, mx, my
+                parts.append((p0, p1 - p0, triangles))
+                farthest = max(farthest, float(np.abs(p1 - p0).max()))
+        poses = min(max(math.ceil(farthest / SWEEP_CELLS), 1), 8)
+        cover, sx, sy = (np.zeros((NY, NX), np.float32) for _ in range(3))
+        for k in range(poses):
+            mask, mx, my = (np.zeros((NY, NX), np.float32) for _ in range(3))
+            for p0, way, triangles in parts:
+                move = np.clip(way / dt, -MAX_SPEED, MAX_SPEED).astype(np.float32)
+                draw(mask, mx, my, (p0 + way * k / poses).astype(np.float32), move, triangles)
+            cover += mask / poses
+            sx += mx / poses
+            sy += my / poses
+        some = np.maximum(cover, 1e-6)
+        return cover, sx / some, sy / some
 
 
 # ---------------------------------------------------------------- the film
@@ -314,7 +325,7 @@ class Film:
         """Move on by one picture's time."""
         _, mx, my = self.outline.at(t, length / 4)
         cells = float(np.hypot(mx, my).max()) * length
-        steps = min(max(math.ceil(cells / STEP_CELLS / SKIP), STEPS[0]), STEPS[1])
+        steps = min(max(math.ceil(cells / STEP_CELLS), STEPS[0]), STEPS[1])
         for k in range(steps):
             self.step(t + k * length / steps, length / steps)
 

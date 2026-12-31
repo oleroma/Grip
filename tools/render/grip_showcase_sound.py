@@ -367,7 +367,7 @@ def mix():
     whole = np.tanh(1.0 * whole / np.percentile(np.abs(whole), 99.7))
     end = np.linspace(0, 1, round(0.5 * RATE))[::-1]
     whole[-len(end):] *= end[:, None]
-    return whole * 0.94 / np.abs(whole).max()
+    return whole * 0.82 / np.abs(whole).max()
 
 
 def make(path):
