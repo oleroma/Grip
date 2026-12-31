@@ -450,7 +450,10 @@ def prepare(opt):
 
 def needed_models(opt):
     times = [(n - 1) / opt["fps"] for n in range(1, opt["frames"][-1] + 1)]
-    return sorted({Models.name_of(a.model) for t in times for a in story.scene_at(t)})
+    found = {a.model for t in times for a in story.scene_at(t)}
+    shapes = {models.shape_name(s) for s in models.SHAPE_STEPS}         # the fluid also looks between the frames
+    names = {m if isinstance(m, str) else "V" for m in found} | (shapes if any(not isinstance(m, str) for m in found) else set())
+    return sorted(names)
 
 
 def options():
