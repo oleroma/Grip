@@ -13,11 +13,9 @@
   <b>A procedural, 3D printable game controller case for the Alpakka, made with Blender geometry nodes.</b>
 </p>
 
-> [!CAUTION]
-> ## ⚠️ BETA: NOT A FINAL RELEASE
-> **This is the first public pre-release.**
-> Expect fit problems, files that change between versions and guides that are still drafts.
-> **Print one test part before the whole controller**, and please [send a fit report](https://github.com/oleroma/Grip/issues/new?template=fit-report.yml), good or bad. It helps tune the tolerances for everyone.
+<p align="center">
+  <b>BETA!</b>
+</p>
 
 <p align="center">
   <a href="https://github.com/oleroma/Grip/releases/tag/gripd-v0.1.0"><img src="media/readme/download-gripd.svg" alt="Download GripD" width="32%"></a>
