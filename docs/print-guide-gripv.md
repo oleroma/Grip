@@ -46,12 +46,20 @@ Parts and versions not named here print without supports. *Indent* and *top grid
     <td><img src="../media/supports/gripv_case_bottom_stock_bumpers.webp" alt="GripV case bottom for stock bumpers on the plate and from below: support in green" width="100%"></td>
   </tr>
   <tr>
+    <td valign="top">The whole floor inside, the edge the board sits on, the USB opening and the bumper openings.</td>
+    <td valign="top">The whole floor inside, the edge the board sits on and the USB opening. No bumper openings to support.</td>
+  </tr>
+  <tr>
     <th width="50%">Case top, <code>cap_plate</code></th>
     <th width="50%">Sticks</th>
   </tr>
   <tr>
     <td><img src="../media/supports/gripv_case_top_cap_plate.webp" alt="GripV case top for the capacitive plate on the plate and from below: support in green" width="100%"></td>
     <td><img src="../media/supports/stick.webp" alt="Stick on the plate and from below: support in green, blocked areas in red" width="100%"></td>
+  </tr>
+  <tr>
+    <td valign="top">The recess around the face buttons that the capacitive plate sits in. The case top prints upside down; tops without <code>cap_plate</code> need no supports.</td>
+    <td valign="top"><b>Green:</b> the ring around the shaft hole. The rim stands on the plate.<br><b>Red:</b> the bottom of the shaft hole. Keep it free, or the stick does not go on all the way.</td>
   </tr>
   <tr>
     <th width="50%">Scroll wheel holder</th>
@@ -61,11 +69,13 @@ Parts and versions not named here print without supports. *Indent* and *top grid
     <td><img src="../media/supports/scrollwheel_holder.webp" alt="Scroll wheel holder on the plate and from below: support in green" width="100%"></td>
     <td><img src="../media/supports/gripv_cable_holder.webp" alt="GripV cable holder on the plate and from below: support in green" width="100%"></td>
   </tr>
+  <tr>
+    <td valign="top">The underside of the two arms: paint these. The green block at the back is a support that is already in the model: snap it off after printing.</td>
+    <td valign="top">The underside of the two arms and their hooks.</td>
+  </tr>
 </table>
 
 All sticks have the same areas on the underside.
-
-The green block at the back of the scroll wheel holder is a support that is already in the model: nothing to paint there, snap it off after printing.
 
 ## PCB slot
 

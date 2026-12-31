@@ -57,10 +57,17 @@ Parts and versions not named here print without supports. *Indent* cases and bot
     <td><img src="../media/supports/gripx_case_top.webp" alt="GripX case top on the plate and from below: support in green, blocked areas in red" width="100%"></td>
   </tr>
   <tr>
+    <td valign="top">The whole floor inside, the edge the board sits on, the USB opening and the bumper openings.</td>
+    <td valign="top"><b>Green:</b> the recesses around the sticks and the scroll wheel, and the areas behind the bumpers.<br><b>Red:</b> the four nut slots and their screw holes. Support in there is hard to get out.</td>
+  </tr>
+  <tr>
     <th width="50%">Case top, <code>dpad_stick</code></th>
   </tr>
   <tr>
     <td><img src="../media/supports/gripx_case_top_dpad_stick.webp" alt="GripX case top for the D-pad stick on the plate and from below: support in green, blocked areas in red" width="100%"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>Green:</b> the recesses around the sticks and the scroll wheel, the areas behind the bumpers and the seat of the D-pad stick.<br><b>Red:</b> the four nut slots and their screw holes. Support in there is hard to get out.</td>
   </tr>
 </table>
 
@@ -76,10 +83,17 @@ Parts and versions not named here print without supports. *Indent* cases and bot
     <td><img src="../media/supports/gripd_case_top.webp" alt="GripD case top on the plate and from below: support in green, blocked areas in red" width="100%"></td>
   </tr>
   <tr>
+    <td valign="top">The whole floor inside, the edge the board sits on, the USB opening and the bumper openings.</td>
+    <td valign="top"><b>Green:</b> the recesses around the sticks and the scroll wheel, and the areas behind the bumpers.<br><b>Red:</b> the four nut slots and their screw holes. Support in there is hard to get out.</td>
+  </tr>
+  <tr>
     <th width="50%">Case top, <code>dpad_stick</code></th>
   </tr>
   <tr>
     <td><img src="../media/supports/gripd_case_top_dpad_stick.webp" alt="GripD case top for the D-pad stick on the plate and from below: support in green, blocked areas in red" width="100%"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>Green:</b> the recesses around the sticks and the scroll wheel, the areas behind the bumpers and the seat of the D-pad stick.<br><b>Red:</b> the four nut slots and their screw holes. Support in there is hard to get out.</td>
   </tr>
 </table>
 
@@ -95,6 +109,10 @@ Parts and versions not named here print without supports. *Indent* cases and bot
     <td><img src="../media/supports/stick_xbox_cap.webp" alt="Xbox cap stick on the plate and from below: support in green, blocked areas in red" width="100%"></td>
   </tr>
   <tr>
+    <td valign="top"><b>Green:</b> the ring around the shaft hole. The rim stands on the plate.<br><b>Red:</b> the bottom of the shaft hole. Keep it free, or the stick does not go on all the way.</td>
+    <td valign="top">As the other sticks, plus the underside of the cap. The third view shows it. Use tree supports here.</td>
+  </tr>
+  <tr>
     <th width="50%">Scroll wheel holder</th>
     <th width="50%">Cable holder</th>
   </tr>
@@ -102,11 +120,13 @@ Parts and versions not named here print without supports. *Indent* cases and bot
     <td><img src="../media/supports/scrollwheel_holder.webp" alt="Scroll wheel holder on the plate and from below: support in green" width="100%"></td>
     <td><img src="../media/supports/gripx_cable_holder.webp" alt="GripX cable holder on the plate and from below: support in green" width="100%"></td>
   </tr>
+  <tr>
+    <td valign="top">The underside of the two arms: paint these. The green block at the back is a support that is already in the model: snap it off after printing.</td>
+    <td valign="top">The underside of the two arms and their hooks.</td>
+  </tr>
 </table>
 
-The `StickL_Xbox_cap` picture has a third view, for the support under the cap. The other sticks have the same areas as the first picture.
-
-The green block at the back of the scroll wheel holder is a support that is already in the model: nothing to paint there, snap it off after printing.
+The other sticks have the same areas as the first picture.
 
 ## PCB slot
 
