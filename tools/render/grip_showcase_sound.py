@@ -1,31 +1,35 @@
-r"""The soundtrack of the showcase clip (grip_showcase.py), made from nothing but sums: drums, bass and chords at 120 beats
-a minute, and a sound for everything that moves, timed by grip_showcase_story.py. No samples, so nobody else's rights.
+r"""The soundtrack of the showcase clip (grip_showcase.py): dark techno at 128 beats a minute, and a sound for everything that
+moves, both timed by grip_showcase_story.py. The music is synthesized here; the clicks and slams are recordings, see
+grip_showcase_sounds/readme.md.
 
-  python tools/render/grip_showcase_sound.py out.wav        (needs numpy and scipy)
+  python tools/render/grip_showcase_sound.py out.wav        (needs numpy, scipy and numba)
 """
 import math
 import os
 import sys
 
 import numpy as np
+from numba import njit
 from scipy.io import wavfile
 from scipy.signal import butter, fftconvolve, sosfilt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import grip_showcase_story as story
+from grip_showcase_story import BAR, BEAT, bar
 
 RATE = 48000
 LENGTH = round(story.SECONDS * RATE)
+TAIL = 4 * RATE
+RECORDINGS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "grip_showcase_sounds")
 rng = np.random.default_rng(7)
 
-DROP, BREAK, SECOND_DROP, SUCK, SLAM, LAST = story.DROP, story.BREAK, story.SECOND_DROP, story.SUCK, story.SLAM, story.LAST
-SIXTEENTH = story.BEAT / 4
-# The root from there on, F minor: F, Ab, Db, Eb.
-ROOTS = [(4.0, 41), (5.5, 39), (6.5, 44), (8.0, 37), (9.5, 41), (10.5, 44), (11.5, 39), (12.5, 37), (14.0, 39), (15.5, 41), (17.5, 37),
-         (19.0, 39), (20.5, 41), (22.0, 44), (23.5, 39), (25.0, 41)]
-CHORDS = {41: (53, 60, 63, 67, 72), 44: (56, 60, 63, 70, 75), 37: (53, 56, 61, 63, 72), 39: (55, 58, 63, 65, 70)}
-BASS_STEPS = "x..x..x.x..x.xx."      # sixteenths of a bar
-ARP_STEPS = [0, 2, 4, 3, 1, 4, 2, 3, 0, 3, 4, 2, 1, 2, 4, 3]
+DROP, BREAK, SECOND_DROP, SUCK, SLAM, LAST, END = story.DROP, story.BREAK, story.SECOND_DROP, story.SUCK, story.SLAM, story.LAST, story.END
+SIXTEENTH = BEAT / 4
+ROOT = 29                                   # F1
+# (sixteenth of two bars, semitones above the root) of the bass; the kick has the first of every four for itself
+BASS = [(s, 0) for s in range(32) if s % 4] + [(27, 12), (30, 3), (31, 1)]
+STAB = (53, 56, 60, 63, 67)                 # F minor 9
+STAB_STEPS = {0: (3, 11), 1: (3, 9, 14)}    # sixteenths, in even and odd bars
 
 
 # ---------------------------------------------------------------- tools
@@ -43,16 +47,27 @@ def band(x, low=None, high=None, order=2):
     return sosfilt(butter(order, np.array(edge) / (RATE / 2), kind, output="sos"), x)
 
 
-def sweep_low(x, edges, blocks=64):
-    """A low-pass whose edge glides through `edges`: filtered copies faded into each other."""
-    n = len(x)
-    stops = np.geomspace(edges[0], edges[-1], 10) if edges[0] != edges[-1] else [edges[0]]
-    where = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(edges)), np.log(edges))
-    at = np.interp(where, np.log(np.sort(stops)), np.arange(len(stops)))
-    out = np.zeros(n)
-    for k, edge in enumerate(np.sort(stops)):
-        out += band(x, high=min(edge, 20000)) * np.clip(1 - np.abs(at - k), 0, 1)
+@njit(cache=False)
+def _filter(x, edge, resonance):
+    """A state variable low-pass whose edge may move with every sample, like the filter of an analogue synth."""
+    out = np.empty_like(x)
+    a = b = 0.0
+    k = 2 - 2 * resonance
+    for i in range(len(x)):
+        g = math.tan(math.pi * min(edge[i], 0.45 * 48000) / 48000)
+        h = (x[i] - a * (g + k) - b) / (1 + g * (g + k))
+        v = g * h + a
+        a = v + g * h
+        w = g * v + b
+        b = w + g * v
+        out[i] = math.tanh(w)
     return out
+
+
+def analogue(x, edge, resonance=0.2, steep=True):
+    edge = np.broadcast_to(np.asarray(edge, float), x.shape).copy()
+    x = _filter(x.astype(float), edge, resonance)
+    return _filter(x, edge, 0.0) if steep else x
 
 
 def noise(length):
@@ -60,21 +75,25 @@ def noise(length):
 
 
 def saw(freq, length, detune=(0.0,)):
-    """Band-limited enough: a saw with its corners rounded off."""
-    t = seconds(length)
-    out = np.zeros(len(t))
+    """A saw with its corners rounded off, so that it doesn't alias; freq may glide."""
+    n = round(length * RATE)
+    freq = np.broadcast_to(np.asarray(freq, float), n)
+    out = np.zeros(n)
     for cents in detune:
-        f = freq * 2 ** (cents / 1200)
-        phase = (f * t + rng.random()) % 1
-        step = f / RATE
+        step = freq * 2 ** (cents / 1200) / RATE
+        phase = (np.cumsum(step) + rng.random()) % 1
         s = 2 * phase - 1
-        near = phase < step
-        s[near] -= 2 * (phase[near] / step) - (phase[near] / step) ** 2 - 1
-        late = phase > 1 - step
-        x = (phase[late] - 1) / step
+        near, late = phase < step, phase > 1 - step
+        x = phase[near] / step[near]
+        s[near] -= 2 * x - x * x - 1
+        x = (phase[late] - 1) / step[late]
         s[late] -= x * x + 2 * x + 1
         out += s
-    return out / len(detune)
+    return out / math.sqrt(len(detune))
+
+
+def sine(freq, length):
+    return np.sin(2 * np.pi * np.cumsum(np.broadcast_to(np.asarray(freq, float), round(length * RATE))) / RATE)
 
 
 def fade(x, attack=0.002, release=0.01):
@@ -89,284 +108,314 @@ def dies(length, tau):
     return np.exp(-seconds(length) / tau)
 
 
+def recording(name, pitch=1.0):
+    """One of the recorded sounds; pitch 0.5 plays it at half speed, an octave lower."""
+    x = wavfile.read(os.path.join(RECORDINGS, name + ".wav"))[1] / 32768
+    return np.interp(np.arange(0, len(x) - 1, pitch), np.arange(len(x)), x)
+
+
 class Track:
     def __init__(self):
-        self.sound = np.zeros((LENGTH + 4 * RATE, 2))
+        self.sound = np.zeros((LENGTH + TAIL, 2))
 
     def add(self, at, x, gain=1.0, pan=0.0):
-        """pan: -1 left to 1 right."""
+        """pan: -1 left to 1 right. x may have two channels of its own."""
         start = round(at * RATE)
         if start < 0:
             x, start = x[-start:], 0
         x = x[:len(self.sound) - start]
         angle = (pan + 1) * math.pi / 4
-        self.sound[start:start + len(x)] += gain * x[:, None] * np.array([math.cos(angle), math.sin(angle)]) * math.sqrt(2)
+        sides = np.array([math.cos(angle), math.sin(angle)]) * math.sqrt(2)
+        self.sound[start:start + len(x)] += gain * (x if x.ndim == 2 else x[:, None]) * sides
+
+
+def hall(length, tau, low=250, high=6000):
+    """The echo of a room, for wet()."""
+    x = np.stack([band(noise(length), low, high) for _ in range(2)], 1) * dies(length, tau)[:, None]
+    x[:round(0.015 * RATE)] = 0
+    return x / np.sqrt((x ** 2).sum(0))
+
+
+def wet(x, room):
+    return np.stack([fftconvolve(x[:, c], room[:, c])[:len(x)] for c in range(2)], 1)
+
+
+def echoes(x, time, again=0.55, count=7):
+    """A tape delay from side to side, darker with every repeat."""
+    out, one = np.zeros_like(x), x
+    n = round(time * RATE)
+    for _ in range(count):
+        one = again * np.stack([band(one[:, 1 - c], 180, 2600, 1) for c in range(2)], 1)
+        one = np.concatenate([np.zeros((n, 2)), one[:-n]])
+        out += one
+    return out
 
 
 # ---------------------------------------------------------------- instruments
 
 def kick():
-    t = seconds(0.42)
-    phase = 2 * np.pi * np.cumsum(46 + 150 * np.exp(-t / 0.018) + 40 * np.exp(-t / 0.07)) / RATE
-    body = np.tanh(2.2 * np.sin(phase) * np.exp(-t / 0.16))
-    click = band(noise(0.42), low=2500) * np.exp(-t / 0.004)
-    return fade(body + 0.35 * click, 0.0005)
+    t = seconds(0.40)
+    body = sine(47 + 190 * np.exp(-t / 0.011) + 55 * np.exp(-t / 0.045), 0.40) * np.exp(-t / 0.17)
+    click = band(noise(0.40), 1800, 9000) * np.exp(-t / 0.003)
+    return fade(np.tanh(3.0 * body + 0.5 * click), 0.0004, 0.05)
 
 
 def clap():
-    x = np.zeros(round(0.4 * RATE))
-    for start in (0, 0.011, 0.023):
+    x = np.zeros(round(0.35 * RATE))
+    for start in (0, 0.009, 0.019, 0.027):
         n = round(start * RATE)
-        x[n:] += (band(noise(0.4), 900, 6500) * dies(0.4, 0.012 if start < 0.02 else 0.085))[:len(x) - n]
-    t = seconds(0.4)
-    return np.tanh(1.4 * x) + 0.5 * np.sin(2 * np.pi * 190 * t) * np.exp(-t / 0.045)
+        x[n:] += (band(noise(0.35), 800, 5200) * dies(0.35, 0.007 if start < 0.027 else 0.07))[:len(x) - n]
+    return np.tanh(1.8 * x)
 
 
-def hat(tau):
-    return band(noise(0.25), low=7500) * dies(0.25, tau)
-
-
-def impact(size=1.0):
-    """A hit you feel: a falling sub, a crack and a cloud of noise."""
-    length = 2.6
+def metal(length, tau, low):
+    """A cymbal the way drum machines make it: six squares that don't fit together, and noise."""
     t = seconds(length)
-    sub = np.sin(2 * np.pi * np.cumsum(30 + 65 * np.exp(-t / 0.10)) / RATE) * np.exp(-t / (0.55 * size))
-    crack = band(noise(length), low=300, high=9000) * np.exp(-t / 0.05)
-    cloud = sweep_low(noise(length), (9000, 250)) * np.exp(-t / (0.5 * size))
-    return fade(np.tanh(1.6 * (sub + 0.5 * crack + 0.35 * cloud)), 0.0005, 0.2)
+    x = sum(np.sign(np.sin(2 * np.pi * f * 1.9 * t + i)) for i, f in enumerate((205.3, 304.4, 369.6, 522.7, 540.0, 800.0))) / 6
+    return fade(band(x + 0.9 * noise(length), low=low, order=4) * dies(length, tau), 0.001, 0.01)
 
 
-def whoosh(length, peak=0.6, low=300, high=7000):
-    """Air going by: loudest at `peak` of its length."""
+def boom(size=1.0):
+    """The low end of a hit: a sub that falls, under a recorded slam."""
+    t = seconds(2.4)
+    sub = np.tanh(1.8 * sine(31 + 60 * np.exp(-t / 0.13), 2.4) * np.exp(-t / (0.6 * size)))
+    air = analogue(noise(2.4), 200 + 6000 * np.exp(-t / 0.16)) * np.exp(-t / (0.45 * size))
+    x = sub + 0.55 * air
+    slam = recording("boom", 0.6)
+    x[:len(slam)] += 0.9 * slam
+    return fade(np.tanh(x), 0.0005, 0.3)
+
+
+def rush(length, peak=0.7, low=180, high=3500):
+    """Air going by, from one side to the other: dark, and loudest at `peak` of its length."""
     x = np.linspace(0, 1, round(length * RATE))
-    swell = np.where(x < peak, (x / peak) ** 2.5, ((1 - x) / (1 - peak)) ** 1.8)
-    return fade(sweep_low(noise(length)[:len(x)], (low, high, low * 2)) * swell, 0.005) * 1.6
+    swell = np.where(x < peak, (x / peak) ** 2.5, ((1 - x) / (1 - peak)) ** 1.6)
+    out = np.stack([analogue(noise(length), low + (high - low) * swell ** 1.5, 0.35) for _ in range(2)], 1) * swell[:, None]
+    return out * np.stack([np.cos(x * np.pi / 2), np.sin(x * np.pi / 2)], 1) * 2.2
 
 
-def click(pitch=2600, size=1.0):
-    """A small plastic switch: down, and up again a moment later."""
-    x = np.zeros(round(0.16 * RATE))
-    for start, gain, p in ((0, 1.0, pitch), (0.062, 0.55, pitch * 1.25)):
-        n = round(start * RATE)
-        t = seconds(0.16)[:len(x) - n]
-        x[n:] += gain * (0.7 * np.sin(2 * np.pi * p * t) * np.exp(-t / 0.0035) + 0.5 * np.sin(2 * np.pi * p * 0.31 * t) * np.exp(-t / 0.009)
-                         + 0.5 * band(noise(0.16), low=1500)[:len(t)] * np.exp(-t / 0.002))
-    return x * size
-
-
-def glint(note, length=1.6):
-    """Light on an edge: a glassy bell."""
-    t = seconds(length)
-    f = hz(note)
-    x = sum(g * np.sin(2 * np.pi * f * r * t + 1.5 * np.sin(2 * np.pi * f * 3.01 * t) * np.exp(-t / 0.05)) * np.exp(-t / d)
-            for r, g, d in ((1, 1, 0.5), (2.003, 0.5, 0.35), (2.99, 0.35, 0.2), (5.42, 0.2, 0.1)))
-    return fade(x, 0.004, 0.2) * 0.4
-
-
-def stretch(up):
-    """The case changing its shape: a rubbery glide."""
-    t = seconds(0.34)
-    x = t / 0.34
-    f = (110 * 2 ** (1.6 * x) if up else 330 * 2 ** (-1.6 * x)) * (1 + 0.03 * np.sin(2 * np.pi * 23 * t))
-    phase = 2 * np.pi * np.cumsum(f) / RATE
-    return np.tanh(2 * np.sin(phase + 1.8 * np.sin(phase * 0.5))) * np.sin(np.pi * x) ** 0.7
-
-
-def riser(length, low=200, high=12000):
+def riser(length, high=9000):
     x = np.linspace(0, 1, round(length * RATE))
-    air = sweep_low(noise(length)[:len(x)], (low, high)) * x ** 2.2
-    f = 110 * 2 ** (3 * x ** 1.5)
-    tone = np.sin(2 * np.pi * np.cumsum(f) / RATE) + 0.5 * np.sin(2 * np.pi * np.cumsum(f * 1.503) / RATE)
-    flutter = 0.6 + 0.4 * np.sin(2 * np.pi * np.cumsum(4 + 20 * x ** 2) / RATE)
-    return fade(air + 0.22 * tone * x ** 2 * flutter, 0.01, 0.004)
+    beat = 0.45 + 0.55 * np.abs(np.sin(np.pi * x * length / SIXTEENTH)) ** 0.5
+    air = np.stack([analogue(noise(length), 150 * (high / 150) ** x, 0.5) for _ in range(2)], 1)
+    tone = analogue(saw(hz(41) * 2 ** (x ** 2), length, (-14, -5, 6, 13)), 200 * 20 ** x, 0.4)
+    return (air + 0.5 * tone[:, None]) * (x ** 2 * beat)[:, None]
 
 
 # ---------------------------------------------------------------- the piece
 
-def root_at(t):
-    return next(note for start, note in reversed(ROOTS) if t >= start - 1e-6)
+def playing(t):
+    """Whether the groove runs at t."""
+    return DROP - 1e-6 <= t < BREAK - 1e-6 or SECOND_DROP - 1e-6 <= t < SUCK - 1e-6 or SLAM - 1e-6 <= t < END - 1e-6
 
 
-def in_beat(t):
-    return DROP <= t < BREAK - 1e-6 or SECOND_DROP - 1e-6 <= t < SUCK - 1e-6
+def sixteenths():
+    """(time, number in its bar, number of the bar) of all sixteenths with the groove running."""
+    for i in range(round(story.SECONDS / SIXTEENTH)):
+        if playing(i * SIXTEENTH):
+            yield i * SIXTEENTH, i % 16, i // 16
 
 
-def beat_times():
-    return story.KICKS
-
-
-def steps():
-    """(time, number) of the sixteenths; the pattern starts afresh with the second drop."""
-    for i in range(round((SUCK - DROP) / SIXTEENTH)):
-        t = DROP + i * SIXTEENTH
-        yield t, i if t < SECOND_DROP else i - round((SECOND_DROP - DROP) / SIXTEENTH)
-
-
-def drums():
-    d = Track()
-    k = kick()
-    for t in beat_times():
+def kicks():
+    d, k = Track(), kick()
+    for t in story.KICKS:
         d.add(t, k, 0.95)
-    for t in (9.375, 15.375, 21.875):
-        d.add(t, k, 0.6)
-    c = clap()
-    for t in story.SNARES:
-        if in_beat(t):
-            d.add(t, c, 0.42)
-    for t, i in steps():
-        if not in_beat(t):
-            continue
-        off = i % 4 == 2
-        d.add(t + (0.008 if i % 2 else 0), hat(0.07 if off else 0.018), 0.20 if off else 0.08 + 0.05 * (i % 4 == 0), 0.35 * (-1) ** i)
-    for i in range(8):                                  # fills into the next part
-        d.add(BREAK - 0.5 + i * 0.0625, c, 0.06 + 0.035 * i, -0.5 + i / 7)
     return d.sound
 
 
-def duck():
+def drums():
+    d, c = Track(), clap()
+    slap = recording("slam_2", 1.4)
+    for t in story.SNARES:
+        d.add(t, c, 0.30)
+        d.add(t, slap, 0.13)
+    tick, rim = recording("part_5", 0.8), recording("part_2", 0.55)
+    for t, i, n in sixteenths():
+        late = 0.006 if i % 2 else 0                # a little swing
+        d.add(t + late, metal(0.06, 0.016 + 0.01 * rng.random(), 7500), (0.10, 0.045, 0.0, 0.055)[i % 4] * rng.uniform(0.8, 1.1), 0.25)
+        if i % 4 == 2:
+            d.add(t, metal(0.30, 0.075, 6000), 0.17, -0.12)
+        if n >= 4 and i in (3, 6, 10, 13):
+            d.add(t + late, tick, 0.07 if i % 2 else 0.05, 0.6 if i % 4 == 2 else -0.6)
+        if n >= 6 and i in (7, 15):
+            d.add(t + late, rim, 0.09, -0.45)
+        if (n >= 14 or 8 <= n < 10) and i % 4 == 0:     # a ride opens the later parts up
+            d.add(t, metal(0.55, 0.22, 5000), 0.06, 0.35)
+    for n in (bar(6), bar(10)):                     # the kick drops out for a beat: a fill
+        for i, gain in enumerate((0.5, 0.6, 0.8, 1.0)):
+            d.add(n - BEAT + i * SIXTEENTH, c, 0.22 * gain, 0.3 * (-1) ** i)
+    start = bar(13)                                 # the roll into the second drop
+    for i in range(28):
+        x = i / 28
+        if i < 16 and i % 2:
+            continue
+        d.add(start + i * SIXTEENTH, analogue(c, 700 + 6000 * x ** 2), 0.08 + 0.26 * x ** 1.5, 0.2 * (-1) ** i)
+    return d.sound
+
+
+def rumble(k):
+    """What makes it techno: the echo of the kick in a big dark room, as the low end between the kicks."""
+    x = wet(k, hall(1.6, 0.34, 32, 220))
+    x = np.stack([band(np.tanh(1.6 * x[:, 0] / np.abs(x).max()), 30, 120)] * 2, 1)
+    return x / np.abs(x).max()
+
+
+def duck(depth=0.9, length=0.30):
     """Everything else makes room for the kick."""
-    gain = np.ones(LENGTH + 4 * RATE)
-    t = seconds(0.36)
-    dip = 1 - 0.85 * np.exp(-t / 0.10) * np.clip(t / 0.003, 0, 1)
-    for at in beat_times():
+    gain = np.ones(LENGTH + TAIL)
+    t = seconds(length)
+    dip = 1 - depth * np.cos(np.pi / 2 * np.clip(t / length, 0, 1)) ** 1.5 * np.clip(t / 0.003, 0, 1)
+    for at in story.KICKS:
         n = round(at * RATE)
         gain[n:n + len(dip)] = np.minimum(gain[n:n + len(dip)], dip)
     return gain[:, None]
 
 
+def opening(t):
+    """How far the filters are open at t, 0 to 1: they open through each part of the piece."""
+    return story.track(t, [(DROP, 0.15), (bar(6), 0.45), (BREAK, 0.8), (BREAK + 0.01, 0.1), (SECOND_DROP, 0.75), (SUCK, 0.95), (LAST, 0.85), (END, 1.0)])
+
+
 def bass():
     b = Track()
-    for t, i in steps():
-        if not in_beat(t) or BASS_STEPS[i % 16] == ".":
+    notes = dict(BASS)
+    for t, i, n in sixteenths():
+        step = i + 16 * (n % 2)
+        if step not in notes:
             continue
-        note = root_at(t) - (12 if root_at(t) > 40 else 0) + (12 if i % 16 in (11, 14) else 0)
-        length = 0.21
-        x = saw(hz(note), length, (-14, 0, 13)) + 0.6 * saw(hz(note + 12), length, (-9, 8))
-        x = sweep_low(x, (2600 + 500 * (i % 3), 260))
-        x = np.tanh(2.6 * x) + 0.9 * np.sin(2 * np.pi * hz(note) * seconds(length))
-        b.add(t, fade(x * dies(length, 0.16), 0.003, 0.02), 0.34)
-    t = seconds(2.4)                                    # the last note rings out
-    x = sweep_low(saw(hz(29), 2.4, (-14, 0, 13)), (1800, 120)) + np.sin(2 * np.pi * hz(29) * t)
-    b.add(LAST, fade(np.tanh(1.5 * x) * np.exp(-t / 0.7), 0.003, 0.3), 0.34)
-    b.add(SLAM, fade(np.tanh(1.5 * x[:RATE]) * np.exp(-t[:RATE] / 0.35), 0.003, 0.05), 0.30)
+        f, length = hz(ROOT + notes[step]), 0.105
+        x = saw(f, length, (-7, 7)) + 0.8 * np.sign(sine(f, length)) * 0.6
+        edge = 120 + (420 + 1900 * opening(t) * (1.3 if i % 4 == 2 else 0.8)) * dies(length, 0.035)
+        x = np.tanh(2.2 * analogue(x, edge, 0.45)) + 0.55 * sine(f, length)
+        b.add(t, fade(x, 0.003, 0.015), 0.30)
     return b.sound
 
 
-def chords():
+def stabs():
+    """A minor chord through a filter, thrown into a delay and a hall."""
     c = Track()
-    for (start, note), (end, _) in zip(ROOTS, ROOTS[1:] + [(story.SECONDS, 0)]):
-        notes = CHORDS[note]
-        if BREAK <= start < SECOND_DROP:
-            length = end - start
-            for j, n in enumerate(notes):
-                x = sweep_low(saw(hz(n), length, (-12, -5, 6, 11)), (250, 4200))
-                c.add(start, fade(x, 0.25, 0.03), 0.085, -0.8 + 0.4 * j)
-            continue
-        stabs = [0, 0.375, 0.75] if start < SUCK else [0]
-        for s in stabs:
-            length = 0.4 if start < SUCK else 1.0
-            for j, n in enumerate(notes):
-                x = sweep_low(saw(hz(n), length, (-10, 0, 9)), (5200, 600)) * dies(length, 0.12 if start < SUCK else 0.3)
-                c.add(start + s, fade(x, 0.003), 0.10, -0.8 + 0.4 * j)
-    for j, n in enumerate((53, 60, 63, 67, 72, 79)):    # the last chord
-        x = sweep_low(saw(hz(n), 2.6, (-10, 0, 9)), (7000, 300)) * dies(2.6, 0.75)
-        c.add(LAST, fade(x, 0.003, 0.4), 0.11, -0.9 + 0.36 * j)
-    for t, i in steps():
-        if BREAK <= t < BREAK + 1 or t < 6.5:             # a pattern of plucks over it all, from the second part on
-            continue
-        n = CHORDS[root_at(t)][ARP_STEPS[i % 16]] + 12
-        x = sweep_low(saw(hz(n), 0.22, (-6, 6)), (6500, 900)) * dies(0.22, 0.05)
-        c.add(t, fade(x, 0.002), 0.085 if t < BREAK or t >= SECOND_DROP else 0.06 * (t - BREAK - 1) / (SECOND_DROP - BREAK - 1), 0.7 * math.sin(i * 1.9))
+
+    def stab(t, gain, length=0.26, bright=None):
+        bright = opening(t) if bright is None else bright
+        edge = 240 + 3400 * bright ** 1.4 * dies(length, 0.06) + 500 * bright
+        for side in (-1, 1):
+            x = sum(saw(hz(n) * (1 + 0.0012 * side), length, (-11, 0, 9)) for n in STAB) / 3
+            x = band(analogue(x, edge, 0.5), low=170)
+            c.add(t, fade(np.tanh(1.5 * x) * dies(length, 0.10), 0.002, 0.03), gain, 0.8 * side)
+    for t, i, n in sixteenths():
+        if n >= 3 and i in STAB_STEPS[n % 2]:
+            stab(t, 0.15)
+    for n, steps in ((10, (0, 6)), (11, (0, 11)), (12, (0, 6, 11)), (13, (0, 3, 6, 9, 11))):
+        for i in steps:
+            t = bar(n) + i * SIXTEENTH
+            stab(t, 0.15, 0.3, 0.15 + 0.55 * (t - BREAK) / (SECOND_DROP - BREAK))
+    for t in (SECOND_DROP, SLAM, LAST, END):
+        stab(t, 0.20, 1.2, 0.9)
     return c.sound
 
 
+def drone():
+    """The dark floor under it all: loud in the intro and the break, felt in the rest."""
+    d = Track()
+    length = story.SECONDS
+    t = seconds(length)
+    level = np.interp(t, [0, 0.8, DROP - 0.2, DROP, BREAK - 0.1, BREAK + 0.4, SECOND_DROP - 0.3, SECOND_DROP, SUCK, SLAM, END, length],
+                      [0, 0.8, 1.0, 0.22, 0.28, 0.8, 1.0, 0.25, 0.3, 0.25, 0.3, 0.0])
+    edge = np.interp(t, [0, DROP, DROP + 0.05, BREAK, BREAK + 2, SECOND_DROP, SECOND_DROP + 0.05, length], [160, 900, 350, 500, 260, 2600, 500, 500])
+    edge = edge * (1 + 0.25 * np.sin(2 * np.pi * t / (3 * BAR)))
+    for side in (-1, 1):
+        x = saw(hz(ROOT), length, (-9 + side, 0, 8 + side)) + 0.6 * saw(hz(ROOT + 12), length, (-13, 11 + side)) + 0.35 * saw(hz(ROOT + 19), length, (-6 * side, 9))
+        d.add(0, fade(analogue(x, edge, 0.35) * level, 0.01, 0.2), 0.20, 0.9 * side)
+    return d.sound
+
+
 def intro():
+    """Before the first drop: a heartbeat behind a wall, and a hit for each picture."""
     x = Track()
-    t = seconds(3.875)
-    drone = sweep_low(saw(hz(29), 3.875, (-9, 0, 8)) + 0.5 * saw(hz(41), 3.875, (-12, 11)), (90, 900)) * np.linspace(0.35, 1, len(t))
-    x.add(0, fade(drone, 0.3, 0.004), 0.42)
-    x.add(1.6, riser(2.275), 0.30)
-    for at, size in ((0.0, 0.55), (1.5, 0.6), (3.0, 0.7)):
-        x.add(at, impact(0.6), 0.45 * size + 0.12)
-    for at, note, pan in ((0.6, 84, 0.4), (2.1, 91, 0.5), (3.2, 87, -0.3), (3.5, 96, 0.5)):
-        x.add(at, glint(note), 0.30, pan)
+    far = analogue(np.concatenate([kick(), np.zeros(RATE // 4)]), 220)
+    for i in range(7):
+        x.add(i * BEAT, far, 0.55 + 0.05 * i)
+        x.add((i + 0.75) * BEAT, far, 0.22)
+    for at, gain in ((bar(0), 0.30), (bar(1), 0.36), (bar(1.5), 0.30)):
+        x.add(at, boom(0.7), gain)
+        x.add(at, recording("gong", 0.5), 0.16, 0.3)
+    x.add(bar(1), riser(BAR - 0.13), 0.20)
     return x.sound
 
 
 def effects():
     """A sound for every move of the story."""
     e = Track()
-    for at in story.JUMPS[1:]:
-        big = at in (4.0, 6.5, 20.5, 22.0)
-        length = 0.6 if big else 0.4
-        e.add(at - 0.6 * length, whoosh(length, 0.6, 250 if big else 500, 9000), 0.30 if big else 0.22, 0.5 * math.sin(at * 2.3))
+
+    def play(at, name, gain, pan=0.0, pitch=1.0):
+        if at is not None:
+            e.add(at, recording(name, pitch), gain, pan)
+    for at in story.JUMPS[1:]:                          # each change of shot spins past
+        big = at in (DROP, bar(4), SECOND_DROP, SLAM)
+        length = 0.9 if big else 0.6
+        e.add(at - 0.7 * length, rush(length, 0.7, 180, 4200 if big else 2800), 0.26 if big else 0.20)
+        if DROP < at < SECOND_DROP:
+            play(at, "slam_1", 0.13, 0.0, 0.7)
     for ring in story.RINGS:
         if ring.strength >= 1:
-            e.add(ring.at, impact(1.0 if ring.strength > 1 else 0.6), 0.34 * ring.strength)
-        else:
-            e.add(ring.at, impact(0.35), 0.22 * ring.strength + 0.06)
-    for i, at in enumerate((6.05, 6.5, 7.0, 7.5)):
-        e.add(story.when(at), stretch(i % 2 == 0), 0.13, 0.3 * (-1) ** i)
-    for press in story.PRESSES:
-        side = {"L": -0.6, "R": 0.6}.get(press.part[0], 0.1)
-        e.add(story.when(press.at + 0.25 * press.length), click(1500 if press.part[0] in "LR" else 2600), 0.55, side)
+            e.add(ring.at, boom(0.9), 0.30 * ring.strength)
+            play(ring.at, "slam_3", 0.26, 0.0, 0.7)
+    for i, at in enumerate((6.05, 6.5, 7.0, 7.5)):      # the case takes another shape
+        play(story.when(at), "ratchet", 0.13, 0.4 * (-1) ** i, 0.62 + 0.08 * (i % 2))
+        play(story.when(at + 0.2), "slam_2", 0.13, 0.0, 0.8)
+    for i, press in enumerate(story.PRESSES):
+        side = {"L": -0.55, "R": 0.55}.get(press.part[0], 0.1)
+        play(story.when(press.at + 0.25 * press.length), f"trigger_{1 + i % 2}", 0.34, side, 0.75 + 0.06 * (i % 3))
     for i in range(12):                                 # the wave over the caps
         x = i / 11
-        e.add(story.when(story.WAVE_AT + story.WAVE_SPREAD * x + 0.06), click(2000 + 1600 * x), 0.24, 1.4 * x - 0.7)
-    for i in range(16):                                 # the sticks round the edges of their holes
-        e.add(story.when(10.25 + i * 0.045), click(900 + 40 * (i % 4), 0.6), 0.10, 0.5 * math.sin(i))
-    for i, at in enumerate(story.LAMPS):                # the lamps in the hollow case
-        t = seconds(0.45)
-        hum = sum(np.sin(2 * np.pi * 87.3 * k * t + k) / k for k in (1, 2, 3, 5, 7)) * np.exp(-t / 0.14)
-        e.add(at, fade(np.tanh(1.5 * hum), 0.004), 0.20)
-        e.add(at, glint((77, 80, 84, 87, 89)[i], 1.2), 0.15, 0.6 * (-1) ** i)
-    e.add(story.when(story.GRID_WIPE[0]), whoosh(story.when(story.GRID_WIPE[1]) - story.when(story.GRID_WIPE[0]), 0.5, 900, 12000), 0.20)
-    e.add(SECOND_DROP - 2, riser(2.0), 0.24)
-    for i in range(26):                                 # all parts fly off, and come back
-        x = rng.random()
-        e.add(22.02 + 0.5 * x ** 1.5, click(1200 + 3200 * rng.random(), 0.8), 0.16, rng.uniform(-1, 1))
-        e.add(SLAM - 0.26 * rng.random() ** 1.6, click(1000 + 2400 * rng.random(), 0.8), 0.18, rng.uniform(-1, 1))
-    suck = impact(1.2)[:round(0.5 * RATE)][::-1]
-    e.add(SUCK, fade(suck, 0.02, 0.002), 0.45)
-    e.add(SUCK, riser(0.5, 800, 15000), 0.26)
-    for at, side in ((story.when(17.75), -0.8), (story.when(18.0), 0.8)):
-        e.add(at - 0.02, whoosh(0.5, 0.25, 400, 9000), 0.30, side)
-    for i, n in enumerate((84, 87, 91, 96, 99)):
-        e.add(LAST + 0.09 * i, glint(n, 2.4), 0.17, -0.8 + 0.4 * i)
+        play(story.when(story.WAVE_AT + story.WAVE_SPREAD * x + 0.06), f"click_{1 + i % 4}", 0.17, 1.4 * x - 0.7, 0.85 + 0.25 * x)
+    for i in range(14):                                 # the sticks round the edges of their holes
+        play(story.when(10.3 + i * 0.048), f"click_{1 + (i * 3) % 4}", 0.055, 0.5 * math.sin(i), 0.6)
+    wipe = [story.when(t) for t in story.GRID_WIPE]     # the grid comes out from under the solid top
+    e.add(wipe[0] - 0.1, rush(wipe[1] - wipe[0] + 0.2, 0.75, 500, 9000), 0.22)
+    play(wipe[1], "plate", 0.16, 0.5, 0.7)
+    for i, at in enumerate(story.LAMPS):                # its lamps swell
+        t = seconds(0.9)
+        hum = analogue(saw(hz(ROOT + 12), 0.9, (-6, 6)), 150 + 900 * np.exp(-t / 0.2), 0.5) * np.exp(-t / 0.3)
+        e.add(at, fade(hum, 0.02), 0.13, 0.4 * (-1) ** i)
+    e.add(bar(12), riser(2 * BAR - 0.12, 11000), 0.30)
+    for i in range(34):                                 # all parts fly off, and come back
+        x, name = rng.random(), f"part_{1 + i % 6}"
+        play(SECOND_DROP + 0.02 + 0.55 * x ** 1.5, name, 0.13 * (1 - 0.5 * x), rng.uniform(-0.9, 0.9), rng.uniform(0.6, 1.0))
+        play(SLAM - 0.40 * rng.random() ** 1.7, name, 0.13, rng.uniform(-0.9, 0.9), rng.uniform(0.6, 1.0))
+    back = boom(1.2)[:round((SLAM - SUCK) * RATE)][::-1]
+    e.add(SUCK, fade(back, 0.02, 0.002), 0.40)
+    e.add(SUCK, riser(SLAM - SUCK), 0.30)
+    for at, side in ((story.when(17.75), -0.7), (story.when(18.0), 0.7)):
+        e.add(at - 0.1, rush(0.7, 0.35, 180, 3500), 0.22, side)
+        play(at + 0.35, "slam_1", 0.16, side, 0.75)
+    play(LAST, "gong", 0.20, 0.0, 0.5)
+    e.add(END, boom(1.5), 0.42)
+    play(END, "gong", 0.24, 0.0, 0.42)
     return e.sound
 
 
-def room(length=1.5, tau=0.38):
-    """The echo of a big hall."""
-    x = np.stack([band(noise(length), 250, 7000) for _ in range(2)], 1) * dies(length, tau)[:, None]
-    x[:round(0.012 * RATE)] = 0
-    return x / np.sqrt((x ** 2).sum(0))
-
-
-def wet(x, hall):
-    return np.stack([fftconvolve(x[:, c], hall[:, c])[:len(x)] for c in range(2)], 1)
-
-
 def mix():
-    duckling = duck()
-    d, b, c, i, e = drums(), bass(), chords(), intro(), effects()
-    hall = room()
-    dry = d + b * duckling + 1.15 * c * duckling + i + e * (0.55 + 0.45 * duckling)
-    echo = wet(0.10 * d + 0.55 * c * duckling + 0.35 * i + 0.40 * e, hall)
-    whole = dry + 0.55 * echo
-    whole = np.stack([band(whole[:, k], low=26) for k in range(2)], 1)[:LENGTH]
-    gap = np.ones(LENGTH)                               # a breath before the first drop
-    a, z = round(3.88 * RATE), round(4.0 * RATE)
-    gap[a:z] = 0.05
-    gap = np.convolve(gap, np.ones(240) / 240, "same")
-    whole *= gap[:, None]
-    # Loudness: a slow leveller, then a soft ceiling.
-    power = np.convolve((whole ** 2).mean(1), np.ones(RATE // 5) / (RATE // 5), "same")
-    whole *= (np.maximum(np.sqrt(power), 0.05) ** -0.12)[:, None]
-    whole = np.tanh(1.0 * whole / np.percentile(np.abs(whole), 99.7))
-    end = np.linspace(0, 1, round(0.5 * RATE))[::-1]
+    k = 0.60 * kicks()
+    d, b, c, f, i, e = 1.9 * drums(), 0.85 * bass(), 2.8 * stabs(), drone(), 0.8 * intro(), 1.5 * effects()
+    down, soft = duck(), duck(0.55)
+    low = 0.20 * rumble(k) * down
+    dark, big = hall(1.2, 0.22, 400, 7000), hall(3.0, 0.75, 220, 4200)
+    thrown = echoes(c, 0.75 * BEAT)
+    space = wet(0.10 * d, dark) + soft * wet(0.30 * c + 0.30 * thrown + 0.10 * e + 0.10 * i, big)
+    whole = k + d * (0.4 + 0.6 * soft) + low + b * down + (c + 0.75 * thrown + f) * soft + i + e * soft + 0.9 * space
+    whole = whole[:LENGTH]
+    gap = np.ones(LENGTH)                               # a breath before each drop
+    for a, z in ((DROP - 0.12, DROP), (SECOND_DROP - 0.5 * BEAT, SECOND_DROP)):
+        gap[round(a * RATE):round(z * RATE)] = 0.06
+    whole *= np.convolve(gap, np.ones(240) / 240, "same")[:, None]
+    whole = np.stack([band(whole[:, s], low=28) for s in range(2)], 1)
+    power = np.convolve((whole ** 2).mean(1), np.ones(RATE // 4) / (RATE // 4), "same")
+    whole *= (np.maximum(np.sqrt(power), 0.05) ** -0.18)[:, None]           # a slow leveller, then a soft ceiling
+    whole = np.tanh(1.05 * whole / np.percentile(np.abs(whole), 99.6))
+    end = np.linspace(0, 1, round(0.6 * RATE))[::-1]
     whole[-len(end):] *= end[:, None]
-    return whole * 0.82 / np.abs(whole).max()
+    return whole * 0.84 / np.abs(whole).max()
 
 
 def make(path):

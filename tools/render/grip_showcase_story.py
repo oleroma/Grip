@@ -2,8 +2,8 @@
 
 The shots are takes with a clock of their own, and CUT says which piece of them runs when, how fast, and in front of which ink.
 Everything else is in the clip's own time. All of it is a function of the time in seconds and needs only numpy, so the fluid (grip_showcase_film.py), the
-sound (grip_showcase_sound.py) and the render read the same story and stay together. The music runs at 120 beats a minute:
-half a second is a beat, two seconds are a bar.
+sound (grip_showcase_sound.py) and the render read the same story and stay together. The music runs at 128 beats a minute
+and every cut falls on one of its bars or half bars: bar(n) is when bar n starts.
 
 The camera never moves: it sits at (0, -CAMERA_AWAY, 0) and looks along +Y, with X to the right and Z up. The controllers move
 in front of it. With yaw, pitch and roll 0 a controller shows its face to the camera, shoulder buttons up.
@@ -14,14 +14,19 @@ from typing import NamedTuple
 
 import numpy as np
 
-SECONDS = 30.0
-BEAT = 0.5
+BEAT = 60 / 128
+BAR = 4 * BEAT
+SECONDS = 19 * BAR
 CAMERA_AWAY = 360.0             # mm from the camera to the middle of the stage
 LENS, SENSOR = 42.0, 36.0
 ASPECT = 16 / 9
 CENTRE_V = (0.0, -47.0, 27.0)   # the middle of a controller, in Grip.blend's mm
 CENTRE_X = (0.0, -53.0, 28.0)
 STICK_L, STICK_R = (-23.5, -52.5, 45.2), (34.0, -52.0, 45.2)    # the sticks turn about these
+
+
+def bar(n, beats=0.0):
+    return n * BAR + beats * BEAT
 
 
 # ---------------------------------------------------------------- curves
@@ -37,7 +42,7 @@ def smooth(x):
 
 def out(x):
     """Off like a shot, then a long glide."""
-    return 1 - 2 ** (-9 * clamp(x)) * (1 - clamp(x))
+    return 1 - 2 ** (-7 * clamp(x)) * (1 - clamp(x))
 
 
 def into(x):
@@ -186,7 +191,7 @@ def macro_trigger(t):
 
 def hero(t):
     """The drop: it falls in past the camera, spins, stops, turns on the next beat and is off."""
-    yaw = track(t, [(4.0, -300), (4.75, -24, out), (5.0, -14, lambda x: x), (5.4, 30, out), (5.8, 38, lambda x: x), (6.0, 140, into)])
+    yaw = track(t, [(4.0, -300), (4.75, -24, out), (5.0, -14, lambda x: x), (5.4, 30, out), (5.8, 42, lambda x: x), (6.0, 110, into)])
     pitch = track(t, [(4.0, 60), (4.7, -26, out), (5.0, -28), (5.4, -44, out), (6.0, -40)])
     roll = track(t, [(4.0, -40), (4.6, 8, out), (5.0, 5), (5.4, -10, out), (6.0, -14)])
     near = track(t, [(4.0, -330), (4.6, -36, out), (5.0, -44, lambda x: x), (5.4, -92, out), (5.8, -100, lambda x: x), (6.0, -130, into)])
@@ -197,7 +202,7 @@ def hero(t):
 
 def reshape(t):
     u = t - 6
-    yaw = track(t, [(6.0, 90), (6.4, 196, out), (7.75, 232, lambda x: x), (8.0, 330, into)])
+    yaw = track(t, [(6.0, 110), (6.4, 190, out), (7.75, 222, lambda x: x), (8.0, 270, into)])
     pitch = track(t, [(6.0, -30), (6.4, 26, out), (7.0, 20), (7.4, -8, out), (8.0, -14)])
     share = shape_share(t)
     return [Actor(("V shape", share), aim(CENTRE_V, yaw, pitch, 6 * math.sin(2 * u), (track(t, [(6.0, -80), (6.3, 0, out)]), -40 - 8 * u, -14)), "blue")]
@@ -212,20 +217,20 @@ def versions(t):
     i = min(int((t - 8) / 0.5), 2)
     u = t - 8 - 0.5 * i
     model, paint, centre = LINE_UP[i]
-    yaw = track(u, [(0, -110), (0.375, 0, out), (0.5 - SWAP_IN, 5, lambda x: x), (0.5, 85, into)])
-    near = track(u, [(0, -70), (0.3, -20, out)])
-    return [Actor(model, aim(centre, yaw, [-18, -30, -24][i] + 12 * u, [6, -8, 5][i], (0, near, -26)), paint)]
+    yaw = 44 * u + track(u, [(0, -90), (0.3, -10, out), (0.5 - SWAP_IN, -8), (0.5, 68, into)])      # never quite still
+    near = track(u, [(0, -90), (0.3, -12, out)]) - 50 * u
+    return [Actor(model, aim(centre, yaw, [-18, -30, -24][i] + 26 * u, [6, -8, 5][i], (0, near, -26)), paint)]
 
 
 def controls(t):
     if t < 11:
         u = t - 10
-        yaw = track(t, [(10.0, -70), (10.35, -8, out), (10.85, 10, lambda x: x), (11.0, 80, into)])
+        yaw = track(t, [(10.0, -90), (10.35, -10, out), (10.85, 12, lambda x: x), (11.0, 90, into)])
         pitch = track(t, [(10.0, -10), (10.35, -34, out), (11.0, -42)])
         model = "D" if t < 10.5 else "D stick"
         return [Actor(model, aim((0, -47, 50), yaw, pitch, -6 + 10 * u, (0, -120 - 20 * u, -4)), "bone")]
     u = t - 11
-    yaw = track(t, [(11.0, 100), (11.3, 172, out), (11.85, 190, lambda x: x), (12.0, 260, into)])
+    yaw = track(t, [(11.0, 90), (11.3, 168, out), (11.85, 192, lambda x: x), (12.0, 270, into)])
     pitch = track(t, [(11.0, 0), (11.3, 46, out), (12.0, 38)])
     return [Actor("D stick", aim((0, -34, 27), yaw, pitch, 5 - 8 * u, (0, -105 - 14 * u, -4)), "bone")]
 
@@ -235,7 +240,7 @@ ALL_LEFT, ALL_RIGHT = -200.0, 200.0
 
 
 def grid_reveal(t):
-    yaw = track(t, [(12.0, -40), (12.35, -16, out), (13.0, 4, lambda x: x)])
+    yaw = track(t, [(12.0, -90), (12.35, -18, out), (13.0, 6, lambda x: x)])
     pitch = track(t, [(12.0, -16), (12.35, -30, out), (13.0, -24, lambda x: x)])
     place = aim(CENTRE_V, yaw, pitch, -7 + 6 * (t - 12), (0, -92 - 14 * (t - 12), -2))
     line = track(t, [(GRID_WIPE[0], -92), (GRID_WIPE[1], 92)])
@@ -276,9 +281,11 @@ def explode(t):
 def finale(t):
     """All three: D lands on the beat, the others come in on the half beats behind it."""
     out_of_sight = 260
-    drift = 6 * (t - 18)
-    actors = [Actor("D", aim(CENTRE_X, track(t, [(17.5, 0), (18.0, -16, out)]) + drift, track(t, [(17.5, -30), (18.0, -34, out)]), 0,
-                             (0, track(t, [(17.5, -20), (17.9, -30, out), (18.3, -28), (18.9, 44)]), -46)), "bone")]
+    drift = track(t, [(17.5, -12), (18.5, 6, lambda x: x), (20.0, 18, lambda x: x)])
+    yaw = track(t, [(17.5, -95), (17.95, -16, out)])
+    pitch = track(t, [(17.5, 20), (17.95, -34, out)])
+    near = track(t, [(17.5, -150), (17.95, -40, out), (18.9, 44)])
+    actors = [Actor("D", aim(CENTRE_X, yaw + drift, pitch, 0, (0, near, track(t, [(17.5, -74), (17.9, -46, out)]))), "bone")]
     if t >= 17.75:
         x = track(t, [(17.75, -out_of_sight), (18.3, -104, out)])
         actors.append(Actor("V", aim(CENTRE_V, track(t, [(17.75, -160), (18.4, 26, out)]) + drift, -24, -10, (x, 130, -4)), "blue"))
@@ -300,15 +307,15 @@ class Piece(NamedTuple):
     ink: str = None
 
 
-CUT = [Piece(0.0, macro_stick, 0, 1, "pink"), Piece(1.5, macro_grip, 2, 3, "teal"), Piece(3.0, macro_trigger, 3, 3.5, "violet"),
-       Piece(4.0, hero, 4, 5, "pink"), Piece(5.5, hero, 5, 6), Piece(6.5, reshape, 6, 8, "teal"),
-       Piece(9.5, versions, 8, 8.5, "violet"), Piece(10.5, versions, 8.5, 9, "red"), Piece(11.5, versions, 9, 9.5, "cyan"),
-       Piece(12.5, controls, 10, 11, "blue"), Piece(14.0, controls, 11, 12, "rose"),
-       Piece(15.5, grid_reveal, 12, 13, "violet"), Piece(17.5, grid_near, 13, 14, "teal"), Piece(20.5, texture, 14, 14.5, "blue"),
-       Piece(22.0, explode, 15, 17, "rose"), Piece(24.5, explode, 17, 17.5),
-       Piece(25.0, finale, 17.5, 18.5, "pink"), Piece(27.0, finale, 18.5, 20)]
+CUT = [Piece(bar(0), macro_stick, 0, 1, "pink"), Piece(bar(1), macro_grip, 2, 3, "teal"), Piece(bar(1.5), macro_trigger, 3, 3.5, "violet"),
+       Piece(bar(2), hero, 4, 5, "pink"), Piece(bar(3), hero, 5, 6), Piece(bar(4), reshape, 6, 8, "teal"),
+       Piece(bar(6), versions, 8, 8.5, "violet"), Piece(bar(7), versions, 8.5, 9, "red"), Piece(bar(7.5), versions, 9, 9.5, "cyan"),
+       Piece(bar(8), controls, 10, 11, "blue"), Piece(bar(9), controls, 11, 12, "rose"),
+       Piece(bar(10), grid_reveal, 12, 13, "violet"), Piece(bar(11), grid_near, 13, 14, "teal"), Piece(bar(13), texture, 14, 14.5, "blue"),
+       Piece(bar(14), explode, 15, 17, "rose"), Piece(bar(15.5), explode, 17, 17.5),
+       Piece(bar(16), finale, 17.5, 18.5, "pink"), Piece(bar(17), finale, 18.5, 20)]
 JUMPS = [p.at for p in CUT if p.ink]        # where the picture jumps: nothing really moved there
-FINALE = 25.0                               # from here on every controller brings ink of its own
+FINALE = bar(16)                            # from here on every controller brings ink of its own
 FINALE_INKS = {"D": "pink", "V": "cyan", "X": "amber"}
 
 
@@ -359,11 +366,12 @@ class Ring(NamedTuple):
 
 
 WORDS = [
-    Word("GRIP", 4.0, 5.6, height=0.52, y=0.33),
-    Word("D", 9.5, 10.4, height=0.94, y=0.44), Word("X", 10.5, 11.4, height=0.94, y=0.44), Word("V", 11.5, 12.4, height=0.94, y=0.44),
+    Word("GRIP", bar(2), bar(3, -0.25), height=0.52, y=0.33), Word("D", bar(6), bar(7) - 0.1, height=0.94, y=0.44),
+    Word("X", bar(7), bar(7.5) - 0.1, height=0.94, y=0.44), Word("V", bar(7.5), bar(8) - 0.1, height=0.94, y=0.44),
 ]
-RINGS = [Ring(4.0, 1.5), Ring(5.5, 0.6), Ring(6.5, 0.5), Ring(9.5, 0.7), Ring(10.5, 0.7), Ring(11.5, 0.7), Ring(12.5, 0.6),
-         Ring(14.0, 0.5), Ring(20.5, 1.0), Ring(22.0, 1.6), Ring(25.0, 1.7), Ring(25.5, 0.7, 0.2), Ring(26.0, 0.7, 0.8), Ring(27.0, 1.0)]
+RINGS = [Ring(bar(2), 1.5), Ring(bar(3), 0.6), Ring(bar(4), 0.5), Ring(bar(6), 0.7), Ring(bar(7), 0.7), Ring(bar(7.5), 0.7), Ring(bar(8), 0.6),
+         Ring(bar(9), 0.5), Ring(bar(13), 0.6), Ring(bar(14), 1.6), Ring(bar(16), 1.7), Ring(bar(16, 1), 0.7, 0.2), Ring(bar(16, 2), 0.7, 0.8),
+         Ring(bar(17), 1.0)]
 
 # What the words are made of: solid letters of matte "glass" or "chrome" between the film and the controllers, or the "film"
 # itself, as in the first version of the clip (set LETTERS=film to get that one).
@@ -431,16 +439,17 @@ def thinning(t):
     """How much faster than usual the liquid thins out. The film clears the stage for the hollow case and for the end title."""
     if LIQUID != "film":
         return 1 - 0.5 * smooth((t - FINALE) / 0.5)        # the last mix stays on
-    return 1 + 1.2 * (15.5 <= t < 20.5) + 3.0 * smooth((t - 26.7) / 0.6)
+    return 1 + 1.2 * (bar(10) <= t < bar(13)) + 3.0 * smooth((t - bar(17) + 0.3) / 0.6)
 
 
 # ---------------------------------------------------------------- light
 
-DROP, BREAK, SECOND_DROP, SUCK, SLAM, LAST = 4.0, 15.5, 20.5, 24.5, 25.0, 27.0       # the parts of the music
-KICKS = [DROP + BEAT * i for i in range(23)] + [SECOND_DROP + BEAT * i for i in range(8)] + [SLAM, SLAM + BEAT, SLAM + 2 * BEAT, LAST]
-SNARES = [DROP + BEAT + 2 * BEAT * i for i in range(11)] + [SECOND_DROP + BEAT + 2 * BEAT * i for i in range(4)]
-LAMPS = [BREAK + 2 * BEAT * i for i in range(5)]        # the lamps in the hollow case swell
-FLASHES = [(4.0, 1.0), (20.5, 0.7), (22.0, 0.6), (25.0, 1.0), (27.0, 0.5)]
+# The parts of the music: the first drop, the break, the second drop, the breath before the slam, the title, the last hit.
+DROP, BREAK, SECOND_DROP, SUCK, SLAM, LAST, END = bar(2), bar(10), bar(14), bar(15.5), bar(16), bar(17), bar(18)
+KICKS = [bar(0, i) for i in range(8, 76) if not (40 <= i < 56 or 62 <= i < 64 or i in (23, 39) or 72 < i)]
+SNARES = [k for k in KICKS if round(k / BEAT) % 2]
+LAMPS = [bar(10, 2 * i) for i in range(6)]              # the lamps in the hollow case swell
+FLASHES = [(DROP, 1.0), (SECOND_DROP, 0.8), (SLAM, 1.0), (LAST, 0.5)]
 
 
 class Light(NamedTuple):
@@ -462,10 +471,10 @@ def light_at(t):
     piece, s = take_at(t)
     x = (s - piece.first) / (piece.last - piece.first)
     if t < DROP:
-        return Light(0.02, 0.75 if piece.take is macro_grip else 0.25, 0.05, 0.25, 0.6 if piece.at == 0 else 1.0, -1.25 + 2.5 * x, 0.5, 0)
-    if BREAK <= t < SECOND_DROP:
+        return Light(0.02, 0.75 if piece.take is macro_grip else 0.25, 0.05, 0.25, 0.6 if piece.take is macro_stick else 1.0, -1.25 + 2.5 * x, 0.5, 0)
+    if piece.take in (grid_reveal, grid_near):
         glow = 0.55 + 0.6 * max(hit(t, at, 0.8) for at in LAMPS)
         return Light(0.8, 1.1, 1.0, 0.6, 0.8, -0.5 + x, 0.9, glow)
-    fade = 1 - smooth((t - 29.35) / 0.6)
-    sweep_x = -1.3 + 2.6 * ((t / 2) % 1)
+    fade = 1 - smooth((t - SECONDS + 0.65) / 0.6)
+    sweep_x = -1.3 + 2.6 * ((t / BAR) % 1)
     return Light((0.55 + 0.25 * beat) * fade, (0.9 + 0.8 * snare) * fade, (0.8 + 0.4 * beat) * fade, (0.7 + 0.5 * beat) * fade, 0.8 * fade, sweep_x, fade, 0)

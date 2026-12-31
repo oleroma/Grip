@@ -27,10 +27,10 @@ SPLIT = 0.0035                  # red and blue part by so many picture widths at
 EXPOSURE = 0.38                 # how much brighter a hit makes the picture
 VIGNETTE = 0.42
 GRAIN = 0.012
-SHAKES = [(4.0, 1.0), (5.5, 0.35), (6.5, 0.4), (9.5, 0.4), (10.5, 0.4), (11.5, 0.4), (20.5, 0.7), (22.0, 0.9), (25.0, 1.1), (27.0, 0.5)]
-BLACK = (3.875, 4.0)            # a breath before the first drop
+SHAKES = [(story.bar(n), size) for n, size in ((2, 1.0), (3, 0.35), (4, 0.4), (6, 0.4), (7, 0.4), (7.5, 0.4), (14, 0.9), (16, 1.1), (17, 0.5))]
+BLACK = (story.DROP - 0.125, story.DROP)            # a breath before the first drop
 TITLE_IN, TITLE_LETTER = story.LAST, 0.07     # when the end title lands, and s between its letters
-FADE_OUT = (29.55, 29.97)
+FADE_OUT = (story.SECONDS - 0.5, story.SECONDS - 0.05)
 
 
 def hits(t, fade):
