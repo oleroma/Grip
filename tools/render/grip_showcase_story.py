@@ -416,12 +416,14 @@ def turn_z(degrees):
 
 UPRIGHT = np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])            # text lies on its back; this stands it up
 
-LIQUID = os.environ.get("LIQUID", "ink")        # behind the controllers: glowing "ink" in several colours, or the "film" of soap
+# Behind the controllers: glowing "ink" in one colour at a time, "inks" in several colours at once, or a "film" of soap.
+LIQUID = os.environ.get("LIQUID", "ink")
+INK_TURNS = [(0.0, "pink"), (6.0, "violet"), (10.0, "blue"), (14.0, "teal"), (17.5, "pink")]     # s: its colour from there on
 
 
 def thinning(t):
     """How much faster than usual the film thins out: it clears the stage for the hollow case and for the end title."""
-    return 1 + 1.2 * (12 <= t < 14) + 3.0 * smooth((t - 18.2) / 0.4)
+    return 1 + 1.2 * (LIQUID == "film" and 12 <= t < 14) + 3.0 * smooth((t - 18.2) / 0.4)
 
 
 # ---------------------------------------------------------------- light

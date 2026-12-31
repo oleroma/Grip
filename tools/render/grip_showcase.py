@@ -562,7 +562,7 @@ def prepare(opt):
     form.file_format, form.color_mode, form.color_depth, form.exr_codec = "OPEN_EXR", "RGB", "16", "DWAA"
     start = time.time()
     wanted = opt["frames"]
-    if story.LIQUID == "ink" and story.SOLID:
+    if story.LIQUID != "film" and story.SOLID:
         import grip_showcase_ink as liquid
     else:
         import grip_showcase_film as liquid
