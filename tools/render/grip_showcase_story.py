@@ -171,8 +171,7 @@ class Actor(NamedTuple):
 
 def shape_share(t):
     """How the hand it is made for changes: -1 small, 1 big."""
-    return track(t, [(6.0, 0), (6.05, 0), (6.3, 1, back), (6.5, 1), (6.75, -1, back), (7.0, -1), (7.25, 1, back), (7.5, 1),
-                     (7.75, 0, back)])
+    return track(t, [(6.0, 0), (6.05, 0), (6.4, 1), (6.5, 1), (6.9, -1), (7.0, -1), (7.4, 1), (7.5, 1), (7.8, 0)])
 
 
 def macro_stick(t):

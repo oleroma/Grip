@@ -27,12 +27,13 @@ MODELS = {
     "X": ("GripX-cap_plate", {}),
     "X fill": ("GripX-cap_knob-indent", {}),
 }
-# The shapes the case rig goes through, as shares of these two (negative: the small hand).
-BIG_HAND = {("fin middle handle", 1): 8, ("fin ring handle", 1): 5, ("fin pinky handle", 1): 9, ("stand handle", 1): 12,
-            ("palm swell", 1): 9, ("thenar surface", 1): 6, ("case width", 0): -7}
-SMALL_HAND = {("fin middle handle", 1): -8, ("fin ring handle", 1): -6, ("fin pinky handle", 1): -7, ("stand handle", 1): -5,
-              ("palm swell", 1): -5, ("thenar surface", 1): -6, ("case width", 0): 4}
-SHAPE_STEPS = (-1.0, -0.8, -0.6, -0.4, -0.2, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2)
+# The shapes the case rig goes through, as shares of these two (negative: the small hand). Small steps, as real hands need
+# them; where the fins shrink, the triggers behind them would stand out of the case, so they shrink least.
+BIG_HAND = {("fin middle handle", 1): 3.5, ("fin ring handle", 1): 2.5, ("fin pinky handle", 1): 4.5, ("stand handle", 1): 6,
+            ("palm swell", 1): 4.5, ("thenar surface", 1): 3, ("case width", 0): -3}
+SMALL_HAND = {("fin middle handle", 1): -1.5, ("fin ring handle", 1): -1.5, ("fin pinky handle", 1): -3, ("stand handle", 1): -3,
+              ("palm swell", 1): -2.5, ("thenar surface", 1): -3, ("case width", 0): 1.5}
+SHAPE_STEPS = (-1.0, -0.8, -0.6, -0.4, -0.2, 0.2, 0.4, 0.6, 0.8, 1.0)
 
 
 def shape_name(share):
