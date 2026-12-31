@@ -1,4 +1,5 @@
-r"""The soundtrack of the showcase clip (grip_showcase.py): dark techno at 128 beats a minute, and a sound for everything that
+r"""The soundtrack of the showcase clip (grip_showcase.py): dark techno at 128 beats a minute with an acid
+line in the manner of a TB-303 and drums in the manner of a TR-909, and a sound for everything that
 moves, both timed by grip_showcase_story.py. The music is synthesized here; the clicks and slams are recordings, see
 grip_showcase_sounds/readme.md.
 
@@ -28,7 +29,13 @@ SIXTEENTH = BEAT / 4
 ROOT = 29                                   # F1
 # (sixteenth of two bars, semitones above the root) of the bass; the kick has the first of every four for itself
 BASS = [(s, 0) for s in range(32) if s % 4] + [(27, 12), (30, 3), (31, 1)]
+# The acid line, a bar of sixteenths as on a TB-303: (semitones above F2 or None, accent, slide into the next).
+ACID = [[(0, 1, 0), (0, 0, 0), (12, 0, 1), (0, 0, 0), (None, 0, 0), (3, 1, 1), (0, 0, 0), (12, 1, 0),
+         (0, 0, 0), (None, 0, 0), (0, 0, 1), (10, 1, 1), (12, 0, 0), (0, 0, 0), (1, 1, 1), (0, 0, 0)],
+        [(0, 1, 0), (0, 0, 0), (12, 0, 1), (0, 0, 0), (None, 0, 0), (3, 1, 1), (0, 0, 0), (12, 1, 0),
+         (0, 0, 0), (7, 0, 1), (6, 1, 1), (3, 0, 0), (15, 1, 1), (12, 0, 1), (1, 1, 1), (0, 0, 0)]]
 STAB = (53, 56, 60, 63, 67)                 # F minor 9
+ACID_GAIN = 1.7
 STAB_STEPS = {0: (3, 11), 1: (3, 9, 14)}    # sixteenths, in even and odd bars
 
 
@@ -61,6 +68,42 @@ def _filter(x, edge, resonance):
         w = g * v + b
         b = w + g * v
         out[i] = math.tanh(w)
+    return out
+
+
+@njit(cache=False)
+def _acid(pitch, gate, accent, edge, resonance, rate):
+    """A TB-303 voice: a saw through a ladder of four low-passes that nearly sings by itself. Its envelope opens the filter
+    at every note that isn't slid into; accents open it further and quicker, and add up when they follow each other."""
+    out = np.empty(len(pitch))
+    a = b = c = d = phase = env = loud = extra = 0.0
+    f, before = pitch[0], False
+    for i in range(len(pitch)):
+        f += (pitch[i] - f) * (1 - math.exp(-1 / (0.018 * rate)))
+        if gate[i] and not before:
+            env = 1.0
+        before = gate[i]
+        env *= math.exp(-1 / ((0.07 if accent[i] else 0.16) * rate))
+        extra += ((env if accent[i] else 0.0) - extra) * (1 - math.exp(-1 / ((0.004 if accent[i] else 0.09) * rate)))
+        loud += ((1.0 if gate[i] else 0.0) - loud) * (1 - math.exp(-1 / ((0.0015 if gate[i] else 0.006) * rate)))
+        step = f / rate
+        phase += step
+        phase -= math.floor(phase)
+        x = 1 - 2 * phase
+        if phase < step:
+            u = phase / step
+            x += 2 * u - u * u - 1
+        elif phase > 1 - step:
+            u = (phase - 1) / step
+            x += u * u + 2 * u + 1
+        e = min(edge[i] * 2 ** (2.6 * env + 1.7 * extra), 0.2 * rate)
+        g = 1 - math.exp(-2 * math.pi * e / rate)
+        k = (4.05 + 0.9 * min(e / 3000, 1.0)) * resonance[i] * (1 + 0.06 * extra)
+        a += g * (math.tanh(0.16 * x - k * (d - 0.02 * x)) - math.tanh(a))
+        b += g * (math.tanh(a) - math.tanh(b))
+        c += g * (math.tanh(b) - math.tanh(c))
+        d += g * (math.tanh(c) - math.tanh(d))
+        out[i] = 4 * d * loud * (1 + 0.9 * extra)
     return out
 
 
@@ -154,25 +197,50 @@ def echoes(x, time, again=0.55, count=7):
 # ---------------------------------------------------------------- instruments
 
 def kick():
-    t = seconds(0.40)
-    body = sine(47 + 190 * np.exp(-t / 0.011) + 55 * np.exp(-t / 0.045), 0.40) * np.exp(-t / 0.17)
-    click = band(noise(0.40), 1800, 9000) * np.exp(-t / 0.003)
-    return fade(np.tanh(3.0 * body + 0.5 * click), 0.0004, 0.05)
+    """The 909's: a sine that drops fast into a round, driven body, and a click in front."""
+    t = seconds(0.46)
+    body = sine(49 + 175 * np.exp(-t / 0.013) + 62 * np.exp(-t / 0.05), 0.46) * np.where(t < 0.06, 1, np.exp(-(t - 0.06) / 0.13))
+    click = band(noise(0.46), 1500, 8000) * np.exp(-t / 0.0035) + np.exp(-t / 0.0012)
+    return fade(np.tanh(2.4 * body + 0.6 * click), 0.0002, 0.05)
 
 
 def clap():
-    x = np.zeros(round(0.35 * RATE))
-    for start in (0, 0.009, 0.019, 0.027):
+    """Three quick claps and the room behind the fourth."""
+    x = np.zeros(round(0.45 * RATE))
+    raw = band(noise(0.45), 850, 3200) + 0.35 * band(noise(0.45), low=3200)
+    for start in (0, 0.010, 0.020, 0.030):
         n = round(start * RATE)
-        x[n:] += (band(noise(0.35), 800, 5200) * dies(0.35, 0.007 if start < 0.027 else 0.07))[:len(x) - n]
-    return np.tanh(1.8 * x)
+        x[n:] += (raw * dies(0.45, 0.0055 if start < 0.03 else 0.085))[:len(x) - n]
+    return np.tanh(1.6 * x)
+
+
+def snare():
+    """Two drum heads that fall in pitch, and the rattle of the wires."""
+    t = seconds(0.26)
+    heads = sine(185 + 120 * np.exp(-t / 0.012), 0.26) * np.exp(-t / 0.055) + 0.6 * sine(330 + 160 * np.exp(-t / 0.010), 0.26) * np.exp(-t / 0.035)
+    wires = band(noise(0.26), 1200, 9000) * np.exp(-t / 0.075)
+    return fade(np.tanh(1.5 * heads + 0.8 * wires), 0.0004, 0.02)
+
+
+def rimshot():
+    t = seconds(0.06)
+    x = sum(g * np.sin(2 * np.pi * f * t) for f, g in ((220, 0.6), (500, 1.0), (950, 0.8))) * np.exp(-t / 0.009)
+    return fade(band(np.tanh(4 * x), low=350), 0.0002, 0.01)
+
+
+def tom(freq):
+    t = seconds(0.40)
+    x = sine(freq * (1 + 0.55 * np.exp(-t / 0.03)), 0.40) + 0.45 * sine(1.5 * freq * (1 + 0.4 * np.exp(-t / 0.02)), 0.40) * np.exp(-t / 0.06)
+    return fade(np.tanh(1.8 * x * np.exp(-t / 0.12) + 0.25 * band(noise(0.40), 400, 5000) * np.exp(-t / 0.012)), 0.0005, 0.04)
 
 
 def metal(length, tau, low):
-    """A cymbal the way drum machines make it: six squares that don't fit together, and noise."""
+    """A cymbal the way drum machines make it: squares that don't fit together, and noise, as grainy as 6 bits sound."""
     t = seconds(length)
     x = sum(np.sign(np.sin(2 * np.pi * f * 1.9 * t + i)) for i, f in enumerate((205.3, 304.4, 369.6, 522.7, 540.0, 800.0))) / 6
-    return fade(band(x + 0.9 * noise(length), low=low, order=4) * dies(length, tau), 0.001, 0.01)
+    x = band(0.8 * x + noise(length), low=low, order=4) * dies(length, tau)
+    x /= np.abs(x).max()
+    return fade(0.85 * x + 0.15 * np.round(x * 32) / 32, 0.0006, 0.01) * 2.2
 
 
 def boom(size=1.0):
@@ -224,32 +292,33 @@ def kicks():
 
 
 def drums():
-    d, c = Track(), clap()
-    slap = recording("slam_2", 1.4)
+    d, c, s = Track(), clap(), snare()
+    rim = rimshot()
     for t in story.SNARES:
-        d.add(t, c, 0.30)
-        d.add(t, slap, 0.13)
-    tick, rim = recording("part_5", 0.8), recording("part_2", 0.55)
+        d.add(t, c, 0.40)
     for t, i, n in sixteenths():
-        late = 0.006 if i % 2 else 0                # a little swing
-        d.add(t + late, metal(0.06, 0.016 + 0.01 * rng.random(), 7500), (0.10, 0.045, 0.0, 0.055)[i % 4] * rng.uniform(0.8, 1.1), 0.25)
-        if i % 4 == 2:
-            d.add(t, metal(0.30, 0.075, 6000), 0.17, -0.12)
-        if n >= 4 and i in (3, 6, 10, 13):
-            d.add(t + late, tick, 0.07 if i % 2 else 0.05, 0.6 if i % 4 == 2 else -0.6)
-        if n >= 6 and i in (7, 15):
-            d.add(t + late, rim, 0.09, -0.45)
-        if (n >= 14 or 8 <= n < 10) and i % 4 == 0:     # a ride opens the later parts up
-            d.add(t, metal(0.55, 0.22, 5000), 0.06, 0.35)
-    for n in (bar(6), bar(10)):                     # the kick drops out for a beat: a fill
-        for i, gain in enumerate((0.5, 0.6, 0.8, 1.0)):
-            d.add(n - BEAT + i * SIXTEENTH, c, 0.22 * gain, 0.3 * (-1) ** i)
-    start = bar(13)                                 # the roll into the second drop
-    for i in range(28):
-        x = i / 28
-        if i < 16 and i % 2:
+        late = 0.007 if i % 2 else 0                # a little swing
+        d.add(t + late, metal(0.07, 0.020 + 0.008 * rng.random(), 7500), (0.075, 0.035, 0.0, 0.05)[i % 4] * rng.uniform(0.85, 1.1), 0.2)
+        if i % 4 == 2:                              # the open hat between the kicks
+            d.add(t, metal(0.22, 0.085, 6200), 0.15, -0.1)
+        if n >= 4 and i in (3, 6, 11, 14):
+            d.add(t + late, rim, 0.13 if i in (3, 11) else 0.08, 0.45)
+        if (n >= 14 or 6 <= n < 10) and i % 2 == 0:     # the ride opens the later parts up
+            d.add(t, metal(0.60, 0.20, 4200), 0.055 if i % 4 else 0.035, 0.35)
+    for t in (DROP, bar(6), SECOND_DROP, SLAM, LAST, END):      # crash
+        d.add(t, metal(2.0, 0.55, 3200), 0.17, -0.25)
+    for n in (bar(4), bar(6), bar(8), bar(10), LAST):   # a run over the toms into the next part
+        for i, f in ((3, 165), (2.5, 165), (2, 125), (1, 92)):
+            d.add(n - i * SIXTEENTH, tom(f), 0.21, 0.6 * (f - 125) / 40)
+    for n in (bar(6), bar(10)):                     # the kick drops out for a beat
+        for i, gain in enumerate((0.6, 0.5, 0.8, 1.0)):
+            d.add(n - BEAT + i * SIXTEENTH, s, 0.26 * gain)
+    start = bar(12)                                 # the snare roll into the second drop: beats, eighths, sixteenths, thirty-seconds
+    for i in range(60):
+        x = i / 60
+        if i % (4 if i < 16 else 2 if i < 40 else 1):
             continue
-        d.add(start + i * SIXTEENTH, analogue(c, 700 + 6000 * x ** 2), 0.08 + 0.26 * x ** 1.5, 0.2 * (-1) ** i)
+        d.add(start + i * SIXTEENTH / 2, analogue(s, 900 + 11000 * x ** 1.5), 0.10 + 0.26 * x ** 1.4)
     return d.sound
 
 
@@ -289,6 +358,37 @@ def bass():
         x = np.tanh(2.2 * analogue(x, edge, 0.45)) + 0.55 * sine(f, length)
         b.add(t, fade(x, 0.003, 0.015), 0.30)
     return b.sound
+
+
+def acid():
+    """The line of a TB-303 through a fuzz: closed and low at first, open and screaming at the drops."""
+    twice = 2 * RATE
+    n = round(story.SECONDS * twice)
+    pitch, gate, accent = np.full(n, hz(ROOT + 12)), np.zeros(n, np.bool_), np.zeros(n, np.bool_)
+    for i in range(round(story.SECONDS / SIXTEENTH)):
+        t = i * SIXTEENTH
+        if not bar(3) - 1e-6 <= t < END - 1e-6 or SUCK - 1e-6 <= t < SLAM - 1e-6:
+            continue
+        note, loud, slide = ACID[(i // 16) % 2][i % 16]
+        a, z = round(t * twice), round((t + SIXTEENTH) * twice)
+        if note is None:
+            continue
+        pitch[a:] = hz(ROOT + 12 + note)
+        gate[a:z if slide else a + round(0.56 * (z - a))] = True
+        accent[a:z] = bool(loud)
+    t = np.arange(n) / twice
+    edge = np.interp(t, [bar(3), bar(6), bar(8), BREAK, BREAK + 0.01, bar(12), SECOND_DROP, SUCK, SLAM, LAST, END], np.log(
+        [150, 330, 480, 800, 190, 420, 1500, 1000, 700, 950, 1500]))
+    edge = np.exp(edge) * (1 + 0.18 * np.sin(2 * np.pi * t / (2.5 * BAR)))
+    resonance = np.interp(t, [bar(3), bar(6), BREAK, bar(12), SECOND_DROP, END], [0.80, 0.90, 0.95, 0.94, 0.985, 0.97])
+    x = _acid(pitch, gate, accent, edge, resonance, float(twice))
+    x = sosfilt(butter(1, 260 / RATE, "high", output="sos"), x)          # less of the low end, so that the fuzz bites on the squelch
+    x = sosfilt(butter(4, 11000 / RATE, output="sos"), np.tanh(3.5 * x))[::2]
+    x = band(x, low=130)
+    level = np.interp(np.arange(len(x)) / RATE, [bar(3), bar(4), bar(6), BREAK, BREAK + 0.2, SECOND_DROP], [0.35, 0.7, 0.9, 1.0, 0.85, 1.0])
+    a = Track()
+    a.add(0, x * level, 0.20)
+    return a.sound
 
 
 def stabs():
@@ -397,13 +497,14 @@ def effects():
 
 def mix():
     k = 0.60 * kicks()
-    d, b, c, f, i, e = 1.9 * drums(), 0.85 * bass(), 2.8 * stabs(), drone(), 0.8 * intro(), 1.5 * effects()
+    d, b, c, f, i, e = 1.9 * drums(), 0.85 * bass(), 1.9 * stabs(), drone(), 0.8 * intro(), 1.5 * effects()
+    a = ACID_GAIN * acid()
     down, soft = duck(), duck(0.55)
     low = 0.20 * rumble(k) * down
     dark, big = hall(1.2, 0.22, 400, 7000), hall(3.0, 0.75, 220, 4200)
-    thrown = echoes(c, 0.75 * BEAT)
-    space = wet(0.10 * d, dark) + soft * wet(0.30 * c + 0.30 * thrown + 0.10 * e + 0.10 * i, big)
-    whole = k + d * (0.4 + 0.6 * soft) + low + b * down + (c + 0.75 * thrown + f) * soft + i + e * soft + 0.9 * space
+    thrown = echoes(c + 0.35 * a, 0.75 * BEAT)
+    space = wet(0.10 * d, dark) + soft * wet(0.30 * c + 0.30 * thrown + 0.07 * a + 0.10 * e + 0.10 * i, big)
+    whole = k + d * (0.4 + 0.6 * soft) + low + b * down + (a + c + 0.75 * thrown + f) * soft + i + e * soft + 0.9 * space
     whole = whole[:LENGTH]
     gap = np.ones(LENGTH)                               # a breath before each drop
     for a, z in ((DROP - 0.12, DROP), (SECOND_DROP - 0.5 * BEAT, SECOND_DROP)):
