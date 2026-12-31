@@ -159,23 +159,29 @@ def project(points):
 
 
 class Outline:
-    """meshes(actor) gives [(points, triangles, matrix of the part at t)] of an actor; see grip_showcase.py."""
+    """meshes(actor) gives [(points, triangles, matrix of the part at t)] of an actor; see grip_showcase.py.
+    letters(t), if any, gives {key: the same} for the solid letters."""
 
-    def __init__(self, meshes):
-        self.meshes = meshes
+    def __init__(self, meshes, letters=None):
+        self.meshes, self.letters = meshes, letters
 
     def at(self, t, dt):
         """(share of the step that the outline covers each cell, speed x, speed y) on the flow grid."""
         still = not story.same_take(t, t + dt)
         now = story.scene_at(t)
         later = now if still else story.scene_at(t + dt)
-        parts, farthest = [], 0.0
+        pairs = []
+        if self.letters:                                    # they stand behind the controllers: drawn first
+            ahead = self.letters(t + dt)
+            pairs += [(a, ahead.get(key, a)) for key, a in self.letters(t).items()]
         for a, b in zip(now, later):
-            for (points, triangles, m0), (_, _, m1) in zip(self.meshes(a, t), self.meshes(b, t if still else t + dt)):
-                p0 = project(points @ m0[:3, :3].T + m0[:3, 3])
-                p1 = project(points @ m1[:3, :3].T + m1[:3, 3])
-                parts.append((p0, p1 - p0, triangles))
-                farthest = max(farthest, float(np.abs(p1 - p0).max()))
+            pairs += zip(self.meshes(a, t), self.meshes(b, t if still else t + dt))
+        parts, farthest = [], 0.0
+        for (points, triangles, m0), (_, _, m1) in pairs:
+            p0 = project(points @ m0[:3, :3].T + m0[:3, 3])
+            p1 = project(points @ m1[:3, :3].T + m1[:3, 3])
+            parts.append((p0, p1 - p0, triangles))
+            farthest = max(farthest, float(np.abs(p1 - p0).max()))
         poses = min(max(math.ceil(farthest / SWEEP_CELLS), 1), 8)
         cover, sx, sy = (np.zeros((NY, NX), np.float32) for _ in range(3))
         for k in range(poses):
@@ -237,7 +243,7 @@ class Film:
         k[0, 0] = 1
         self.solver = (1 / k).astype(np.float32)
         self.solver[0, 0] = 0
-        self.words = [(w, *self.letters(w)) for w in story.WORDS]
+        self.words = [(w, *self.letters(w)) for w in story.WORDS if not story.SOLID]
         self.patches = noise((NY * FINE, NX * FINE), 9, 2)
         self.winds = [noise((NY, NX), 4, s) for s in (3, 4)]
         self.rings = sorted(story.RINGS)
@@ -381,10 +387,10 @@ def picture(film, t, width, height):
     return (SHADE[i] * (1 - f) + SHADE[i + 1] * f) * (light * GAIN)[..., None]
 
 
-def simulate(meshes, fps, last, width=1920, height=1080, seconds=0.0):
+def simulate(meshes, fps, last, width=1920, height=1080, seconds=0.0, letters=None):
     """Yields (frame number, linear picture) for the frames 1 to `last`; frame n shows the time (n - 1) / fps."""
     numba.set_num_threads(max(1, os.cpu_count() or 1))
-    film = Film(Outline(meshes))
+    film = Film(Outline(meshes, letters))
     for n in range(1, last + 1):
         t = (n - 1) / fps
         yield n, picture(film, t, width, height) if t >= seconds else None

@@ -1,5 +1,6 @@
 r"""The showcase clip of Grip: 20 seconds with every shape and version, dramatic light, and behind the controllers a thin
-film of soap that reacts to how they move. The words stand in the film and dissolve into it.
+film of soap that reacts to how they move. The words are solid letters of matte glass or chrome, or stand in the film itself
+(environment variable LETTERS: glass, chrome or film).
 
   python tools/render/grip_showcase.py -prepare [-fps 30] [-frames 1-120]
   python tools/render/grip_showcase.py [-fps 30] [-quality low|medium|high] [-frames 1-60] [-out name]
@@ -34,13 +35,14 @@ except ImportError:     # plain Python: start Blender headless with this script,
 
 import grip_expansion_animation as expansion
 import grip_render as R
+import grip_showcase_letters as letters
 import grip_showcase_models as models
 import grip_showcase_story as story
 import numpy as np
 from grip_showcase_story import SECONDS
 from mathutils import Matrix, Vector
 
-FILM = os.path.join(models.FOLDER, "film")
+FILM = os.path.join(models.FOLDER, "film" if story.LETTERS == "film" else "film round letters")
 OUT = os.path.join(R.REPO, "build", "render", "animation")
 FPS = 30
 
@@ -233,6 +235,10 @@ FILM_BEHIND = 290.0                             # mm from the middle of the stag
 INSIDE_LAMPS = [(-40, -52, 50), (-34, -22, 50), (0, -36, 50), (28, -24, 50), (57, -50, 50), (0, -40, 30)]     # above and
                                                 # under the board of the hollow case, in its own mm
 INSIDE_WATTS, INSIDE_COLOUR = 1.6e5, (1.0, 0.36, 0.07)
+RAY_LAMPS = [(-34, -22, 49), (0, -36, 49), (28, -24, 49)]       # under the grid; they alone light the haze
+RAY_WATTS, RAY_COLOUR = 5.5e6, (1.0, 0.43, 0.11)
+HAZE, HAZE_PER_MM = ((-260, 260), (-230, 260), (-170, 170)), 0.0011
+RAYS_WIDE, RAYS_SAMPLES = 0.5, 160               # the haze is a picture of its own, smaller and with many samples
 GLOSS = 3.0                                     # the film in the gloss of the plastic is this much brighter
 FLASH = 0.8                                     # how much a flash adds to all lamps
 
@@ -271,18 +277,94 @@ class Stage:
             o = self.add(D.objects.new(f"inside {i}", lamp))
             o.visible_camera = False
             self.inside.append((o, Vector(place)))
-        self.glows = [self.glow_material(), self.glow_material()]      # of the film, and of its image in the gloss
+        self.rays = []
+        for place in RAY_LAMPS:
+            lamp = D.lights.new("ray", "POINT")
+            lamp.shadow_soft_size, lamp.color = 1.5, RAY_COLOUR
+            o = self.add(D.objects.new("ray", lamp))
+            o.visible_camera = False
+            self.rays.append((o, Vector(place)))
+        for o in [o for o, _ in self.lamps.values()] + [o for o, _ in self.inside]:
+            o.visible_volume_scatter = False
+        self.haze = self.haze_box()
+        self.haze.hide_render = True
+        self.black = D.materials.new("black")
+        self.black.use_nodes = True
+        self.black.node_tree.nodes.clear()
+        nothing = self.black.node_tree.nodes.new("ShaderNodeBsdfDiffuse")
+        nothing.inputs["Color"].default_value = (0, 0, 0, 1)
+        self.black.node_tree.links.new(nothing.outputs[0], self.black.node_tree.nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+        self.glows = [(*self.glow_material(), 1.0), (*self.glow_material(), GLOSS)]    # of the film, and of its image in the gloss
         wide = (story.CAMERA_AWAY + FILM_BEHIND) * story.SENSOR / story.LENS
         self.film = self.screen("film", self.glows[0], wide, (0, FILM_BEHIND, 0), (math.pi / 2, 0, 0))
         # The same film above and before the stage, only seen in the gloss of the plastic.
         self.mirror = self.screen("film in the gloss", self.glows[1], 900, (0, -240, 420), (math.radians(150), 0, 0))
         for o in (self.film, self.mirror):
-            o.visible_shadow = False
+            o.visible_shadow = o.visible_volume_scatter = False
         self.mirror.visible_camera = self.mirror.visible_diffuse = False
 
     def add(self, o):
         self.sc.collection.objects.link(o)
         return o
+
+    def add_rays(self, path, actors, others):
+        """Lay the rays over the finished frame at `path`: the haze alone, with all else black. Rendered together with the
+        rest they would need far more samples there."""
+        sc = self.sc
+        hidden = [self.film, self.mirror, *(o for o, _ in self.lamps.values()), *(o for o, _ in self.inside), *others]
+        hidden = [o for o in hidden if not o.hide_render]
+        cy, form = sc.cycles, sc.render.image_settings
+        settings = [(cy, "samples", RAYS_SAMPLES), (cy, "use_adaptive_sampling", False), (cy, "max_bounces", 0),
+                    (sc.render, "resolution_percentage", round(100 * RAYS_WIDE)), (sc.render, "filepath", path[:-4] + "_rays.exr"),
+                    (form, "file_format", "OPEN_EXR"), (self.haze, "hide_render", False),
+                    (sc.world.node_tree.nodes["Background"].inputs["Strength"], "default_value", 0.0),
+                    *((o, "hide_render", True) for o in hidden)]
+        before = [(thing, name, getattr(thing, name)) for thing, name, _ in settings]
+        for thing, name, value in settings:
+            setattr(thing, name, value)
+        meshes = {o.data for o in actors}
+        clothes = {me: list(me.materials) for me in meshes}
+        for me in meshes:
+            for i in range(len(me.materials)):
+                me.materials[i] = self.black
+        bpy.ops.render.render(write_still=True)
+        for me, materials in clothes.items():
+            for i, material in enumerate(materials):
+                me.materials[i] = material
+        for thing, name, value in before:
+            setattr(thing, name, value)
+        w, h = sc.render.resolution_x, sc.render.resolution_y
+        frame, rays = (bpy.data.images.load(f) for f in (path, path[:-4] + "_rays.exr"))
+        frame.colorspace_settings.name = "Non-Color"
+        rays.colorspace_settings.name = "Non-Color"
+        rays.scale(w, h)
+        x, light = (np.empty(w * h * 4, np.float32) for _ in range(2))
+        frame.pixels.foreach_get(x)
+        rays.pixels.foreach_get(light)
+        x, light = x.reshape(-1, 4), np.maximum(light.reshape(-1, 4)[:, :3], 0)
+        light = 1 - np.exp(-light)                              # it closes in on white and never reaches it
+        x[:, :3] = (1 - (1 - x[:, :3] ** 2.2) * (1 - light)) ** (1 / 2.2)
+        frame.pixels.foreach_set(x.ravel())
+        frame.filepath_raw, frame.file_format = path, "PNG"
+        frame.save()
+        bpy.data.images.remove(frame)
+        bpy.data.images.remove(rays)
+        os.remove(path[:-4] + "_rays.exr")
+
+    def haze_box(self):
+        mat = bpy.data.materials.new("haze")
+        mat.use_nodes = True
+        N, L = mat.node_tree.nodes, mat.node_tree.links
+        N.clear()
+        scatter = N.new("ShaderNodeVolumeScatter")
+        scatter.inputs["Density"].default_value, scatter.inputs["Anisotropy"].default_value = HAZE_PER_MM, 0.2
+        L.new(scatter.outputs[0], N.new("ShaderNodeOutputMaterial").inputs["Volume"])
+        me = bpy.data.meshes.new("haze")
+        xs, ys, zs = HAZE
+        me.from_pydata([(x, y, z) for x in xs for y in ys for z in zs], [],
+                       [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+        me.materials.append(mat)
+        return self.add(bpy.data.objects.new("haze", me))
 
     def glow_material(self):
         mat = bpy.data.materials.new("showcase film")
@@ -322,12 +404,17 @@ class Stage:
             o.hide_render = light.inside <= 0
             if actors:
                 o.location = Matrix(actors[0].place) @ place
+        for o, place in self.rays:
+            o.data.energy = RAY_WATTS * light.rays
+            o.hide_render = light.rays <= 0
+            if actors:
+                o.location = Matrix(actors[0].place) @ place
         path = film_file(n)
         image = bpy.data.images.load(path) if os.path.exists(path) else None
         if image:
             image.colorspace_settings.name = "Linear Rec.709"
         old = self.glows[0][1].image
-        for (_, node, strength), share in zip(self.glows, (1.0, GLOSS)):
+        for _, node, strength, share in self.glows:
             node.image = image
             strength.default_value = share * light.film * (1 + 0.5 * (flash - 1))
         if old:
@@ -407,7 +494,7 @@ def render_settings(sc, quality):
     sc.render.image_settings.color_mode = "RGB"
     cy = sc.cycles
     cy.samples, cy.adaptive_min_samples, cy.adaptive_threshold = samples, min(samples, 12), noise
-    cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces = 4, 2, 2
+    cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 6, 2, 3, 6
     if not R.enable_gpu():
         cy.device, cy.denoiser = "CPU", "OPENIMAGEDENOISE"
     sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, SHUTTER
@@ -441,7 +528,8 @@ def prepare(opt):
     form.file_format, form.color_mode, form.color_depth, form.exr_codec = "OPEN_EXR", "RGB", "16", "DWAA"
     start = time.time()
     wanted = opt["frames"]
-    for n, picture in grip_showcase_film.simulate(Models().meshes, opt["fps"], wanted[-1], seconds=(wanted[0] - 1) / opt["fps"]):
+    for n, picture in grip_showcase_film.simulate(Models().meshes, opt["fps"], wanted[-1], seconds=(wanted[0] - 1) / opt["fps"],
+                                                        letters=letters.Letters().meshes if story.SOLID else None):
         if picture is not None:
             save_film(picture, film_file(n), sc)
         if n % 50 == 0:
@@ -477,7 +565,9 @@ def main():
     sc = bpy.context.scene
     render_settings(sc, opt["quality"])
     sc.render.fps = opt["fps"]
-    stage, cast = Stage(sc), Cast(sc)
+    stage, cast, words = Stage(sc), Cast(sc), letters.Letters(sc)
+    if words.film:
+        stage.glows.append(words.film)
     out = os.path.join(OUT, opt["out"])
     os.makedirs(out, exist_ok=True)
     bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"
@@ -485,9 +575,12 @@ def main():
     print(f"PLAN: {len(opt['frames'])} frames at {opt['fps']} fps, quality {opt['quality']} -> {out}", flush=True)
     for n in opt["frames"]:
         stage.show(n, (n - 1) / opt["fps"], cast.show(n, opt["fps"]))
+        words.show(n, opt["fps"], SHUTTER)
         sc.frame_set(n)
         sc.render.filepath = os.path.join(out, f"frame_{n:04d}.png")
         bpy.ops.render.render(write_still=True)
+        if story.light_at((n - 1) / opt["fps"]).rays > 0:
+            stage.add_rays(sc.render.filepath, cast.on, words.on.values())
         print("RENDERED", n, f"{time.time() - start:.0f} s", flush=True)
 
 

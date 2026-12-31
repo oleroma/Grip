@@ -8,6 +8,7 @@ The camera never moves: it sits at (0, -CAMERA_AWAY, 0) and looks along +Y, with
 in front of it. With yaw, pitch and roll 0 a controller shows its face to the camera, shoulder buttons up.
 """
 import math
+import os
 from typing import NamedTuple
 
 import numpy as np
@@ -343,6 +344,65 @@ RINGS = [Ring(1.5, 0.35, 0.47, 0.5), Ring(4.0, 1.5), Ring(5.0, 0.6), Ring(6.0, 0
          Ring(9.5, 0.4), Ring(10.0, 0.6), Ring(11.0, 0.5), Ring(14.0, 1.0), Ring(14.5, 0.6), Ring(15.0, 1.6), Ring(17.5, 1.7),
          Ring(18.0, 0.7), Ring(18.5, 1.0)]
 
+# What the words are made of: solid letters of matte "glass" or "chrome" between the film and the controllers, or the "film"
+# itself, as in the first version of the clip (set LETTERS=film to get that one).
+LETTERS = os.environ.get("LETTERS", "chrome")
+SOLID = LETTERS != "film"
+LETTERS_BEHIND = 150.0              # mm from the middle of the stage to the solid letters
+SOLID_SIZES = {"GRIP": (0.21, 0.145), "V": (0.36, 0.22), "D": (0.36, 0.22), "X": (0.36, 0.22)}     # text: (height, y) of
+SOLID_SIZE = (0.155, 0.145)                                                         # solid words, and of all others
+LETTER_IN, LETTER_OUT, LETTER_NEXT = 0.42, 0.35, 0.025                              # s
+
+
+def letter_poses(t, advance):
+    """The solid letters on the stage at t: {(word, letter): (character, 4x4 matrix)}. A letter is 1 high and starts at
+    its pen position; advance(character) is how far the pen moves on."""
+    poses = {}
+    if not SOLID:
+        return poses
+    high = (CAMERA_AWAY + LETTERS_BEHIND) * SENSOR / LENS / ASPECT
+    for w, word in enumerate(WORDS):
+        if not word.start <= t < word.end + LETTER_OUT + 0.3:
+            continue
+        height, y = SOLID_SIZES.get(word.text, SOLID_SIZE)
+        size = height * high
+        single = len(word.text) == 1
+        steps = [advance(c) + 0.05 for c in word.text]
+        pen = -(sum(steps) - 0.05) / 2
+        for i, (c, step) in enumerate(zip(word.text, steps)):
+            middle, pen = pen + step / 2, pen + step
+            if c == " ":
+                continue
+            come = back((t - word.start - LETTER_NEXT * i) / LETTER_IN)
+            go = into((t - word.end - LETTER_NEXT * i) / LETTER_OUT) if not single else into((t - word.end) / 0.1)
+            if t < word.start + LETTER_NEXT * i or go >= 1:
+                continue
+            side = 1 if i % 2 else -1
+            sway = math.sin(2.1 * t + 0.8 * i)
+            yaw = side * 100 * (1 - come) + 7 * sway + side * 110 * go
+            pitch = 5 * math.cos(1.7 * t + 0.6 * i) - 50 * go
+            place = np.eye(4)
+            place[:3, :3] = turn_z(yaw) @ turn_x(pitch) @ UPRIGHT * size * max(0.02, (0.35 + 0.65 * come) * (1 - go))
+            place[:3, 3] = (middle * size * (1 + 0.5 * go), LETTERS_BEHIND - 40 * (1 - come),
+                            (0.5 - y) * high + 0.03 * size * sway + 0.8 * size * (1 - come) + 0.9 * size * go)
+            shift = np.eye(4)
+            shift[:3, 3] = (-(step - 0.05) / 2, -0.5, 0)            # turn about the middle of the letter
+            poses[w, i] = (c, place @ shift)
+    return poses
+
+
+def turn_x(degrees):
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+
+
+def turn_z(degrees):
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
+
+
+UPRIGHT = np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])            # text lies on its back; this stands it up
+
 
 def thinning(t):
     """How much faster than usual the film thins out: it clears the stage for the hollow case and for the end title."""
@@ -365,7 +425,8 @@ class Light(NamedTuple):
     sweep: float
     sweep_x: float
     film: float
-    inside: float       # the lamp in the hollow case
+    inside: float       # the lamps in the hollow case
+    rays: float = 0.0   # the one of them that shoots rays through the holes, into the haze
 
 
 def light_at(t):
@@ -377,8 +438,12 @@ def light_at(t):
         x = (t - start) / length
         return Light(0.02, 0.25 + 0.5 * (start == 2.0) + 0.6 * (start == 3.5), 0.05, 0.25, 0.7 if start == 1.0 else 1.0, -1.25 + 2.5 * x, 0.5, 0)
     if 12 <= t < 14:
-        glow = track(t, [(12.0, 0.15), (12.5, 0.6), (13.9, 1.3)]) + 0.9 * max(hit(t, 12 + 0.5 * i, 0.4) for i in range(4))
-        return Light(0.0, 0.40, 0.08, 0.35, 0.25, -1.2 + 1.2 * (t - 12), 0.45, glow)
+        # The eye closes down against the light that grows in the case: all else sinks into the dark.
+        pulse = max(hit(t, 12 + 0.5 * i, 0.4) for i in range(4))
+        glow = track(t, [(12.0, 0.10), (12.5, 0.45), (13.9, 1.5)]) + 0.5 * pulse
+        rays = track(t, [(12.0, 0.0), (12.4, 0.10), (13.0, 0.40), (13.9, 1.4)]) * (1 + 0.6 * pulse)
+        rest = track(t, [(12.0, 1.0), (12.4, 0.8), (13.3, 0.12), (14.0, 0.05)])
+        return Light(0.2 * rest, 0.8 * rest, 0.4 * rest, 0.5 * rest, 0.3 * rest, -1.2 + 1.2 * (t - 12), 0.75 * rest, glow, rays)
     fade = 1 - smooth((t - 19.35) / 0.6)
     sweep_x = -1.3 + 2.6 * ((t / 2) % 1)
     return Light((0.55 + 0.25 * beat) * fade, (0.9 + 0.8 * snare) * fade, (0.8 + 0.4 * beat) * fade, (0.7 + 0.5 * beat) * fade, 0.8 * fade, sweep_x, fade, 0)
