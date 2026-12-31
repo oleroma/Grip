@@ -33,7 +33,6 @@ Printing from the `.stl` files? Paint the supports in your slicer as in these pi
 
 - 🟩 **Green:** needs support
 - 🟥 **Red:** no support here, block it
-- **Paler:** the same, hidden behind another surface
 
 Parts and versions not named here print without supports. *Indent* and *top grid* cases have the same areas as the plain ones.
 

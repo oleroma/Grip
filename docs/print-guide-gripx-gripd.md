@@ -42,7 +42,6 @@ Printing from the `.stl` files? Paint the supports in your slicer as in these pi
 
 - 🟩 **Green:** needs support
 - 🟥 **Red:** no support here, block it
-- **Paler:** the same, hidden behind another surface
 
 Parts and versions not named here print without supports. *Indent* cases and both hole shapes have the same areas.
 
@@ -105,7 +104,7 @@ Parts and versions not named here print without supports. *Indent* cases and bot
   </tr>
 </table>
 
-The other sticks have the same areas as the first picture.
+The `StickL_Xbox_cap` picture has a third view, for the support under the cap. The other sticks have the same areas as the first picture.
 
 ## PCB slot
 
