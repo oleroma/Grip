@@ -51,7 +51,6 @@ NEXT_STEPS = {
     ("agent-merge", "run-checks"): "Post the merge message, then run agent-check auto <branch> --pc-online|--pc-offline (or pc, ci where Olex said so) on the merged branch: it's the same code as main. Don't wait for Olex.",
     ("agent-merge", "not-built"): "Ask Olex with a decision card: build first (recommended), or merge now. Build: step 3. Merge now, or he already said so: agent-merge --unbuilt.",
     ("agent-merge", "needs-checks"): "Ask Olex with a decision card: run the full checks first (recommended), or merge now. Checks: agent-check auto <branch> --pc-online|--pc-offline (or pc, ci where Olex said so), then agent-merge again. Merge now, or he already said so: agent-merge --unbuilt.",
-    ("agent-merge", "not-released"): "Tell Olex it can merge once modules sends the released engine to this app, stop. --unbuilt doesn't change this.",
     ("agent-merge", "stuck"): "Show Olex the files, ask what to do, stop.",
     ("*", "stuck"): "Tell Olex what keeps failing, stop.",
     ("*", "no-build"): "Nothing to build or publish in a library repo: run the full checks (agent-check) instead.",

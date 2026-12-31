@@ -1184,19 +1184,6 @@ class MergeUnbuilt(RepoCase):
         self.assertEqual((m.unbuilt, m.unchecked, m.check_after), (False, False, False))
         self.assertIn("without a build", m.build_line())
 
-    def test_an_engine_that_isnt_released_never_merges(self):
-        m = self.built("--unbuilt", checked=True)
-        m.c.repo_settings = lambda: {"merge": "free"}
-        for title in ("TEST, don't merge: engine 12", "TEST: engine", "TEST"):
-            m.c.own_prs = lambda: [pr(7, "feature", title=title)]
-            self.ends("not-released", m.run)
-        m.c.own_prs = lambda: None
-        self.assertIn("GitHub didn't answer", self.ends("failed", m.run).lines[0])
-        for prs in ([pr(7, "feature", title="Test the pad")], [pr(7, "feature", title="Testing")],
-                    [pr(7, "feature", title="TESTING")], [pr(8, "engine-test", title="TEST"), pr(7, "feature", title="Pad")]):
-            m.c.own_prs = lambda: prs
-            self.assertIn("reached the merge", self.ends("failed", m.run).lines[0])
-
     def test_the_merge_setting_is_kept_and_described(self):
         self.assertEqual(repo_settings.clean({"merge": "free"}), {"merge": "free"})
         self.assertEqual(repo_settings.clean({"merge": "check-first"}), {"merge": "check-first"})
