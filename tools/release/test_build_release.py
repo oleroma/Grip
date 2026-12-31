@@ -306,12 +306,11 @@ class ReleaseTest(unittest.TestCase):
         names = ["%s-v0.1.0.zip" % r.id for r in mine]
         text = br.release_notes(scene, mine, names, "gripv-v0.1.0")
         self.assertFalse([l for l in text.splitlines() if l.startswith("# ")])  # GitHub shows the title itself
-        self.assertIn("**Beta: not a final release.**", text)
+        self.assertTrue(text.startswith("⚠️BETA\n\n"))
         for n in names:
             self.assertIn('<a href="%s/releases/download/gripv-v0.1.0/%s"><code>%s</code></a>' % (br.REPO_URL, n, n), text)
         self.assertIn("<table>", text)
         self.assertIn("fit-report.yml", text)
-        self.assertNotIn("**Beta: not a final release.**", br.release_notes(scene, mine, names, "gripv-v0.1.0", pre=False))
 
     def test_release_notes_screws(self):
         scene = br.load_scenes(self.repo)[0]

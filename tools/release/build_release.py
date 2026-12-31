@@ -849,16 +849,12 @@ def render_img(release, repo=None):
     return '<img src="%s" alt="%s" width="100%%">' % (raw(path), release.id)
 
 
-def release_notes(scene, mine, zips, tag, pre=True, repo=None):
+def release_notes(scene, mine, zips, tag, repo=None):
     """The text of the GitHub release <tag>: which zip to pick (each name downloads
     its zip, with a top render of each variant), what else is
     needed, the guides, a beta note and the licence. No title: GitHub shows
     the release's own above it."""
-    out = []
-    if pre:
-        out += ["> [!CAUTION]", "> **Beta: not a final release.** Print one test part before the whole "
-                "controller, and please [send a fit report](%s), good or bad." % FIT_REPORT, ""]
-    out += ["## Which zip to download", "",
+    out = ["⚠️BETA", "", "## Which zip to download", "",
             "Download **one** zip. Each holds every part of one version in every tolerance, its "
             "OrcaSlicer projects, the tolerance grids and a `%s`. Print the `%s` parts unless a "
             "tolerance grid shows another fits better. Some plates of the projects hold the same part in another "
@@ -965,7 +961,7 @@ def put_on_page(repo, scene, version, mine, sums, zips, out_dir, head, pre=True,
             f.write("%s  %s\n" % (sums[n], n))
     notes = os.path.join(out_dir, "%s-notes.md" % tag)
     with open(notes, "w", encoding="utf-8", newline="\n") as f:
-        f.write(release_notes(scene, mine, names, tag, pre=pre or replace, repo=repo))
+        f.write(release_notes(scene, mine, names, tag, repo=repo))
     files = [*zips, *extra, sums_file]
     if replace:
         is_pre, assets = release_assets(tag, run)
