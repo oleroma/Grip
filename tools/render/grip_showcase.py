@@ -186,7 +186,7 @@ def plastic(paint, wipe=False):
     surface = shader.outputs[0]
     if wipe:
         x = N.new("ShaderNodeSeparateXYZ")
-        L.new(place, x.inputs[0])
+        L.new(N.new("ShaderNodeTexCoord").outputs["Object"], x.inputs[0])
         inside = []
         for name, sign in (("wipe from", 1), ("wipe to", -1)):      # mm from each cut, positive where the part is there
             cut = N.new("ShaderNodeAttribute")
