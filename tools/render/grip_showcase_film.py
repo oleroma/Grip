@@ -267,7 +267,7 @@ class Film:
         r = np.hypot((self.x - ring.x) * aspect, self.y - ring.y)
         if ring.at <= t < ring.at + dt:                     # its first step: jets all round, and their film
             rng = np.random.default_rng(round(ring.at * 1000))
-            fr2 = np.zeros_like(self.nm)
+            new = np.zeros_like(self.fx)
             for k in range(JETS):
                 angle = 2 * math.pi * (k + rng.uniform(-0.3, 0.3)) / JETS
                 reach, size, force = 0.16 + 0.10 * rng.random(), 0.05 + 0.04 * rng.random(), 0.5 + 0.7 * rng.random()
@@ -275,15 +275,21 @@ class Film:
                 bump = np.exp(-(((self.x - cx) * aspect) ** 2 + (self.y - cy) ** 2) / size ** 2)
                 self.vx += ring.strength * JET_SPEED * force * math.cos(angle) * bump
                 self.vy += ring.strength * JET_SPEED * force * math.sin(angle) * bump
-                fr2 += force * np.exp(-(((self.fx - cx) * aspect) ** 2 + (self.fy - cy) ** 2) / (0.8 * size) ** 2)
-            self.nm += np.minimum(ring.strength, 1.2) * 520 * np.minimum(fr2, 1.3) * np.clip(1 - self.nm / FULL_NM, 0, 1)
+                new += force * np.exp(-(((self.fx - cx) * aspect) ** 2 + (self.fy - cy) ** 2) / (0.8 * size) ** 2)
+            self.pour(ring, np.minimum(ring.strength, 1.2) * np.minimum(new, 1.3))
         return ring.strength * BLOW * np.exp(-(r / 0.11) ** 2)
 
-    def step(self, t, dt):
+    def pour(self, ring, new):
+        """The new film of a ring, `new` 0 to about 1.5."""
+        self.nm += 520 * new * np.clip(1 - self.nm / FULL_NM, 0, 1)
+
+    def flow(self, t, dt, thick=None):
+        """The speed of the liquid after dt. thick: what sinks. Returns the outline and its speed."""
         mask, mx, my = self.outline.at(t, dt)
         self.vx, self.vy = (carry(v, self.vx, self.vy, dt, 1.0, False) for v in (self.vx, self.vy))
-        coarse = cv2.resize(self.nm, (NX, NY), interpolation=cv2.INTER_AREA)
-        self.vy += dt * WEIGHT * (coarse - coarse.mean()) / (coarse + 700)
+        if thick is not None:
+            coarse = cv2.resize(thick, (NX, NY), interpolation=cv2.INTER_AREA)
+            self.vy += dt * WEIGHT * (coarse - coarse.mean()) / (coarse + 700)
         a, b = self.winds
         sway = 2 * math.pi * t / 9
         stream = a * math.cos(sway) + b * math.sin(sway)
@@ -309,7 +315,10 @@ class Film:
         calm = math.exp(-CALM * dt) * np.minimum(1, FASTEST_FLOW / np.maximum(fast, 1))
         self.vx *= calm
         self.vy *= calm
+        return mask, mx, my
 
+    def step(self, t, dt):
+        mask, mx, my = self.flow(t, dt, self.nm)
         self.nm = carry(self.nm, self.vx, self.vy, dt, float(FINE), True)
         self.nm += SPREAD * (cv2.GaussianBlur(self.nm, (0, 0), 1.0) - self.nm)
         speed = cv2.GaussianBlur(np.hypot(mx, my) * mask, (0, 0), 3)
@@ -331,7 +340,8 @@ class Film:
         """Move on by one picture's time."""
         _, mx, my = self.outline.at(t, length / 4)
         cells = float(np.hypot(mx, my).max()) * length
-        steps = min(max(math.ceil(cells / STEP_CELLS), STEPS[0]), STEPS[1])
+        fewest, most = (math.ceil(n * length * 30) for n in STEPS)      # STEPS is for 30 frames a second
+        steps = min(max(math.ceil(cells / STEP_CELLS), fewest), most)
         for k in range(steps):
             self.step(t + k * length / steps, length / steps)
 
@@ -387,10 +397,10 @@ def picture(film, t, width, height):
     return (SHADE[i] * (1 - f) + SHADE[i + 1] * f) * (light * GAIN)[..., None]
 
 
-def simulate(meshes, fps, last, width=1920, height=1080, seconds=0.0, letters=None):
+def simulate(meshes, fps, last, width=1920, height=1080, seconds=0.0, letters=None, liquid=None, picture=picture):
     """Yields (frame number, linear picture) for the frames 1 to `last`; frame n shows the time (n - 1) / fps."""
     numba.set_num_threads(max(1, os.cpu_count() or 1))
-    film = Film(Outline(meshes, letters))
+    film = (liquid or Film)(Outline(meshes, letters))
     for n in range(1, last + 1):
         t = (n - 1) / fps
         yield n, picture(film, t, width, height) if t >= seconds else None

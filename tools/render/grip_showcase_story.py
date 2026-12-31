@@ -158,6 +158,7 @@ class Actor(NamedTuple):
     place: np.ndarray
     paint: str              # which colours, see PAINTS of grip_showcase.py
     parts: object = None    # how its parts move: None for part_matrix, or the time in the expansion clip
+    wipe: tuple = None      # only what lies between these two x (in its own mm) is there; the cut glows
 
 
 def shape_share(t):
@@ -250,12 +251,29 @@ def controls(t):
     return [Actor("D stick", aim((0, -34, 27), yaw, pitch, 5 - 8 * u, (0, -105 - 14 * u, -4)), "bone")]
 
 
-def hollow(t):
-    """It lies back under the camera, so the rays that leave its grid go up through the picture."""
-    u = t - 12
-    yaw = -34 + 30 * u + 60 * into((t - 13.75) / 0.25)
-    pitch = track(t, [(12.0, -38), (12.7, -60, out), (14.0, -66, lambda x: x)])
-    return [Actor("V hollow", aim(CENTRE_V, yaw, pitch, -9 + 6 * u, (0, -70 - 16 * u, -40)), "blue")]
+GRID_WIPE = (12.10, 12.70)      # from, to: a line of light runs over the solid top and leaves the grid behind it
+ALL_LEFT, ALL_RIGHT = -200.0, 200.0
+
+
+def grid_reveal(t):
+    yaw = track(t, [(12.0, -40), (12.35, -16, out), (13.0, 4, lambda x: x)])
+    pitch = track(t, [(12.0, -16), (12.35, -30, out), (13.0, -24, lambda x: x)])
+    place = aim(CENTRE_V, yaw, pitch, -7 + 6 * (t - 12), (0, -92 - 14 * (t - 12), -2))
+    line = track(t, [(GRID_WIPE[0], -92), (GRID_WIPE[1], 92)])
+    actors = []
+    if line > -92:
+        actors.append(Actor("V hollow", place, "blue", None, (ALL_LEFT, line)))
+    if line < 92:
+        # a hair bigger: where both models have the same surface, the cut one would hide the other
+        actors.append(Actor("V", place @ about(CENTRE_V, np.diag([1.003, 1.003, 1.003, 1])), "blue", None, (line, ALL_RIGHT)))
+    return actors
+
+
+def grid_near(t):
+    """Close along the grid, from the D-pad to the buttons on the right."""
+    u = t - 13
+    point = (track(t, [(13.0, -34), (14.0, 26, lambda x: x)]), -44, 50)
+    return [Actor("V hollow", aim(point, 20 - 34 * u + 60 * into((u - 0.8) / 0.2), -34 - 8 * u, 10 - 14 * u, (0, -226, 0)), "blue")]
 
 
 def texture(t):
@@ -296,7 +314,7 @@ def finale(t):
 
 
 SHOTS = [(0.0, macro_stick), (1.0, macro_caps), (2.0, macro_grip), (3.0, macro_trigger), (3.5, stutter), (4.0, hero),
-         (6.0, reshape), (8.0, versions), (10.0, controls), (12.0, hollow), (14.0, texture), (15.0, explode), (17.5, finale)]
+         (6.0, reshape), (8.0, versions), (10.0, controls), (12.0, grid_reveal), (13.0, grid_near), (14.0, texture), (15.0, explode), (17.5, finale)]
 # Moments where the picture jumps although the shot goes on: nothing really moved there.
 JUMPS = sorted({s for s, _ in SHOTS} | {8.5, 9.0, 9.5, 9.625, 9.75, 9.875, 11.0, 14.5, 3.625, 3.75, 3.875})
 
@@ -398,6 +416,8 @@ def turn_z(degrees):
 
 UPRIGHT = np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])            # text lies on its back; this stands it up
 
+LIQUID = os.environ.get("LIQUID", "ink")        # behind the controllers: glowing "ink" in several colours, or the "film" of soap
+
 
 def thinning(t):
     """How much faster than usual the film thins out: it clears the stage for the hollow case and for the end title."""
@@ -433,12 +453,8 @@ def light_at(t):
         x = (t - start) / length
         return Light(0.02, 0.25 + 0.5 * (start == 2.0) + 0.6 * (start == 3.5), 0.05, 0.25, 0.45 if start == 1.0 else 0.6 if start == 0.0 else 1.0, -1.25 + 2.5 * x, 0.5, 0)
     if 12 <= t < 14:
-        # The eye closes down against the light that grows in the case: all else sinks into the dark.
-        pulse = max(hit(t, 12 + 0.5 * i, 0.4) for i in range(4))
-        glow = track(t, [(12.0, 0.10), (12.5, 0.45), (13.9, 1.5)]) + 0.5 * pulse
-        rays = track(t, [(12.0, 0.0), (12.4, 0.10), (13.0, 0.40), (13.9, 1.4)]) * (1 + 0.6 * pulse)
-        rest = track(t, [(12.0, 1.0), (12.4, 0.8), (13.3, 0.12), (14.0, 0.05)])
-        return Light(0.2 * rest, 0.8 * rest, 0.4 * rest, 0.5 * rest, 0.3 * rest, -1.2 + 1.2 * (t - 12), 0.75 * rest, glow, rays)
+        glow = 0.55 + 0.6 * max(hit(t, 12 + 0.5 * i, 0.4) for i in range(4))
+        return Light(0.8, 1.1, 1.0, 0.6, 0.8, -0.5 + 1.0 * ((t - 12) % 1), 0.9, glow)
     fade = 1 - smooth((t - 19.35) / 0.6)
     sweep_x = -1.3 + 2.6 * ((t / 2) % 1)
     return Light((0.55 + 0.25 * beat) * fade, (0.9 + 0.8 * snare) * fade, (0.8 + 0.4 * beat) * fade, (0.7 + 0.5 * beat) * fade, 0.8 * fade, sweep_x, fade, 0)

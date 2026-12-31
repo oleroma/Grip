@@ -42,7 +42,7 @@ import numpy as np
 from grip_showcase_story import SECONDS
 from mathutils import Matrix, Vector
 
-FILM = os.path.join(models.FOLDER, "film" if story.LETTERS == "film" else "film round letters")
+FILM = os.path.join(models.FOLDER, "film" if story.LETTERS == "film" else story.LIQUID)
 OUT = os.path.join(R.REPO, "build", "render", "animation")
 FPS = 30
 
@@ -137,8 +137,12 @@ LINE_STRENGTH = 0.55            # of the print lines, seen from near
 LINES_NEAR, LINES_FAR = 130.0, 215.0    # mm from the camera where they are full, and gone (from further away they would flicker)
 
 
-def plastic(paint):
-    """Printed plastic in the colours of a paint. Its lines belong to each part, so they move along with it."""
+WIPE_LINE, WIPE_GLOW, WIPE_COLOUR = 1.5, 30.0, (1.0, 0.42, 0.12)      # mm wide, how bright, and what colour a cut glows
+
+
+def plastic(paint, wipe=False):
+    """Printed plastic in the colours of a paint. Its lines belong to each part, so they move along with it.
+    wipe: only there between the x of the object's properties "wipe from" and "wipe to"."""
     mat = bpy.data.materials.new(f"showcase {paint}")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -217,7 +221,28 @@ def plastic(paint):
     glow = math_node("GREATER_THAN", index.outputs["Fac"], 5.5)
     L.new(math_node("MULTIPLY", glow, 25.0), shader.inputs["Emission Strength"])
     shader.inputs["Emission Color"].default_value = (*R.COLOURS[6][1], 1)
-    L.new(shader.outputs[0], N.new("ShaderNodeOutputMaterial").inputs["Surface"])
+    surface = shader.outputs[0]
+    if wipe:
+        x = N.new("ShaderNodeSeparateXYZ")
+        L.new(place, x.inputs[0])
+        inside = []
+        for name, sign in (("wipe from", 1), ("wipe to", -1)):      # mm from each cut, positive where the part is there
+            cut = N.new("ShaderNodeAttribute")
+            cut.attribute_type, cut.attribute_name = "OBJECT", name
+            inside.append(math_node("MULTIPLY", math_node("SUBTRACT", x.outputs["X"], cut.outputs["Fac"]), sign))
+        near_cut = math_node("MINIMUM", *inside)
+        line, there = N.new("ShaderNodeEmission"), N.new("ShaderNodeMixShader")
+        line.inputs["Color"].default_value = (*WIPE_COLOUR, 1)
+        line.inputs["Strength"].default_value = WIPE_GLOW
+        lit = N.new("ShaderNodeMixShader")
+        L.new(math_node("LESS_THAN", near_cut, WIPE_LINE), lit.inputs[0])
+        L.new(surface, lit.inputs[1])
+        L.new(line.outputs[0], lit.inputs[2])
+        L.new(math_node("GREATER_THAN", near_cut, 0.0), there.inputs[0])
+        L.new(N.new("ShaderNodeBsdfTransparent").outputs[0], there.inputs[1])
+        L.new(lit.outputs[0], there.inputs[2])
+        surface = there.outputs[0]
+    L.new(surface, N.new("ShaderNodeOutputMaterial").inputs["Surface"])
     return mat
 
 
@@ -234,7 +259,7 @@ SWEEP_REACH = 330.0                             # mm the strip goes to each side
 FILM_BEHIND = 290.0                             # mm from the middle of the stage to the film
 INSIDE_LAMPS = [(-40, -52, 50), (-34, -22, 50), (0, -36, 50), (28, -24, 50), (57, -50, 50), (0, -40, 30)]     # above and
                                                 # under the board of the hollow case, in its own mm
-INSIDE_WATTS, INSIDE_COLOUR = 1.6e5, (1.0, 0.36, 0.07)
+INSIDE_WATTS, INSIDE_COLOUR = 1.6e5, (1.0, 0.24, 0.30)
 RAY_PLACE, RAY_SIZE, RAY_SPREAD = (0, -42, 46), (124, 60), 3.5       # a lamp right under the grid that shines straight out of it
 RAY_WATTS, RAY_COLOUR = 3.0e6, (1.0, 0.43, 0.11)
 HAZE, HAZE_PER_MM = ((-260, 260), (-230, 260), (-170, 170)), 0.0011
@@ -422,30 +447,33 @@ class Cast:
     """The controllers in the scene, moved with motion blur."""
 
     def __init__(self, sc):
-        self.sc, self.models, self.paints, self.dressed, self.on = sc, Models(), {}, set(), []
+        self.sc, self.models, self.paints, self.dressed, self.on = sc, Models(), {}, {}, []
 
     def dress(self, actor):
         name = self.models.name_of(actor.model)
         parts = self.models.load(actor.model)
-        if name in self.dressed:
+        look = (actor.paint, actor.wipe is not None)
+        if self.dressed.get(name) == look:
             return parts
-        self.dressed.add(name)
-        paint = self.paints.get(actor.paint) or self.paints.setdefault(actor.paint, plastic(actor.paint))
+        fresh = name not in self.dressed
+        self.dressed[name] = look
+        paint = self.paints.get(look) or self.paints.setdefault(look, plastic(*look))
         for p in parts:
             slots = p.object.data.materials
             metal = bool(slots) and slots[0] is not None and slots[0].name.startswith(expansion.METAL)
             if not metal:
                 slots.clear()
                 slots.append(paint)
-            p.object.rotation_mode = "QUATERNION"
-            self.sc.collection.objects.link(p.object)
+            if fresh:
+                p.object.rotation_mode = "QUATERNION"
+                self.sc.collection.objects.link(p.object)
             p.object.hide_render = True
         return parts
 
     def show(self, n, fps):
         t = (n - 1) / fps
         actors = story.scene_at(t)
-        half = SHUTTER / 2
+        half = shutter(fps) / 2
         moments = [(n + d, t + d / fps) for d in (-half, 0.0, half)]
         moments = [(f, u if story.same_take(min(t, u), max(t, u)) and u >= 0 else t) for f, u in moments]
         for o in self.on:
@@ -469,13 +497,23 @@ class Cast:
                     o.keyframe_insert("rotation_quaternion", frame=frame)
             for part in self.models.load(now.model):
                 part.object.hide_render = False
+                if now.wipe:
+                    part.object["wipe from"], part.object["wipe to"] = now.wipe
+                    part.object.update_tag()
                 self.on.append(part.object)
         return actors
 
 
 # ---------------------------------------------------------------- frames
 
-SHUTTER = 0.5
+SHUTTER = 0.5 / 30               # s
+
+
+def shutter(fps):
+    """In frames. The blur is as long at any frame rate."""
+    return SHUTTER * fps
+
+
 QUALITIES = {"low": (640, 14, 0.08), "medium": (1280, 24, 0.05), "high": (1920, 40, 0.03)}      # width, samples, noise
 
 
@@ -483,7 +521,7 @@ def film_file(n):
     return os.path.join(FILM, f"film_{n:04d}.exr")
 
 
-def render_settings(sc, quality):
+def render_settings(sc, quality, fps):
     R.render_settings(sc)
     width, samples, noise = QUALITIES[quality]
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = width, round(width / story.ASPECT), 100
@@ -494,7 +532,7 @@ def render_settings(sc, quality):
     cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 6, 2, 3, 6
     if not R.enable_gpu():
         cy.device, cy.denoiser = "CPU", "OPENIMAGEDENOISE"
-    sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, SHUTTER
+    sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, shutter(fps)
     sc.view_settings.view_transform = "Khronos PBR Neutral"     # keeps the colours of the film pure where they are bright
     sc.view_settings.look = "None"
 
@@ -511,7 +549,6 @@ def save_film(picture, path, sc):
 
 
 def prepare(opt):
-    import grip_showcase_film
     import grip_showcase_sound
     os.makedirs(FILM, exist_ok=True)
     grip_showcase_sound.make(os.path.join(models.FOLDER, "sound.wav"))
@@ -525,11 +562,15 @@ def prepare(opt):
     form.file_format, form.color_mode, form.color_depth, form.exr_codec = "OPEN_EXR", "RGB", "16", "DWAA"
     start = time.time()
     wanted = opt["frames"]
-    for n, picture in grip_showcase_film.simulate(Models().meshes, opt["fps"], wanted[-1], seconds=(wanted[0] - 1) / opt["fps"],
+    if story.LIQUID == "ink" and story.SOLID:
+        import grip_showcase_ink as liquid
+    else:
+        import grip_showcase_film as liquid
+    for n, picture in liquid.simulate(Models().meshes, opt["fps"], wanted[-1], seconds=(wanted[0] - 1) / opt["fps"],
                                                         letters=letters.Letters().meshes if story.SOLID else None):
         if picture is not None:
             save_film(picture, film_file(n), sc)
-        if n % 50 == 0:
+        if n % 20 == 0:
             print("FILM", n, f"{time.time() - start:.0f} s", flush=True)
 
 
@@ -560,7 +601,7 @@ def main():
         return
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
-    render_settings(sc, opt["quality"])
+    render_settings(sc, opt["quality"], opt["fps"])
     sc.render.fps = opt["fps"]
     stage, cast, words = Stage(sc), Cast(sc), letters.Letters(sc)
     if words.film:
@@ -572,7 +613,7 @@ def main():
     print(f"PLAN: {len(opt['frames'])} frames at {opt['fps']} fps, quality {opt['quality']} -> {out}", flush=True)
     for n in opt["frames"]:
         stage.show(n, (n - 1) / opt["fps"], cast.show(n, opt["fps"]))
-        words.show(n, opt["fps"], SHUTTER)
+        words.show(n, opt["fps"], shutter(opt["fps"]))
         sc.frame_set(n)
         sc.render.filepath = os.path.join(out, f"frame_{n:04d}.png")
         bpy.ops.render.render(write_still=True)
