@@ -6,15 +6,11 @@
     <img alt="Grip" src="./media/logo_light.svg" width="200">
   </picture>
   <br>
-  GRIP
+  GRIP (BETA)
 </h1>
 
 <p align="center">
   <b>A procedural, 3D printable game controller case for the Alpakka, made with Blender geometry nodes.</b>
-</p>
-
-<p align="center">
-  <b>BETA!</b>
 </p>
 
 <p align="center">
