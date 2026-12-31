@@ -73,6 +73,8 @@ Parts and versions not named here print without supports. *Indent* and *top grid
 
 All sticks have the same areas on the underside.
 
+The green block at the back of the scroll wheel holder is a support that is already in the model: nothing to paint there, snap it off after printing.
+
 ## Clean prints matter here
 
 The middle plate clicks into both shells, so a warped part does not go together. Make sure the parts stick well to the bed, keep stringing low, and clean the groove of the middle plate and the ridges inside the shells before assembly. The solid support interface keeps the surfaces of the middle plate smooth.

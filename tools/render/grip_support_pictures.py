@@ -24,6 +24,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 SUPPORT, BLOCKED = 1, 2
+MODELLED = "scrollwheel_holder"  # has a support in its model: a loose piece on the plate, snapped off after printing
 COLOURS = ((0.36, 0.37, 0.39), (0.0, 0.42, 0.10), (0.75, 0.02, 0.015))
 PLATE = (0.035, 0.04, 0.05)
 VIEW = 35  # degrees above the plate of the left view
@@ -81,6 +82,23 @@ def areas(verts, tris, paint, settings):
             flat = [i for i in flat if tree.ray_cast(centre[i] - (0, 0, 0.02), (0, 0, -1))[0] is None]
         marks[flat] = SUPPORT
     return marks
+
+
+def modelled_support(verts, tris):
+    """The triangles of the loose pieces that stand on the plate, without the biggest one, the part itself."""
+    same = np.unique(np.round(verts, 3), axis=0, return_inverse=True)[1].ravel()[tris]
+    piece = np.arange(same.max() + 1)
+    while True:  # every corner takes the lowest number among its triangles, until nothing changes
+        lowest = piece[same].min(axis=1)
+        new = piece.copy()
+        np.minimum.at(new, same, lowest[:, None])
+        if (new == piece).all():
+            break
+        piece = new
+    number = piece[same[:, 0]]
+    standing = [n for n in np.unique(number) if verts[tris[number == n]][:, :, 2].min() < 0.05]
+    part = max(standing, key=lambda n: np.ptp(verts[tris[number == n]].reshape(-1, 3), axis=0).prod())
+    return np.isin(number, [n for n in standing if n != part])
 
 
 def material(colour, rough=0.75):
@@ -183,6 +201,8 @@ def main(args):
         if not wanted and not paint.any():
             continue
         marks = areas(verts, tris, paint, settings)
+        if name == MODELLED:
+            marks[modelled_support(verts, tris)] = SUPPORT
         path = os.path.join(out, "%s_%s.webp" % (controller, re.sub(r"[^\w-]+", "_", name).strip("_")))
         picture(verts, tris, marks, path, quarter)
         print("PICTURE", path)

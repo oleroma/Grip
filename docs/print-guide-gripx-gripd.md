@@ -106,6 +106,8 @@ Parts and versions not named here print without supports. *Indent* cases and bot
 
 The `StickL_Xbox_cap` picture has a third view, for the support under the cap. The other sticks have the same areas as the first picture.
 
+The green block at the back of the scroll wheel holder is a support that is already in the model: nothing to paint there, snap it off after printing.
+
 ## PCB slot
 
 The board sits on a 1 mm edge around the inside of the case bottom. That edge needs the supports: check that they reach it before you print, and clean it well afterwards.

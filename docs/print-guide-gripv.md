@@ -65,6 +65,8 @@ Parts and versions not named here print without supports. *Indent* and *top grid
 
 All sticks have the same areas on the underside.
 
+The green block at the back of the scroll wheel holder is a support that is already in the model: nothing to paint there, snap it off after printing.
+
 ## PCB slot
 
 The board sits on a 1 mm edge around the inside of the case bottom. The solid support interface keeps that edge smooth, and the supports come off in one piece.
