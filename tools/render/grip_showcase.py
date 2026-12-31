@@ -1,4 +1,4 @@
-r"""The showcase clip of Grip: 20 seconds with every shape and version, dramatic light, and behind the controllers a thin
+r"""The showcase clip of Grip: 30 seconds with every shape and version, dramatic light, and behind the controllers a thin
 film of soap that reacts to how they move. The words are solid letters of matte glass or chrome, or stand in the film itself
 (environment variable LETTERS: glass, chrome or film).
 

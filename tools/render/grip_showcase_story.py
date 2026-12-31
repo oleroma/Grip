@@ -1,6 +1,7 @@
 """What happens when in the showcase clip (grip_showcase.py): shots, moves, presses, lights, words and hits.
 
-Everything here is a function of the time in seconds and needs only numpy, so the fluid (grip_showcase_film.py), the
+The shots are takes with a clock of their own, and CUT says which piece of them runs when, how fast, and in front of which ink.
+Everything else is in the clip's own time. All of it is a function of the time in seconds and needs only numpy, so the fluid (grip_showcase_film.py), the
 sound (grip_showcase_sound.py) and the render read the same story and stay together. The music runs at 120 beats a minute:
 half a second is a beat, two seconds are a bar.
 
@@ -13,7 +14,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-SECONDS = 20.0
+SECONDS = 30.0
 BEAT = 0.5
 CAMERA_AWAY = 360.0             # mm from the camera to the middle of the stage
 LENS, SENSOR = 42.0, 36.0
@@ -106,14 +107,15 @@ class Press(NamedTuple):
     length: float = 0.22
 
 
+# On the clock of the takes.
 CAPS = {"home cap", "abxy caps", "select caps", "dpad caps"}
 CAP_TRAVEL, TRIGGER_TRAVEL, BUMPER_TRAVEL = 1.5, 1.6, 1.6         # mm; a bit more than the real 0.7, to be seen
 WAVE_AT, WAVE_SPREAD, WAVE_LENGTH = 10.02, 0.42, 0.26              # a wave of presses over the face, left to right
 TILT = 17.0
 TRIGGER_PULLS = [Press("R2", 11.0), Press("L2", 11.125), Press("R4", 11.25), Press("L4", 11.375),
                  Press("R1", 11.5), Press("L1", 11.625), Press("R2", 11.75), Press("L2", 11.75)]
-PRESSES = [Press("abxy cap down", 1.5, 0.3), Press("R2", 3.2, 0.26)] + TRIGGER_PULLS
-STICK_TURNS = [(10.0, 11.0, 2.0), (17.9, 19.0, 0.0)]              # from, to, turns
+PRESSES = [Press("R2", 3.2, 0.26)] + TRIGGER_PULLS
+STICK_TURNS = (10.0, 11.0, 2.0)          # from, to, turns
 
 
 def stick_tilt(t, side):
@@ -121,7 +123,7 @@ def stick_tilt(t, side):
     macro = 0.8 * TILT * pulse(t, 0.12, 0.95)
     if macro:
         return macro, 40 + 200 * t
-    start, end, turns = STICK_TURNS[0]
+    start, end, turns = STICK_TURNS
     x = (t - start) / (end - start)
     if 0 < x < 1:
         return TILT * min(1, 5 * x, 5 * (1 - x)), side * 360 * turns * x + 90
@@ -129,7 +131,8 @@ def stick_tilt(t, side):
 
 
 def part_matrix(leaf, part, pivot, t):
-    """How a part has moved inside its controller."""
+    """How a part has moved inside its controller at the time t of the clip."""
+    t = take_at(t)[1]
     pressed = sum(pulse(t, p.at, p.length) for p in PRESSES if p.part == part)
     if leaf in CAPS:
         pressed += pulse(t, WAVE_AT + WAVE_SPREAD * (pivot[0] + 70) / 140, WAVE_LENGTH)
@@ -150,7 +153,7 @@ def part_matrix(leaf, part, pivot, t):
     return np.eye(4)
 
 
-# ---------------------------------------------------------------- shots
+# ---------------------------------------------------------------- takes
 
 class Actor(NamedTuple):
     """A controller on the stage."""
@@ -171,11 +174,6 @@ def macro_stick(t):
     return [Actor("D", aim((34, -52, 60), 38 - 14 * t, -52 + 8 * t, 12, (6, -258 - 6 * t, -6)), "bone")]
 
 
-def macro_caps(t):
-    u = t - 1
-    return [Actor("D", aim((49, -21, 56), -34 + 12 * u, -40 - 8 * u, -14, (-3, -240 - 8 * u, 0)), "bone")]
-
-
 def macro_grip(t):
     u = t - 2
     return [Actor("V", aim((62, -45, 12), -96 + 16 * u, 8, 0, (-10, -170 - 10 * u, -4 + 6 * u)), "blue")]
@@ -184,19 +182,6 @@ def macro_grip(t):
 def macro_trigger(t):
     u = t - 3
     return [Actor("X", aim((40, -14, 22), 158 + 16 * u, 34, 8, (0, -220 - 14 * u, 0)), "graphite")]
-
-
-STUTTER = [("D", (44, -52, 52), (20, -66, 10), -262, "bone"), ("X", (5, -60, 56), (-20, -45, -10), -270, "graphite"),
-           ("D fill", (-62, -62, 10), (70, 5, 10), -215, "bone")]
-
-
-def stutter(t):
-    """Three pictures of an eighth of a second, then black."""
-    i = int((t - 3.5) / 0.125)
-    if i >= len(STUTTER):
-        return []
-    model, point, (yaw, pitch, roll), near, paint = STUTTER[i]
-    return [Actor(model, aim(point, yaw + 40 * (t - 3.5), pitch, roll, (0, near, 0)), paint)]
 
 
 def hero(t):
@@ -219,23 +204,17 @@ def reshape(t):
 
 
 LINE_UP = [("D", "bone", CENTRE_X), ("X", "graphite", CENTRE_X), ("V", "blue", CENTRE_V)]
-SWAP_IN = 0.1           # s before the beat in which the last one starts to turn away
+SWAP_IN = 0.1           # s before its end in which each starts to turn away
 
 
 def versions(t):
-    """One after the other on the beat, each spun in by the one before; then all three again, faster."""
-    if t < 9.5:
-        i, start, length = int((t - 8) / 0.5), 8 + 0.5 * int((t - 8) / 0.5), 0.5
-    else:
-        i = int((t - 9.5) / 0.125)
-        start, length = 9.5 + 0.125 * i, 0.125
-    model, paint, centre = LINE_UP[i % 3]
-    u = t - start
-    quick = length < 0.5
-    yaw = track(u, [(0, -110), (0.75 * length, 0, out), (length - SWAP_IN, 5, lambda x: x), (length, 85, into)]) if not quick else -20 + 220 * u + 20 * (i % 3)
-    pitch = [-18, -30, -24][i % 3] + 12 * u
-    near = track(u, [(0, -70), (0.6 * length, -20, out)]) if not quick else -40 - 14 * i
-    return [Actor(model, aim(centre, yaw, pitch, [6, -8, 5][i % 3], (0, near, -26)), paint)]
+    """One after the other, each spun in by the one before."""
+    i = min(int((t - 8) / 0.5), 2)
+    u = t - 8 - 0.5 * i
+    model, paint, centre = LINE_UP[i]
+    yaw = track(u, [(0, -110), (0.375, 0, out), (0.5 - SWAP_IN, 5, lambda x: x), (0.5, 85, into)])
+    near = track(u, [(0, -70), (0.3, -20, out)])
+    return [Actor(model, aim(centre, yaw, [-18, -30, -24][i] + 12 * u, [6, -8, 5][i], (0, near, -26)), paint)]
 
 
 def controls(t):
@@ -277,12 +256,8 @@ def grid_near(t):
 
 
 def texture(t):
-    if t < 14.5:
-        u = t - 14
-        return [Actor("D fill", aim((-58, -56, 14), 64 + 50 * out(u / 0.5), 6 + 10 * u, 6, (4, -186 + 30 * u, 0)), "bone")]
-    u = t - 14.5
-    yaw = track(t, [(14.5, 214), (14.9, 150, out), (15.0, 130, into)])
-    return [Actor("X fill", aim(CENTRE_X, yaw, 34 - 10 * u, -8, (0, -92, -6)), "graphite")]
+    u = t - 14
+    return [Actor("D fill", aim((-58, -56, 14), 64 + 50 * out(u / 0.5), 6 + 10 * u, 6, (4, -186 + 30 * u, 0)), "bone")]
 
 
 def explosion_time(t):
@@ -313,16 +288,49 @@ def finale(t):
     return actors
 
 
-SHOTS = [(0.0, macro_stick), (1.0, macro_caps), (2.0, macro_grip), (3.0, macro_trigger), (3.5, stutter), (4.0, hero),
-         (6.0, reshape), (8.0, versions), (10.0, controls), (12.0, grid_reveal), (13.0, grid_near), (14.0, texture), (15.0, explode), (17.5, finale)]
-# Moments where the picture jumps although the shot goes on: nothing really moved there.
-JUMPS = sorted({s for s, _ in SHOTS} | {8.5, 9.0, 9.5, 9.625, 9.75, 9.875, 11.0, 14.5, 3.625, 3.75, 3.875})
+# ---------------------------------------------------------------- the cut
+
+class Piece(NamedTuple):
+    """From `at` on the clip shows the take from `first` to `last` of its own clock, in the time there is until the next piece.
+    ink is the colour behind it; without one the take before goes on, only at another speed."""
+    at: float
+    take: object
+    first: float
+    last: float
+    ink: str = None
+
+
+CUT = [Piece(0.0, macro_stick, 0, 1, "pink"), Piece(1.5, macro_grip, 2, 3, "teal"), Piece(3.0, macro_trigger, 3, 3.5, "violet"),
+       Piece(4.0, hero, 4, 5, "pink"), Piece(5.5, hero, 5, 6), Piece(6.5, reshape, 6, 8, "teal"),
+       Piece(9.5, versions, 8, 8.5, "violet"), Piece(10.5, versions, 8.5, 9, "red"), Piece(11.5, versions, 9, 9.5, "cyan"),
+       Piece(12.5, controls, 10, 11, "blue"), Piece(14.0, controls, 11, 12, "rose"),
+       Piece(15.5, grid_reveal, 12, 13, "violet"), Piece(17.5, grid_near, 13, 14, "teal"), Piece(20.5, texture, 14, 14.5, "blue"),
+       Piece(22.0, explode, 15, 17, "rose"), Piece(24.5, explode, 17, 17.5),
+       Piece(25.0, finale, 17.5, 18.5, "pink"), Piece(27.0, finale, 18.5, 20)]
+JUMPS = [p.at for p in CUT if p.ink]        # where the picture jumps: nothing really moved there
+FINALE = 25.0                               # from here on every controller brings ink of its own
+FINALE_INKS = {"D": "pink", "V": "cyan", "X": "amber"}
+
+
+def take_at(t):
+    """(the piece that runs at the time t of the clip, the time on the clock of its take)."""
+    i = max(k for k, p in enumerate(CUT) if t >= p.at - 1e-6 or k == 0)
+    piece, end = CUT[i], (CUT[i + 1].at if i + 1 < len(CUT) else SECONDS)
+    s = piece.first + (piece.last - piece.first) * (t - piece.at) / (end - piece.at)
+    return piece, min(max(s, piece.first), piece.last - 1e-6)
+
+
+def when(s):
+    """When the clip shows the time s of the takes; None if that was cut out."""
+    for piece, end in zip(CUT, [p.at for p in CUT[1:]] + [SECONDS]):
+        if piece.first <= s < piece.last:
+            return piece.at + (end - piece.at) * (s - piece.first) / (piece.last - piece.first)
 
 
 def scene_at(t):
     """The actors on the stage at t."""
-    shot = next(f for start, f in reversed(SHOTS) if t >= start - 1e-6)
-    return shot(max(t, next(start for start, f in SHOTS if f is shot)))
+    piece, s = take_at(t)
+    return piece.take(s)
 
 
 def same_take(a, b):
@@ -351,12 +359,11 @@ class Ring(NamedTuple):
 
 
 WORDS = [
-    Word("GRIP", 4.0, 5.3, height=0.52, y=0.33),
-    Word("D", 8.0, 8.42, height=0.94, y=0.44), Word("X", 8.5, 8.92, height=0.94, y=0.44), Word("V", 9.0, 9.42, height=0.94, y=0.44),
+    Word("GRIP", 4.0, 5.6, height=0.52, y=0.33),
+    Word("D", 9.5, 10.4, height=0.94, y=0.44), Word("X", 10.5, 11.4, height=0.94, y=0.44), Word("V", 11.5, 12.4, height=0.94, y=0.44),
 ]
-RINGS = [Ring(1.5, 0.35, 0.47, 0.5), Ring(4.0, 1.5), Ring(5.0, 0.6), Ring(6.0, 0.5), Ring(8.0, 0.7), Ring(8.5, 0.7), Ring(9.0, 0.7),
-         Ring(9.5, 0.4), Ring(10.0, 0.6), Ring(11.0, 0.5), Ring(14.0, 1.0), Ring(14.5, 0.6), Ring(15.0, 1.6), Ring(17.5, 1.7),
-         Ring(18.0, 0.7), Ring(18.5, 1.0)]
+RINGS = [Ring(4.0, 1.5), Ring(5.5, 0.6), Ring(6.5, 0.5), Ring(9.5, 0.7), Ring(10.5, 0.7), Ring(11.5, 0.7), Ring(12.5, 0.6),
+         Ring(14.0, 0.5), Ring(20.5, 1.0), Ring(22.0, 1.6), Ring(25.0, 1.7), Ring(25.5, 0.7, 0.2), Ring(26.0, 0.7, 0.8), Ring(27.0, 1.0)]
 
 # What the words are made of: solid letters of matte "glass" or "chrome" between the film and the controllers, or the "film"
 # itself, as in the first version of the clip (set LETTERS=film to get that one).
@@ -418,19 +425,22 @@ UPRIGHT = np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])            # text lies 
 
 # Behind the controllers: glowing "ink" in one colour at a time, "inks" in several colours at once, or a "film" of soap.
 LIQUID = os.environ.get("LIQUID", "ink")
-INK_TURNS = [(0.0, "pink"), (6.0, "violet"), (10.0, "blue"), (14.0, "teal"), (17.5, "pink")]     # s: its colour from there on
 
 
 def thinning(t):
-    """How much faster than usual the film thins out: it clears the stage for the hollow case and for the end title."""
-    return 1 + 1.2 * (LIQUID == "film" and 12 <= t < 14) + 3.0 * smooth((t - 18.2) / 0.4)
+    """How much faster than usual the liquid thins out. The film clears the stage for the hollow case and for the end title."""
+    if LIQUID != "film":
+        return 1 - 0.5 * smooth((t - FINALE) / 0.5)        # the last mix stays on
+    return 1 + 1.2 * (15.5 <= t < 20.5) + 3.0 * smooth((t - 26.7) / 0.6)
 
 
 # ---------------------------------------------------------------- light
 
-KICKS = [4.0 + 0.5 * i for i in range(16)] + [14.0 + 0.5 * i for i in range(10)]
-SNARES = [4.5 + 1.0 * i for i in range(8)] + [14.5, 15.5, 16.5]
-FLASHES = [(4.0, 1.0), (14.0, 0.7), (15.0, 0.6), (17.5, 1.0), (18.5, 0.5)]
+DROP, BREAK, SECOND_DROP, SUCK, SLAM, LAST = 4.0, 15.5, 20.5, 24.5, 25.0, 27.0       # the parts of the music
+KICKS = [DROP + BEAT * i for i in range(23)] + [SECOND_DROP + BEAT * i for i in range(8)] + [SLAM, SLAM + BEAT, SLAM + 2 * BEAT, LAST]
+SNARES = [DROP + BEAT + 2 * BEAT * i for i in range(11)] + [SECOND_DROP + BEAT + 2 * BEAT * i for i in range(4)]
+LAMPS = [BREAK + 2 * BEAT * i for i in range(5)]        # the lamps in the hollow case swell
+FLASHES = [(4.0, 1.0), (20.5, 0.7), (22.0, 0.6), (25.0, 1.0), (27.0, 0.5)]
 
 
 class Light(NamedTuple):
@@ -449,14 +459,13 @@ class Light(NamedTuple):
 def light_at(t):
     beat = max(hit(t, k, 0.35) for k in KICKS)
     snare = max(hit(t, s, 0.25) for s in SNARES)
-    if t < 4:
-        start = max(s for s, _ in SHOTS if s <= t + 1e-6)
-        length = {0.0: 1.0, 1.0: 1.0, 2.0: 1.0, 3.0: 0.5}.get(start, 0.5)
-        x = (t - start) / length
-        return Light(0.02, 0.25 + 0.5 * (start == 2.0) + 0.6 * (start == 3.5), 0.05, 0.25, 0.45 if start == 1.0 else 0.6 if start == 0.0 else 1.0, -1.25 + 2.5 * x, 0.5, 0)
-    if 12 <= t < 14:
-        glow = 0.55 + 0.6 * max(hit(t, 12 + 0.5 * i, 0.4) for i in range(4))
-        return Light(0.8, 1.1, 1.0, 0.6, 0.8, -0.5 + 1.0 * ((t - 12) % 1), 0.9, glow)
-    fade = 1 - smooth((t - 19.35) / 0.6)
+    piece, s = take_at(t)
+    x = (s - piece.first) / (piece.last - piece.first)
+    if t < DROP:
+        return Light(0.02, 0.75 if piece.take is macro_grip else 0.25, 0.05, 0.25, 0.6 if piece.at == 0 else 1.0, -1.25 + 2.5 * x, 0.5, 0)
+    if BREAK <= t < SECOND_DROP:
+        glow = 0.55 + 0.6 * max(hit(t, at, 0.8) for at in LAMPS)
+        return Light(0.8, 1.1, 1.0, 0.6, 0.8, -0.5 + x, 0.9, glow)
+    fade = 1 - smooth((t - 29.35) / 0.6)
     sweep_x = -1.3 + 2.6 * ((t / 2) % 1)
     return Light((0.55 + 0.25 * beat) * fade, (0.9 + 0.8 * snare) * fade, (0.8 + 0.4 * beat) * fade, (0.7 + 0.5 * beat) * fade, 0.8 * fade, sweep_x, fade, 0)

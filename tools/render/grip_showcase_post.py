@@ -27,10 +27,10 @@ SPLIT = 0.0035                  # red and blue part by so many picture widths at
 EXPOSURE = 0.38                 # how much brighter a hit makes the picture
 VIGNETTE = 0.42
 GRAIN = 0.012
-SHAKES = [(4.0, 1.0), (5.0, 0.35), (6.0, 0.4), (8.0, 0.4), (8.5, 0.4), (9.0, 0.4), (14.0, 0.7), (15.0, 0.9), (17.5, 1.1), (18.5, 0.5)]
-CUTS = [(0.0, 0.10), (3.875, 1.0)]
-TITLE_IN, TITLE_LETTER = 18.5, 0.07     # when the end title lands, and s between its letters
-FADE_OUT = (19.55, 19.97)
+SHAKES = [(4.0, 1.0), (5.5, 0.35), (6.5, 0.4), (9.5, 0.4), (10.5, 0.4), (11.5, 0.4), (20.5, 0.7), (22.0, 0.9), (25.0, 1.1), (27.0, 0.5)]
+BLACK = (3.875, 4.0)            # a breath before the first drop
+TITLE_IN, TITLE_LETTER = story.LAST, 0.07     # when the end title lands, and s between its letters
+FADE_OUT = (29.55, 29.97)
 
 
 def hits(t, fade):
@@ -165,7 +165,7 @@ def grade(job):
         x = x * (1 - letters) + 0.95 * letters
     a, b = FADE_OUT
     x *= 1 - story.smooth((t - a) / (b - a))
-    if 3.875 <= t < 4.0 - 1e-6:
+    if BLACK[0] <= t < BLACK[1] - 1e-6:
         x *= 0
     over = np.maximum(x.max(-1, keepdims=True), 1e-6)   # bright spots roll off with all three colours together
     x *= np.where(over > 0.8, (0.8 + 0.2 * np.tanh((over - 0.8) / 0.2)) / over, 1)

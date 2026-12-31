@@ -1,5 +1,6 @@
 """Glowing ink behind the controllers of the showcase clip (grip_showcase.py), brightest where they stir it. It has one
-colour at a time (story.INK_TURNS): the next one comes out around the controllers and diffuses through the one before. Or, with
+colour at a time (story.CUT): the next one comes out around the controllers and diffuses through the one before. At the end
+each controller brings its own, and they mix. Or, with
 LIQUID=inks, several colours at once that fold into each other.
 
 The flow is the one of grip_showcase_film.py. Every colour has a share of the liquid in each cell; what is left is dark. How
@@ -19,7 +20,8 @@ def linear(*hexes):
     return np.array([[(int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4)] for h in hexes], np.float32)
 
 
-COLOURS = {"pink": "ff6af7", "violet": "7d55ff", "blue": "2c8cff", "teal": "18cdbf"}     # sRGB; pink is what Oryx starts with on Windows
+COLOURS = {"pink": "ff6af7", "violet": "7d55ff", "blue": "2c8cff", "cyan": "22c4ff", "teal": "18cdbf", "rose": "ff4f8b", "red": "ff4338",
+           "amber": "ff9a1f"}     # sRGB; pink is what Oryx starts with on Windows
 MANY = np.array([(0.13, 0.10, 1.00), (1.00, 0.02, 0.36), (1.00, 0.24, 0.02), (0.00, 0.62, 0.85)], np.float32)
 PLENTY = np.array([0.08, 0.05, 0.05, -0.18], np.float32)       # more of one ink, less of another
 POUR = 26.0                     # how fast a quick edge fills the liquid beside it with ink (1/s)
@@ -31,7 +33,7 @@ TURN = 7.0                      # how fast an ink takes on the colour of the nex
 TURN_CELLS, TURN_ALONE = 10.0, 0.06     # from how far away it does, and how much of that happens without any near
 STIR_SECONDS = 0.5              # how long sheared liquid keeps its glow
 THICK = 1.5
-GLOW, GLOW_MANY, STIR_GLOW, SHINE = 0.30, 0.80, 3.0, 0.30
+GLOW, GLOW_FINALE, GLOW_MANY, STIR_GLOW, SHINE = 0.30, 0.75, 0.80, 3.0, 0.30
 RADIUS = 150.0                  # cells: about half a controller
 
 
@@ -108,26 +110,49 @@ class Ink(Inks):
     """One colour at a time."""
     colours, mix, glow = linear(*COLOURS.values()), MIX, GLOW
 
+    def __init__(self, outline):
+        super().__init__(outline)
+        self.shares = np.zeros_like(self.inks)
+
     @staticmethod
     def now(t):
-        """The number of the colour that comes out at t."""
-        return list(COLOURS).index(next(name for start, name in reversed(story.INK_TURNS) if t >= start - 1e-6))
+        """Which colours come out at t: {number of the colour: the controller that brings it, None for all}."""
+        names = list(COLOURS)
+        if t >= story.FINALE - 1e-6:
+            return {names.index(story.FINALE_INKS[a.model]): a for a in story.scene_at(t)}
+        return {names.index(next(p.ink for p in reversed(story.CUT) if p.ink and t >= p.at - 1e-6)): None}
 
     def recipe(self, t):
-        shares = np.zeros_like(self.inks)
-        shares[self.now(t)] = 1
-        return shares
+        """Around each controller its own ink."""
+        self.shares[:] = 0
+        now = self.now(t)
+        if len(now) == 1:
+            self.shares[next(iter(now))] = 1
+            return self.shares
+        x, y = np.meshgrid(np.arange(NX, dtype=np.float32), np.arange(NY, dtype=np.float32))
+        near = []
+        for actor in now.values():
+            middle = flow.project((actor.place @ (*story.CENTRE_X, 1.0))[None, :3])[0]
+            near.append(-((x - middle[0]) ** 2 + (y - middle[1]) ** 2) / (0.12 * NX) ** 2)
+        near = np.exp(np.stack(near) - np.max(near, 0))
+        near /= near.sum(0)
+        for k, share in zip(now, near):
+            self.shares[k] = cv2.resize(share.astype(np.float32), (NX * FINE, NY * FINE), interpolation=cv2.INTER_LINEAR)
+        return self.shares
 
     def turn(self, t, dt):
-        new = self.now(t)
-        near = cv2.resize(self.inks[new], (NX, NY), interpolation=cv2.INTER_AREA)
+        now = list(self.now(t))
+        self.mix = MIX if len(now) == 1 else MIX_MANY
+        self.glow += ((GLOW if t < story.FINALE else GLOW_FINALE) - self.glow) * (1 - math.exp(-dt / 0.3))
+        near = cv2.resize(self.inks[now].sum(0), (NX, NY), interpolation=cv2.INTER_AREA)
         near = TURN_ALONE + np.minimum(2 * cv2.GaussianBlur(near, (0, 0), TURN_CELLS), 1)
         share = cv2.resize(1 - np.exp(-TURN * dt * near).astype(np.float32), (NX * FINE, NY * FINE), interpolation=cv2.INTER_LINEAR)
         for k in range(len(self.inks)):
-            if k != new:
+            if k not in now:
                 moved = share * self.inks[k]
                 self.inks[k] -= moved
-                self.inks[new] += moved
+                for new in now:
+                    self.inks[new] += moved * self.mixed[new]
 
 
 def picture(liquid, t, width, height):
