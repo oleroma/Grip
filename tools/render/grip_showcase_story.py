@@ -167,12 +167,12 @@ def shape_share(t):
 
 
 def macro_stick(t):
-    return [Actor("V", aim((34, -52, 60), 38 - 14 * t, -52 + 8 * t, 12, (6, -258 - 6 * t, -6)), "blue")]
+    return [Actor("D", aim((34, -52, 60), 38 - 14 * t, -52 + 8 * t, 12, (6, -258 - 6 * t, -6)), "bone")]
 
 
 def macro_caps(t):
     u = t - 1
-    return [Actor("V", aim((49, -21, 56), -34 + 12 * u, -40 - 8 * u, -14, (-3, -240 - 8 * u, 0)), "blue")]
+    return [Actor("D", aim((49, -21, 56), -34 + 12 * u, -40 - 8 * u, -14, (-3, -240 - 8 * u, 0)), "bone")]
 
 
 def macro_grip(t):
@@ -182,11 +182,11 @@ def macro_grip(t):
 
 def macro_trigger(t):
     u = t - 3
-    return [Actor("V", aim((40, -14, 22), 158 + 16 * u, 34, 8, (0, -220 - 14 * u, 0)), "blue")]
+    return [Actor("X", aim((40, -14, 22), 158 + 16 * u, 34, 8, (0, -220 - 14 * u, 0)), "graphite")]
 
 
-STUTTER = [("V", (44, -52, 52), (20, -66, 10), -262, "blue"), ("V", (5, -60, 56), (-20, -45, -10), -270, "blue"),
-           ("V fill", (-62, -62, 10), (70, 5, 10), -215, "blue")]
+STUTTER = [("D", (44, -52, 52), (20, -66, 10), -262, "bone"), ("X", (5, -60, 56), (-20, -45, -10), -270, "graphite"),
+           ("D fill", (-62, -62, 10), (70, 5, 10), -215, "bone")]
 
 
 def stutter(t):
@@ -206,7 +206,7 @@ def hero(t):
     near = track(t, [(4.0, -330), (4.6, -36, out), (5.0, -44, lambda x: x), (5.4, -92, out), (5.8, -100, lambda x: x), (6.0, -130, into)])
     side = track(t, [(5.8, 0), (6.0, 90, into)])
     up = track(t, [(4.0, 40), (4.5, -16, out), (5.4, -14)])
-    return [Actor("V", aim(CENTRE_V, yaw, pitch, roll, (side, near, up)), "blue")]
+    return [Actor("D", aim(CENTRE_X, yaw, pitch, roll, (side, near, up)), "bone")]
 
 
 def reshape(t):
@@ -217,7 +217,7 @@ def reshape(t):
     return [Actor(("V shape", share), aim(CENTRE_V, yaw, pitch, 6 * math.sin(2 * u), (track(t, [(6.0, -80), (6.3, 0, out)]), -40 - 8 * u, -14)), "blue")]
 
 
-LINE_UP = [("V", "blue", CENTRE_V), ("D", "bone", CENTRE_X), ("X", "graphite", CENTRE_X)]
+LINE_UP = [("D", "bone", CENTRE_X), ("X", "graphite", CENTRE_X), ("V", "blue", CENTRE_V)]
 SWAP_IN = 0.1           # s before the beat in which the last one starts to turn away
 
 
@@ -242,25 +242,26 @@ def controls(t):
         u = t - 10
         yaw = track(t, [(10.0, -70), (10.35, -8, out), (10.85, 10, lambda x: x), (11.0, 80, into)])
         pitch = track(t, [(10.0, -10), (10.35, -34, out), (11.0, -42)])
-        model = "V" if t < 10.5 else "V stick"
-        return [Actor(model, aim((0, -47, 50), yaw, pitch, -6 + 10 * u, (0, -120 - 20 * u, -4)), "blue")]
+        model = "D" if t < 10.5 else "D stick"
+        return [Actor(model, aim((0, -47, 50), yaw, pitch, -6 + 10 * u, (0, -120 - 20 * u, -4)), "bone")]
     u = t - 11
     yaw = track(t, [(11.0, 100), (11.3, 172, out), (11.85, 190, lambda x: x), (12.0, 260, into)])
     pitch = track(t, [(11.0, 0), (11.3, 46, out), (12.0, 38)])
-    return [Actor("V stick", aim((0, -30, 27), yaw, pitch, 5 - 8 * u, (0, -105 - 14 * u, -4)), "blue")]
+    return [Actor("D stick", aim((0, -34, 27), yaw, pitch, 5 - 8 * u, (0, -105 - 14 * u, -4)), "bone")]
 
 
 def hollow(t):
+    """It lies back under the camera, so the rays that leave its grid go up through the picture."""
     u = t - 12
-    yaw = -38 + 34 * u + 60 * into((t - 13.75) / 0.25)
-    pitch = -30 - 9 * u
-    return [Actor("V hollow", aim(CENTRE_V, yaw, pitch, -8 + 5 * u, (0, -66 - 22 * u, -10)), "blue")]
+    yaw = -34 + 30 * u + 60 * into((t - 13.75) / 0.25)
+    pitch = track(t, [(12.0, -38), (12.7, -60, out), (14.0, -66, lambda x: x)])
+    return [Actor("V hollow", aim(CENTRE_V, yaw, pitch, -9 + 6 * u, (0, -70 - 16 * u, -40)), "blue")]
 
 
 def texture(t):
     if t < 14.5:
         u = t - 14
-        return [Actor("V fill", aim((-58, -50, 14), 64 + 50 * out(u / 0.5), 6 + 10 * u, 6, (4, -196 + 30 * u, 0)), "blue")]
+        return [Actor("D fill", aim((-58, -56, 14), 64 + 50 * out(u / 0.5), 6 + 10 * u, 6, (4, -186 + 30 * u, 0)), "bone")]
     u = t - 14.5
     yaw = track(t, [(14.5, 214), (14.9, 150, out), (15.0, 130, into)])
     return [Actor("X fill", aim(CENTRE_X, yaw, 34 - 10 * u, -8, (0, -92, -6)), "graphite")]
@@ -280,14 +281,14 @@ def explode(t):
 
 
 def finale(t):
-    """All three: V lands on the beat, the others come in on the half beats behind it."""
+    """All three: D lands on the beat, the others come in on the half beats behind it."""
     out_of_sight = 260
     drift = 6 * (t - 18)
-    actors = [Actor("V", aim(CENTRE_V, track(t, [(17.5, 0), (18.0, -16, out)]) + drift, track(t, [(17.5, -30), (18.0, -34, out)]), 0,
-                             (0, track(t, [(17.5, -20), (17.9, -30, out), (18.3, -28), (18.9, 44)]), -46)), "blue")]
+    actors = [Actor("D", aim(CENTRE_X, track(t, [(17.5, 0), (18.0, -16, out)]) + drift, track(t, [(17.5, -30), (18.0, -34, out)]), 0,
+                             (0, track(t, [(17.5, -20), (17.9, -30, out), (18.3, -28), (18.9, 44)]), -46)), "bone")]
     if t >= 17.75:
         x = track(t, [(17.75, -out_of_sight), (18.3, -104, out)])
-        actors.append(Actor("D", aim(CENTRE_X, track(t, [(17.75, -160), (18.4, 26, out)]) + drift, -24, -10, (x, 130, -4)), "bone"))
+        actors.append(Actor("V", aim(CENTRE_V, track(t, [(17.75, -160), (18.4, 26, out)]) + drift, -24, -10, (x, 130, -4)), "blue"))
     if t >= 18.0:
         x = track(t, [(18.0, out_of_sight), (18.5, 104, out)])
         actors.append(Actor("X", aim(CENTRE_X, track(t, [(18.0, 160), (18.6, -38, out)]) + drift, -24, 10, (x, 130, -4)), "graphite"))
@@ -333,12 +334,7 @@ class Ring(NamedTuple):
 
 WORDS = [
     Word("GRIP", 4.0, 5.3, height=0.52, y=0.33),
-    Word("SHAPE IT", 6.0, 7.5, height=0.33, y=0.24),
-    Word("V", 8.0, 8.42, height=0.94, y=0.44), Word("D", 8.5, 8.92, height=0.94, y=0.44), Word("X", 9.0, 9.42, height=0.94, y=0.44),
-    Word("PLAY IT", 10.0, 11.75, height=0.36, y=0.24),
-    Word("HOLLOW", 12.0, 13.5, height=0.33, y=0.24, nm=240.0),
-    Word("TEXTURE", 14.0, 14.9, height=0.30, y=0.22),
-    Word("BUILD IT", 15.5, 16.95, height=0.33, y=0.24),
+    Word("D", 8.0, 8.42, height=0.94, y=0.44), Word("X", 8.5, 8.92, height=0.94, y=0.44), Word("V", 9.0, 9.42, height=0.94, y=0.44),
 ]
 RINGS = [Ring(1.5, 0.35, 0.47, 0.5), Ring(4.0, 1.5), Ring(5.0, 0.6), Ring(6.0, 0.5), Ring(8.0, 0.7), Ring(8.5, 0.7), Ring(9.0, 0.7),
          Ring(9.5, 0.4), Ring(10.0, 0.6), Ring(11.0, 0.5), Ring(14.0, 1.0), Ring(14.5, 0.6), Ring(15.0, 1.6), Ring(17.5, 1.7),
@@ -349,8 +345,7 @@ RINGS = [Ring(1.5, 0.35, 0.47, 0.5), Ring(4.0, 1.5), Ring(5.0, 0.6), Ring(6.0, 0
 LETTERS = os.environ.get("LETTERS", "chrome")
 SOLID = LETTERS != "film"
 LETTERS_BEHIND = 150.0              # mm from the middle of the stage to the solid letters
-SOLID_SIZES = {"GRIP": (0.21, 0.145), "V": (0.36, 0.22), "D": (0.36, 0.22), "X": (0.36, 0.22)}     # text: (height, y) of
-SOLID_SIZE = (0.155, 0.145)                                                         # solid words, and of all others
+SOLID_WORD, SOLID_LETTER = (0.21, 0.145), (0.36, 0.22)      # (height, y) of solid words, and of single letters
 LETTER_IN, LETTER_OUT, LETTER_NEXT = 0.42, 0.35, 0.025                              # s
 
 
@@ -364,9 +359,9 @@ def letter_poses(t, advance):
     for w, word in enumerate(WORDS):
         if not word.start <= t < word.end + LETTER_OUT + 0.3:
             continue
-        height, y = SOLID_SIZES.get(word.text, SOLID_SIZE)
-        size = height * high
         single = len(word.text) == 1
+        height, y = SOLID_LETTER if single else SOLID_WORD
+        size = height * high
         steps = [advance(c) + 0.05 for c in word.text]
         pen = -(sum(steps) - 0.05) / 2
         for i, (c, step) in enumerate(zip(word.text, steps)):
@@ -426,7 +421,7 @@ class Light(NamedTuple):
     sweep_x: float
     film: float
     inside: float       # the lamps in the hollow case
-    rays: float = 0.0   # the one of them that shoots rays through the holes, into the haze
+    rays: float = 0.0   # the light that leaves its grid in straight rays, seen in the haze
 
 
 def light_at(t):
@@ -436,7 +431,7 @@ def light_at(t):
         start = max(s for s, _ in SHOTS if s <= t + 1e-6)
         length = {0.0: 1.0, 1.0: 1.0, 2.0: 1.0, 3.0: 0.5}.get(start, 0.5)
         x = (t - start) / length
-        return Light(0.02, 0.25 + 0.5 * (start == 2.0) + 0.6 * (start == 3.5), 0.05, 0.25, 0.7 if start == 1.0 else 1.0, -1.25 + 2.5 * x, 0.5, 0)
+        return Light(0.02, 0.25 + 0.5 * (start == 2.0) + 0.6 * (start == 3.5), 0.05, 0.25, 0.45 if start == 1.0 else 0.6 if start == 0.0 else 1.0, -1.25 + 2.5 * x, 0.5, 0)
     if 12 <= t < 14:
         # The eye closes down against the light that grows in the case: all else sinks into the dark.
         pulse = max(hit(t, 12 + 0.5 * i, 0.4) for i in range(4))

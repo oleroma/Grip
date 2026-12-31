@@ -235,8 +235,8 @@ FILM_BEHIND = 290.0                             # mm from the middle of the stag
 INSIDE_LAMPS = [(-40, -52, 50), (-34, -22, 50), (0, -36, 50), (28, -24, 50), (57, -50, 50), (0, -40, 30)]     # above and
                                                 # under the board of the hollow case, in its own mm
 INSIDE_WATTS, INSIDE_COLOUR = 1.6e5, (1.0, 0.36, 0.07)
-RAY_LAMPS = [(-34, -22, 49), (0, -36, 49), (28, -24, 49)]       # under the grid; they alone light the haze
-RAY_WATTS, RAY_COLOUR = 5.5e6, (1.0, 0.43, 0.11)
+RAY_PLACE, RAY_SIZE, RAY_SPREAD = (0, -42, 46), (124, 60), 3.5       # a lamp right under the grid that shines straight out of it
+RAY_WATTS, RAY_COLOUR = 3.0e6, (1.0, 0.43, 0.11)
 HAZE, HAZE_PER_MM = ((-260, 260), (-230, 260), (-170, 170)), 0.0011
 RAYS_WIDE, RAYS_SAMPLES = 0.5, 160               # the haze is a picture of its own, smaller and with many samples
 GLOSS = 3.0                                     # the film in the gloss of the plastic is this much brighter
@@ -277,13 +277,11 @@ class Stage:
             o = self.add(D.objects.new(f"inside {i}", lamp))
             o.visible_camera = False
             self.inside.append((o, Vector(place)))
-        self.rays = []
-        for place in RAY_LAMPS:
-            lamp = D.lights.new("ray", "POINT")
-            lamp.shadow_soft_size, lamp.color = 1.5, RAY_COLOUR
-            o = self.add(D.objects.new("ray", lamp))
-            o.visible_camera = False
-            self.rays.append((o, Vector(place)))
+        lamp = D.lights.new("rays", "AREA")
+        lamp.shape, lamp.color, lamp.spread = "ELLIPSE", RAY_COLOUR, math.radians(RAY_SPREAD)
+        lamp.size, lamp.size_y = RAY_SIZE
+        self.rays = self.add(D.objects.new("rays", lamp))
+        self.rays.visible_camera = False
         for o in [o for o, _ in self.lamps.values()] + [o for o, _ in self.inside]:
             o.visible_volume_scatter = False
         self.haze = self.haze_box()
@@ -404,11 +402,10 @@ class Stage:
             o.hide_render = light.inside <= 0
             if actors:
                 o.location = Matrix(actors[0].place) @ place
-        for o, place in self.rays:
-            o.data.energy = RAY_WATTS * light.rays
-            o.hide_render = light.rays <= 0
-            if actors:
-                o.location = Matrix(actors[0].place) @ place
+        self.rays.data.energy = RAY_WATTS * light.rays
+        self.rays.hide_render = light.rays <= 0
+        if actors:
+            self.rays.matrix_world = Matrix(actors[0].place) @ Matrix.Translation(RAY_PLACE) @ Matrix.Rotation(math.pi, 4, "X")
         path = film_file(n)
         image = bpy.data.images.load(path) if os.path.exists(path) else None
         if image:

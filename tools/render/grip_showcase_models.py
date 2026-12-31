@@ -20,10 +20,10 @@ EXPLODED = "exploded"           # the model of the expansion clip, with its scre
 # model: (variant of grip_render.py, handles of the case rig pulled by so many mm)
 MODELS = {
     "V": ("GripV-standard-cap_plate", {}),
-    "V stick": ("GripV-standard-dpad_stick-cap_knob", {}),
     "V hollow": ("GripV-hollow-cap_knob", {}),
-    "V fill": ("GripV-standard-cap_plate-indent", {}),
     "D": ("GripD-cap_plate", {}),
+    "D stick": ("GripD-dpad_stick-cap_knob", {}),
+    "D fill": ("GripD-cap_plate-indent", {}),
     "X": ("GripX-cap_plate", {}),
     "X fill": ("GripX-cap_knob-indent", {}),
 }
