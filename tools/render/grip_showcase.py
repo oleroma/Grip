@@ -225,14 +225,16 @@ LAMPS = {
     "rim left": ((-300, 130, 70), (46, 420), 60.0, (0.45, 0.72, 1.0)),
     "rim right": ((300, 130, 40), (46, 420), 52.0, (1.0, 0.55, 0.26)),
     "top": ((0, 90, 330), (420, 60), 42.0, (0.92, 0.95, 1.0)),
+    "low": ((60, -300, -300), (520, 70), 13.0, (0.62, 0.55, 1.0)),
     "sweep": ((0, -290, 120), (16, 460), 60.0, (1.0, 1.0, 1.0)),
 }
 SWEEP_REACH = 330.0                             # mm the strip goes to each side
 FILM_BEHIND = 290.0                             # mm from the middle of the stage to the film
-INSIDE_LAMPS = [(-46, -40, 30), (0, -40, 34), (46, -40, 30)]        # in the hollow case, in its own mm
-INSIDE_WATTS, INSIDE_COLOUR = 3.2e5, (1.0, 0.36, 0.07)
+INSIDE_LAMPS = [(-40, -52, 50), (-34, -22, 50), (0, -36, 50), (28, -24, 50), (57, -50, 50), (0, -40, 30)]     # above and
+                                                # under the board of the hollow case, in its own mm
+INSIDE_WATTS, INSIDE_COLOUR = 1.6e5, (1.0, 0.36, 0.07)
 GLOSS = 3.0                                     # the film in the gloss of the plastic is this much brighter
-FLASH = 1.6                                     # how much a flash adds to all lamps
+FLASH = 0.8                                     # how much a flash adds to all lamps
 
 
 def look_at(o, target=(0, 0, 0)):
@@ -265,7 +267,7 @@ class Stage:
         self.inside = []
         for i, place in enumerate(INSIDE_LAMPS):
             lamp = D.lights.new(f"inside {i}", "POINT")
-            lamp.shadow_soft_size, lamp.color = 5, INSIDE_COLOUR
+            lamp.shadow_soft_size, lamp.color = 3, INSIDE_COLOUR
             o = self.add(D.objects.new(f"inside {i}", lamp))
             o.visible_camera = False
             self.inside.append((o, Vector(place)))
@@ -309,7 +311,7 @@ class Stage:
         """Light and film for the frame n at the time t."""
         light = story.light_at(t)
         flash = 1 + FLASH * sum(size * story.hit(t, at, 0.18) for at, size in story.FLASHES)
-        strengths = {"key": light.key, "rim left": light.rim, "rim right": light.rim, "top": light.top, "sweep": light.sweep}
+        strengths = {"key": light.key, "rim left": light.rim, "rim right": light.rim, "top": light.top, "low": light.low, "sweep": light.sweep}
         for name, (o, watts) in self.lamps.items():
             o.data.energy = watts * strengths[name] * flash
         sweep = self.lamps["sweep"][0]

@@ -35,6 +35,7 @@ CALM = 0.8                      # how fast the flow comes to rest (1/s)
 DRAG = 40.0                     # how tightly the film follows the outline (1/s)
 SHED_NM = 11000.0               # new film along a fast edge (nm/s)
 SHED_SPEED = 900.0              # cells a second that count as fast
+FULL_NM = 760.0                 # no new film where it is this thick: more would only make finer and paler bands
 THINNING = 0.85                 # 1/s
 REST_NM = 6.0                   # what is left of the film where nothing happens: nearly black
 WEIGHT = 260.0                  # how strongly thick film sinks
@@ -45,7 +46,7 @@ WORD_IN = 0.16                  # s a word takes to run in from the left
 WORD_HOLD = 38.0                # how firmly its letters hold their thickness (1/s)
 WORD_CALM = 30.0                # how firmly the film around the letters is held still (1/s)
 SPREAD = 0.20                   # share of the film that evens out with its neighbours in a step, so no dust stays
-BLACK_NM, CLEAR_NM = 12.0, 130.0    # film as thin as the first is left black, and from the second on in full light
+BLACK_NM, CLEAR_NM = 35.0, 210.0    # film as thin as the first is left black, and from the second on in full light
 GAIN = 9.5                      # brightness of the light on the film
 
 
@@ -258,7 +259,7 @@ class Film:
                 self.vx += ring.strength * JET_SPEED * force * math.cos(angle) * bump
                 self.vy += ring.strength * JET_SPEED * force * math.sin(angle) * bump
                 fr2 += force * np.exp(-(((self.fx - cx) * aspect) ** 2 + (self.fy - cy) ** 2) / (0.8 * size) ** 2)
-            self.nm += np.minimum(ring.strength, 1.2) * 520 * np.minimum(fr2, 1.3)
+            self.nm += np.minimum(ring.strength, 1.2) * 520 * np.minimum(fr2, 1.3) * np.clip(1 - self.nm / FULL_NM, 0, 1)
         return ring.strength * BLOW * np.exp(-(r / 0.11) ** 2)
 
     def step(self, t, dt):
@@ -298,8 +299,8 @@ class Film:
         wide = cv2.GaussianBlur(mask, (0, 0), 8)
         edge = 4 * wide * (1 - wide) * np.minimum(speed / SHED_SPEED, 1.4)
         edge = cv2.resize(edge, self.nm.shape[::-1], interpolation=cv2.INTER_LINEAR)
-        self.nm += dt * SHED_NM * edge * np.clip(0.55 + 0.9 * self.patches, 0, 1.4)
-        self.nm += (REST_NM - self.nm) * (1 - math.exp(-THINNING * dt))
+        self.nm += dt * SHED_NM * edge * np.clip(0.55 + 0.9 * self.patches, 0, 1.4) * np.clip(1 - self.nm / FULL_NM, 0, 1)
+        self.nm += (REST_NM - self.nm) * (1 - math.exp(-THINNING * story.thinning(t) * dt))
         for word, soft, room in self.words:
             if word.start <= t < word.end:
                 run = np.clip((t - word.start) / WORD_IN * 1.5 - 0.5 * self.fx, 0, 1) ** 2

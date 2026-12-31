@@ -91,9 +91,10 @@ def about(point, m):
     return shift(point) @ m @ shift([-c for c in point])
 
 
-def aim(point, yaw=0.0, pitch=0.0, roll=0.0, at=(0, 0, 0)):
-    """Where a controller is when its `point` is at `at` on the stage. pitch leans its top edge towards the camera."""
-    return shift(at) @ turn("y", roll) @ turn("x", pitch) @ turn("z", yaw) @ turn("x", 90) @ shift([-c for c in point])
+def aim(point, yaw=0.0, pitch=0.0, roll=0.0, at=(0, 0, 0), spin=0.0):
+    """Where a controller is when its `point` is at `at` on the stage. pitch leans its top edge towards the camera,
+    spin turns it about the way its face looks."""
+    return shift(at) @ turn("y", roll) @ turn("x", pitch) @ turn("z", yaw) @ turn("x", 90) @ turn("z", spin) @ shift([-c for c in point])
 
 
 # ---------------------------------------------------------------- parts that move on their own
@@ -232,7 +233,7 @@ def versions(t):
     yaw = track(u, [(0, -110), (0.75 * length, 0, out), (length - SWAP_IN, 5, lambda x: x), (length, 85, into)]) if not quick else -20 + 220 * u + 20 * (i % 3)
     pitch = [-18, -30, -24][i % 3] + 12 * u
     near = track(u, [(0, -70), (0.6 * length, -20, out)]) if not quick else -40 - 14 * i
-    return [Actor(model, aim(centre, yaw, pitch, [6, -8, 5][i % 3], (0, near, -18)), paint)]
+    return [Actor(model, aim(centre, yaw, pitch, [6, -8, 5][i % 3], (0, near, -26)), paint)]
 
 
 def controls(t):
@@ -270,10 +271,11 @@ def explosion_time(t):
 
 
 def explode(t):
-    yaw = track(t, [(15.0, -60), (15.7, 24, out), (17.0, 62, lambda x: x), (17.5, 360, into)])
-    pitch = track(t, [(15.0, -40), (15.7, -58, out), (17.0, -72, lambda x: x), (17.5, -30, into)])
-    away = track(t, [(15.0, -30), (15.7, 150, out), (17.0, 120, lambda x: x), (17.5, -20, into)])
-    return [Actor("exploded", aim((0, -47, 36), yaw, pitch, 6, (0, away, 0)), "blue", explosion_time(t))]
+    spin = track(t, [(15.0, -110), (15.7, 18, out), (17.0, 58, lambda x: x), (17.5, 360, into)])
+    pitch = track(t, [(15.0, -30), (15.7, -66, out), (17.0, -74, lambda x: x), (17.5, -30, into)])
+    roll = track(t, [(15.0, -20), (15.7, 9, out), (17.0, 4), (17.5, 0)])
+    away = track(t, [(15.0, -50), (15.7, 112, out), (17.0, 88, lambda x: x), (17.5, -20, into)])
+    return [Actor("exploded", aim((0, -47, 42), 0, pitch, roll, (0, away, -18), spin), "blue", explosion_time(t))]
 
 
 def finale(t):
@@ -281,13 +283,13 @@ def finale(t):
     out_of_sight = 260
     drift = 6 * (t - 18)
     actors = [Actor("V", aim(CENTRE_V, track(t, [(17.5, 0), (18.0, -16, out)]) + drift, track(t, [(17.5, -30), (18.0, -34, out)]), 0,
-                             (0, track(t, [(17.5, -20), (17.9, -26, out)]), -34)), "blue")]
+                             (0, track(t, [(17.5, -20), (17.9, -30, out), (18.3, -28), (18.9, 44)]), -46)), "blue")]
     if t >= 17.75:
-        x = track(t, [(17.75, -out_of_sight), (18.3, -86, out)])
-        actors.append(Actor("D", aim(CENTRE_X, track(t, [(17.75, -160), (18.4, 26, out)]) + drift, -22, -12, (x, 84, 22)), "bone"))
+        x = track(t, [(17.75, -out_of_sight), (18.3, -104, out)])
+        actors.append(Actor("D", aim(CENTRE_X, track(t, [(17.75, -160), (18.4, 26, out)]) + drift, -24, -10, (x, 130, -4)), "bone"))
     if t >= 18.0:
-        x = track(t, [(18.0, out_of_sight), (18.5, 86, out)])
-        actors.append(Actor("X", aim(CENTRE_X, track(t, [(18.0, 160), (18.6, -38, out)]) + drift, -22, 12, (x, 84, 22)), "graphite"))
+        x = track(t, [(18.0, out_of_sight), (18.5, 104, out)])
+        actors.append(Actor("X", aim(CENTRE_X, track(t, [(18.0, 160), (18.6, -38, out)]) + drift, -24, 10, (x, 130, -4)), "graphite"))
     return actors
 
 
@@ -331,7 +333,7 @@ class Ring(NamedTuple):
 WORDS = [
     Word("GRIP", 4.0, 5.3, height=0.52, y=0.33),
     Word("SHAPE IT", 6.0, 7.5, height=0.33, y=0.24),
-    Word("V", 8.0, 8.42, height=0.86, y=0.48), Word("D", 8.5, 8.92, height=0.86, y=0.48), Word("X", 9.0, 9.42, height=0.86, y=0.48),
+    Word("V", 8.0, 8.42, height=0.94, y=0.44), Word("D", 8.5, 8.92, height=0.94, y=0.44), Word("X", 9.0, 9.42, height=0.94, y=0.44),
     Word("PLAY IT", 10.0, 11.75, height=0.36, y=0.24),
     Word("HOLLOW", 12.0, 13.5, height=0.33, y=0.24, nm=240.0),
     Word("TEXTURE", 14.0, 14.9, height=0.30, y=0.22),
@@ -340,6 +342,11 @@ WORDS = [
 RINGS = [Ring(1.5, 0.35, 0.47, 0.5), Ring(4.0, 1.5), Ring(5.0, 0.6), Ring(6.0, 0.5), Ring(8.0, 0.7), Ring(8.5, 0.7), Ring(9.0, 0.7),
          Ring(9.5, 0.4), Ring(10.0, 0.6), Ring(11.0, 0.5), Ring(14.0, 1.0), Ring(14.5, 0.6), Ring(15.0, 1.6), Ring(17.5, 1.7),
          Ring(18.0, 0.7), Ring(18.5, 1.0)]
+
+
+def thinning(t):
+    """How much faster than usual the film thins out: it clears the stage for the hollow case and for the end title."""
+    return 1 + 1.2 * (12 <= t < 14) + 3.0 * smooth((t - 18.2) / 0.4)
 
 
 # ---------------------------------------------------------------- light
@@ -354,6 +361,7 @@ class Light(NamedTuple):
     key: float
     rim: float
     top: float
+    low: float
     sweep: float
     sweep_x: float
     film: float
@@ -367,10 +375,10 @@ def light_at(t):
         start = max(s for s, _ in SHOTS if s <= t + 1e-6)
         length = {0.0: 1.0, 1.0: 1.0, 2.0: 1.0, 3.0: 0.5}.get(start, 0.5)
         x = (t - start) / length
-        return Light(0.02, 0.25 + 0.5 * (start == 2.0) + 0.6 * (start == 3.5), 0.05, 1.3, -1.25 + 2.5 * x, 0.5, 0)
+        return Light(0.02, 0.25 + 0.5 * (start == 2.0) + 0.6 * (start == 3.5), 0.05, 0.25, 1.3, -1.25 + 2.5 * x, 0.5, 0)
     if 12 <= t < 14:
         glow = track(t, [(12.0, 0.15), (12.5, 0.6), (13.9, 1.3)]) + 0.9 * max(hit(t, 12 + 0.5 * i, 0.4) for i in range(4))
-        return Light(0.0, 0.35, 0.10, 0.25, -1.2 + 1.2 * (t - 12), 0.8, glow)
+        return Light(0.0, 0.40, 0.08, 0.35, 0.25, -1.2 + 1.2 * (t - 12), 0.45, glow)
     fade = 1 - smooth((t - 19.35) / 0.6)
     sweep_x = -1.3 + 2.6 * ((t / 2) % 1)
-    return Light((0.55 + 0.25 * beat) * fade, (0.9 + 0.8 * snare) * fade, (0.8 + 0.4 * beat) * fade, 0.8 * fade, sweep_x, fade, 0)
+    return Light((0.55 + 0.25 * beat) * fade, (0.9 + 0.8 * snare) * fade, (0.8 + 0.4 * beat) * fade, (0.7 + 0.5 * beat) * fade, 0.8 * fade, sweep_x, fade, 0)
