@@ -133,21 +133,22 @@ PAINTS = {      # case, buttons, dark parts (linear RGB); the board keeps the co
     "graphite": ((0.016, 0.017, 0.021), ORANGE, (0.012, 0.012, 0.014)),
 }
 COAT = 0.45                     # a silky shine over the plastic, in which the film shows
-LINE_STRENGTH = 0.55            # of the print lines, seen from near
-LINES_NEAR, LINES_FAR = 130.0, 215.0    # mm from the camera where they are full, and gone (from further away they would flicker)
+LED_GLOW = 25.0
+LAYERS_SEEN = 130.0, 260.0      # mm from the camera where the layer lines are full, and gone (further away they would flicker)
+TOP_LINES_SEEN = 250.0, 550.0   # the same for the perimeters and infill of flat tops
 
 
 WIPE_LINE, WIPE_GLOW, WIPE_COLOUR = 1.5, 30.0, (1.0, 0.42, 0.12)      # mm wide, how bright, and what colour a cut glows
 
 
 def plastic(paint, wipe=False):
-    """Printed plastic in the colours of a paint. Its lines belong to each part, so they move along with it.
+    """The printed plastic of grip_render.py (layer lines, perimeters and infill on flat tops, small print flaws, rounded
+    edges, smudges) in the colours of a paint, with a silky coat. Its lines move along with each part.
     wipe: only there between the x of the object's properties "wipe from" and "wipe to"."""
-    mat = bpy.data.materials.new(f"showcase {paint}")
-    mat.use_nodes = True
-    nt = mat.node_tree
-    N, L = nt.nodes, nt.links
-    N.clear()
+    mat = R.build_material()
+    mat.name = f"showcase {paint}"
+    expansion.follow_part(mat)
+    N, L = mat.node_tree.nodes, mat.node_tree.links
 
     def math_node(operation, *values):
         n = N.new("ShaderNodeMath")
@@ -159,68 +160,29 @@ def plastic(paint, wipe=False):
                 L.new(v, sock)
         return n.outputs[0]
 
-    colours = list(PAINTS[paint]) + [rgb for _, rgb in R.COLOURS[3:]]
-    index = N.new("ShaderNodeAttribute")
-    index.attribute_name = "grip_color"
-    ramp = N.new("ShaderNodeValToRGB")
-    ramp.color_ramp.interpolation = "CONSTANT"
-    steps = ramp.color_ramp.elements
-    while len(steps) < len(colours):
-        steps.new(1.0)
-    for i in range(len(colours)):
-        steps[i].position = i / len(colours)
-    for i, rgb in enumerate(colours):
-        steps[i].color = (*rgb, 1)
-    L.new(math_node("MULTIPLY_ADD", index.outputs["Fac"], 1 / len(colours), 0.5 / len(colours)), ramp.inputs["Fac"])
-    shader = N.new("ShaderNodeBsdfPrincipled")
-    L.new(ramp.outputs["Color"], shader.inputs["Base Color"])
-
-    place = N.new("ShaderNodeTexCoord").outputs["Object"]
-    smudge = N.new("ShaderNodeTexNoise")
-    smudge.inputs["Scale"].default_value, smudge.inputs["Detail"].default_value = 0.05, 3.0
-    L.new(place, smudge.inputs["Vector"])
-    L.new(math_node("ADD", 0.22, math_node("MULTIPLY", smudge.outputs["Fac"], 0.26)), shader.inputs["Roughness"])
-    shader.inputs["Specular IOR Level"].default_value = 0.55
+    labelled = {n.label: n for n in N if n.label}
+    for (label, _), rgb in zip(R.COLOURS, PAINTS[paint]):
+        labelled[label].outputs[0].default_value = (*rgb, 1)
+    labelled["LED strength"].inputs[1].default_value = LED_GLOW
+    shader = next(n for n in N if n.bl_idname == "ShaderNodeBsdfPrincipled")
+    bump = labelled["layer lines"]
     shader.inputs["Coat Weight"].default_value, shader.inputs["Coat Roughness"].default_value = COAT, 0.16
+    L.new(bump.outputs["Normal"], shader.inputs["Coat Normal"])
 
-    # lines: layers up the print, and the diagonal lines of flat tops
-    way = N.new("ShaderNodeAttribute")
-    way.attribute_name = "grip_layer_dir"
-
-    def dot(a, b):
-        n = N.new("ShaderNodeVectorMath")
-        n.operation = "DOT_PRODUCT"
-        L.new(a, n.inputs[0])
-        if isinstance(b, tuple):
-            n.inputs[1].default_value = b
-        else:
-            L.new(b, n.inputs[1])
-        return n.outputs["Value"]
-
-    def beads(along, width):
-        return math_node("ABSOLUTE", math_node("SINE", math_node("MULTIPLY", along, math.pi / width)))
-    normal = N.new("ShaderNodeVectorTransform")
-    normal.vector_type, normal.convert_from, normal.convert_to = "NORMAL", "WORLD", "OBJECT"
-    L.new(N.new("ShaderNodeNewGeometry").outputs["True Normal"], normal.inputs[0])
-    flat = math_node("GREATER_THAN", math_node("ABSOLUTE", dot(normal.outputs[0], way.outputs["Vector"])), 0.97)
-    height = N.new("ShaderNodeMix")
-    L.new(flat, height.inputs["Factor"])
-    L.new(beads(dot(place, way.outputs["Vector"]), R.LAYER_HEIGHT), height.inputs["A"])
-    L.new(beads(dot(place, (0.7071, 0.7071, 0.0)), R.TOP_LINE_WIDTH), height.inputs["B"])
+    # lines too thin for the picture would flicker: layers fade out first, the wider lines of flat tops further away
     away = N.new("ShaderNodeCameraData").outputs["View Distance"]
-    near = N.new("ShaderNodeMapRange")
-    near.inputs["From Min"].default_value, near.inputs["From Max"].default_value = LINES_FAR, LINES_NEAR
-    L.new(away, near.inputs["Value"])
-    bump = N.new("ShaderNodeBump")
-    bump.inputs["Distance"].default_value = 0.05
-    printed = math_node("LESS_THAN", index.outputs["Fac"], 2.5)
-    L.new(math_node("MULTIPLY", math_node("MULTIPLY", near.outputs["Result"], LINE_STRENGTH), printed), bump.inputs["Strength"])
-    L.new(height.outputs["Result"], bump.inputs["Height"])
-    L.new(bump.outputs["Normal"], shader.inputs["Normal"])
 
-    glow = math_node("GREATER_THAN", index.outputs["Fac"], 5.5)
-    L.new(math_node("MULTIPLY", glow, 25.0), shader.inputs["Emission Strength"])
-    shader.inputs["Emission Color"].default_value = (*R.COLOURS[6][1], 1)
+    def seen(near, far):
+        n = N.new("ShaderNodeMapRange")
+        n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = far, near
+        L.new(away, n.inputs["Value"])
+        return n.outputs["Result"]
+    top = labelled["top skin faces"].outputs[0]
+    share = math_node("ADD", math_node("MULTIPLY", top, seen(*TOP_LINES_SEEN)),
+                      math_node("MULTIPLY", math_node("SUBTRACT", 1.0, top), seen(*LAYERS_SEEN)))
+    printed = labelled["printed parts"].outputs[0]
+    L.new(math_node("MULTIPLY", printed, share), bump.inputs["Strength"])
+
     surface = shader.outputs[0]
     if wipe:
         x = N.new("ShaderNodeSeparateXYZ")
@@ -242,7 +204,7 @@ def plastic(paint, wipe=False):
         L.new(N.new("ShaderNodeBsdfTransparent").outputs[0], there.inputs[1])
         L.new(lit.outputs[0], there.inputs[2])
         surface = there.outputs[0]
-    L.new(surface, N.new("ShaderNodeOutputMaterial").inputs["Surface"])
+    L.new(surface, next(n for n in N if n.bl_idname == "ShaderNodeOutputMaterial").inputs["Surface"])
     return mat
 
 
