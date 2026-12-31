@@ -29,9 +29,78 @@ Sticks, bumpers and tolerances other than the ones in the project: add the `.stl
 - **Case top:** prints upside down.
 - **Bumpers:** the hollow case starts with `press_loose/stem_default/`.
 
+## Where supports go
+
+Printing from the `.stl` files? Paint the supports in your slicer as in these pictures. Left: the part on the plate. Right: the same part from below.
+
+- 🟩 **Green:** needs support
+- 🟥 **Red:** no support here, block it
+
+Parts and versions not named here print without supports. *Indent* and *top grid* cases have the same areas as the plain ones.
+
+<table>
+  <tr>
+    <th width="50%">Case bottom</th>
+    <th width="50%">Case bottom, <code>stock_bumpers</code></th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_hollow_case_bottom.webp" alt="Hollow GripV case bottom on the plate and from below: support in green" width="100%"></td>
+    <td><img src="../media/supports/gripv_hollow_case_bottom_stock_bumpers.webp" alt="Hollow GripV case bottom for stock bumpers on the plate and from below: support in green" width="100%"></td>
+  </tr>
+  <tr>
+    <td valign="top">The floor between the grips, the small ledges along the wall, the ends of the trigger openings, the USB opening and the bumper openings.</td>
+    <td valign="top">The floor between the grips, the small ledges along the wall, the ends of the trigger openings and the USB opening. No bumper openings to support.</td>
+  </tr>
+  <tr>
+    <th width="50%">Middle plate</th>
+    <th width="50%">Case top, <code>cap_plate</code></th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_hollow_middle_plate.webp" alt="Hollow GripV middle plate on the plate and from below: support in green" width="100%"></td>
+    <td><img src="../media/supports/gripv_hollow_case_top_cap_plate.webp" alt="Hollow GripV case top for the capacitive plate on the plate and from below: support in green" width="100%"></td>
+  </tr>
+  <tr>
+    <td valign="top">Nearly the whole underside, with the edge the board lies on.</td>
+    <td valign="top">The recess around the face buttons that the capacitive plate sits in. The case top prints upside down; tops without <code>cap_plate</code> need no supports.</td>
+  </tr>
+  <tr>
+    <th width="50%">Sticks</th>
+    <th width="50%">Scroll wheel holder</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/stick.webp" alt="Stick on the plate and from below: support in green, blocked areas in red" width="100%"></td>
+    <td><img src="../media/supports/scrollwheel_holder.webp" alt="Scroll wheel holder on the plate and from below: support in green" width="100%"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>Green:</b> the ring around the shaft hole. The rim stands on the plate.<br><b>Red:</b> the bottom of the shaft hole. Keep it free, or the stick does not go on all the way.</td>
+    <td valign="top">The underside of the two arms: paint these. The green block at the back is a support that is already in the model: snap it off after printing.</td>
+  </tr>
+  <tr>
+    <th width="50%">Cable holder</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_cable_holder.webp" alt="GripV cable holder on the plate and from below: support in green" width="100%"></td>
+  </tr>
+  <tr>
+    <td valign="top">The underside of the two arms and their hooks.</td>
+  </tr>
+</table>
+
+All sticks have the same areas on the underside.
+
 ## Clean prints matter here
 
 The middle plate clicks into both shells, so a warped part does not go together. Make sure the parts stick well to the bed, keep stringing low, and clean the groove of the middle plate and the ridges inside the shells before assembly. The solid support interface keeps the surfaces of the middle plate smooth.
+
+Remove every bit of support from the 🟧 **orange** spots. They end up against another case part or under the board, so anything left there keeps the case from closing. Both parts are seen from below, as they lie on the plate.
+
+**Case bottom:** the small ledges along the wall, the USB opening and the corners of two trigger openings.
+
+<img src="../media/supports/gripv_hollow_clean_case_bottom.webp" alt="Hollow GripV case bottom from below, spots to clean in orange" width="100%">
+
+**Middle plate:** the edge the board lies on, and the spots where the case top and bottom come close.
+
+<img src="../media/supports/gripv_hollow_clean_middle_plate.webp" alt="Hollow GripV middle plate from below, spots to clean in orange" width="100%">
 
 ## If a part does not fit
 
