@@ -9,6 +9,10 @@ a 3/4 view from below, for areas that the part itself hides from straight below.
 
 A name part picks the STLs whose name contains it, "=<name>" the one with exactly that name. Without one, every
 marked part of the project is rendered.
+
+With --clean <folder of the case STLs> it makes the pictures of the spots to clean on the hollow GripV instead: on the
+case bottom and the middle plate, the supported areas that end up against another case part or under the board, in
+orange, seen from straight below. The STLs lie as the case is assembled. Get them with git lfs pull.
 """
 
 import json
@@ -23,14 +27,17 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
-SUPPORT, BLOCKED = 1, 2
+SUPPORT, BLOCKED, CLEAN = 1, 2, 3
 MODELLED = "scrollwheel_holder"  # has a support in its model: a loose piece on the plate, snapped off after printing
-COLOURS = ((0.36, 0.37, 0.39), (0.0, 0.42, 0.10), (0.75, 0.02, 0.015))
+COLOURS = ((0.36, 0.37, 0.39), (0.0, 0.42, 0.10), (0.75, 0.02, 0.015), (1.0, 0.22, 0.0))
 PLATE = (0.035, 0.04, 0.05)
 VIEW = 35  # degrees above the plate of the left view
 QUARTER = 38, 30  # degrees below the plate and to the side of the 3/4 view
 SAMPLES = 32
 WIDTH = 1600
+HOLLOW = ("case_bottom_hollow", "case_middle_plate", "case_top_hollow_cap_knob")
+NEAR = 1.0  # mm: support left on a surface this close to another part keeps the case open
+BOARD_SEAT = 37.9  # mm: height of the edge in the middle plate that the board lies on, in the assembled case
 
 
 def parts(path):
@@ -54,10 +61,11 @@ def parts(path):
                 paint = [re.search(r'paint_supports="(\w+)"', row[3]) for row in rows]
                 if any(p and p[1] not in "48" for p in paint):
                     raise SystemExit("%s: an area ends inside a triangle, which is not read yet" % own["name"])
-                verts = verts @ np.array(turned[number].split()[:9], float).reshape(3, 3)
+                turn = np.array(turned[number].split()[:9], float).reshape(3, 3)
+                verts = verts @ turn
                 verts -= [*(verts.min(0) + verts.max(0))[:2] / 2, verts[:, 2].min()]
                 return (verts, np.array([row[:3] for row in rows], int),
-                        np.array([int(p[1]) // 4 if p else 0 for p in paint]), {**project, **own})
+                        np.array([int(p[1]) // 4 if p else 0 for p in paint]), {**project, **own}, turn)
             yield name, read
 
 
@@ -82,6 +90,50 @@ def areas(verts, tris, paint, settings):
             flat = [i for i in flat if tree.ray_cast(centre[i] - (0, 0, 0.02), (0, 0, -1))[0] is None]
         marks[flat] = SUPPORT
     return marks
+
+
+def read_stl(path):
+    with open(path, "rb") as f:
+        data = f.read()[84:]
+    return np.frombuffer(data, dtype=[("n", "<f4", 3), ("corners", "<f4", (3, 3)), ("mark", "<u2")])["corners"].astype(float)
+
+
+def to_clean(name, verts, tris, marks, turn, folder):
+    """The part again, with CLEAN where a supported area comes near another case part or carries the board."""
+    shells = {n: read_stl(os.path.join(folder, n + ".stl")) for n in HOLLOW}
+    own = shells[name].reshape(-1, 3)
+    placed = verts @ turn.T  # back to how the part lies in the assembled case
+    placed += (own.min(0) + own.max(0) - placed.min(0) - placed.max(0)) / 2
+    trees = [BVHTree.FromPolygons(c.reshape(-1, 3).tolist(), np.arange(len(c) * 3).reshape(-1, 3).tolist())
+             for n, c in shells.items() if n != name]
+    points, faces, colours = [], [], []
+
+    def add(shown, real, colour):
+        faces.append(range(len(points), len(points) + 3))
+        points.extend(shown)
+        colours.append(colour)
+
+    def split(shown, real):
+        """Cuts a triangle until each piece is near another part or not."""
+        middle = real.mean(0)
+        reach = np.linalg.norm(real - middle, axis=1).max()
+        gap = min(tree.find_nearest(middle)[3] for tree in trees)
+        if gap > NEAR + reach or gap < NEAR - reach or reach < 0.15:
+            return add(shown, real, CLEAN if gap < NEAR else 0)
+        longest = np.argmax([np.linalg.norm(real[i] - real[(i + 1) % 3]) for i in range(3)])
+        i, j, k = longest, (longest + 1) % 3, (longest + 2) % 3
+        for a, b, c in ((i, None, k), (None, j, k)):
+            split(*(np.array([(t[i] + t[j]) / 2 if x is None else t[x] for x in (a, b, c)]) for t in (shown, real)))
+
+    for t in np.flatnonzero(marks == SUPPORT):
+        shown, real = verts[tris[t]], placed[tris[t]]
+        if name == "case_middle_plate" and abs(real[:, 2] - BOARD_SEAT).max() < 0.1:
+            add(shown, real, CLEAN)
+        else:
+            split(shown, real)
+    rest = tris[marks != SUPPORT]
+    return (np.concatenate([verts, np.array(points)]), np.concatenate([rest, np.array(faces) + len(verts)]),
+            np.concatenate([np.zeros(len(rest), int), colours]))
 
 
 def modelled_support(verts, tris):
@@ -110,7 +162,7 @@ def material(colour, rough=0.75):
     return m
 
 
-def picture(verts, tris, marks, path, quarter=False):
+def picture(verts, tris, marks, path, quarter=False, below_only=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     mesh = bpy.data.meshes.new("part")
@@ -141,6 +193,8 @@ def picture(verts, tris, marks, path, quarter=False):
     if quarter:
         views.append(((mesh,), Matrix.Rotation(math.radians(-90 - QUARTER[0]), 4, "X")
                       @ Matrix.Rotation(math.radians(QUARTER[1]), 4, "Z") @ middle))
+    if below_only:
+        del views[0]
     edge, low, high = 0.0, 0.0, 0.0
     for datas, turn in views:
         points = np.array([turn @ v.co for data in datas for v in data.vertices])
@@ -188,6 +242,8 @@ def picture(verts, tris, marks, path, quarter=False):
 
 
 def main(args):
+    clean = args.pop(args.index("--clean") + 1) if "--clean" in args else None
+    args = [a for a in args if a != "--clean"]
     out = args.pop(args.index("--out") + 1) if "--out" in args else "build/supports"
     quarter = "--quarter" in args
     args = [a for a in args if a not in ("--out", "--quarter")]
@@ -197,10 +253,16 @@ def main(args):
     for name, read in parts(project):
         if wanted and not any(name == w[1:] if w.startswith("=") else w in name for w in wanted):
             continue
-        verts, tris, paint, settings = read()
+        verts, tris, paint, settings, turn = read()
         if not wanted and not paint.any():
             continue
         marks = areas(verts, tris, paint, settings)
+        if clean:
+            if name in HOLLOW[:2]:
+                path = os.path.join(out, "clean_%s.webp" % name)
+                picture(*to_clean(name, verts, tris, marks, turn, clean), path, below_only=True)
+                print("PICTURE", path)
+            continue
         if name == MODELLED:
             marks[modelled_support(verts, tris)] = SUPPORT
         path = os.path.join(out, "%s_%s.webp" % (controller, re.sub(r"[^\w-]+", "_", name).strip("_")))

@@ -79,6 +79,16 @@ The green block at the back of the scroll wheel holder is a support that is alre
 
 The middle plate clicks into both shells, so a warped part does not go together. Make sure the parts stick well to the bed, keep stringing low, and clean the groove of the middle plate and the ridges inside the shells before assembly. The solid support interface keeps the surfaces of the middle plate smooth.
 
+Remove every bit of support from the 🟧 **orange** spots. They end up against another case part or under the board, so anything left there keeps the case from closing. Both parts are seen from below, as they lie on the plate.
+
+**Case bottom:** the small ledges along the wall, the USB opening and the corners of two trigger openings.
+
+<img src="../media/supports/gripv_hollow_clean_case_bottom.webp" alt="Hollow GripV case bottom from below, spots to clean in orange" width="100%">
+
+**Middle plate:** the edge the board lies on, and the spots where the case top and bottom come close.
+
+<img src="../media/supports/gripv_hollow_clean_middle_plate.webp" alt="Hollow GripV middle plate from below, spots to clean in orange" width="100%">
+
 ## If a part does not fit
 
 Print its `tight` or `loose` version, only that part; the case stays. The [tolerance table](../orca_slicer/README.md#start-with-default-reprint-only-what-does-not-fit) says which folder helps with which problem. The `tolerance_grids/` projects put all versions of a part on one plate.

@@ -18,6 +18,7 @@ Most fits come in three versions, `tight`, `default` and `loose`, in separate fo
 ## 1. Clean the prints
 
 - Remove all supports and brims. The groove around the edge of the middle plate, the ridges inside both case halves that click into it, the trigger openings in the case bottom and the button holes in the case top need to be clean and smooth.
+- Clean the orange spots in [these pictures](print-guide-gripv-hollow.md#clean-prints-matter-here) thoroughly: support left there keeps the case from closing.
 - On the case top, look for leftover support above R1 and L1.
 - Remove stringing, and any elephant's foot on parts that slide (button shafts, triggers, bumpers).
 
