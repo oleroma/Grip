@@ -29,6 +29,51 @@ Sticks, bumpers and tolerances other than the ones in the project: add the `.stl
 - **Case top:** prints upside down.
 - **Bumpers:** the hollow case starts with `press_loose/stem_default/`.
 
+## Where supports go
+
+Printing from the `.stl` files? Paint the supports in your slicer as in these pictures. Left: the part on the plate. Right: the same part from below.
+
+- 🟩 **Green:** needs support
+- 🟥 **Red:** no support here, block it
+- **Paler:** the same, hidden behind another surface
+
+Parts and versions not named here print without supports. *Indent* and *top grid* cases have the same areas as the plain ones.
+
+<table>
+  <tr>
+    <th width="50%">Case bottom</th>
+    <th width="50%">Case bottom, <code>stock_bumpers</code></th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_hollow_case_bottom.webp" alt="Hollow GripV case bottom on the plate and from below: support in green" width="100%"></td>
+    <td><img src="../media/supports/gripv_hollow_case_bottom_stock_bumpers.webp" alt="Hollow GripV case bottom for stock bumpers on the plate and from below: support in green" width="100%"></td>
+  </tr>
+  <tr>
+    <th width="50%">Middle plate</th>
+    <th width="50%">Case top, <code>cap_plate</code></th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_hollow_middle_plate.webp" alt="Hollow GripV middle plate on the plate and from below: support in green" width="100%"></td>
+    <td><img src="../media/supports/gripv_hollow_case_top_cap_plate.webp" alt="Hollow GripV case top for the capacitive plate on the plate and from below: support in green" width="100%"></td>
+  </tr>
+  <tr>
+    <th width="50%">Sticks</th>
+    <th width="50%">Scroll wheel holder</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/stick.webp" alt="Stick on the plate and from below: support in green, blocked areas in red" width="100%"></td>
+    <td><img src="../media/supports/scrollwheel_holder.webp" alt="Scroll wheel holder on the plate and from below: support in green" width="100%"></td>
+  </tr>
+  <tr>
+    <th width="50%">Cable holder</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_cable_holder.webp" alt="GripV cable holder on the plate and from below: support in green" width="100%"></td>
+  </tr>
+</table>
+
+All sticks have the same areas on the underside.
+
 ## Clean prints matter here
 
 The middle plate clicks into both shells, so a warped part does not go together. Make sure the parts stick well to the bed, keep stringing low, and clean the groove of the middle plate and the ridges inside the shells before assembly. The solid support interface keeps the surfaces of the middle plate smooth.

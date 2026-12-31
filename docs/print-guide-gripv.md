@@ -24,8 +24,47 @@ Sticks, bumpers and tolerances other than the ones in the project: add the `.stl
 | Support distance | top Z 0.16 mm, XY 0.35 mm | the same |
 | Brim | outer, 5 mm | outer, 5 mm; battery cover 6 mm with a 0.3 mm gap |
 
-- **Case top:** prints upside down and needs no supports.
+- **Case top:** prints upside down. Only the `cap_plate` tops need supports.
 - **Reinforcers:** `reinforcers.stl` is a modifier on the case bottom and top, not a part. Inside it the infill is 100% concentric, sparse and internal solid, so the screw holes and nut slots are solid.
+
+## Where supports go
+
+Printing from the `.stl` files? Paint the supports in your slicer as in these pictures. Left: the part on the plate. Right: the same part from below.
+
+- 🟩 **Green:** needs support
+- 🟥 **Red:** no support here, block it
+- **Paler:** the same, hidden behind another surface
+
+Parts and versions not named here print without supports. *Indent* and *top grid* cases have the same areas as the plain ones.
+
+<table>
+  <tr>
+    <th width="50%">Case bottom</th>
+    <th width="50%">Case bottom, <code>stock_bumpers</code></th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_case_bottom.webp" alt="GripV case bottom on the plate and from below: support in green" width="100%"></td>
+    <td><img src="../media/supports/gripv_case_bottom_stock_bumpers.webp" alt="GripV case bottom for stock bumpers on the plate and from below: support in green" width="100%"></td>
+  </tr>
+  <tr>
+    <th width="50%">Case top, <code>cap_plate</code></th>
+    <th width="50%">Sticks</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/gripv_case_top_cap_plate.webp" alt="GripV case top for the capacitive plate on the plate and from below: support in green" width="100%"></td>
+    <td><img src="../media/supports/stick.webp" alt="Stick on the plate and from below: support in green, blocked areas in red" width="100%"></td>
+  </tr>
+  <tr>
+    <th width="50%">Scroll wheel holder</th>
+    <th width="50%">Cable holder</th>
+  </tr>
+  <tr>
+    <td><img src="../media/supports/scrollwheel_holder.webp" alt="Scroll wheel holder on the plate and from below: support in green" width="100%"></td>
+    <td><img src="../media/supports/gripv_cable_holder.webp" alt="GripV cable holder on the plate and from below: support in green" width="100%"></td>
+  </tr>
+</table>
+
+All sticks have the same areas on the underside.
 
 ## PCB slot
 

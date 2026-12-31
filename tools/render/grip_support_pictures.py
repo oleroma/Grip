@@ -2,7 +2,8 @@
 
 Reads built 3MF projects (build/3mf_builds, or the grip-parts zip of a CI build): how each part lies on the plate, the
 areas painted as support or blocker, and the support settings. One picture a part: on the left as it lies on the
-plate, on the right seen from below, with support in green and blocked areas in red. The background is transparent.
+plate, on the right seen from straight below, with support in green and blocked areas in red. Areas hidden behind
+other surfaces show through, paler. The background is transparent.
 
     blender -b --python tools/render/grip_support_pictures.py -- --out build/supports <project.3mf> [<name part> ...]
 
@@ -26,7 +27,7 @@ SUPPORT, BLOCKED = 1, 2
 COLOURS = ((0.36, 0.37, 0.39), (0.0, 0.42, 0.10), (0.75, 0.02, 0.015))
 PLATE = (0.035, 0.04, 0.05)
 VIEW = 35  # degrees above the plate of the left view
-BELOW = 72  # degrees below it of the right view: steep, to look into deep pockets
+GHOST = 0.45  # how strongly hidden areas show through on the right
 SAMPLES = 32
 WIDTH = 1600
 
@@ -82,12 +83,13 @@ def areas(verts, tris, paint, settings):
     return marks
 
 
-def material(colour, rough=0.75):
+def material(colour, rough=0.75, alpha=1.0):
     m = bpy.data.materials.new("colour")
     m.use_nodes = True
     shader = m.node_tree.nodes["Principled BSDF"]
     shader.inputs["Base Color"].default_value = (*colour, 1)
     shader.inputs["Roughness"].default_value = rough
+    shader.inputs["Alpha"].default_value = alpha
     return m
 
 
@@ -118,7 +120,7 @@ def picture(verts, tris, marks, path):
     # The camera looks along -Z; each copy is turned towards it, side by side on the same height
     middle = Matrix.Translation((0, 0, -size[2] / 2))
     views = (((mesh, slab), Matrix.Rotation(math.radians(VIEW - 90), 4, "X") @ middle),
-             ((mesh,), Matrix.Rotation(math.radians(BELOW + 90), 4, "X") @ Matrix.Rotation(math.pi, 4, "Z") @ middle))
+             ((mesh,), Matrix.Rotation(math.pi, 4, "Y") @ middle))
     edge, low, high = 0.0, 0.0, 0.0
     for datas, turn in views:
         points = np.array([turn @ v.co for data in datas for v in data.vertices])
@@ -130,6 +132,18 @@ def picture(verts, tris, marks, path):
             thing = bpy.data.objects.new(data.name, data)
             thing.matrix_world = shift @ turn
             scene.collection.objects.link(thing)
+    # A see-through copy of the marked faces in front of the right view, which has no perspective to give it away
+    if marks.any():
+        ghost = bpy.data.meshes.new("ghost")
+        ghost.from_pydata(verts.tolist(), [], tris[marks > 0].tolist())
+        ghost.polygons.foreach_set("material_index", marks[marks > 0].astype(np.int32) - 1)
+        for colour in COLOURS[1:]:
+            ghost.materials.append(material(colour, alpha=GHOST))
+        ghost.update()
+        thing = bpy.data.objects.new("ghost", ghost)
+        thing.matrix_world = Matrix.Translation((0, 0, 500)) @ shift @ turn
+        thing.visible_shadow = thing.visible_diffuse = thing.visible_glossy = False
+        scene.collection.objects.link(thing)
     wide, tall = edge - margin, high - low
 
     camera = bpy.data.cameras.new("camera")
