@@ -30,12 +30,12 @@ ROOT = 29                                   # F1
 # (sixteenth of two bars, semitones above the root) of the bass; the kick has the first of every four for itself
 BASS = [(s, 0) for s in range(32) if s % 4] + [(27, 12), (30, 3), (31, 1)]
 # The acid line, a bar of sixteenths as on a TB-303: (semitones above F2 or None, accent, slide into the next).
-ACID = [[(0, 1, 0), (0, 0, 0), (12, 0, 1), (0, 0, 0), (None, 0, 0), (3, 1, 1), (0, 0, 0), (12, 1, 0),
-         (0, 0, 0), (None, 0, 0), (0, 0, 1), (10, 1, 1), (12, 0, 0), (0, 0, 0), (1, 1, 1), (0, 0, 0)],
-        [(0, 1, 0), (0, 0, 0), (12, 0, 1), (0, 0, 0), (None, 0, 0), (3, 1, 1), (0, 0, 0), (12, 1, 0),
-         (0, 0, 0), (7, 0, 1), (6, 1, 1), (3, 0, 0), (15, 1, 1), (12, 0, 1), (1, 1, 1), (0, 0, 0)]]
+ACID = [[(0, 1, 0), (0, 0, 0), (12, 0, 1), (0, 0, 0), (None, 0, 0), (3, 1, 1), (0, 0, 0), (0, 1, 0),
+         (0, 0, 0), (None, 0, 0), (0, 0, 1), (-2, 1, 1), (0, 0, 0), (0, 0, 0), (1, 1, 1), (0, 0, 0)],
+        [(0, 1, 0), (0, 0, 0), (12, 0, 1), (0, 0, 0), (None, 0, 0), (3, 1, 1), (0, 0, 0), (0, 1, 0),
+         (0, 0, 0), (7, 0, 1), (6, 1, 1), (3, 0, 0), (3, 1, 1), (0, 0, 1), (1, 1, 1), (0, 0, 0)]]
 STAB = (53, 56, 60, 63, 67)                 # F minor 9
-ACID_GAIN = 1.7
+ACID_GAIN = 1.9
 STAB_STEPS = {0: (3, 11), 1: (3, 9, 14)}    # sixteenths, in even and odd bars
 
 
@@ -96,7 +96,7 @@ def _acid(pitch, gate, accent, edge, resonance, rate):
         elif phase > 1 - step:
             u = (phase - 1) / step
             x += u * u + 2 * u + 1
-        e = min(edge[i] * 2 ** (2.6 * env + 1.7 * extra), 0.2 * rate)
+        e = min(edge[i] * 2 ** (1.7 * env + 0.8 * extra), 2100.0)     # never so high that it whistles
         g = 1 - math.exp(-2 * math.pi * e / rate)
         k = (4.05 + 0.9 * min(e / 3000, 1.0)) * resonance[i] * (1 + 0.06 * extra)
         a += g * (math.tanh(0.16 * x - k * (d - 0.02 * x)) - math.tanh(a))
@@ -361,7 +361,7 @@ def bass():
 
 
 def acid():
-    """The line of a TB-303 through a fuzz: closed and low at first, open and screaming at the drops."""
+    """The line of a TB-303 through a fuzz: closed at first, open at the drops, and always low and round."""
     twice = 2 * RATE
     n = round(story.SECONDS * twice)
     pitch, gate, accent = np.full(n, hz(ROOT + 12)), np.zeros(n, np.bool_), np.zeros(n, np.bool_)
@@ -378,12 +378,12 @@ def acid():
         accent[a:z] = bool(loud)
     t = np.arange(n) / twice
     edge = np.interp(t, [bar(3), bar(6), bar(8), BREAK, BREAK + 0.01, bar(12), SECOND_DROP, SUCK, SLAM, LAST, END], np.log(
-        [150, 330, 480, 800, 190, 420, 1500, 1000, 700, 950, 1500]))
+        [140, 240, 320, 430, 170, 300, 620, 560, 420, 500, 620]))
     edge = np.exp(edge) * (1 + 0.18 * np.sin(2 * np.pi * t / (2.5 * BAR)))
-    resonance = np.interp(t, [bar(3), bar(6), BREAK, bar(12), SECOND_DROP, END], [0.80, 0.90, 0.95, 0.94, 0.985, 0.97])
+    resonance = np.interp(t, [bar(3), bar(6), BREAK, bar(12), SECOND_DROP, END], [0.74, 0.80, 0.84, 0.84, 0.89, 0.87])
     x = _acid(pitch, gate, accent, edge, resonance, float(twice))
     x = sosfilt(butter(1, 260 / RATE, "high", output="sos"), x)          # less of the low end, so that the fuzz bites on the squelch
-    x = sosfilt(butter(4, 11000 / RATE, output="sos"), np.tanh(3.5 * x))[::2]
+    x = sosfilt(butter(2, 3200 / RATE, output="sos"), np.tanh(2.4 * x))[::2]
     x = band(x, low=130)
     level = np.interp(np.arange(len(x)) / RATE, [bar(3), bar(4), bar(6), BREAK, BREAK + 0.2, SECOND_DROP], [0.35, 0.7, 0.9, 1.0, 0.85, 1.0])
     a = Track()
