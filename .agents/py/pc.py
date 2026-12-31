@@ -195,14 +195,14 @@ class Pc:
 
     # The repo's folder
 
-    def checkout_branch(self, branch, step=False):
+    def checkout_branch(self, branch, over_changes=False):
         """Takes the lock, then checks out <branch> (fetched) in the repo. Stops when tracked files
-        have changes. Also fast-forwards the local main. step: a single build step goes on over
-        changes when the folder is on the branch's newest commit already, because the step before it
+        have changes. Also fast-forwards the local main. over_changes: a build with words goes on over
+        changes when the folder is on the branch's newest commit already, because the build before it
         may have made them. Nothing is checked out then, so they stay as they are."""
         self.take_lock(branch)
         dirty = self.git("status", "--porcelain", "--untracked-files=no", check=False)
-        if dirty and step and self.git("rev-parse", "HEAD") == self.git("rev-parse", f"origin/{branch}"):
+        if dirty and over_changes and self.git("rev-parse", "HEAD") == self.git("rev-parse", f"origin/{branch}"):
             n = len(dirty.splitlines())
             self.status(f"⚠️ Building with {n} uncommitted file{'s' if n > 1 else ''} in the folder.")
             return

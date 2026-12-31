@@ -1,3 +1,5 @@
+import hashlib
+import io
 import json
 import struct
 import subprocess
@@ -105,11 +107,16 @@ class StartTest(unittest.TestCase):
                 redirect_stdout(StringIO()):
             ci.start(None, parts, no_3mfs)
             (self.repo / self.B).write_text("changed")
+            if parts:   # A came out the same as in build 7
+                for number, rel in enumerate((self.B, self.A), 1):
+                    share = self.repo / ci.SHARES / ("stls-%d.json" % number)
+                    share.parent.mkdir(parents=True, exist_ok=True)
+                    share.write_text(json.dumps({"seconds": {rel: 1}}))
             ci.pack(self.repo / "out.zip")
         return ci.about(self.repo / "out.zip")
 
     def test_some_parts(self):
-        self.assertEqual(self.start(parts=True), {"from": 7, "partial": True, "new": [self.B]})
+        self.assertEqual(self.start(parts=True), {"from": 7, "partial": True, "new": [self.B], "stls": [self.A, self.B]})
         with zipfile.ZipFile(self.repo / "out.zip") as z:
             self.assertEqual(sorted(z.namelist()), sorted(["build.json", self.A, self.B, self.PROJECT, self.RECORD]))
         state = ci.pipeline.load_state(self.repo)
@@ -154,15 +161,35 @@ class StartTest(unittest.TestCase):
         self.assertTrue(self.start(about={"from": 6, "partial": True, "new": []})["partial"])
 
 
-class StepsTest(unittest.TestCase):
-    def test_what_a_build_can_be_asked_for(self):
-        main, branch = "refs/heads/main", "refs/heads/x"
-        for asked in (("stls", "3mfs", "", "", branch), ("3mfs", "zips", "GripV_case", "", branch), ("zips", "zips", "hollow", "7", branch),
-                      ("stls", "release", "", "", main), ("release", "release", "", "7", main)):
-            self.assertIsNone(ci.steps_problem(*asked), asked)
-        for asked, why in ((("zips", "stls", "", "", main), "the order is"), (("stls", "release", "", "", branch), "from main"),
-                           (("stls", "release", "cap", "", main), "Look at the list"), (("release", "release", "", "", main), "number")):
-            self.assertIn(why, ci.steps_problem(*asked))
+class HashTest(unittest.TestCase):
+    def test_a_3mf_is_hashed_by_what_is_in_it(self):
+        def packed(data, how):
+            out = io.BytesIO()
+            with zipfile.ZipFile(out, "w", how) as z:
+                z.writestr("a.model", data)
+            return out.getvalue()
+        one, other, changed = (packed(b"1" * 99, zipfile.ZIP_STORED), packed(b"1" * 99, zipfile.ZIP_DEFLATED), packed(b"2" * 99, zipfile.ZIP_STORED))
+        self.assertNotEqual(one, other)
+        same, again, new = (ci.content_hash("a.3mf", io.BytesIO(data)) for data in (one, other, changed))
+        self.assertEqual(same, again)
+        self.assertNotEqual(same, new)
+        self.assertEqual(ci.content_hash("a.stl", io.BytesIO(one)), hashlib.sha256(one).hexdigest())
+
+
+class NamesTest(unittest.TestCase):
+    def test_what_a_build_can_be_asked_for_by_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "blender").mkdir()
+            projects = [{"name": "GripV_parts.3mf", "use": True}, {"name": "GripV_old.3mf", "use": False}]
+            (repo / "blender/GripV_preset_3mf.json").write_text(json.dumps({"orca3mf": {"projects": projects}}))
+            ci.pipeline.save_state(repo, {"made": {"GripV": ["orca_slicer/GripV/parts/a.stl"], "3mfs": ["build/3mf_builds/x.3mf"]}})
+            zips = [mock.Mock(id="GripV-standard"), mock.Mock(id="GripV-hollow")]
+            with mock.patch.object(ci, "REPO", repo), \
+                    mock.patch.multiple(ci.build_release, load_scenes=lambda _: [], releases=lambda _: zips):
+                ci.write_names()
+            self.assertEqual(json.loads((repo / ci.NAMES).read_text()), {
+                "stls": ["GripV/parts/a.stl"], "3mfs": ["GripV_parts"], "zips": ["GripV-hollow", "GripV-standard"]})
 
 
 class KeepTest(unittest.TestCase):
@@ -210,10 +237,20 @@ class KeepTest(unittest.TestCase):
                           "?? orca_slicer/GripV/by_hand.stl", "?? orca_slicer/GripV/new.stl"])
 
     def test_a_partial_build(self):
-        self.write("ci/7/build.json", json.dumps({"commit": self.git("rev-parse", "HEAD").strip(), "partial": True}).encode())
-        with self.assertRaisesRegex(SystemExit, "Build 7 is partial"):
+        """Only the STLs it exported are kept, and none is deleted."""
+        about = {"commit": self.git("rev-parse", "HEAD").strip(), "partial": True}
+        for listed, status in (({"new": []}, ""), ({"new": [], "stls": ["orca_slicer/GripV/new.stl"]}, "?? orca_slicer/GripV/new.stl\n"),
+                               ({"new": ["orca_slicer/GripV/other.stl"]}, " M orca_slicer/GripV/other.stl\n?? orca_slicer/GripV/new.stl\n")):
+            self.write("ci/7/build.json", json.dumps({**about, **listed}).encode())
             self.keep()
-        self.assertEqual(self.git("status", "--porcelain", "-uall"), "")
+            self.assertEqual(self.git("status", "--porcelain", "-uall"), status)
+
+    def test_a_partial_build_of_another_blend(self):
+        self.write("ci/7/build.json", json.dumps({"commit": self.git("rev-parse", "HEAD").strip(), "partial": True, "new": []}).encode())
+        self.write("blender/Grip.blend", b"2")
+        self.commit()
+        with self.assertRaisesRegex(SystemExit, "another version of blender/Grip.blend"):
+            self.keep()
 
     def test_another_blend(self):
         self.write("blender/Grip.blend", b"2")

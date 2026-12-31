@@ -1,90 +1,35 @@
-"""Rebuild a controller's release after a change in Grip.blend, in one go:
-
-1. export the STLs (Combi Export presets of the scene), all of them or only the
-   parts whose name has one of the given words;
-2. rebuild the ticked Orca projects (orca_3mf tab) whose STLs or settings in the
-   tab changed since their last rebuild, or whose 3MF is missing from
-   build/3mf_builds/;
-3. rebuild the release zips (build_release.py SCENE current). It never
-   publishes: run build_release.py --publish --replace SCENE yourself;
-4. with --bake, rebake the render case bakes of the variants whose case_top/case_bottom
-   STLs changed (tools/render/grip_render.py -bake <variants>, which saves
-   Grip.blend). Only variants that already have a bake are rebaked.
-
-It stops, before the zips, when a part wasn't exported or a 3MF wasn't built, and
-names them: an older file of the same name would otherwise go into the zips.
-
-When Grip.blend is saved with "case bake" ticked (global parameters), it is
-unticked for the export (not in the file), so the live case is exported.
-
-Usage:
-    python tools/release/rebuild.py GripV                  export every part
-    python tools/release/rebuild.py GripV case             only parts with "case" in the name
-    python tools/release/rebuild.py GripV case button      "case" or "button"
-    python tools/release/rebuild.py GripV =L4 case_top     exactly "L4" (not "L4R4 ..."), and case_top
-    python tools/release/rebuild.py GripV case --bake      and rebake the changed case bakes
-    python tools/release/rebuild.py GripV --no-export      only 3MFs and zips (STLs already exported)
-    python tools/release/rebuild.py GripV case --list      only list the parts the words pick, and stop
-
-Options:
-    --version V    version for the zips (default: current, the last published one)
-    --no-zip       no release zips
-    --bake         also rebake the render case bakes of variants whose case STLs changed
-    --list         list the parts the words pick (per preset) and stop; nothing is exported
-    --blend PATH   the .blend to read (default: blender/Grip.blend)
-
-Run with plain Python: it starts Blender headless (BLENDER, else blender on PATH,
-else the newest one in C:\\Program Files\\Blender Foundation) with this script.
-Blender loads your enabled add-ons, so Combi Export and Orca 3MF must be on.
-Grip.blend is read as saved and never saved, so save it before running.
+"""The STL and 3MF steps of a build: what pipeline.py (on the PC) and split_build.py (in CI) run in Blender,
+and the words that pick parts. It is no command itself: build with pipeline.py.
 
 Matching is by the part's object name (or its File Name in Combi Export),
-any part of the name, case ignored. A word that is in no part's name picks
-single STLs by their file or folder name instead: capacitive_plate only that file, not
+any part of the name, case ignored. A word starting with = must be the whole name. A word that is in no
+part's name picks single STLs by their file or folder name instead: capacitive_plate only that file, not
 capacitive_knob, and cap_plate every case top with a cap plate.
+GripV/case is the word case, only for GripV. A path below orca_slicer/ picks exactly that STL
+(GripV/parts/capacitive/capacitive_plate.stl, also with = before it), or with a / at its end every STL in that folder.
 Files are compared by content, so a part exported again with the same geometry changes nothing downstream.
 
 Each project's 3MF is written as build/3mf_builds/<scene>/<project>.3mf,
 replacing the last one (no numbered _001 copies). What each project was built
 from is kept in build/3mf_builds/<scene>/stl_hashes.json.
 """
+import functools
 import glob
 import hashlib
 import json
 import os
 import shutil
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-BLEND = os.path.join(REPO, "blender", "Grip.blend")
+STLS = "orca_slicer"
 RECORD = "stl_hashes.json"   # in the scene's builds folder: {project: {"stls": {stl path: sha1}, "settings": sha1}}
-BAKES = os.path.join(REPO, "build", "render", "bakes", "case")
-BAKE_RECORD = os.path.join(BAKES, "bakes.json")        # grip_render.py's: {variant: {...}} of the baked variants
-BAKE_HASHES = os.path.join(BAKES, RECORD)             # ours: {variant: {stl path: sha1}} at its last bake
-RENDER = os.path.join(REPO, "tools", "render", "grip_render.py")
-CASE_PARTS = ("case_top", "case_bottom")               # the baked objects, and their STL names' start
-CASE_BAKE = "case bake"                                # the tick in the global parameters
+CASE_BAKE = "case bake"   # the tick in the global parameters
 
 
 # ---------------------------------------------------------------------------
 # Plain helpers (no Blender), tested in test_rebuild.py
-
-def parse_args(argv):
-    """{scene, words, export, zip, bake, list, version, blend} from the command line."""
-    import argparse
-    p = argparse.ArgumentParser(description="Export STLs, rebuild changed 3MFs and the release zips.")
-    p.add_argument("scene", help="the scene, for example GripV")
-    p.add_argument("words", nargs="*", help="only parts whose name has one of these words (default: all)")
-    p.add_argument("--no-export", dest="export", action="store_false", help="skip the STL export")
-    p.add_argument("--no-zip", dest="zip", action="store_false", help="no release zips")
-    p.add_argument("--bake", action="store_true", help="also rebake the render case bakes whose case STLs changed")
-    p.add_argument("--list", action="store_true", help="only list the parts the words pick")
-    p.add_argument("--version", default="current", help="version of the zips (default: %(default)s)")
-    p.add_argument("--blend", default=BLEND, help="the .blend file (default: blender/Grip.blend)")
-    return p.parse_args(argv)
-
 
 def matches(names, words):
     """True when no words are given, or any word is in any of the names (case ignored).
@@ -100,6 +45,11 @@ def matches(names, words):
         elif any(w in n for n in low):
             return True
     return False
+
+
+def own_names(controller, name):
+    """The names of a 3MF or a zip that words are matched with: GripV/ picks all of a controller."""
+    return [name, "%s/%s" % (controller, name)]
 
 
 def file_hash(path):
@@ -151,12 +101,6 @@ def not_written(before):
     return sorted(p for p, was in before.items() if now[p] is None or now[p] == was)
 
 
-def stale_bakes(before, after, record):
-    """The variants to rebake: their case STLs (after the export) differ from those of their last
-    bake (record), or, with no record yet, from those before this run's export."""
-    return sorted(v for v, now in after.items() if (record[v] if v in record else before.get(v)) != now)
-
-
 def load_record(path):
     try:
         with open(path, encoding="utf-8") as f:
@@ -172,7 +116,7 @@ def save_record(path, record):
 
 
 def find_blender():
-    """Blender to run this script in: BLENDER if set, else blender on PATH, else the newest install."""
+    """Blender to run a build in: BLENDER if set, else blender on PATH, else the newest install."""
     if os.environ.get("BLENDER"):
         return os.environ["BLENDER"]
     if shutil.which("blender"):
@@ -204,10 +148,70 @@ def preset_files(scene, preset):
             for folders, name in targets.iter_export_files(scene, preset)}
 
 
-def split_words(words, parts):
-    """(the words that are in a part's name, the words for file and folder names). parts: the names of each ticked part."""
-    names = [w for w in words if any(matches(part, [w]) for part in parts)]
-    return names, [w for w in words if w not in names]
+def unused(words, names):
+    """The words that match none of the names. names: [the names of one thing]."""
+    return [w for w in words if not any(matches(its, [w]) for its in names)]
+
+
+def is_path(word):
+    """Whether a word is an STL's path below orca_slicer/ (GripV/parts/a.stl) or a folder's (GripV/parts/)."""
+    return "/" in word and word.lower().endswith((".stl", "/"))
+
+
+def split_words(words, scene_name, parts):
+    """What the words pick in a scene: (the words that are in a part's name, the words for file and folder names and the
+    paths). parts: the names of each ticked part. GripV/L1 is the word L1, only in the scene GripV."""
+    own = []
+    for word in words:
+        controller, slash, rest = word.partition("/")
+        if not slash or is_path(word):
+            own.append(word)
+        elif controller.lower() == scene_name.lower():
+            own.append(rest)
+    names = [w for w in own if "/" not in w and any(matches(part, [w]) for part in parts)]
+    return names, [w for w in own if w not in names]
+
+
+@functools.lru_cache(None)
+def below_stls(path, repo):
+    """An STL's path below orca_slicer/, in small letters."""
+    return os.path.relpath(path, os.path.join(repo, STLS)).replace(os.sep, "/").lower()
+
+
+def picks_file(path, names, file_words):
+    """Whether one of split_words' second words picks an STL. names: its own name and its folders."""
+    rel = below_stls(path, REPO)
+    for word in file_words:
+        if is_path(word):
+            wanted = word.lower().removeprefix("=").removeprefix(STLS + "/")
+            if rel.startswith(wanted) if wanted.endswith("/") else rel == wanted:
+                return True
+        elif matches(names, [word]):
+            return True
+    return False
+
+
+def picks(path, part, names, words, file_words):
+    """Whether the words pick an STL, by its part or by itself (split_words)."""
+    return bool(words and matches(part, words)) or picks_file(path, names, file_words)
+
+
+def check_words(scenes, words):
+    """Stops when a word picks no STL of the scenes: a typing error, or a part that is gone or not ticked."""
+    if not words:
+        return
+    files = [(scene, ticked_parts(scene), [entry for preset in scene.batch_stl_presets for entry in tree_files(scene, preset)])
+             for scene in scenes]
+    lost = []
+    for word in dict.fromkeys(words):
+        for scene, parts, entries in files:
+            split = split_words([word], scene.name, parts)
+            if any(split) and any(picks(path, part, names, *split) for path, _place, part, names in entries):
+                break
+        else:
+            lost.append(word)
+    if lost:
+        raise SystemExit("No ticked part or STL in the Combi Export presets matches: %s" % ", ".join(lost[:20] + ["..."] * (len(lost) > 20)))
 
 
 def ticked_parts(scene):
@@ -238,7 +242,7 @@ def single_files(scene, preset, words, file_words):
     if not file_words:
         return {}
     return {path: place for path, place, part, names in tree_files(scene, preset)
-            if not (words and matches(part, words)) and matches(names, file_words)}
+            if not (words and matches(part, words)) and picks_file(path, names, file_words)}
 
 
 def export_preset(bpy, scene, index, **branch):
@@ -249,14 +253,13 @@ def export_preset(bpy, scene, index, **branch):
         raise SystemExit("Export of %s did not finish: %s" % (preset.name, result))
 
 
-def export_stls(bpy, scene, words, list_only=False):
+def export_stls(bpy, scene, words):
     """Exports every Combi Export preset of the scene that has a matching ticked part, with only the
-    matching parts ticked (in memory: the .blend is not saved). Prints the parts picked per preset,
-    and with list_only stops there. Returns the number of parts picked. Stops when an STL wasn't
+    matching parts ticked (in memory: the .blend is not saved). Prints the parts picked per preset. Returns the number of parts picked. Stops when an STL wasn't
     written: Combi Export only logs a part that is empty or whose file is locked, and leaves its old STL."""
     presets = scene.batch_stl_presets
     everything = not words
-    words, file_words = split_words(words, ticked_parts(scene))
+    words, file_words = split_words(words, scene.name, ticked_parts(scene))
     total = 0
     failed = []
     unticked = []   # ticked again at the end: the 3MF build asks the ticked parts which object an STL comes from
@@ -264,7 +267,7 @@ def export_stls(bpy, scene, words, list_only=False):
         names, skipped = [], []
         files = single_files(scene, preset, words, file_words)
         before = file_times(files)
-        for tree_path in () if list_only else files.values():
+        for tree_path in files.values():
             export_preset(bpy, scene, index, branch=json.dumps(tree_path), branch_kind='FILE')
         failed += ["%s: %s" % (preset.name, os.path.relpath(p, REPO)) for p in not_written(before)]
         for coll in preset.collections:
@@ -292,14 +295,14 @@ def export_stls(bpy, scene, words, list_only=False):
         print("\n=== %s: %d of %d parts" % (preset.name, picked, picked + len(skipped)), flush=True)
         for n in names + sorted("only " + os.path.basename(p) for p in files):
             print("  + " + n)
-        if not picked or list_only:
+        if not picked:
             continue
         before = file_times(preset_files(scene, preset))
         export_preset(bpy, scene, index)
         failed += ["%s: %s" % (preset.name, os.path.relpath(p, REPO)) for p in not_written(before)]
     for item in unticked:
         item.export = True
-    if failed and not list_only:
+    if failed:
         raise SystemExit("Not exported (SKIPPED or FAILED above says why):\n  " + "\n  ".join(failed))
     return total
 
@@ -442,43 +445,6 @@ def build_3mfs(bpy, scene):
     return built, failed
 
 
-def release(scene_name, version):
-    """build_release.py SCENE VERSION (zips only, never published here)."""
-    sys.path.insert(0, HERE)
-    import build_release
-    print("\n=== Release zips of %s" % scene_name, flush=True)
-    return build_release.main([scene_name, version])
-
-
-def case_stls(scene_name):
-    """{variant: {case STL path: sha1}} for the variants of the scene that have a render case bake.
-    A variant's case STLs are the case_top/case_bottom files its release zip would take."""
-    import itertools
-    sys.path.insert(0, HERE)
-    import build_release
-    baked = [v for v in load_record(BAKE_RECORD) if v.startswith(scene_name + "-")]
-    if not baked:
-        return {}
-    scene = next((s for s in build_release.load_scenes(REPO) if s.folder == scene_name), None)
-    if scene is None:
-        return {}
-    out = {}
-    for combo in itertools.product(*[[(g, w) for w in words] for g, words in scene.groups]):
-        release = build_release.Release(scene, list(combo))  # also the skipped ones (hollow)
-        if release.id in baked:
-            paths = [scene.path(REPO, rel) for rel in release.files
-                     if rel.rsplit("/", 1)[-1].lower().startswith(CASE_PARTS)]
-            out[release.id] = {key(p): file_hash(p) for p in paths}
-    return out
-
-
-def rebake(bpy, variants):
-    """grip_render.py -bake <variants> in its own Blender (it opens and saves Grip.blend)."""
-    print("\n=== Rebake case: %s" % ", ".join(variants), flush=True)
-    return subprocess.call([bpy.app.binary_path, "-b", "--python-exit-code", "1", "--python", RENDER, "--",
-                            "-bake"] + variants)
-
-
 def use_live_case(bpy):
     """Unticks "case bake" (in memory, the file is not saved), so the export reads the live case,
     not old bakes. The export worker's copy of the file is saved from this state, so it gets it too."""
@@ -487,73 +453,3 @@ def use_live_case(bpy):
     if node and CASE_BAKE in node.inputs and node.inputs[CASE_BAKE].default_value:
         node.inputs[CASE_BAKE].default_value = False
         print('"case bake" was ticked in Grip.blend: unticked for this export (the file is not changed)')
-
-
-def run_in_blender(bpy, argv):
-    args = parse_args(argv)
-    if os.path.normcase(os.path.abspath(bpy.data.filepath or "")) != os.path.normcase(os.path.abspath(args.blend)):
-        bpy.ops.wm.open_mainfile(filepath=args.blend)
-    scene = bpy.data.scenes.get(args.scene)
-    if scene is None:
-        raise SystemExit("No scene %s in %s; there are: %s"
-                         % (args.scene, args.blend, ", ".join(s.name for s in bpy.data.scenes)))
-    if args.list:
-        export_stls(bpy, scene, args.words, list_only=True)
-        return 0
-    use_live_case(bpy)
-    case_before = case_stls(args.scene)
-    if args.export:
-        if not hasattr(scene, "batch_stl_presets"):
-            raise SystemExit("The Combi Export add-on is not enabled in this Blender")
-        if not export_stls(bpy, scene, args.words) and args.words:
-            raise SystemExit("No ticked part in the Combi Export presets of %s matches: %s"
-                             % (scene.name, " ".join(args.words)))
-    built, failed = build_3mfs(bpy, scene)
-    print("\n3MFs rebuilt: %s" % (", ".join(built) if built else "none"), flush=True)
-    if failed:
-        raise SystemExit("3MFs not built, so no zips: %s (the reason is above)" % ", ".join(failed))
-    code = release(args.scene, args.version) if args.zip else 0
-    record = load_record(BAKE_HASHES)
-    if code or not args.bake:  # keep what the bakes were made from, so a later run still rebakes
-        for v, hashes in case_before.items():
-            record.setdefault(v, hashes)
-        save_record(BAKE_HASHES, record)
-        return code
-    case_after = case_stls(args.scene)
-    stale = stale_bakes(case_before, case_after, record)
-    if stale:
-        code = rebake(bpy, stale)
-        if code:
-            print("Rebake failed; the bakes of %s are out of date" % ", ".join(stale))
-            for v in stale:
-                record[v] = {}  # matches nothing: the next run rebakes it
-            save_record(BAKE_HASHES, record)
-            return code
-    print("\nCase bakes rebaked: %s" % (", ".join(stale) if stale else "none"), flush=True)
-    for v, hashes in case_after.items():
-        if v in stale or v not in record:
-            record[v] = hashes
-    save_record(BAKE_HASHES, record)
-    return 0
-
-
-def main():
-    try:
-        import bpy
-    except ImportError:   # plain Python: start Blender headless with this script
-        argv = sys.argv[1:]
-        if any(a in ("-h", "--help") for a in argv):
-            print(__doc__)
-            return 0
-        args = parse_args(argv)  # fail early on a bad command line
-        blender = find_blender()
-        if not blender:
-            return "Blender not found: put it on PATH or set BLENDER to blender.exe"
-        return subprocess.call([blender, "-b", os.path.abspath(args.blend), "--python-exit-code", "1",
-                                "--python", os.path.abspath(__file__), "--"] + argv)
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    return run_in_blender(bpy, argv)
-
-
-if __name__ == "__main__":
-    sys.exit(main())

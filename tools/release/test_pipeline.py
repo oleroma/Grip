@@ -79,10 +79,11 @@ class Pipeline(unittest.TestCase):
         state["files"] = {"blender/Grip.blend": "2"}
         self.assertEqual(pipeline.out_of_date(state, "stls"), ["GripV"])
 
-    def test_steps(self):
-        self.assertEqual(pipeline.parse_steps(""), ["stls", "3mfs", "zips"])
-        self.assertEqual(pipeline.parse_steps("zips, STLs"), ["stls", "zips"])
-        self.assertRaises(SystemExit, pipeline.parse_steps, "stl")
+    def test_the_words_of_the_command(self):
+        for words, steps, names in (([], ["stls", "3mfs", "zips"], []), (["--steps", "3mfs", "=GripV_case"], ["3mfs"], ["=GripV_case"])):
+            with mock.patch.object(pipeline, "build") as build, mock.patch("sys.argv", ["pipeline.py", "build", *words]):
+                pipeline.main()
+            build.assert_called_once_with(steps, names)
 
     def test_a_stopped_step_and_replaced_files(self):
         self.assertIn("stopped half way", pipeline.check_made(self.repo, "stls"))
@@ -130,7 +131,11 @@ class Pipeline(unittest.TestCase):
     def test_words_skip_a_scene_without_such_a_part(self):
         scenes, state, done = [SimpleNamespace(name="GripV"), SimpleNamespace(name="GripX")], pipeline.load_state(self.repo), []
         state["stls"] = {"GripV": "now", "GripX": "now"}
-        with mock.patch.multiple(pipeline, export_scene=lambda _r, _b, scene, *_: done.append(scene.name),
+        def check_words(_scenes, words):
+            if words == ["nothing"]:
+                raise SystemExit("matches: nothing")
+        with mock.patch.object(rebuild, "check_words", check_words), \
+                mock.patch.multiple(pipeline, export_scene=lambda _r, _b, scene, *_: done.append(scene.name),
                                  count_files=lambda _r, scene, words: int(scene.name == "GripV" and words == ["middle"])):
             pipeline.make_stls(rebuild, None, scenes, ["middle"], self.repo, state, "now", True)
             self.assertEqual((done, state["stls"]), (["GripV"], {"GripX": "now"}))

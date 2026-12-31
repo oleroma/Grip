@@ -2531,7 +2531,7 @@
                     {
                         "name": "sticks/StickL",
                         "use": true,
-                        "gap": 5.0,
+                        "gap": 15.0,
                         "stl_folder": "sticks/StickL",
                         "orca_meta": {
                             "locked": "false",
@@ -7877,7 +7877,7 @@
                     {
                         "name": "parts/sticks/StickL",
                         "use": true,
-                        "gap": 5.0,
+                        "gap": 15.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
@@ -10109,7 +10109,7 @@
                     {
                         "name": "parts/sticks/StickL",
                         "use": true,
-                        "gap": 5.0,
+                        "gap": 15.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
@@ -12257,7 +12257,7 @@
                     {
                         "name": "parts/sticks/StickL",
                         "use": true,
-                        "gap": 5.0,
+                        "gap": 15.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [
@@ -14625,7 +14625,7 @@
                     {
                         "name": "parts/sticks/StickL",
                         "use": true,
-                        "gap": 5.0,
+                        "gap": 15.0,
                         "stl_folder": "",
                         "orca_meta": {},
                         "parts": [

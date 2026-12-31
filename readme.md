@@ -150,7 +150,7 @@ Arch-shaped L2/R2 and L4/R4 triggers, no screws, adjustable to your fingers.
 
 ### TOLERANCE FOLDERS
 
-Fit parts come in `tight`, `default` and `loose`. Zips hold `default`; the rest are in [`orca_slicer/`](orca_slicer/README.md).
+Fit parts come in `tight`, `default` and `loose`. Every zip holds all three: start with `default` ([which one to pick](orca_slicer/README.md#tolerances)).
 
 ### FILL PATTERN
 

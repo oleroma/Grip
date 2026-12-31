@@ -3683,7 +3683,7 @@
             "[basemesh variant] variant  -> Mesh [Mesh to SDF Grid.012]",
             "[global outputs] indent -> Switch [Switch.003 (indent)]",
             "[indent.001] Value[0] -> Grid [Grid to Mesh]",
-            "[indent.001] Value[0] -> Value[0] [Math]",
+            "[indent.001] trimmed to the case -> Value[0] [Math]",
             "[middle plate outputs] inset width -> Value [offset basemesh and slice]",
             "[offset basemesh and slice] Geometry -> curves [place on curve]",
             "[place on curve] Geometry -> Mesh [Mesh Boolean.007]",
@@ -4938,11 +4938,12 @@
         "buttons cutouts": [
             "[Collection Info.008] Instances -> False [Switch.001]",
             "[Collection Info.009] Instances -> True [Switch.001]",
-            "[Collection Info.010] Instances -> Geometry [Join Geometry]",
+            "[Collection Info.010] Instances -> Geometry [Set Position]",
             "[Collection Info.011] Instances -> Geometry [Join Geometry]",
             "[Collection Info.012] Instances -> Geometry [Join Geometry]",
             "[Join Geometry] Geometry -> Geometry [Realize Instances.006]",
             "[Realize Instances.006] Geometry -> Geometry [Group Output]",
+            "[Set Position] Geometry -> Geometry [Join Geometry]",
             "[Switch.001] Output -> Geometry [Join Geometry]",
             "[dpad stick outputs] dpad stick -> Switch [Switch.001]",
             "[selector] selected bundle -> Bundle [dpad stick outputs]"
@@ -7886,6 +7887,7 @@
             "[Group] smooth meshed voxels -> Iterations [smooth meshed voxels (smooth meshed voxels)]",
             "[Math.001] Value -> Value[1] [Math]",
             "[Math.002 (trim to the case)] Value -> Grid [even offset]",
+            "[Math.002 (trim to the case)] Value -> trimmed to the case [Group Output]",
             "[Math.003] Value -> Value[1] [Math.004]",
             "[Math.004] Value -> Grid [Grid to Mesh.003]",
             "[Math.005] Value -> Grid [Grid to Mesh.004]",
@@ -10916,6 +10918,7 @@
             "[Group Input.007] plate -> Switch [Switch.001]",
             "[Group Input.008] plate -> Boolean[0] [Boolean Math]",
             "[Group Input.009] plate -> Switch [Switch.007]",
+            "[Group Input.010] plate -> Switch [Switch.008]",
             "[Group Input] Input -> Bundle [Separate Bundle (plate rotation)]",
             "[Group Input] plate -> Switch [Switch.004]",
             "[Group Input] plate -> Switch [Switch.005]",
@@ -10948,6 +10951,7 @@
             "[Mesh Boolean.002] Mesh -> False [Switch.005]",
             "[Mesh Boolean.003] Mesh -> True [Switch.003]",
             "[Mesh Boolean] Mesh -> Mesh [Mesh Boolean.001]",
+            "[Mesh Boolean] Mesh -> Mesh [Viewer]",
             "[Mesh Circle.001] Mesh -> Geometry [Set Position.003]",
             "[Mesh Circle] Mesh -> Input [Reroute.002]",
             "[Position] Position -> Vector[0] [Vector Math]",
@@ -10973,6 +10977,7 @@
             "[Switch.006] Output -> False [Switch.003]",
             "[Switch.006] Output -> Mesh 1 [Mesh Boolean.003]",
             "[Switch.007] Output -> Offset Scale [Extrude Mesh.001]",
+            "[Switch.008] Output -> Input [Reroute.001]",
             "[Switch] Output -> Radius [Mesh Circle]",
             "[Transform Geometry (into the plate frame)] Geometry -> Geometry [Set Position]",
             "[Value.001] Value -> False [Switch.001]",
@@ -11011,13 +11016,15 @@
             "[cap plate outputs] capacitive plate tolerance -> Input [Reroute]",
             "[cap plate outputs] capacitive plate tolerance -> Value[0] [Math.004]",
             "[cap plate outputs] plate button offset -> Value[1] [Math.002]",
-            "[capacitive plate geometry] Geometry -> Input [Reroute.001]",
+            "[capacitive plate geometry] Geometry -> Geometry [mark supports]",
+            "[capacitive plate geometry] Geometry -> True [Switch.008]",
             "[caps outputs] caps depth -> caps and plate depth [capacitive plate geometry]",
             "[extrude and offset.001] Geometry -> Geometry [extrude and offset]",
             "[extrude and offset.001] Top -> Selection [extrude and offset]",
             "[extrude and offset] Geometry -> Mesh [Extrude Mesh.005]",
             "[extrude and offset] Top -> Selection [Extrude Mesh.005]",
             "[invert] Value -> Scale [Vector Math.001]",
+            "[mark supports] Geometry -> False [Switch.008]",
             "[stem.001] Geometry -> Mesh [Mesh Boolean.002]",
             "[stem] Geometry -> Mesh [Mesh Boolean.001]"
         ],
@@ -14576,7 +14583,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripV",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -14921,7 +14928,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripV",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -16595,7 +16602,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripV",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -17635,7 +17642,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripV",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }
@@ -18256,7 +18263,7 @@
                             "tolerance": "default",
                             "top wire cutouts": false,
                             "use rig": false,
-                            "variant": "GripV",
+                            "variant": "GripX",
                             "voxel resolution": "low"
                         }
                     }

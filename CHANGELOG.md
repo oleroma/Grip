@@ -12,6 +12,13 @@ Newest first.
 
 ### Printed files
 
+- **Hollow GripV case**: a thin shell without screws; a middle plate holds the board and locks the case.
+- **Stock bumpers** for GripV: fixed, hand-modelled L1 and R1, for the standard and the hollow case.
+- GripV bumpers come in every mix of press and stem tolerance: `bumpers/press_<fit>/stem_<fit>/`.
+- GripD trigger folders: `triggers/<fit>/press_<fit>/` holds L2 and R2, and its `short/` and `long/` hold the two lengths of L4 and R4.
+- GripX and GripD projects: more room around the left sticks, whose supports ran into each other.
+- Hollow GripV zips no longer hold pins and nut locks.
+- The printing guide is split by case, with the settings the projects use.
 - GripV case tops with a top grid end in `_grid.stl` (were `_top_grid.stl`), so the plate names in the 3MFs read "top grid" and "top indent grid".
 - The capacitive parts are now `capacitive_knob.stl` and `capacitive_plate.stl` (were `cap_knob.stl` and `cap_plate.stl`), so they are not mixed up with the button caps. Case tops and zips keep `cap_knob` / `cap_plate` in their names.
 - GripX and GripD D-pad caps are 2.72 mm high like the other caps. The button caps now always export with `dpad stick` off; with it on they came out empty.
@@ -52,6 +59,13 @@ First pre-releases: [gripv-v0.1.0](https://github.com/oleroma/Grip/releases/tag/
 
 ### Printed files
 
+- **Hollow GripV case**: a thin shell without screws; a middle plate holds the board and locks the case.
+- **Stock bumpers** for GripV: fixed, hand-modelled L1 and R1.
+- GripV bumpers come in every mix of press and stem tolerance: `bumpers/press_<fit>/stem_<fit>/`.
+- GripD trigger folders: `triggers/<fit>/press_<fit>/` holds L2 and R2, and its `short/` and `long/` hold the two lengths of L4 and R4.
+- GripX and GripD projects: more room around the left sticks, whose supports ran into each other.
+- Hollow GripV zips no longer hold pins and nut locks.
+- The printing guide is split by case, with the settings the projects use.
 - Exported parts are sorted into tolerance folders (`tight`, `default`, `loose`, `cap_*`, `press_*`), so you can reprint only the part that does not fit.
 - File names now match what the exporter writes, with underscores instead of spaces (`battery_cover.stl`, `dpad_stick_cap.stl`, …), on GripV and GripX. GripX triggers moved from `Xbox_style/` to `xbox_style/`.
 - GripV and GripX export the scroll wheel (`parts/scrollwheel/`).

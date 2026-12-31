@@ -4,7 +4,7 @@
     python tools/release/split_build.py join stls     puts the shares of all machines together again
     python tools/release/split_build.py 3mfs 3 10     machine 3 of 10: builds its share of the 3MFs (after join stls)
     python tools/release/split_build.py join 3mfs     after it, everything is as pipeline.py leaves it after both steps
-    python tools/release/split_build.py stls 3 20 cap_plate =L1    only the STLs these words pick (as in rebuild.py)
+    python tools/release/split_build.py stls 3 20 cap_plate =L1    only the STLs these words pick (as in pipeline.py)
     python tools/release/split_build.py 3mfs 3 10 cap_plate =L1    after them: only the 3MFs whose STLs or settings changed
     python tools/release/split_build.py 3mfs 3 10 --named GripV_case_hollow     only the 3MFs with a word in their name
 
@@ -105,11 +105,12 @@ def export_share(bpy, scenes, repo, number, machines, words):
     """Exports this machine's STLs. Returns ({scene: [every STL, or those the words pick]}, the STLs all machines make,
     {STL it made: seconds})."""
     places, groups, every = {}, {}, {}
+    rebuild.check_words(scenes, words)
     for scene in scenes:
-        part_words, file_words = rebuild.split_words(words, rebuild.ticked_parts(scene))
+        split_words = rebuild.split_words(words, scene.name, rebuild.ticked_parts(scene))
         for index, preset in enumerate(scene.batch_stl_presets):
             for path, place, part, names in rebuild.tree_files(scene, preset):
-                if words and not any(those and rebuild.matches(its, those) for its, those in ((part, part_words), (names, file_words))):
+                if words and not rebuild.picks(path, part, names, *split_words):
                     continue
                 rel = relative(repo, path)
                 if rel in places:
@@ -117,8 +118,6 @@ def export_share(bpy, scenes, repo, number, machines, words):
                 places[rel] = (scene, index, place)
                 groups.setdefault((scene.name, index, rel.split("/")[1]), []).append(rel)
                 every.setdefault(scene.name, []).append(rel)
-    if not places:
-        raise SystemExit("No ticked part in the Combi Export presets matches: %s" % " ".join(words))
     mine = pick(repo, "stls", list(groups.values()), {rel: file_size(repo / rel) for rel in places}, number, machines)
     took = {}
     for scene in scenes:
@@ -151,12 +150,13 @@ def build_share(bpy, scenes, repo, number, machines, words):
                 raise SystemExit("Two ticked OrcaSlicer projects write %s" % rel)
             every.setdefault(scene.name, []).append(rel)
             if words and not (rebuild.project_changed(bpy, props, scene, project) if named is None
-                              else rebuild.matches([Path(rel).stem], named)):
+                              else rebuild.matches(rebuild.own_names(scene.name, Path(rel).stem), named)):
                 continue
             projects[rel] = (scene, project.name)
             sizes[rel] = sum(file_size(Path(stl)) or 0 for stl in rebuild.project_stls(props, scene, project))
-    if named and not projects:
-        raise SystemExit("No 3MF has one of these in its name: %s" % " ".join(named))
+    lost = rebuild.unused(named or [], [rebuild.own_names(scene, Path(rel).stem) for scene, rels in every.items() for rel in rels])
+    if lost:
+        raise SystemExit("No 3MF has this in its name: %s" % ", ".join(lost))
     mine = pick(repo, "3mfs", [[rel] for rel in projects], sizes, number, machines)
     pipeline.clear(repo / rel for rel in mine)
     took = {}

@@ -48,7 +48,7 @@ Caps belong to their shaft: when you change the shaft folder, reprint its caps f
 
 ## Print list: GripV
 
-Paths start in `GripV/`, or in the top folder of a release zip, at `default` tolerance. Projects: `GripV_case_standard.3mf` or `GripV_case_hollow.3mf`, `GripV_parts.3mf`.
+Paths start in `GripV/`, or in the top folder of a release zip, at `default` tolerance. Projects: `GripV_case_*.3mf` for the case, `GripV_parts*.3mf` for everything else. Print one bottom and one top: the other case plates are the same part in another look.
 
 | Qty | Part | File | Notes |
 | ---: | --- | --- | --- |
@@ -70,19 +70,20 @@ Paths start in `GripV/`, or in the top folder of a release zip, at `default` tol
 | 1 each | Scroll wheel, core, holder | `parts/scrollwheel/` | |
 | 1 | Battery cover | `parts/battery_cover/battery_cover.stl` | |
 | 1 | Cable holder | `parts/cable_holder/cable_holder.stl` | |
-| 2 | Pin | `parts/pins/pin.stl` | |
+| 2 | Pin | `parts/pins/pin.stl` | standard case only |
+| 4 | Nut lock | `parts/pins/nut_lock.stl` | standard case only; keeps a nut in its slot in the case top |
 
-**Not printed:** see the [bill of materials](../docs/bom.md).
+**Not printed:** four screws and nuts for the standard case, none for the hollow one: see the [bill of materials](../docs/bom.md).
 
 ## Print list: GripX
 
-Paths start in `GripX/`, or in the top folder of a release zip, at `default` tolerance. Projects: `GripX_case.3mf`, `GripX_bumpers.3mf`, `GripX_parts.3mf`.
+Paths start in `GripX/`, or in the top folder of a release zip, at `default` tolerance. Projects: `GripX_case*.3mf` for the case, `GripX_parts*.3mf` for everything else. Their plates hold alternatives, see [what to pick](../docs/print-guide-gripx-gripd.md#which-plates-to-print).
 
 | Qty | Part | File | Notes |
 | ---: | --- | --- | --- |
 | 1 | Case bottom | `case/case_bottom.stl` | |
 | 1 | Case top | `case/circle_holes/` or `hexagonal_holes/`, `case_top_<dpad>_<cap>_<holes>.stl` | the name says which D-pad and capacitive part it takes |
-| – | Reinforcers | `reinforcers.stl` from the same folder as the top | not a part: a slicer modifier on the case top that adds material around the screw holes. The case project has it set up. |
+| – | Reinforcers | `reinforcers.stl` from the same folder as the bottom or top | not a part: a slicer modifier on the case bottom and top that adds material around the screw holes. The case project has it set up. |
 | 9 | Button shaft (ABXY, Home, Select) | `parts/buttons/default/button_D.stl` | |
 | 4 | D-pad shaft | `parts/buttons/default/button_D.stl` | D-pad buttons only |
 | 1 each | Face button caps | `parts/buttons/default/cap_default/` `triangle_D_CD.stl`, `circle_D_CD.stl`, `cross_D_CD.stl`, `square_D_CD.stl` | |
@@ -101,17 +102,17 @@ Paths start in `GripX/`, or in the top folder of a release zip, at `default` tol
 | 2 | Pin | `parts/pins/pin.stl` | |
 | 4 | Nut lock | `parts/pins/nut_lock.stl` | keeps a nut in its slot in the case top |
 
-**Not printed:** see the [bill of materials](../docs/bom.md).
+**Not printed:** four screws and nuts: see the [bill of materials](../docs/bom.md).
 
 ## Print list: GripD
 
-Paths start in `GripD/`, or in the top folder of a release zip, at `default` tolerance. Projects: `GripD_case.3mf`, `GripD_bumpers.3mf`, `GripD_parts.3mf`.
+Paths start in `GripD/`, or in the top folder of a release zip, at `default` tolerance. Projects: `GripD_case*.3mf` for the case, `GripD_parts*.3mf` for everything else. Their plates hold alternatives, see [what to pick](../docs/print-guide-gripx-gripd.md#which-plates-to-print).
 
 | Qty | Part | File | Notes |
 | ---: | --- | --- | --- |
 | 1 | Case bottom | `case/case_bottom.stl` | |
 | 1 | Case top | `case/circle_holes/` or `hexagonal_holes/`, `case_top_<dpad>_<cap>_<holes>.stl` | the name says which D-pad and capacitive part it takes |
-| – | Reinforcers | `reinforcers.stl` from the same folder as the top | not a part: a slicer modifier on the case top that adds material around the screw holes. The case project has it set up. |
+| – | Reinforcers | `reinforcers.stl` from the same folder as the bottom or top | not a part: a slicer modifier on the case bottom and top that adds material around the screw holes. The case project has it set up. |
 | 9 | Button shaft (ABXY, Home, Select) | `parts/buttons/default/button_D.stl` | |
 | 4 | D-pad shaft | `parts/buttons/default/button_D.stl` | D-pad buttons only |
 | 1 each | Face button caps | `parts/buttons/default/cap_default/` `triangle_D_CD.stl`, `circle_D_CD.stl`, `cross_D_CD.stl`, `square_D_CD.stl` | |
@@ -119,7 +120,8 @@ Paths start in `GripD/`, or in the top folder of a release zip, at `default` tol
 | 4 | Select cap | `parts/buttons/default/cap_default/select_D_CD.stl` | |
 | 1 | Home cap | `parts/buttons/default/cap_default/home_D_CD.stl` | |
 | 1 | Capacitive part | `parts/capacitive/capacitive_knob.stl` or `capacitive_plate.stl` | the one the case top names |
-| 1 each | Triggers L2, R2 and back paddles L4, R4 | `triggers/short/default/press_default/` or `triggers/long/default/press_default/` | short or long paddles; L2 and R2 are the same in both |
+| 1 each | Triggers L2, R2 | `triggers/default/press_default/` | |
+| 1 each | Back paddles L4, R4 | `triggers/default/press_default/short/` or `long/` | short or long, your choice |
 | 1 each | Bumpers L1, R1 | `bumpers/` | one fit only |
 | 1 | Left stick | one file from `parts/sticks/StickL/` | left and right holes differ |
 | 1 | Right stick | one file from `parts/sticks/StickR/` or `StickR/normal/` | |
@@ -130,10 +132,10 @@ Paths start in `GripD/`, or in the top folder of a release zip, at `default` tol
 | 2 | Pin | `parts/pins/pin.stl` | |
 | 4 | Nut lock | `parts/pins/nut_lock.stl` | keeps a nut in its slot in the case top |
 
-**Not printed:** see the [bill of materials](../docs/bom.md).
+**Not printed:** four screws and nuts: see the [bill of materials](../docs/bom.md).
 
 ## Release zips
 
-One zip per variant, built by [tools/release](../tools/release/README.md) from the choice words in [variants/](../variants/README.md) and `<controller>/release.json`. A file goes into a zip when every choice word in its path is one of that zip's; files with no choice word go into every zip. Only `default` tolerance files. Projects come from `build/3mf_builds/` (not in git).
+One zip per variant, built by [tools/release](../tools/release/README.md) from the choice words in [variants/](../variants/README.md) and `<controller>/release.json`. A file goes into a zip when every choice word in its path is one of that zip's; files with no choice word go into every zip. Zips hold every tolerance. Projects come from `build/3mf_builds/` (not in git).
 
 Run `python tools/release/build_release.py --check` to list file problems.

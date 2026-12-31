@@ -1,0 +1,25 @@
+{
+  "form": 1,
+  "fields": [
+    {"id": "steps", "type": "range", "flag": "--steps", "label": "Steps", "default": ["stls", "3mfs"],
+     "options": [
+       {"value": "stls", "label": "STLs", "names": "stls"},
+       {"value": "3mfs", "label": "3MFs", "names": "3mfs"},
+       {"value": "zips", "label": "Zips", "names": "zips"},
+       {"value": "release", "label": "Release", "where": "ci", "branch": "main", "confirm": "This puts the zips on the release pages."}]},
+    {"id": "from", "type": "build", "flag": "--from", "label": "The rest comes from", "where": "ci",
+     "none": "The newest that fits"},
+    {"id": "version", "type": "choice", "flag": "--version", "label": "Version", "default": "current", "where": "ci",
+     "when": {"steps": ["zips"]},
+     "options": [{"value": "current", "label": "Same as now"}, {"value": "patch", "label": "New patch version"},
+                 {"value": "minor", "label": "New minor version"}, {"value": "major", "label": "New major version"}]},
+    {"id": "only", "type": "names", "label": "Only these", "of": "steps"}
+  ],
+  "actions": [
+    {"id": "load", "label": "Load", "hook": "load-ci-builds", "auto": true,
+     "note": "Unpacks a new CI build into ci/ on this PC once it's done.",
+     "switches": [{"flag": "--latest", "label": "Keep only the latest", "note": "Each build goes directly into ci/ and replaces the one before it."}]},
+    {"id": "commit-stls", "label": "Commit STLs", "hook": "commit-stls", "workflow": "commit-stls.yml",
+     "confirm": "CI commits the STLs whose shape changed to the build's branch. For a build of main it makes a new branch and a PR."}
+  ]
+}

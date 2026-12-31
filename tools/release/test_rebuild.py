@@ -89,7 +89,7 @@ class Rebuild(unittest.TestCase):
 
     def test_words_pick_parts_or_single_files(self):
         parts = [("case_top", ""), ("capacitive", "")]
-        self.assertEqual(rebuild.split_words(["=capacitive", "cap_plate"], parts), (["=capacitive"], ["cap_plate"]))
+        self.assertEqual(rebuild.split_words(["=capacitive", "cap_plate"], "GripV", parts), (["=capacitive"], ["cap_plate"]))
         top, plate = (SimpleNamespace(name=n, export_name="") for n in ("case_top", "capacitive"))
         targets = SimpleNamespace(
             iter_export_objects=lambda *_: [], group_by_signature=lambda _: {"": ("ovrs", [(None, top, None), (None, plate, None)])},
@@ -106,6 +106,46 @@ class Rebuild(unittest.TestCase):
             self.assertEqual(len(rebuild.single_files(None, None, [], ["cap_plate"])), 2)
             self.assertEqual(len(rebuild.single_files(None, None, [], ["=case_top"])), 2)   # its folder
             self.assertEqual(rebuild.single_files(None, None, ["case_top"], []), {})
+
+    def picked(self, *words):
+        """The STLs the words pick, of two controllers with a part L1 each, and two STLs of GripD with the same name."""
+        files = {"GripV": {"L1": ["GripV/parts/L1_PD.stl", "GripV/parts/L1_PT.stl"], "case": ["GripV/case/top.stl"]},
+                 "GripD": {"L1": ["GripD/parts/L1_PD.stl"], "L4": ["GripD/triggers/default/long/L4.stl", "GripD/triggers/default/short/L4.stl"]}}
+        scenes = [SimpleNamespace(name=name, batch_stl_presets=[name]) for name in files]
+
+        def tree_files(_scene, preset):
+            return [(os.path.join(rebuild.REPO, "orca_slicer", *rel.split("/")), None, [part, ""], [rel.split("/")[-1][:-4], *rel.split("/")[1:-1]])
+                    for part, rels in files[preset].items() for rel in rels]
+        with mock.patch.multiple(rebuild, tree_files=tree_files, ticked_parts=lambda scene: [(part, "") for part in files[scene.name]]):
+            rebuild.check_words(scenes, words)
+            out = []
+            for scene in scenes:
+                split = rebuild.split_words(words, scene.name, rebuild.ticked_parts(scene))
+                out += [rebuild.below_stls(path, rebuild.REPO) for path, _, part, names in tree_files(scene, scene.name)
+                        if rebuild.picks(path, part, names, *split)]
+        return out
+
+    def test_names_of_one_controller_and_paths(self):
+        self.assertEqual(self.picked("L1"), ["gripv/parts/l1_pd.stl", "gripv/parts/l1_pt.stl", "gripd/parts/l1_pd.stl"])
+        self.assertEqual(self.picked("GripV/=L1"), ["gripv/parts/l1_pd.stl", "gripv/parts/l1_pt.stl"])
+        self.assertEqual(self.picked("gripd/l1_pd"), ["gripd/parts/l1_pd.stl"])
+        self.assertEqual(self.picked("GripD/triggers/default/long/L4.stl"), ["gripd/triggers/default/long/l4.stl"])   # not the rest of its part
+        self.assertEqual(self.picked("orca_slicer/GripV/parts/L1_PT.stl", "GripD/triggers/"),
+                         ["gripv/parts/l1_pt.stl", "gripd/triggers/default/long/l4.stl", "gripd/triggers/default/short/l4.stl"])
+
+    def test_names_as_the_build_form_gives_them(self):
+        self.assertEqual(self.picked("=GripV/parts/L1_PT.stl", "GripD/triggers/default/short/"), ["gripv/parts/l1_pt.stl", "gripd/triggers/default/short/l4.stl"])
+        for name in ("GripV_case", "GripV-hollow"):   # a 3MF and a zip
+            names = rebuild.own_names("GripV", name)
+            for word in ("=" + name, "GripV/", "=GripV/" + name, name[:-1]):
+                self.assertTrue(rebuild.matches(names, [word]), word)
+            for word in ("=" + name[:-1], "GripX/"):
+                self.assertFalse(rebuild.matches(names, [word]), word)
+
+    def test_a_word_that_picks_nothing_stops_the_build(self):
+        for word in ("GripV/L2", "GripX/L1", "GripV/parts/L3.stl", "GripV/part/", "L1_PD.stl", "GripV/parts/L1", "middle"):
+            with self.assertRaisesRegex(SystemExit, "matches: %s$" % word):
+                self.picked("L1", word)
 
     def test_an_old_3mf_does_not_count_as_built(self):
         with tempfile.TemporaryDirectory() as d:
@@ -127,14 +167,6 @@ class Rebuild(unittest.TestCase):
     def test_tab_values(self):
         data = {"name": "P", "plate_index": 1, "plates": [{"gap": 2, "mark": "ERROR", "mark_note": "x"}]}
         self.assertEqual(rebuild.tab_values(data), {"name": "P", "plates": [{"gap": 2}]})
-
-    def test_stale_bakes(self):
-        before = {"V-a": {"x": "1"}, "V-b": {"x": "2"}}
-        after = {"V-a": {"x": "1"}, "V-b": {"x": "3"}, "V-c": {"y": "1"}}
-        self.assertEqual(rebuild.stale_bakes(before, after, {}), ["V-b", "V-c"])
-        self.assertEqual(rebuild.stale_bakes(before, after, {"V-a": {"x": "0"}, "V-c": {"y": "1"}}),
-                         ["V-a", "V-b"])
-        self.assertEqual(rebuild.stale_bakes(after, after, {"V-a": {}}), ["V-a"])
 
     def test_record_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:

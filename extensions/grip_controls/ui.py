@@ -7,7 +7,7 @@ import functools
 
 import bpy
 
-from . import layers, release, resolve, rig, sync
+from . import layers, resolve, rig, sync
 from .resolve import Field, Selector
 
 HINT_PREVIEW = "Keep both low while editing; the export presets raise them."
@@ -375,15 +375,6 @@ class VIEW3D_PT_grip_layers(GripFilePanel, bpy.types.Panel):
         col.operator(GRIP_OT_layer_delete.bl_idname, icon='TRASH')
 
 
-class VIEW3D_PT_grip_release(GripFilePanel, bpy.types.Panel):
-    bl_label = "Release"
-    bl_options = {'DEFAULT_CLOSED'}
-
-    @safe_draw
-    def draw(self, context):
-        release.draw(self.layout, context)
-
-
 class GRIP_OT_match_variant(bpy.types.Operator):
     """Set the global variant to the scene you are looking at (GripV or GripX)"""
     bl_idname = "grip.match_variant"
@@ -480,5 +471,4 @@ classes = (
     GRIP_OT_layer_purge,
     GRIP_OT_layer_delete,
     VIEW3D_PT_grip_layers,
-    VIEW3D_PT_grip_release,
-) + release.classes
+)

@@ -1,25 +1,13 @@
 """info: what Pipe shows before it starts a run, as one JSON object on stdout: the repo's open PRs
 into main and its newest builds. Reads GitHub only."""
 
-import base64
 import json
 import re
-from concurrent.futures import ThreadPoolExecutor
 
 import releases
-from build import STEPS_FILE, parse_steps
 from github import own_pr
 
 NEWEST_BUILDS = 12
-
-
-def build_steps(slug, sha):
-    """The steps the build at <sha> can run one by one: [{"id", "name"}]."""
-    file = releases.api(f"repos/{slug}/contents/{STEPS_FILE}?ref={sha}")
-    if not isinstance(file, dict) or "content" not in file:
-        return []
-    text = base64.b64decode(file["content"]).decode("utf-8", errors="replace")
-    return [{"id": i, "name": name} for i, name in parse_steps(text)]
 
 
 def main(_args):
@@ -28,15 +16,12 @@ def main(_args):
     if prs is not None:
         prs = [p for p in prs if own_pr(p, s)]  # A fork's branch isn't here to build or merge.
     rels = releases.api(f"repos/{s}/releases?per_page=30")
-    with ThreadPoolExecutor(8) as pool:
-        steps = list(pool.map(lambda p: build_steps(s, p["head"]["sha"]), prs or []))
     out = {
         "slug": s,
         "build": (releases.REPO / ".agents" / "hooks" / "build").exists(),
         "error": "" if prs is not None and rels is not None else "Couldn't read GitHub (is gh signed in?).",
         "prs": [{"number": p["number"], "title": p["title"], "branch": p["head"]["ref"], "draft": p["draft"],
-                 "sha": p["head"]["sha"][:7],
-                 "steps": st} for p, st in zip(prs or [], steps)],
+                 "sha": p["head"]["sha"][:7]} for p in prs or []],
         "builds": [],
     }
     for r in rels or []:
