@@ -12,5 +12,5 @@
   "belongs": {
     "stock_bumpers": ["l1_stock.stl", "r1_stock.stl"]
   },
-  "skip": [["hollow", "stock_bumpers"], ["stock_bumpers", "dpad_stick"], ["stock_bumpers", "cap_plate"]]
+  "skip": [["stock_bumpers", "dpad_stick"], ["stock_bumpers", "cap_plate"]]
 }

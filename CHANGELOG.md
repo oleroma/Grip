@@ -13,7 +13,7 @@ Newest first.
 ### Printed files
 
 - **Hollow GripV case**: a thin shell without screws; a middle plate holds the board and locks the case.
-- **Stock bumpers** for GripV: fixed, hand-modelled L1 and R1.
+- **Stock bumpers** for GripV: fixed, hand-modelled L1 and R1, for the standard and the hollow case.
 - GripV bumpers come in every mix of press and stem tolerance: `bumpers/press_<fit>/stem_<fit>/`.
 - GripD trigger folders: `triggers/<fit>/press_<fit>/` holds L2 and R2, and its `short/` and `long/` hold the two lengths of L4 and R4.
 - GripX and GripD projects: more room around the left sticks, whose supports ran into each other.
