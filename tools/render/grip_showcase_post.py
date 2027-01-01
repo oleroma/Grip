@@ -27,6 +27,7 @@ SPLIT = 0.0035                  # red and blue part by so many picture widths at
 EXPOSURE = 0.38                 # how much brighter a hit makes the picture
 VIGNETTE = 0.42
 GRAIN = 0.012
+BATCH = 8                       # frames that are finished at once, before they go into the clips
 SHAKES = [(story.bar(n), size) for n, size in ((2, 1.0), (3, 0.35), (4, 0.4), (6, 0.4), (7, 0.4), (7.5, 0.4), (14, 0.9), (16, 1.1), (17, 0.5))]
 BLACK = (story.DROP - 0.125, story.DROP)            # a breath before the first drop
 TITLE_IN, TITLE_LETTER = story.LAST, 0.07     # when the end title lands, and s between its letters
@@ -142,8 +143,16 @@ def title(t, w, h):
     return mask
 
 
+def with_grain(y, seed):
+    h, w = y.shape[:2]
+    grain = np.random.default_rng(seed).standard_normal((h, w, 1)).astype(np.float32)
+    y = y + GRAIN * grain * (0.4 + 0.6 * (1 - y.mean(-1, keepdims=True)))
+    return np.clip(y * 255 + 0.5, 0, 255).astype(np.uint8)
+
+
 def grade(job):
-    source, target, t, seed = job
+    """The finished pictures of a frame, one for each of the widths: as it is, and made smaller."""
+    source, widths, t, seed = job
     x = to_linear(cv2.imread(source).astype(np.float32) / 255)
     h, w = x.shape[:2]
     shake = hits(t, 0.30)
@@ -170,24 +179,32 @@ def grade(job):
     over = np.maximum(x.max(-1, keepdims=True), 1e-6)   # bright spots roll off with all three colours together
     x *= np.where(over > 0.8, (0.8 + 0.2 * np.tanh((over - 0.8) / 0.2)) / over, 1)
     y = to_screen(x)
-    y += GRAIN * np.random.default_rng(seed).standard_normal((h, w, 1)).astype(np.float32) * (0.4 + 0.6 * (1 - y.mean(-1, keepdims=True)))
-    cv2.imwrite(target, np.clip(y * 255 + 0.5, 0, 255).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 1])
+    return [with_grain(y if size == w else cv2.resize(y, (size, size * h // w), interpolation=cv2.INTER_AREA), seed) for size in widths]
 
 
 def finish(out, fps, first=1, sound=SOUND):
-    """animation.mp4 in `out`, made of its frame_####.png. animation.mkv there keeps the frames as they were rendered."""
+    """animation.mp4 in `out`, made of its frame_####.png: at most 1920 wide. Larger frames also give animation.4k.mp4, in
+    their own size. animation.mkv keeps the frames as they were rendered."""
     names = sorted(n for n in os.listdir(out) if re.fullmatch(r"frame_\d+\.png", n))
-    graded = os.path.join(out, "graded")
-    os.makedirs(graded, exist_ok=True)
-    jobs = [(os.path.join(out, n), os.path.join(graded, f"frame_{i:04d}.png"), (first - 1 + i) / fps, i) for i, n in enumerate(names)]
-    with ProcessPoolExecutor() as pool:
-        list(pool.map(grade, jobs, chunksize=4))
-    ffmpeg = shutil.which("ffmpeg")
-    begin = ["-loglevel", "error", "-y", "-framerate", str(fps)]
-    subprocess.check_call([ffmpeg, *begin, "-i", os.path.join(out, "frame_%04d.png"), "-c:v", "libx264", "-crf", "8", "-preset",
-                           "medium", "-pix_fmt", "yuv444p", os.path.join(out, "animation.mkv")])
+    h, w = cv2.imread(os.path.join(out, names[0])).shape[:2]
+    clips = {1920: "animation.mp4", w: "animation.4k.mp4"} if w > 1920 else {w: "animation.mp4"}
+    quiet = [shutil.which("ffmpeg"), "-loglevel", "error", "-y"]
     colours = ["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"]
     audio = ["-ss", str((first - 1) / fps), "-i", sound, "-c:a", "aac", "-b:a", "256k", "-shortest"] if os.path.exists(sound) else []
-    subprocess.check_call([ffmpeg, *begin, "-i", os.path.join(graded, "frame_%04d.png"), *audio, *colours, "-c:v", "libx264",
-                           "-crf", "17", "-preset", "slow", "-movflags", "+faststart", os.path.join(out, "animation.mp4")])
-    print("MP4", os.path.join(out, "animation.mp4"), flush=True)
+    # The finished frames go straight into the clips: as files, those of a 4K clip would fill the disk of a GitHub machine.
+    encoders = [subprocess.Popen([*quiet, "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{size}x{size * h // w}", "-framerate", str(fps),
+                                  "-i", "-", *audio, *colours, "-c:v", "libx264", "-crf", "17", "-preset", "slow" if size <= 1920 else "medium",
+                                  "-movflags", "+faststart", os.path.join(out, name)], stdin=subprocess.PIPE) for size, name in clips.items()]
+    jobs = [(os.path.join(out, n), list(clips), (first - 1 + i) / fps, i) for i, n in enumerate(names)]
+    with ProcessPoolExecutor() as pool:
+        for i in range(0, len(jobs), BATCH):
+            for pictures in pool.map(grade, jobs[i:i + BATCH]):
+                for encoder, picture in zip(encoders, pictures):
+                    encoder.stdin.write(picture.tobytes())
+    for encoder in encoders:
+        encoder.stdin.close()
+        if encoder.wait():
+            raise RuntimeError("ffmpeg failed")
+    subprocess.check_call([*quiet, "-framerate", str(fps), "-i", os.path.join(out, "frame_%04d.png"), "-c:v", "libx264", "-crf", "10", "-preset",
+                           "veryfast", "-pix_fmt", "yuv444p", os.path.join(out, "animation.mkv")])
+    print("MP4", *(os.path.join(out, name) for name in clips.values()), flush=True)

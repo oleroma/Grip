@@ -61,6 +61,10 @@ on:
         type: string
         default: ""
 
+      machines:
+        description: How many machines may work at once (GitHub gives the account at most 40)
+        type: string
+        default: "20"
       continues:
         description: "Id of an earlier run of this clip to finish: renders only `frames`, takes the rest from that run"
         type: string
@@ -248,6 +252,7 @@ jobs:
       actions: read # the files of an earlier run
     strategy:
       fail-fast: false # the other parts are still good
+      max-parallel: ${{ fromJSON(inputs.machines) }}
       matrix:
         frames: ${{ fromJSON(needs.plan.outputs.parts) }}
     env:
@@ -314,7 +319,7 @@ jobs:
     needs: [plan, render]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.render.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180 # a long 4K clip
     permissions: *read-runs
     steps:
       - *checkout
