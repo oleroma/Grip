@@ -10,7 +10,9 @@ run-name: Render ${{ inputs.pictures || inputs.script }} from ${{ inputs.branch 
 #
 # A script works here when it has SECONDS (the length of the clip) and the options -fps, -quality and -frames 1-60,
 # and writes build/render/animation/<name>/frame_####.png. If it does more to the finished frames than make_mp4()
-# of grip_animation.py, that goes in its own finish(out, fps), which has to make the clip too.
+# of grip_animation.py, that goes in its own finish(out, fps), which has to make the clip too. If its frames share
+# something that takes long to make, it has a prepare(): the "prepare" job then runs it once with -prepare, and all
+# machines get what it left in build/render.
 #
 # It also renders still pictures of the variants, with grip_render.py: give `pictures` instead of `script`, as on that
 # script's command line:
@@ -19,7 +21,9 @@ run-name: Render ${{ inputs.pictures || inputs.script }} from ${{ inputs.branch 
 # for every picture: use a part per picture there. The pictures come as <variant>/<view>.png in pictures.zip, in the
 # draft release renders/pictures.
 #
-# If one part fails, "Re-run failed jobs" renders only that part and then joins them all.
+# If one part fails, "Re-run failed jobs" renders only that part and then joins them all. If a part was too slow for
+# GitHub's 6 hours, start a new run with `continues`=<id of that run> and only the missing `frames`, in more parts: it
+# takes what is prepared and all other frames from that run. The frames that run kept stay for 7 days.
 # Keep its actions on the Node 24 runtime.
 on:
   workflow_dispatch:
@@ -57,6 +61,15 @@ on:
         type: string
         default: ""
 
+      machines:
+        description: How many machines may work at once (GitHub gives the account at most 40)
+        type: string
+        default: "20"
+      continues:
+        description: "Id of an earlier run of this clip to finish: renders only `frames`, takes the rest from that run"
+        type: string
+        default: ""
+
 permissions:
   contents: read
 
@@ -67,6 +80,7 @@ env:
   QUALITY: ${{ inputs.quality }}
   FPS: ${{ inputs.fps }}
   PICTURES: ${{ inputs.pictures }}
+  CONTINUES: ${{ inputs.continues }}
 
 jobs:
   # Pings Pipe in jobs of their own, with the files of main: the branch may not have the ping, and its scripts
@@ -94,6 +108,7 @@ jobs:
       commit: ${{ steps.split.outputs.commit }}
       parts: ${{ steps.split.outputs.parts }}
       whole: ${{ steps.split.outputs.whole }}
+      prepare: ${{ steps.split.outputs.prepare }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -166,34 +181,38 @@ jobs:
           ranges = [f"{a}-{b - 1}" for a, b in zip(starts, starts[1:])]
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               print(f"parts={json.dumps(ranges)}", file=f)
-              print(f"whole={json.dumps(total == count)}", file=f)
+              print(f"whole={json.dumps(total == count or bool(os.environ["CONTINUES"]))}", file=f)
+              print(f"prepare={json.dumps(hasattr(script, 'prepare'))}", file=f)
           print(f"{total} of {count} frames in {parts} parts:", *ranges)
           PY
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           ~/blender/blender -b --python-exit-code 1 --python "$RUNNER_TEMP/split.py"
 
-  render:
+  prepare:
     needs: plan
+    if: ${{ needs.plan.outputs.prepare == 'true' && !inputs.continues }}
     runs-on: ubuntu-latest
-    timeout-minutes: 355 # GitHub stops a job after 6 hours
-    strategy:
-      fail-fast: false # the other parts are still good
-      matrix:
-        frames: ${{ fromJSON(needs.plan.outputs.parts) }}
-    env:
-      FRAMES: ${{ matrix.frames }}
+    timeout-minutes: 120
     steps:
       - &checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ needs.plan.outputs.commit }} # the same for all, also when the branch changes meanwhile
           lfs: false
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      # Models copied out of Grip.blend stay good until it or a render script they come from changes.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            build/render/*/*.blend
+          key: render-models-${{ inputs.script }}-${{ hashFiles('blender/Grip.blend', 'variants/*.json', 'tools/render/*_models.py', 'tools/render/grip_expansion_animation.py') }}
+      - &lfs-restore
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: .git/lfs
           key: *lfs-key
           fail-on-cache-miss: true
-      - name: Put the .blend files in place
+      - &lfs-checkout
+        name: Put the .blend files in place
         env:
           FILES: ${{ inputs.files }}
         run: git lfs checkout blender/*.blend ${FILES//,/ }
@@ -204,6 +223,54 @@ jobs:
           key: blender-${{ env.BLENDER_VERSION }}
           fail-on-cache-miss: true
       - *blender-libraries
+      - &python-packages
+        name: Add what the scripts calculate with to Blender
+        run: |
+          python="$(echo ~/blender/*/python/bin/python3.*)"
+          "$python" -m ensurepip && "$python" -m pip install -q pillow scipy numba opencv-python-headless
+      - name: Prepare
+        env:
+          FRAMES: ${{ inputs.frames }}
+        run: |
+          touch build/render/*/*.blend 2>/dev/null || true # newer than Grip.blend, which was just put in place
+          BLENDER=~/blender/blender python3 "tools/render/$SCRIPT.py" -prepare -fps "$FPS" ${FRAMES:+-frames "$FRAMES"}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: prepared
+          path: build/render
+          compression-level: 0
+          retention-days: 7
+          overwrite: true
+
+  render:
+    needs: [plan, prepare]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.prepare.result != 'failure' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355 # GitHub stops a job after 6 hours
+    permissions: &read-runs
+      contents: read
+      actions: read # the files of an earlier run
+    strategy:
+      fail-fast: false # the other parts are still good
+      max-parallel: ${{ fromJSON(inputs.machines) }}
+      matrix:
+        frames: ${{ fromJSON(needs.plan.outputs.parts) }}
+    env:
+      FRAMES: ${{ matrix.frames }}
+    steps:
+      - *checkout
+      - *lfs-restore
+      - *lfs-checkout
+      - *blender
+      - *blender-libraries
+      - &prepared
+        if: ${{ needs.plan.outputs.prepare == 'true' }}
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: prepared
+          path: build/render
+          run-id: ${{ inputs.continues || github.run_id }}
+          github-token: ${{ inputs.continues && github.token || '' }}
       - name: Add Pillow to Blender, for captions
         run: |
           python="$(echo ~/blender/*/python/bin/python3.*)"
@@ -250,15 +317,28 @@ jobs:
 
   join:
     needs: [plan, render]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.render.result == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180 # a long 4K clip
+    permissions: *read-runs
     steps:
       - *checkout
       - *blender
       - *blender-libraries
+      - *prepared
+      - *python-packages
       - name: Install ffmpeg
         if: ${{ !inputs.pictures }}
         run: sudo apt-get install -yq --no-install-recommends ffmpeg
+      - name: Get the frames of the earlier run
+        if: ${{ inputs.continues }}
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: frames-*
+          path: build/frames
+          merge-multiple: true
+          run-id: ${{ inputs.continues }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           pattern: frames-*
@@ -278,6 +358,9 @@ jobs:
           import grip_animation
           script = importlib.import_module(os.environ["SCRIPT"])
           out = os.path.abspath("build/frames")
+          count = round(script.SECONDS * int(os.environ["FPS"]))
+          if os.environ["WHOLE"] == "true" and len(os.listdir(out)) != count:
+              sys.exit(f"Only {len(os.listdir(out))} of the {count} frames are there")
           for n, name in enumerate(sorted(os.listdir(out)), 1):      # ffmpeg wants them to start at 1
               os.rename(os.path.join(out, name), os.path.join(out, f"frame_{n:04d}.png"))
           finish = getattr(script, "finish", grip_animation.make_mp4)
@@ -297,6 +380,7 @@ jobs:
   # Runs nothing from the branch, since it may write to the repo.
   publish:
     needs: [plan, join]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.join.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -306,7 +390,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       COMMIT: ${{ needs.plan.outputs.commit }}
       BRANCH: ${{ inputs.branch }}
-      FRAMES: ${{ inputs.frames }}
+      FRAMES: ${{ !inputs.continues && inputs.frames || '' }}
     steps:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
@@ -324,16 +408,16 @@ jobs:
           fi
           tag="renders/$SCRIPT"
           name="$SCRIPT-$QUALITY${FRAMES:+-$FRAMES}"
-          mv animation.webp "$name.webp" && mv animation.mp4 "$name.mp4"
+          for file in animation.*; do mv "$file" "$name.${file#*.}"; done # .mp4, and .webp or .mkv if there is one
           notes="Last render: $name at $FPS fps, from $BRANCH ($COMMIT)."
           gh release edit "$tag" --draft --notes "$notes" ||
             gh release create "$tag" --draft --title "Render of $SCRIPT" --notes "$notes"
-          gh release upload "$tag" "$name.webp" "$name.mp4" --clobber
+          gh release upload "$tag" "$name".* --clobber
           gh release view "$tag" --json url --jq '"[The clip](\(.url))"' | tee -a "$GITHUB_STEP_SUMMARY"
 
   ended:
     if: always()
-    needs: [started, plan, render, join, publish]
+    needs: [started, plan, prepare, render, join, publish]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: *ping-permissions
