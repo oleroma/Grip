@@ -33,6 +33,7 @@ BIG_HAND = {("fin middle handle", 1): 3.5, ("fin ring handle", 1): 2.5, ("fin pi
             ("palm swell", 1): 4.5, ("thenar surface", 1): 3, ("case width", 0): -3}
 SMALL_HAND = {("fin middle handle", 1): -1.5, ("fin ring handle", 1): -1.5, ("fin pinky handle", 1): -3, ("stand handle", 1): -3,
               ("palm swell", 1): -2.5, ("thenar surface", 1): -3, ("case width", 0): 1.5}
+TOP_ANGLE = 12                  # degrees: see sharpen_top()
 SHAPE_STEPS = (-1.0, -0.8, -0.6, -0.4, -0.2, 0.2, 0.4, 0.6, 0.8, 1.0)
 
 
@@ -50,6 +51,20 @@ def all_models():
 
 def controller_of(variant):
     return variant.split("-")[0]
+
+
+def sharpen_top(me):
+    """A crisp edge all around the flat top face, also where the handles meet it at less than R.SMOOTH_ANGLE."""
+    level = [p.normal.z > 0.9995 for p in me.polygons]
+    faces = {}
+    for p in me.polygons:
+        for key in p.edge_keys:
+            faces.setdefault(key, []).append(p)
+    for edge in me.edges:
+        pair = faces.get(tuple(sorted(edge.vertices)), ())
+        if len(pair) == 2 and level[pair[0].index] != level[pair[1].index] \
+                and pair[0].normal.angle(pair[1].normal, 0) > math.radians(TOP_ANGLE):
+            edge.use_edge_sharp = True
 
 
 def bake_model(D, work, name, variant, pulls):
@@ -90,6 +105,7 @@ def bake_model(D, work, name, variant, pulls):
             continue
         expansion.tag(me, colour, direction or R.largest_flat_normal(D.objects[part]))
         if leaf == "case top":
+            sharpen_top(me)
             me.transform(Matrix.Translation((0, 0, R.PARTING_GAP)))
         me.materials.clear()
         o = D.objects.new(f"{name}: {part}", me)

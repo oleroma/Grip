@@ -75,6 +75,9 @@ def tag(me, colour, direction):
     colours = [float(colour)] * len(me.polygons) if colour >= 0 else [board_colour(p) for p in me.polygons]
     me.attributes.new("grip_color", "FLOAT", "FACE").data.foreach_set("value", colours)
     me.attributes.new("grip_layer_dir", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", list(direction) * len(me.vertices))
+    for old in ("custom_normal", "sharp_edge"):      # Grip.blend's own shading, which would keep some edges smooth
+        if old in me.attributes:
+            me.attributes.remove(me.attributes[old])
     me.shade_smooth()
     me.set_sharp_from_angle(angle=math.radians(R.SMOOTH_ANGLE))
 
