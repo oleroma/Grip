@@ -476,4 +476,6 @@ def light_at(t):
         return Light(0.8, 1.1, 1.0, 0.6, 0.8, -0.5 + x, 0.9, glow)
     fade = 1 - smooth((t - SECONDS + 0.65) / 0.6)
     sweep_x = -1.3 + 2.6 * ((t / BAR) % 1)
-    return Light((0.55 + 0.25 * beat) * fade, (0.9 + 0.8 * snare) * fade, (0.8 + 0.4 * beat) * fade, (0.7 + 0.5 * beat) * fade, 0.8 * fade, sweep_x, fade, 0)
+    key, top, low, sweep = (0.4, 0.75, 0.4, 0.6) if piece.take is finale else (1, 1, 1, 1)     # the white top face would lose its print lines
+    return Light((0.55 + 0.25 * beat) * key * fade, (0.9 + 0.8 * snare) * fade, (0.8 + 0.4 * beat) * top * fade,
+                 (0.7 + 0.5 * beat) * low * fade, 0.8 * sweep * fade, sweep_x, fade, 0)

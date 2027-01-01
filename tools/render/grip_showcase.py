@@ -135,7 +135,7 @@ PAINTS = {      # case, buttons, dark parts (linear RGB); the board keeps the co
 COAT = 0.45                     # a silky shine over the plastic, in which the film shows
 LED_GLOW = 25.0
 LAYERS_SEEN = 130.0, 260.0      # mm from the camera where the layer lines are full, and gone (further away they would flicker)
-TOP_LINES_SEEN = 250.0, 550.0   # the same for the perimeters and infill of flat tops
+TOP_LINES_SEEN = 450.0, 900.0   # the same for the perimeters and infill of flat tops: full on all controllers of the finale
 
 
 WIPE_LINE, WIPE_GLOW, WIPE_COLOUR = 1.5, 30.0, (1.0, 0.42, 0.12)      # mm wide, how bright, and what colour a cut glows
@@ -476,6 +476,26 @@ def shutter(fps):
     return SHUTTER * fps
 
 
+DENOISED = 0.5                  # how much of the denoised picture is mixed in: all of it (1) wipes out the fine print lines
+
+
+def mix_denoised(sc, share):
+    """Mix the denoised picture with the noisy one, in Blender's compositor."""
+    bpy.context.view_layer.cycles.denoising_store_passes = True
+    tree = bpy.data.node_groups.new("showcase denoised", "CompositorNodeTree")
+    tree.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    picture, mix, out = (tree.nodes.new(kind) for kind in ("CompositorNodeRLayers", "ShaderNodeMix", "NodeGroupOutput"))
+    picture.scene, mix.data_type = sc, "RGBA"
+    mix.inputs["Factor"].default_value = share
+    a, b = (next(i for i in mix.inputs if i.name == name and i.type == "RGBA") for name in "AB")
+    tree.links.new(picture.outputs["Noisy Image"], a)
+    tree.links.new(picture.outputs["Image"], b)
+    tree.links.new(next(o for o in mix.outputs if o.type == "RGBA"), out.inputs["Image"])
+    sc.compositing_node_group = tree
+    sc.render.use_compositing, sc.render.compositor_device = True, "CPU"
+    return tree
+
+
 QUALITIES = {"low": (640, 14, 0.08), "medium": (1280, 24, 0.05), "high": (1920, 40, 0.03)}      # width, samples, noise
 
 
@@ -494,6 +514,8 @@ def render_settings(sc, quality, fps):
     cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 6, 2, 3, 6
     if not R.enable_gpu():
         cy.device, cy.denoiser = "CPU", "OPENIMAGEDENOISE"
+    if DENOISED < 1:
+        mix_denoised(sc, DENOISED)
     sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, shutter(fps)
     sc.view_settings.view_transform = "Khronos PBR Neutral"     # keeps the colours of the film pure where they are bright
     sc.view_settings.look = "None"
